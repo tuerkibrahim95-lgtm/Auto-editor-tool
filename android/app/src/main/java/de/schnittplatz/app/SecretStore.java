@@ -10,6 +10,7 @@ import android.util.Log;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 
+import javax.crypto.AEADBadTagException;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -74,6 +75,12 @@ final class SecretStore {
             Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)));
             return new String(c.doFinal(Base64.decode(ct, Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        } catch (AEADBadTagException e) {
+            // Der Keystore-Schlüssel passt nicht mehr (z. B. Daten auf ein neues Gerät übertragen): Der Eintrag ist wertlos.
+            // Löschen, damit die Einstellungen nicht „Schlüssel ist gespeichert“ zeigen.
+            Log.w(MainActivity.TAG, "Schlüssel nicht mehr lesbar, wird entfernt");
+            clear();
+            return null;
         } catch (Exception e) {
             Log.w(MainActivity.TAG, "Schlüssel lesen", e);
             return null;

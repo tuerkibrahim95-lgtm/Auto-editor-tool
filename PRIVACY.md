@@ -23,7 +23,7 @@ Video und Ton werden nie gesendet. Die Anfrage läuft über deinen eigenen Schl�
 
 ## Berechtigungen
 
-- **Internet**: nur für die freiwilligen Vorschläge von Claude.
+- **Internet**: nur für die freiwilligen Vorschläge von Claude. Alle anderen Verbindungen sind in der App gesperrt.
 - Keine Kamera, kein Mikrofon, kein Standort, keine Kontakte. Dateien wählst du selbst über die Dateiauswahl von Android aus.
 
 ## Löschen

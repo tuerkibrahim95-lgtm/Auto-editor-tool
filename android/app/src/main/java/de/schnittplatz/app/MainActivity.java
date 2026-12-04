@@ -11,6 +11,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -58,6 +59,8 @@ public final class MainActivity extends Activity {
     private AppBridge bridge;
     private ValueCallback<Uri[]> pickCallback;
     private Object backCallback;
+    /** Zeitpunkte der letzten Abstürze der Ansicht: nach dem dritten in einer Minute wird nicht mehr neu geladen. */
+    private final long[] gone = new long[2];
 
     @Override
     protected void onCreate(Bundle state) {
@@ -125,6 +128,9 @@ public final class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false); // Farben nie verfälschen
         s.setUserAgentString(s.getUserAgentString() + " Schnittplatz/" + BuildConfig.VERSION_NAME);
+        // Export und Mitschreiben laufen weiter, wenn die App kurz im Hintergrund ist: Die Ansicht behält ihren Rang,
+        // sonst stuft Android sie herab und räumt sie bei knappem Speicher als Erstes ab.
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(bridge, "SPAppNative");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -151,7 +157,16 @@ public final class MainActivity extends Activity {
     private final class Client extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            return assets.handle(request.getUrl());
+            Uri u = request.getUrl();
+            WebResourceResponse r = assets.handle(u);
+            if (r != null) return r;
+            // Die Seite selbst geht nie ins Netz: Schriften, Modell und Laufzeit liegen in der App, Claude läuft über ClaudeClient.
+            String scheme = u == null ? null : u.getScheme();
+            if ("http".equals(scheme) || "https".equals(scheme)) {
+                Log.w(TAG, "Anfrage ins Netz abgelehnt: " + u.getHost());
+                return AssetServer.blocked();
+            }
+            return null;
         }
 
         @Override
@@ -169,7 +184,26 @@ public final class MainActivity extends Activity {
                 root.removeView(web);
                 web.destroy();
                 web = null;
+                // Was die alte Seite offen hatte, gibt es nicht mehr: Dateiauswahl, halb gesicherte Dateien, Anfragen an Claude
+                if (pickCallback != null) {
+                    pickCallback.onReceiveValue(null);
+                    pickCallback = null;
+                }
+                bridge.reset();
                 keepScreenOn(false);
+                immersive(false);
+                long now = SystemClock.elapsedRealtime();
+                boolean loop = gone[0] != 0 && now - gone[0] < 60000;
+                gone[0] = gone[1];
+                gone[1] = now;
+                if (loop && !isFinishing() && !isDestroyed()) {
+                    new AlertDialog.Builder(MainActivity.this, R.style.Theme_Schnittplatz_Dialog)
+                            .setMessage(R.string.renderer_loop)
+                            .setPositiveButton(R.string.close, (d, w) -> finish())
+                            .setOnCancelListener(d -> finish())
+                            .show();
+                    return true;
+                }
                 Toast.makeText(MainActivity.this, detail.didCrash() ? R.string.renderer_crash : R.string.renderer_memory, Toast.LENGTH_LONG).show();
                 createWebView();
             }

@@ -76,9 +76,19 @@ PATCHES = [
      'try { await dbPut(KEY + name, blob); }', 'if (!window.SPApp) try { await dbPut(KEY + name, blob); }', 1),
     ('Modell gilt in der App als vorhanden',
      'SP.asrCached = async () => { try {', 'SP.asrCached = async () => { if (window.SPApp) return (R.cached = true); try {', 1),
-    ('Modell an den Arbeiter übergeben statt kopieren (spart rund 260 MB Spitze)',
+    # Arbeitsspeicher beim Mitschreiben: Am Handy läuft genau ein Arbeiter. Er bekommt das Modell selbst (übergeben, nicht
+    # kopiert), und das Modell geht beim Laden nicht erst als Blob durch den Browser-Prozess. Jede Kopie sind rund 260 MB.
+    ('Modell ohne Umweg über einen Blob zusammensetzen',
+     'const blob = new Blob(list); buf = await blob.arrayBuffer(); out[name] = buf;',
+     'let blob = null; if (window.SPApp) { const t = new Uint8Array(list.reduce((a, v) => a + v.length, 0)); let o = 0; '
+     'for (const v of list) { t.set(v, o); o += v.length; } buf = t.buffer; } else { blob = new Blob(list); buf = await blob.arrayBuffer(); } out[name] = buf;', 1),
+    ('Arbeiter: Modell übergeben (1), bei nur einem Arbeiter ohne Kopie',
+     'function spawn(model) {', 'function spawn(model, give) {', 1),
+    ('Arbeiter: Modell übergeben (2)',
      "w.postMessage({ type: 'init', wasm: model.wasm.slice(0), encoder: model.encoder.slice(0), decoder: model.decoder.slice(0), vocab: model.vocab, gen: model.gen });",
-     "{ const m = { type: 'init', wasm: model.wasm.slice(0), encoder: model.encoder.slice(0), decoder: model.decoder.slice(0), vocab: model.vocab, gen: model.gen }; w.postMessage(m, [m.wasm, m.encoder, m.decoder]); }", 1),
+     "{ const cp = b => (give ? b : b.slice(0)), m = { type: 'init', wasm: cp(model.wasm), encoder: cp(model.encoder), decoder: cp(model.decoder), vocab: model.vocab, gen: model.gen }; w.postMessage(m, [m.wasm, m.encoder, m.decoder]); }", 1),
+    ('Arbeiter: Modell übergeben (3)',
+     'R.workers = [spawn(model)]; await R.workers[0].ready;', 'R.workers = [spawn(model, want === 1)]; await R.workers[0].ready;', 1),
     ('Hinweis: Modell ist schon in der App',
      'Das Mitschreiben läuft auf diesem Gerät. Beim ersten Mal wird dafür einmalig das Sprachmodell geladen.',
      'Das Mitschreiben läuft auf diesem Gerät, das Sprachmodell ist in der App.', 1),
@@ -91,6 +101,20 @@ PATCHES = [
     ('Meldungen: Gerät statt Browser (1)', 'Dieser Browser kann', 'Dieses Gerät kann', 5),
     ('Meldungen: Gerät statt Browser (2)', 'dieser Browser', 'dieses Gerät', 4),
     ('Meldungen: App statt Browser', 'Der Browser kann', 'Die App kann', 3),
+    ('Meldung: Datei ließ sich nicht anlegen',
+     'Diese App kann keine Dateien sichern. Öffne die Seite im Browser oder am Computer.',
+     'Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?', 1),
+    ('Meldung: Start statt Neuladen', 'Nach dem Neuladen musst du', 'Nach dem nächsten Start musst du', 1),
+    ('Meldung: App statt Seite im Vordergrund', 'Lass die Seite im Vordergrund', 'Lass die App im Vordergrund', 2),
+    ('Meldung: Modell liegt in der App, nicht im Netz',
+     'Das Sprachmodell ließ sich nicht laden. Prüf die Internetverbindung.',
+     'Das Sprachmodell ließ sich nicht laden. Schließe andere Apps und versuch es noch einmal.', 1),
+    # In Claude lassen sich nur .txt sichern, am Handy ist Umbenennen mühsam: Die App sichert gleich als .srt.
+    ('Untertitel als .srt sichern (Name)', "'-untertitel.txt'", "'-untertitel.srt'", 2),
+    ('Untertitel als .srt sichern (Hinweis)',
+     'Gesichert. In .srt umbenennen, dann versteht es jedes Programm.', 'Untertitel gesichert.', 2),
+    ('Meldung: Regie ohne Claude-Schlüssel',
+     'Claude ist nicht freigegeben, die Regie lief ohne.', 'Claude ist nicht verbunden, die Regie lief ohne.', 2),
 ]
 
 

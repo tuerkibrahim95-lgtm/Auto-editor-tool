@@ -92,6 +92,12 @@ final class AppBridge {
         activity.runOnUiThread(() -> Settings.show(activity, secrets));
     }
 
+    /** Die Seite wurde neu geladen (Ansicht abgestürzt): offene Vorgänge der alten Seite beenden. */
+    void reset() {
+        claude.cancelAll();
+        saver.closeAll();
+    }
+
     void close() {
         claude.shutdown();
         saver.closeAll();
