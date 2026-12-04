@@ -6,6 +6,9 @@
 //   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
 //   6. Beispielprojekt exportieren und über die Brücke sichern
 //   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit deutscher Sprache zeigt: echtes Mitschreiben
+//   8. Messlauf der App (Zahnrad → Messlauf) mit dem beiliegenden Prüfmuster
+//   Für die Messung (tools/quality/measure.py) liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels)
+//   und muster-export.mp4 (Ergebnis des Messlaufs)
 // Aufruf: node tools/smoke/smoke.mjs   (vorher: python3 tools/prepare_assets.py [--no-model])
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -17,6 +20,7 @@ const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'a
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const ASR_VIDEO = process.env.SP_ASR_VIDEO && fs.existsSync(process.env.SP_ASR_VIDEO) ? process.env.SP_ASR_VIDEO : null;
+const OUT = path.join(ROOT, 'tools/smoke/out');
 const hasModel = fs.existsSync(path.join(DIRS[1], 'www/asr/decoder_model_merged_quantized.onnx'));
 // Dieselbe Regel, mit der die App die Seite ausliefert (Content-Security-Policy): Die Seite darf nur sich selbst laden.
 const CSP = (fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/de/schnittplatz/app/AssetServer.java'), 'utf8').match(/String CSP = "([^"]+)"/) || [])[1];
@@ -228,10 +232,68 @@ const ex = await page.evaluate(async () => {
   if (!ok || !r) return { ok: false };
   const saved = await SP.saveFile('beispiel.mp4', r.blob);
   const s = Object.values(window.__t.saves).pop();
-  return { ok, saved, size: r.blob.size, bytes: s.bytes, sec: Math.round((performance.now() - t0) / 1000), check: (r.check || []).filter(c => !c.ok).map(c => c.text) };
+  window.__t.blob = r.blob;
+  return { ok, saved, size: r.blob.size, bytes: s.bytes, sec: Math.round((performance.now() - t0) / 1000), check: (r.check || []).filter(c => !c.ok).map(c => c.text), report: r.report };
 });
 check(ex.ok && ex.saved && ex.size > 100000 && ex.bytes === ex.size, 'Export des Beispiels und Sichern', ex.ok ? `${(ex.size / 1e6).toFixed(1)} MB in ${ex.sec} s` : 'Export fehlgeschlagen');
 if (ex.check && ex.check.length) console.log('     Hinweise der Dateiprüfung:', ex.check.join(' | '));
+// Was die Seite über ihren Export sagt; tools/quality/measure.py misst dieselbe Datei unabhängig nach
+const own = r => r ? `${r.w}×${r.h}, ${r.fps} Bilder/s, ${r.video} (${r.hw}), Ton ${r.audio}, ${Number(r.lufs).toFixed(1)} LUFS, Spitze ${Number(r.tp).toFixed(1)} dBTP, Vorlauf des Ton-Encoders ${r.delay} Abtastwerte, gerechnet in ${Number(r.seconds).toFixed(1)} s` : 'kein Bericht';
+const pull = async file => {
+  // Den zuletzt exportierten Blob aus der Seite holen und ablegen
+  fs.mkdirSync(OUT, { recursive: true });
+  const size = await page.evaluate(() => window.__t.blob.size), fd = fs.openSync(path.join(OUT, file), 'w');
+  for (let o = 0; o < size; o += 3 << 20) {
+    const b64 = await page.evaluate(async ([a, b]) => { const u = new Uint8Array(await window.__t.blob.slice(a, b).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, [o, Math.min(size, o + (3 << 20))]);
+    fs.writeSync(fd, Buffer.from(b64, 'base64'));
+  }
+  fs.closeSync(fd);
+};
+if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull('beispiel.mp4'); }
+
+// 8. Messlauf der App (Zahnrad → Messlauf): Prüfmuster rechnen und über die Brücke sichern. Gemessen wird außerhalb.
+{
+  const pat = await page.evaluate(async () => {
+    const SP = window.SP, before = Object.keys(window.__t.saves).length;
+    SP.exportState.small = true; SP.exportState.quality = 'klein';   // der Messlauf rechnet trotzdem voll und stellt die Wahl zurück
+    const run = window.__spApp.measure();
+    await new Promise(r => setTimeout(r, 80));
+    const start = document.querySelector('.ask .primary');
+    if (!start) return { ok: false, why: 'Rückfrage vor dem Messlauf fehlt' };
+    const asked = document.querySelector('.ask').textContent;
+    start.click();
+    const m = await run;
+    if (!m.ok) return { ok: false, why: m.why };
+    window.__t.blob = m.blob;
+    await new Promise(r => setTimeout(r, 80));
+    const done = document.querySelector('.ask'), told = done ? done.textContent : '';
+    if (done) document.querySelector('.ask .primary').click();
+    const s = Object.values(window.__t.saves)[before];
+    return { ok: true, size: m.blob.size, sec: Math.round(m.sec), report: m.report, check: m.check, dur: SP.tl.dur, asked, told, save: s || null, name: m.name, where: m.where,
+      motion: { ...SP.P.motion }, caps: SP.P.captions.on, kept: SP.exportState.small === true && SP.exportState.quality === 'klein' };
+  });
+  check(pat.ok && pat.size > 50000, 'Messlauf: Prüfmuster gerechnet', pat.ok ? `${(pat.size / 1e6).toFixed(1)} MB in ${pat.sec} s, ${pat.dur.toFixed(2)} s lang` : pat.why);
+  if (pat.ok) {
+    check(pat.motion.punch === false && pat.motion.drift === false && pat.caps === false, 'Messlauf: ohne Bewegung und ohne Untertitel');
+    check(pat.report.w === 1080 && pat.report.h === 1920 && pat.kept, 'Messlauf: rechnet in voller Größe, die Wahl im Export-Bereich bleibt', `${pat.report.w}×${pat.report.h}, Wahl erhalten: ${pat.kept}`);
+    check(!!pat.save && pat.save.done === true && pat.save.bytes === pat.size && pat.save.name === 'schnittplatz-messung.mp4' && pat.save.mime === 'video/mp4', 'Messlauf: Datei geht vollständig über die App-Brücke', JSON.stringify(pat.save));
+    check(/Messlauf fertig/.test(pat.told) && pat.told.includes('Filme/Schnittplatz') && pat.told.includes('schnittplatz-messung.mp4'), 'Messlauf: Hinweis nennt Ort und Namen', pat.told.slice(0, 220));
+    check(!/aktuelles Projekt/.test(pat.asked), 'Messlauf: keine Warnung, wenn nur das Beispiel offen ist', pat.asked.slice(0, 120));
+    console.log('     Bericht der Seite:', own(pat.report)); if (pat.check.length) console.log('     Hinweise der Dateiprüfung:', pat.check.join(' | '));
+    await pull('muster-export.mp4');
+    // Eigenes Material offen (hier: das Muster selbst): Die Rückfrage warnt, Ablehnen lässt alles stehen
+    const again = await page.evaluate(async () => {
+      const SP = window.SP, id = SP.P.id, n = Object.keys(window.__t.saves).length;
+      const run = window.__spApp.measure();
+      await new Promise(r => setTimeout(r, 80));
+      const box = document.querySelector('.ask'), warned = !!box && /aktuelles Projekt/.test(box.textContent);
+      if (box) box.querySelector('.btn:not(.primary)').click();
+      const m = await run;
+      return { warned, why: m.why, same: SP.P.id === id && Object.keys(SP.P.assets).length === 1, saves: Object.keys(window.__t.saves).length - n };
+    });
+    check(again.warned && again.why === 'abgelehnt' && again.same && again.saves === 0, 'Messlauf: warnt bei eigenem Projekt, Ablehnen ändert nichts', JSON.stringify(again));
+  }
+}
 
 // 7. echtes Mitschreiben
 if (hasModel && ASR_VIDEO) {
