@@ -43,6 +43,10 @@ final class Settings {
     }
 
     private static void open(MainActivity a, SecretStore s, boolean asking, Answer answer) {
+        if (a.isFinishing() || a.isDestroyed()) { // App wird gerade geschlossen: kein Fenster mehr öffnen
+            if (answer != null) answer.done(false);
+            return;
+        }
         final float dp = a.getResources().getDisplayMetrics().density;
         final int pad = Math.round(22 * dp);
         LinearLayout box = new LinearLayout(a);

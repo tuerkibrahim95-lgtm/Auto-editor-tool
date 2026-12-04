@@ -14,9 +14,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Schnittplatz">
 
+        <!-- Die Ansicht zeigt nur Inhalte der App: keine Adressprüfung bei Google, keine Nutzungsstatistik der WebView. -->
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|touchscreen|uiMode|colorMode|density|fontScale|fontWeightAdjustment|layoutDirection|locale|grammaticalGender|mcc|mnc"
             android:exported="true"
             android:launchMode="singleTask"
             android:resizeableActivity="true"

@@ -1,7 +1,8 @@
 /* Schnittplatz als Android-App: verbindet die Seite mit der App.
    Die App stellt "SPAppNative" bereit. Fehlt es (Browser, Claude), tut diese Datei nichts.
    Die Seite kennt eine Schnittstelle "window.claude.use(name)" für Sichern und Vorschläge von Claude.
-   Hier wird sie für die App erfüllt: Sichern in Filme, Bilder oder Downloads, Claude über einen eigenen API-Schlüssel. */
+   Hier wird sie für die App erfüllt: Sichern in Filme, Bilder oder Downloads, Claude über einen eigenen API-Schlüssel.
+   Dazu: Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Vollbild, Zahnrad. Gegenstück in der App: AppBridge.java. */
 (function () {
   'use strict';
   const N = window.SPAppNative;
@@ -39,7 +40,9 @@
 
   /* ---------- Sichern ---------- */
   const MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', json: 'application/json', txt: 'text/plain', srt: 'application/x-subrip', vtt: 'text/vtt', wav: 'audio/wav', m4a: 'audio/mp4', mp3: 'audio/mpeg' };
-  const mimeOf = (name, blob) => (blob && blob.type) || MIME[String(name || '').split('.').pop().toLowerCase()] || 'application/octet-stream';
+  // Die Endung entscheidet: Android hängt sonst eine zweite Endung an, wenn Typ und Name nicht zusammenpassen.
+  // Zusätze wie „;codecs=…“ kennt der Medienspeicher nicht.
+  const mimeOf = (name, blob) => MIME[String(name || '').split('.').pop().toLowerCase()] || String((blob && blob.type) || '').split(';')[0].trim().toLowerCase() || 'application/octet-stream';
   let lastSave = null;
 
   const downloads = {
@@ -118,20 +121,25 @@
   });
 
   /* ---------- Bildschirm an lassen, solange exportiert oder mitgeschrieben wird ---------- */
-  let locks = 0;
+  // Der Export bittet selbst darum (navigator.wakeLock). Das Mitschreiben tut das nicht, dauert am Handy aber Minuten:
+  // Hier wird deshalb zusätzlich darauf geachtet, ob es läuft (SP.asr.run).
+  let locks = 0, hearing = false, awake = false;
+  const working = () => locks > 0 || hearing;
+  const syncWake = () => { const on = working(); if (on === awake) return; awake = on; try { N.keepScreenOn(on); } catch (e) { /* ältere App */ } };
   const wakeLock = {
     async request() {
-      locks++; N.keepScreenOn(true);
+      locks++; syncWake();
       let gone = false;
       const s = {
         type: 'screen', released: false, onrelease: null,
         addEventListener() {}, removeEventListener() {},
-        async release() { if (gone) return; gone = true; s.released = true; locks = Math.max(0, locks - 1); if (!locks) N.keepScreenOn(false); }
+        async release() { if (gone) return; gone = true; s.released = true; locks = Math.max(0, locks - 1); syncWake(); }
       };
       return s;
     }
   };
   try { Object.defineProperty(navigator, 'wakeLock', { value: wakeLock, configurable: true }); } catch (e) { /* bleibt beim Browser */ }
+  const watchAsr = () => setInterval(() => { const SP = window.SP, on = !!(SP && SP.asr && SP.asr.run); if (on !== hearing) { hearing = on; syncWake(); } }, 1000);
 
   /* ---------- Vollbild: die Seite füllt die App (eigener Weg der Seite), die App blendet die Systemleisten aus ---------- */
   // Echtes Element-Vollbild bräuchte in der WebView eine eigene Ansicht; der Weg der Seite (Klasse „vollbild“) ist robuster.
@@ -144,6 +152,7 @@
   };
 
   /* ---------- Rückweg aus der App ---------- */
+  let warned = 0;
   window.__spApp = {
     done(id, res) { const w = waits.get(id); if (w) { waits.delete(id); w(res || {}); } },
     back() {
@@ -151,6 +160,12 @@
       if (document.querySelector('.menu')) { if (SP && SP.closeMenu) SP.closeMenu(); return true; }
       if (document.querySelector('.ask') || document.body.classList.contains('vollbild') || document.fullscreenElement) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        return true;
+      }
+      // Im Hintergrund bremst Android die Seite: Export und Mitschreiben bleiben dann stehen. Einmal warnen, beim zweiten Mal gehen.
+      if (working() && Date.now() - warned > 4000 && SP && typeof SP.toast === 'function') {
+        warned = Date.now();
+        SP.toast('Schnittplatz arbeitet noch. Lass die App offen, im Hintergrund hält Android sie an. Noch einmal Zurück verlässt sie trotzdem.', { ms: 4000 });
         return true;
       }
       return false;
@@ -175,6 +190,7 @@
       };
     }
     watchBig();
+    watchAsr();
     const end = document.querySelector('#top .top-end'), ex = document.getElementById('b-export');
     if (end && ex && !document.getElementById('b-app')) {
       const b = document.createElement('button');

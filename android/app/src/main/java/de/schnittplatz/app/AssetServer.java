@@ -19,6 +19,12 @@ import java.util.Map;
  */
 final class AssetServer {
     private static final String PREFIX = "/assets/";
+    /**
+     * Was die Seite laden und wohin sie sich verbinden darf: nur die App selbst. Das gilt auch für Wege, die nicht über
+     * shouldInterceptRequest laufen (WebSocket, WebRTC). Inline-Skripte, Arbeiter aus blob: und WebAssembly braucht die Seite.
+     * tools/smoke/smoke.mjs liest diese Zeile und prüft die Seite in Chrome mit derselben Regel.
+     */
+    static final String CSP = "default-src 'self' blob: data: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' blob: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'";
     private final AssetManager assets;
 
     AssetServer(Context context) {
@@ -39,11 +45,17 @@ final class AssetServer {
             Map<String, String> headers = new HashMap<>();
             headers.put("Cache-Control", "no-store");
             headers.put("X-Content-Type-Options", "nosniff");
+            if (mime.equals("text/html")) headers.put("Content-Security-Policy", CSP);
             r.setResponseHeaders(headers);
             return r;
         } catch (IOException e) {
             return error(404, "Not Found");
         }
+    }
+
+    /** Antwort auf alles, was nicht aus der App kommt. */
+    static WebResourceResponse blocked() {
+        return error(403, "Forbidden");
     }
 
     private static WebResourceResponse error(int code, String reason) {

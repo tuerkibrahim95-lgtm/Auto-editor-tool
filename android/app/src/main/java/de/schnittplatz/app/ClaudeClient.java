@@ -33,19 +33,35 @@ final class ClaudeClient {
     private final ExecutorService pool = Executors.newCachedThreadPool();
     private final Map<String, HttpURLConnection> live = new ConcurrentHashMap<>();
     private final Set<String> cancelled = ConcurrentHashMap.newKeySet();
+    private final Set<String> waiting = ConcurrentHashMap.newKeySet();
 
     void request(String id, String key, String model, String payload, Done done) {
-        pool.execute(() -> done.done(run(id, key, model, payload)));
+        waiting.add(id);
+        pool.execute(() -> {
+            JSONObject r;
+            try {
+                r = run(id, key, model, payload);
+            } finally {
+                waiting.remove(id);
+                cancelled.remove(id);
+            }
+            done.done(r);
+        });
     }
 
     void cancel(String id) {
+        if (!waiting.contains(id)) return; // schon beantwortet: nichts merken
         cancelled.add(id);
         HttpURLConnection c = live.remove(id);
         if (c != null) pool.execute(c::disconnect);
     }
 
+    void cancelAll() {
+        for (String id : waiting) cancel(id);
+    }
+
     void shutdown() {
-        for (String id : live.keySet()) cancel(id);
+        cancelAll();
         pool.shutdownNow();
     }
 
@@ -73,9 +89,10 @@ final class ClaudeClient {
                     .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", content)));
             byte[] body = req.toString().getBytes(StandardCharsets.UTF_8);
 
-            if (cancelled.remove(id)) return fail("cancelled", "");
+            if (cancelled.contains(id)) return fail("cancelled", "");
             c = (HttpURLConnection) new URL(API).openConnection();
             live.put(id, c);
+            if (cancelled.contains(id)) return fail("cancelled", ""); // Abbruch kam genau dazwischen
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setConnectTimeout(20000);
@@ -102,30 +119,36 @@ final class ClaudeClient {
                 if ("refusal".equals(r.optString("stop_reason")) || sb.length() == 0) return fail("refused", "");
                 return new JSONObject().put("ok", true).put("text", sb.toString());
             }
-            String message = "";
+            String message = "", type = "";
             try {
-                message = new JSONObject(text).getJSONObject("error").optString("message");
+                JSONObject error = new JSONObject(text).getJSONObject("error");
+                message = error.optString("message");
+                type = error.optString("type");
             } catch (Exception ignored) {
                 // keine JSON-Antwort
             }
-            String low = message.toLowerCase(Locale.ROOT);
-            String code;
-            if (status == 401 || status == 403) code = "bad_key";
-            else if (status == 429) code = "rate_limited";
-            else if (status == 404 || low.contains("model")) code = "bad_model";
-            else if (low.contains("credit") || low.contains("billing")) code = "no_credit";
-            else code = "upstream_error";
-            Log.w(MainActivity.TAG, "Claude: HTTP " + status + " " + message);
+            String code = code(status, type, message);
+            Log.w(MainActivity.TAG, "Claude: HTTP " + status + " " + type + " " + message);
             return fail(code, message);
         } catch (Exception e) {
-            boolean stopped = cancelled.remove(id);
+            boolean stopped = cancelled.contains(id);
             if (!stopped) Log.w(MainActivity.TAG, "Claude", e);
             return fail(stopped ? "cancelled" : "upstream_error", String.valueOf(e.getMessage()));
         } finally {
             live.remove(id);
-            cancelled.remove(id);
             if (c != null) c.disconnect();
         }
+    }
+
+    /** Fehler der API auf die Meldungen der Seite abbilden (MSG in der Seite, ergänzt in tools/prepare_assets.py). */
+    static String code(int status, String type, String message) {
+        String low = message == null ? "" : message.toLowerCase(Locale.ROOT);
+        if (status == 401 || "authentication_error".equals(type)) return "bad_key";
+        if (status == 402 || "billing_error".equals(type) || low.contains("credit balance") || low.contains("billing")) return "no_credit";
+        if (status == 404 || "not_found_error".equals(type) || low.startsWith("model:")) return "bad_model";
+        if (status == 403) return "bad_key"; // Schlüssel darf das nicht (z. B. eingeschränkter Arbeitsbereich)
+        if (status == 429 || status == 529 || "rate_limit_error".equals(type) || "overloaded_error".equals(type)) return "rate_limited";
+        return "upstream_error";
     }
 
     private static JSONObject fail(String code, String message) {

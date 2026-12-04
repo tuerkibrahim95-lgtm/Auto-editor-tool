@@ -2,7 +2,8 @@ plugins {
     id("com.android.application")
 }
 
-// Versionsnummer: auf GitHub die Nummer des Baus, lokal 1
+// Versionsnummer: auf GitHub die Nummer des Baus, lokal 1. Google Play nimmt nur steigende Nummern an: Wird die
+// Workflow-Datei umbenannt, zählt GitHub wieder ab 1. Dann hier einen festen Betrag addieren.
 val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 // Play-Upload-Schlüssel nur, wenn er als Datei übergeben wird (GitHub-Secrets, siehe docs/PLAY_STORE.md)
 val uploadKeystore: String? = System.getenv("SP_UPLOAD_KEYSTORE")?.takeIf { it.isNotBlank() }

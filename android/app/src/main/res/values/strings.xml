@@ -31,4 +31,5 @@
     <string name="later">Später</string>
     <string name="renderer_memory">Der Arbeitsspeicher war voll. Schnittplatz wurde neu geladen, dein Projekt ist gemerkt.</string>
     <string name="renderer_crash">Die Ansicht ist abgestürzt und wurde neu geladen.</string>
+    <string name="renderer_loop">Die Ansicht stürzt wiederholt ab. Schließe andere Apps, damit mehr Arbeitsspeicher frei ist, und starte Schnittplatz neu. Dein Projekt ist gemerkt.</string>
 </resources>

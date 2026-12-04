@@ -18,6 +18,9 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const ASR_VIDEO = process.env.SP_ASR_VIDEO && fs.existsSync(process.env.SP_ASR_VIDEO) ? process.env.SP_ASR_VIDEO : null;
 const hasModel = fs.existsSync(path.join(DIRS[1], 'www/asr/decoder_model_merged_quantized.onnx'));
+// Dieselbe Regel, mit der die App die Seite ausliefert (Content-Security-Policy): Die Seite darf nur sich selbst laden.
+const CSP = (fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/de/schnittplatz/app/AssetServer.java'), 'utf8').match(/String CSP = "([^"]+)"/) || [])[1];
+if (!CSP) { console.error('CSP in AssetServer.java nicht gefunden.'); process.exit(1); }
 
 // Wie in der App: /assets/<pfad> aus Basis-Modul oder Asset Pack
 const server = http.createServer((req, res) => {
@@ -27,7 +30,9 @@ const server = http.createServer((req, res) => {
   if (!u.pathname.startsWith('/assets/www/') || rel.includes('..')) { res.writeHead(404).end(); return; }
   const file = DIRS.map(d => path.join(d, rel)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
   if (!file) { res.writeHead(404).end(); return; }
-  res.writeHead(200, { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' });
+  const head = { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+  if (file.endsWith('.html')) head['content-security-policy'] = CSP;
+  res.writeHead(200, head);
   fs.createReadStream(file).pipe(res);
 });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
@@ -62,7 +67,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true, 
 const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
 const errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
-page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
 page.on('response', r => {
   const u = new URL(r.url());
   if (r.status() >= 400 && !(!hasModel && u.pathname.startsWith('/assets/www/asr/'))) errors.push(`HTTP ${r.status()} ${u.pathname}`);
@@ -98,6 +103,15 @@ const save = await page.evaluate(async () => {
 });
 check(save.ok && save.s.bytes === save.n && save.s.done === true && save.s.chunks >= 3, 'Sichern: vollständig, in Stücken', `${save.s.bytes} von ${save.n} Bytes, ${save.s.chunks} Stücke`);
 check(/Filme\/Schnittplatz/.test(save.toast), 'Hinweis nennt den Ort', save.toast.trim().slice(0, 80));
+const mimes = await page.evaluate(async () => {
+  const out = [];
+  for (const [name, type] of [['a.srt', 'text/plain;charset=utf-8'], ['b.webm', 'video/webm;codecs=vp9,opus'], ['c.txt', 'text/plain'], ['d.bin', 'Foo/Bar; x=1'], ['e', '']]) {
+    await window.SP.saveFile(name, new Blob(['x'], { type }));
+    out.push(Object.values(window.__t.saves).pop().mime);
+  }
+  return out.join(' ');
+});
+check(mimes === 'application/x-subrip video/webm text/plain foo/bar application/octet-stream', 'Dateityp richtet sich nach der Endung, ohne Zusätze', mimes);
 
 // 4. Claude mit Attrappe
 const cl = await page.evaluate(async () => {
@@ -126,6 +140,19 @@ const back = await page.evaluate(async () => {
 check(back.open && back.a === true && back.closed, 'Zurück schließt den Dialog');
 check(back.b === false, 'Zurück ohne Dialog geht an die App');
 check(back.wake[0] === true && back.wake[1] === false, 'Bildschirm-an-Sperre geht an die App');
+const work = await page.evaluate(async () => {
+  const wait = ms => new Promise(r => setTimeout(r, ms)), T = window.__t, n = T.wake.length;
+  // Export läuft (Sperre gehalten): Zurück warnt einmal, das zweite Mal geht an die App
+  const l = await navigator.wakeLock.request('screen');
+  const first = window.__spApp.back(), toast = document.getElementById('toasts').textContent, second = window.__spApp.back();
+  await l.release();
+  // Mitschreiben läuft: Bildschirm bleibt an, auch ohne dass die Seite darum bittet
+  const m = T.wake.length; window.SP.asr.run = { p: 0, step: '', text: '' }; await wait(1300); const on = T.wake.slice(m).join();
+  window.SP.asr.run = null; await wait(1300);
+  return { first, second, toast: /arbeitet noch/.test(toast), lock: T.wake.slice(n, m).join(), on, off: T.wake.slice(m).join() };
+});
+check(work.first === true && work.second === false && work.toast && work.lock === 'true,false', 'Zurück während des Exports warnt erst', JSON.stringify(work));
+check(work.on === 'true' && work.off === 'true,false', 'Bildschirm bleibt beim Mitschreiben an', `${work.on} / ${work.off}`);
 const big = await page.evaluate(async () => {
   const wait = () => new Promise(r => setTimeout(r, 80));
   const fsOff = document.fullscreenEnabled === false;
@@ -174,6 +201,16 @@ if (hasModel && ASR_VIDEO) {
 } else {
   console.log(`     Mitschreiben nicht geprüft (${hasModel ? 'kein Testvideo' : 'Modell fehlt'})`);
 }
+
+// Die Seite darf nicht ins Netz (wie in der App): Der Versuch muss an der Regel scheitern
+const net = await page.evaluate(async () => {
+  let blocked = 0; document.addEventListener('securitypolicyviolation', e => { if (/csp-probe\.invalid/.test(e.blockedURI)) blocked++; });
+  let fetched = false; try { await fetch('https://csp-probe.invalid/x', { mode: 'no-cors' }); fetched = true; } catch { /* soll scheitern */ }
+  try { new WebSocket('wss://csp-probe.invalid/x'); } catch { /* soll scheitern */ }
+  await new Promise(r => setTimeout(r, 200));
+  return { blocked, fetched };
+});
+check(net.blocked === 2 && !net.fetched, 'Seite kommt nicht ins Netz (fetch, WebSocket)', JSON.stringify(net));
 
 const real = errors.filter(e => !/favicon/i.test(e));
 check(real.length === 0, 'Keine Fehler in der Seite', real.slice(0, 5).join(' | '));
