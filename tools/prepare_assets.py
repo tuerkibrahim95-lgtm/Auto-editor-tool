@@ -101,6 +101,10 @@ PATCHES = [
     ('Meldungen: Gerät statt Browser (1)', 'Dieser Browser kann', 'Dieses Gerät kann', 5),
     ('Meldungen: Gerät statt Browser (2)', 'dieser Browser', 'dieses Gerät', 4),
     ('Meldungen: App statt Browser', 'Der Browser kann', 'Die App kann', 3),
+    ('Meldung: Datei ließ sich nicht anlegen',
+     'Diese App kann keine Dateien sichern. Öffne die Seite im Browser oder am Computer.',
+     'Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?', 1),
+    ('Meldung: Start statt Neuladen', 'Nach dem Neuladen musst du', 'Nach dem nächsten Start musst du', 1),
 ]
 
 
