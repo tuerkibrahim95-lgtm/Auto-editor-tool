@@ -12,18 +12,18 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 
 ### Claude (freiwillig)
 
-Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://console.anthropic.com/settings/keys) eintragen, Modell wählen. Der Schlüssel liegt verschlüsselt im Android-Keystore. An Claude gehen nur der Text des Transkripts und ausgewählte Bilder, nie Video oder Ton. Ohne Schlüssel läuft alles andere genauso.
+Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://console.anthropic.com/settings/keys) eintragen, Modell wählen. Der Schlüssel liegt verschlüsselt im Android-Keystore. An Claude gehen nur der Text des Transkripts und ausgewählte Bilder, nie Video oder Ton. Ohne Schlüssel läuft alles andere genauso; der Schalter „Claude führt Regie“ in der Automatik ist dann aus. Sobald ein Schlüssel gespeichert ist, schaltet er sich ein.
 
 ## Wie die App aufgebaut ist
 
 ```
 web/schnittplatz.html      Der Schnittplatz selbst (eine Datei, genau wie das Artifact in Claude)
 web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, Claude über eigenen Schlüssel,
-                           Bildschirm an beim Export, Zurück-Taste, Zahnrad
+                           Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt das Modell (geprüft per SHA-256)
-tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Export, echtes Mitschreiben
+tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz)
 android/model/             Asset Pack für Google Play: das Sprachmodell (Play erlaubt im Basis-Modul nur 200 MB)
 .github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release

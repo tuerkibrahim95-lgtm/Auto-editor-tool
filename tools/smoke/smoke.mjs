@@ -3,7 +3,7 @@
 //   2. Selbsttest der Seite (Kodieren, Arbeiter, Speicher, Schriften, Sichern, Modell)
 //   3. Sichern läuft über die App-Brücke (stückweise, vollständig), Ort steht im Hinweis
 //   4. Claude-Weg mit Attrappe: Vorschläge kommen an, JSON wird gelesen
-//   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App
+//   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
 //   6. Beispielprojekt exportieren und über die Brücke sichern
 //   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit deutscher Sprache zeigt: echtes Mitschreiben
 // Aufruf: node tools/smoke/smoke.mjs   (vorher: python3 tools/prepare_assets.py [--no-model])
@@ -40,22 +40,25 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 // Attrappe der App-Brücke (MainActivity → AppBridge). Wird vor allen Skripten der Seite gesetzt.
 const fake = () => {
-  window.__t = { saves: {}, wake: [], claude: [], settings: 0, imm: [] };
+  window.__t = window.__t || {};
+  Object.assign(window.__t, { key: window.__t.key !== false, grant: true, asks: 0, ids: [], saves: {}, wake: [], claude: [], settings: 0, imm: [] });
   const T = window.__t;
   window.SPAppNative = {
     info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }),
-    hasKey: () => true,
+    hasKey: () => T.key,
     keepScreenOn: on => { T.wake.push(on); },
     immersive: on => { T.imm.push(on); },
     saveBegin: (name, mime) => { const id = 's' + Object.keys(T.saves).length; T.saves[id] = { name, mime, bytes: 0, chunks: 0, done: null }; return id; },
     saveChunk: (id, b64) => { const s = T.saves[id]; s.bytes += atob(b64).length; s.chunks++; return true; },
-    saveEnd: (id, ok) => { T.saves[id].done = ok; return ok ? 'Filme/Schnittplatz' : ''; },
+    saveEnd: (id, ok) => { const s = T.saves[id]; s.done = ok; return ok ? (s.mime.startsWith('video/') ? 'Filme' : s.mime.startsWith('image/') ? 'Bilder' : 'Downloads') + '/Schnittplatz' : ''; },   // wie MediaSaver
     claude: (id, payload) => {
+      T.ids.push(id);
+      if (!T.key) { setTimeout(() => window.__spApp.done(id, { ok: false, code: 'no_key' }), 5); return; }
       T.claude.push(JSON.parse(payload));
       setTimeout(() => window.__spApp.done(id, { ok: true, text: 'Gern:\n```json\n{"titel":"Test-Titel","einstieg":null,"kuerzen":[],"betonen":[1],"abschluss":"Folgen!"}\n```' }), 30);
     },
     claudeCancel: () => {},
-    askKey: id => setTimeout(() => window.__spApp.done(id, { ok: true }), 10),
+    askKey: id => { T.asks++; T.ids.push(id); setTimeout(() => { if (T.grant) T.key = true; window.__spApp.done(id, { ok: T.grant }); }, 40); },
     openSettings: () => { T.settings++; },
   };
 };
@@ -112,6 +115,19 @@ const mimes = await page.evaluate(async () => {
   return out.join(' ');
 });
 check(mimes === 'application/x-subrip video/webm text/plain foo/bar application/octet-stream', 'Dateityp richtet sich nach der Endung, ohne Zusätze', mimes);
+// Untertitel: Die App sichert gleich als .srt (in Claude geht nur .txt), der Knopf steht im Bereich Export
+await page.click('#rail button[data-tab="export"]');
+const srt = await page.evaluate(async () => {
+  const b = [...document.querySelectorAll('#panel button')].find(x => /SRT sichern/.test(x.textContent));
+  if (!b || b.disabled) return { found: !!b, disabled: !!(b && b.disabled) };
+  const n = Object.keys(window.__t.saves).length; b.click();
+  for (let i = 0; i < 40 && Object.keys(window.__t.saves).length === n; i++) await new Promise(r => setTimeout(r, 50));
+  await new Promise(r => setTimeout(r, 100));
+  const s = Object.values(window.__t.saves).pop();
+  return { found: true, name: s.name, mime: s.mime, done: s.done, toast: document.getElementById('toasts').textContent };
+});
+await page.click('#rail button[data-tab="auto"]');
+check(srt.found && /-untertitel\.srt$/.test(srt.name || '') && srt.mime === 'application/x-subrip' && srt.done === true && /Untertitel gesichert in Downloads\/Schnittplatz/.test(srt.toast || ''), 'Untertitel werden als .srt gesichert', JSON.stringify(srt).slice(0, 200));
 
 // 4. Claude mit Attrappe
 const cl = await page.evaluate(async () => {
@@ -166,6 +182,43 @@ const big = await page.evaluate(async () => {
 check(big.fsOff && big.on && big.handled && big.off, 'Vollbild über den Weg der Seite, Zurück verlässt es', JSON.stringify(big));
 check(big.imm.join() === 'true,false', 'Systemleisten aus und wieder an', big.imm.join());
 
+// Tastatur: Die App verkleinert die Ansicht. Das Feld, in dem getippt wird, muss sichtbar bleiben.
+await page.click('#rail button[data-tab="text"]');
+await page.evaluate(() => document.getElementById('titlet').focus());
+const box = () => page.evaluate(() => { const r = e => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height) }; }, sel = q => { const e = document.querySelector(q); return e && e.offsetParent ? r(e) : null; }; return { vh: innerHeight, on: document.body.classList.contains('tastatur'), field: r(document.activeElement), panel: sel('#panel'), time: sel('#time'), rail: sel('#rail') }; });
+const wide = await box();
+const settle = async on => { await page.waitForFunction(v => document.body.classList.contains('tastatur') === v, on, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(250); };
+await page.setViewportSize({ width: 412, height: 560 });
+await settle(true);
+const typing = await box();
+await page.setViewportSize({ width: 412, height: 915 });
+await settle(false);
+const after = await box();
+await page.evaluate(() => document.activeElement.blur());
+await page.click('#rail button[data-tab="auto"]');
+check(!wide.on && typing.on && typing.field.top >= typing.panel.top && typing.field.bottom <= typing.vh && typing.panel.h >= 200 && !typing.time && !typing.rail,
+  'Beim Tippen bleibt das Feld sichtbar', `Feld ${typing.field.top}–${typing.field.bottom} von ${typing.vh}, Arbeitsbereich ${typing.panel.h} hoch`);
+check(!after.on && !!after.time && !!after.rail && after.panel.h === wide.panel.h, 'Ohne Tastatur steht der Aufbau wieder', JSON.stringify({ on: after.on, panel: after.panel && after.panel.h }));
+
+// Schlüssel: eine Frage zur Zeit, „Ohne Claude“ schaltet die Regie durch Claude aus, ein neuer Schlüssel schaltet sie ein
+const keys = await page.evaluate(async () => {
+  const T = window.__t, X = window.SP.auto, perm = await window.claude.use('permissions'), f = await window.claude.use('sample');
+  const start = X.opt.claude;
+  T.key = false; T.grant = false; T.asks = 0;
+  const [a, b] = await Promise.all([perm.request(['sample']), f.json('Test', {}).then(() => 'ok', e => e.code)]);
+  const declined = { a: a.sample, b, asks: T.asks, opt: X.opt.claude };
+  window.__spApp.key(true); const on = X.opt.claude;
+  window.__spApp.key(false); const off = X.opt.claude;
+  T.grant = true; T.asks = 0;
+  const c = await perm.request(['sample']); window.__spApp.key(true);
+  window.__spApp.done('a1', { ok: true }); window.__spApp.done('c2', { ok: true });   // Antworten einer früheren Seite: wirkungslos
+  return { start, declined, on, off, c: c.sample, asks: T.asks, end: X.opt.claude, kept: JSON.parse(window.SP.mem('auto') || '{}').claude, ids: T.ids.every(i => /^[ac][a-z0-9]+-\d+$/.test(i)) && T.ids.length > 2 };
+});
+check(keys.start === true && keys.declined.a === 'denied' && keys.declined.b === 'cancelled' && keys.declined.asks === 1 && keys.declined.opt === false,
+  'Ohne Schlüssel: eine Frage, „Ohne Claude“ schaltet die Regie durch Claude aus', JSON.stringify(keys.declined));
+check(keys.on === true && keys.off === false && keys.c === 'granted' && keys.asks === 1 && keys.end === true && keys.kept === true, 'Schalter „Claude führt Regie“ folgt dem Schlüssel', JSON.stringify(keys));
+check(keys.ids, 'Kennungen der Aufrufe sind je Seite eigen');
+
 // 6. Beispielprojekt exportieren und sichern
 const ex = await page.evaluate(async () => {
   const SP = window.SP;
@@ -211,6 +264,17 @@ const net = await page.evaluate(async () => {
   return { blocked, fetched };
 });
 check(net.blocked === 2 && !net.fetched, 'Seite kommt nicht ins Netz (fetch, WebSocket)', JSON.stringify(net));
+
+// Start ohne Schlüssel: Der Schalter „Claude führt Regie“ ist aus und wird angeboten, eine Frage kommt erst beim Einschalten
+const page2 = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
+page2.on('pageerror', e => errors.push('ohne Schlüssel: ' + String(e && e.message || e)));
+await page2.addInitScript(() => { window.__t = { key: false }; });
+await page2.addInitScript(fake);
+await page2.goto(`${base}/assets/www/index.html`);
+await page2.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
+const nokey = await page2.evaluate(async () => { await window.SP.suggestReady; window.SP.renderPanel(); const t = document.getElementById('au-claude'); return { opt: window.SP.auto.opt.claude, fn: !!window.SP.suggest.fn, shown: !!t, checked: !!(t && t.checked), asks: window.__t.asks }; });
+check(nokey.opt === false && nokey.fn && nokey.shown && !nokey.checked && nokey.asks === 0, 'Start ohne Schlüssel: Regie durch Claude ist aus, aber angeboten', JSON.stringify(nokey));
+await page2.close();
 
 const real = errors.filter(e => !/favicon/i.test(e));
 check(real.length === 0, 'Keine Fehler in der Seite', real.slice(0, 5).join(' | '));

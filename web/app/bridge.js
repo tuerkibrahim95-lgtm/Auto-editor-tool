@@ -2,7 +2,8 @@
    Die App stellt "SPAppNative" bereit. Fehlt es (Browser, Claude), tut diese Datei nichts.
    Die Seite kennt eine Schnittstelle "window.claude.use(name)" für Sichern und Vorschläge von Claude.
    Hier wird sie für die App erfüllt: Sichern in Filme, Bilder oder Downloads, Claude über einen eigenen API-Schlüssel.
-   Dazu: Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Vollbild, Zahnrad. Gegenstück in der App: AppBridge.java. */
+   Dazu: Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Vollbild, Platz beim Tippen, Zahnrad.
+   Gegenstück in der App: AppBridge.java. */
 (function () {
   'use strict';
   const N = window.SPAppNative;
@@ -11,12 +12,15 @@
   let info = {};
   try { info = JSON.parse(N.info()) || {}; } catch (e) { info = {}; }
   const waits = new Map();
+  // Kennungen sind je Seite eigen: Lädt die App die Seite neu (Ansicht abgestürzt), passt eine späte Antwort
+  // für die alte Seite auf keinen Aufruf der neuen.
+  const tag = Math.random().toString(36).slice(2, 8) + '-';
   let seq = 0;
   const err = (code, message) => Object.assign(new Error(message || code), { code });
 
   // Aufruf in die App, Antwort kommt später über __spApp.done(id, ergebnis)
   const call = (fn, ...args) => new Promise(ok => {
-    const id = 'a' + (++seq);
+    const id = 'a' + tag + (++seq);
     waits.set(id, ok);
     try { N[fn](id, ...args); } catch (e) { waits.delete(id); ok({ ok: false, code: 'upstream_error', message: String((e && e.message) || e) }); }
   });
@@ -72,12 +76,28 @@
   /* ---------- Claude über den eigenen API-Schlüssel ---------- */
   const ask = (payload, signal) => new Promise(ok => {
     if (signal && signal.aborted) { ok({ ok: false, code: 'cancelled' }); return; }
-    const id = 'c' + (++seq);
+    const id = 'c' + tag + (++seq);
     const stop = () => { try { N.claudeCancel(id); } catch (e) { /* schon fertig */ } const w = waits.get(id); if (w) { waits.delete(id); w({ ok: false, code: 'cancelled' }); } };
     waits.set(id, res => { if (signal) signal.removeEventListener('abort', stop); ok(res); });
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try { N.claude(id, JSON.stringify(payload)); } catch (e) { waits.delete(id); ok({ ok: false, code: 'upstream_error', message: String((e && e.message) || e) }); }
   });
+
+  // Nach dem Schlüssel fragt immer nur ein Fenster: Die Regie wartet 90 Sekunden auf die Erlaubnis und fragt beim
+  // ersten Aufruf erneut. Wer so lange für den Schlüssel braucht, bekäme sonst ein zweites Fenster über dem ersten.
+  let keyAsk = null;
+  const askKey = why => keyAsk || (keyAsk = call('askKey', why).then(r => { keyAsk = null; return r; }));
+
+  // „Claude führt Regie“ (Schalter der Automatik) folgt dem Schlüssel. Ohne Schlüssel ist er aus, sonst fragte jeder
+  // Lauf nach dem Schlüssel. Wer ihn einschaltet, wird gefragt; wer einen Schlüssel speichert, bekommt ihn eingeschaltet.
+  const autoClaude = on => {
+    const SP = window.SP, X = SP && SP.auto;
+    if (!X || !X.opt || X.opt.claude === on) return;
+    X.opt.claude = on;
+    try { SP.keep('auto', JSON.stringify(X.opt)); } catch (e) { /* gilt dann bis zum nächsten Start */ }
+    const paint = () => { if (SP.tab === 'auto' && !X.run && typeof SP.renderPanel === 'function') SP.renderPanel(); };
+    if (SP.ready === true) paint(); else if (SP.whenReady) SP.whenReady.then(paint);
+  };
 
   const sample = {
     app: true,
@@ -91,7 +111,7 @@
       const payload = { prompt: String(prompt), images };
       let res = await ask(payload, o.signal);
       if (!res.ok && res.code === 'no_key') {
-        const k = await call('askKey', 'vorschlag');
+        const k = await askKey('vorschlag');
         if (!k || !k.ok) throw err('cancelled');
         res = await ask(payload, o.signal);
       }
@@ -105,8 +125,10 @@
   const permissions = {
     async request() {
       if (N.hasKey()) return { sample: 'granted' };
-      const k = await call('askKey', 'regie');
-      return { sample: k && k.ok ? 'granted' : 'denied' };
+      const k = await askKey('regie');
+      if (k && k.ok) return { sample: 'granted' };
+      autoClaude(false);   // „Ohne Claude“ gilt, bis der Schalter wieder eingeschaltet wird
+      return { sample: 'denied' };
     }
   };
 
@@ -151,6 +173,32 @@
     sync();
   };
 
+  /* ---------- Tastatur: Platz für das Feld, in dem getippt wird ---------- */
+  // Die Tastatur verkleinert die Ansicht. Im Handy-Aufbau der Seite bliebe für den Arbeitsbereich dann ein Streifen
+  // von gut 50 Pixeln, das Feld läge außerhalb. Solange getippt wird, weichen deshalb Zeitleiste und Leiste unten,
+  // das Bild wird klein. Die Bedingung ist dieselbe wie für den Handy-Aufbau der Seite; am Tablet bleibt alles stehen.
+  const KBD_CSS = '@media (max-width: 899px), (pointer: coarse) and (max-height: 540px) {'
+    + ' body.tastatur #app { grid-template: "top" 44px "stage" minmax(0, 28%) "panel" minmax(0, 1fr) / minmax(0, 1fr) !important; }'
+    + ' body.tastatur #time, body.tastatur #rail { display: none !important; } }';
+  let baseW = 0, baseH = 0, typing = false;
+  const isText = e => !!e && (e.tagName === 'TEXTAREA' || e.isContentEditable || (e.tagName === 'INPUT' && !/^(checkbox|radio|range|color|file|button|submit|reset|image|hidden)$/.test(e.type)));
+  const syncKbd = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (w !== baseW) { baseW = w; baseH = h; } else if (h > baseH) baseH = h;   // größte Höhe bei dieser Breite = ohne Tastatur
+    const on = baseH - h > 140 && isText(document.activeElement);
+    if (on === typing) return;
+    typing = on;
+    document.body.classList.toggle('tastatur', on);
+    if (on) requestAnimationFrame(() => { const e = document.activeElement; if (isText(e)) e.scrollIntoView({ block: 'nearest' }); });
+  };
+  const watchKbd = () => {
+    document.head.append(Object.assign(document.createElement('style'), { textContent: KBD_CSS }));
+    baseW = window.innerWidth; baseH = window.innerHeight;
+    window.addEventListener('resize', syncKbd);
+    document.addEventListener('focusin', syncKbd);
+    document.addEventListener('focusout', () => setTimeout(syncKbd, 0));
+  };
+
   /* ---------- Rückweg aus der App ---------- */
   let warned = 0;
   window.__spApp = {
@@ -170,7 +218,9 @@
       }
       return false;
     },
-    help() { const SP = window.SP; if (SP && SP.help) SP.help(); }
+    help() { const SP = window.SP; if (SP && SP.help) SP.help(); },
+    // Die App meldet, wenn in den Einstellungen ein Schlüssel dazukam oder gelöscht wurde
+    key(on) { autoClaude(!!on); }
   };
   window.SPApp = Object.freeze({ info, settings: () => N.openSettings() });
 
@@ -191,6 +241,10 @@
     }
     watchBig();
     watchAsr();
+    watchKbd();
+    let hasKey = true;
+    try { hasKey = !!N.hasKey(); } catch (e) { /* ältere App */ }
+    if (!hasKey) autoClaude(false);
     const end = document.querySelector('#top .top-end'), ex = document.getElementById('b-export');
     if (end && ex && !document.getElementById('b-app')) {
       const b = document.createElement('button');

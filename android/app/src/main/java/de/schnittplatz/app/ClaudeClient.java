@@ -85,7 +85,7 @@ final class ClaudeClient {
             content.put(new JSONObject().put("type", "text").put("text", in.getString("prompt")));
             JSONObject req = new JSONObject()
                     .put("model", model)
-                    .put("max_tokens", 4096)
+                    .put("max_tokens", 8192) // Obergrenze, nicht Verbrauch: Die Regie nennt bei langen Videos bis zu 400 Stellen
                     .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", content)));
             byte[] body = req.toString().getBytes(StandardCharsets.UTF_8);
 

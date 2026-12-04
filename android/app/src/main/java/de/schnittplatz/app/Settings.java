@@ -86,6 +86,7 @@ final class Settings {
                 Button del = flat(a, a.getString(R.string.key_delete));
                 del.setOnClickListener(v -> {
                     s.clear();
+                    tellKey(a, false);
                     key.setHint(R.string.key_hint);
                     del.setVisibility(View.GONE);
                     Toast.makeText(a, R.string.key_deleted, Toast.LENGTH_SHORT).show();
@@ -120,7 +121,12 @@ final class Settings {
                     key.setError(a.getString(R.string.key_invalid));
                     return;
                 }
-                s.put(k);
+                boolean had = s.has();
+                if (!s.put(k)) { // Keystore des Geräts hat abgelehnt: nicht so tun, als wäre gespeichert
+                    key.setError(a.getString(R.string.key_save_failed));
+                    return;
+                }
+                if (!had) tellKey(a, true);
             }
             View sel = models.findViewById(models.getCheckedRadioButtonId());
             if (sel != null && sel.getTag() != null) s.setModel(String.valueOf(sel.getTag()));
@@ -140,6 +146,11 @@ final class Settings {
             if (!answered[0] && answer != null) answer.done(false);
         });
         dlg.show();
+    }
+
+    /** Der Seite sagen, dass ein Schlüssel dazukam oder gelöscht wurde: Der Schalter „Claude führt Regie“ folgt dem. */
+    private static void tellKey(MainActivity a, boolean has) {
+        a.runJs("window.__spApp&&window.__spApp.key&&window.__spApp.key(" + has + ")");
     }
 
     private static void notices(MainActivity a) {

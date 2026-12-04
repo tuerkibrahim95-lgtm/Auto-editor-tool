@@ -105,6 +105,16 @@ PATCHES = [
      'Diese App kann keine Dateien sichern. Öffne die Seite im Browser oder am Computer.',
      'Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?', 1),
     ('Meldung: Start statt Neuladen', 'Nach dem Neuladen musst du', 'Nach dem nächsten Start musst du', 1),
+    ('Meldung: App statt Seite im Vordergrund', 'Lass die Seite im Vordergrund', 'Lass die App im Vordergrund', 2),
+    ('Meldung: Modell liegt in der App, nicht im Netz',
+     'Das Sprachmodell ließ sich nicht laden. Prüf die Internetverbindung.',
+     'Das Sprachmodell ließ sich nicht laden. Schließe andere Apps und versuch es noch einmal.', 1),
+    # In Claude lassen sich nur .txt sichern, am Handy ist Umbenennen mühsam: Die App sichert gleich als .srt.
+    ('Untertitel als .srt sichern (Name)', "'-untertitel.txt'", "'-untertitel.srt'", 2),
+    ('Untertitel als .srt sichern (Hinweis)',
+     'Gesichert. In .srt umbenennen, dann versteht es jedes Programm.', 'Untertitel gesichert.', 2),
+    ('Meldung: Regie ohne Claude-Schlüssel',
+     'Claude ist nicht freigegeben, die Regie lief ohne.', 'Claude ist nicht verbunden, die Regie lief ohne.', 2),
 ]
 
 

@@ -10,6 +10,7 @@
     <string name="key_hint_saved">Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.</string>
     <string name="key_invalid">Ein Anthropic-Schlüssel beginnt mit sk-ant-</string>
     <string name="key_missing">Bitte einen Schlüssel eintragen.</string>
+    <string name="key_save_failed">Der Schlüssel ließ sich auf diesem Gerät nicht speichern.</string>
     <string name="key_get">Schlüssel bei Anthropic holen</string>
     <string name="key_delete">Schlüssel löschen</string>
     <string name="key_deleted">Schlüssel gelöscht.</string>
