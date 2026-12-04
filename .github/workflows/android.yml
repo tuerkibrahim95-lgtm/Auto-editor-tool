@@ -56,18 +56,28 @@ jobs:
       - name: Testvideo mit deutscher Sprache erzeugen
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+          sudo apt-get install -y -qq espeak-ng ffmpeg python3-numpy > /dev/null
           mkdir -p tools/smoke/out
           espeak-ng -v de -s 140 -w tools/smoke/out/sprache.wav "Hallo und herzlich willkommen. Heute zeige ich dir den Schnittplatz. Die Untertitel kommen ganz von allein."
           ffmpeg -loglevel error -y -f lavfi -i color=c=0x2b3530:s=720x1280:r=30 -i tools/smoke/out/sprache.wav \
             -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart tools/smoke/out/sprache.mp4
 
-      - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Mitschreiben)
+      - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         env:
           SP_ASR_VIDEO: tools/smoke/out/sprache.mp4
         run: |
           npm ci --prefix tools/smoke --no-audit --no-fund
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
+
+      # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
+      # Chrome läuft hier ohne Grafikkarte und ohne AAC: Opus ist erlaubt, und für die Farbtreue gilt 10 statt 4,
+      # weil Chrome auf diesem Rechenweg Blau ungenau umrechnet. Am Handy gelten die strengen Grenzen.
+      - name: Export messen (Abnahmekriterien)
+        run: |
+          python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
+            --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
+          python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
+            --ohne-ton --opus-erlaubt --farbe-max 10 --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
 
       - uses: gradle/actions/setup-gradle@v6
         with:
@@ -109,8 +119,8 @@ jobs:
           unzip -p out/universal.apks universal.apk > "out/Schnittplatz-$V.apk"
           echo "Inhalt der APK (Auszug):" | tee -a ci.log
           unzip -l "out/Schnittplatz-$V.apk" | grep -E 'assets/www/' | tee -a ci.log
-          n=$(unzip -l "out/Schnittplatz-$V.apk" | grep -c -E 'assets/www/(index\.html|app/bridge\.js|asr/(manifest\.json|gen\.json|vocab\.json|decoder_model_merged_quantized\.onnx|encoder_model_quantized\.onnx|ort-wasm-simd-threaded\.wasm))$')
-          if [ "$n" != 8 ]; then echo "::error::In der APK fehlen Teile der Seite oder des Sprachmodells ($n von 8)."; exit 1; fi
+          n=$(unzip -l "out/Schnittplatz-$V.apk" | grep -c -E 'assets/www/(index\.html|app/bridge\.js|app/muster\.mp4|asr/(manifest\.json|gen\.json|vocab\.json|decoder_model_merged_quantized\.onnx|encoder_model_quantized\.onnx|ort-wasm-simd-threaded\.wasm))$')
+          if [ "$n" != 9 ]; then echo "::error::In der APK fehlen Teile der Seite oder des Sprachmodells ($n von 9)."; exit 1; fi
           cp "$AAB" "out/Schnittplatz-$V.aab"
           rm out/universal.apks
           ls -la out | tee -a ci.log

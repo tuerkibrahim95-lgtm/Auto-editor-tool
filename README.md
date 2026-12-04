@@ -39,6 +39,16 @@ Die Seite bleibt die eine Quelle. Was die App anders braucht, steht als Liste in
 - **Mitschreiben braucht Zeit und Speicher.** Whisper rechnet in der WebView auf einem Kern. Je nach Handy kann das länger dauern als das Video selbst. Das Modell belegt dabei mehrere hundert MB Arbeitsspeicher. Auf Geräten mit 4 GB oder weniger kann Android die Ansicht deshalb neu laden.
 - **Material liegt doppelt.** Die Seite merkt sich importierte Videos im Speicher der App, damit ein Projekt nach dem Schließen wieder aufgeht. Ein Video von 1 GB belegt also zusätzlich 1 GB, bis das Projekt gelöscht ist.
 
+## Qualität: woran gemessen wird
+
+Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAHME.md](docs/ABNAHME.md). Kurz:
+
+- **Am Handy:** Zahnrad → Messlauf. Die App rechnet ein Prüfmuster (Farbfelder, Bildzähler, Blitz und Piepton) und sichert `schnittplatz-messung.mp4` in Filme/Schnittplatz.
+- **Auswerten:** `python3 tools/quality/measure.py schnittplatz-messung.mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` (braucht ffmpeg und numpy). Geprüft werden Datei, Bildfolge, Farbtreue, Bildtreue und der Versatz von Ton zu Bild.
+- **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
+
+Bei jedem Push läuft derselbe Messlauf in Chrome und wird genauso ausgewertet.
+
 ## Selbst bauen
 
 GitHub baut automatisch. Lokal (Python 3, JDK 17, Android SDK):

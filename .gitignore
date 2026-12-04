@@ -17,6 +17,7 @@
 # Prüfung
 /tools/smoke/node_modules/
 /tools/smoke/out/
+__pycache__/
 
 # Lokal
 /out/
