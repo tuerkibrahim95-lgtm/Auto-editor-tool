@@ -1,0 +1,183 @@
+// Prüft die Seite der App in Chrome, ohne Handy: so, wie die App sie ausliefert (gleiche Pfade, gleiche Brücke).
+//   1. lädt ohne Fehler, Zahnrad ist da
+//   2. Selbsttest der Seite (Kodieren, Arbeiter, Speicher, Schriften, Sichern, Modell)
+//   3. Sichern läuft über die App-Brücke (stückweise, vollständig), Ort steht im Hinweis
+//   4. Claude-Weg mit Attrappe: Vorschläge kommen an, JSON wird gelesen
+//   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App
+//   6. Beispielprojekt exportieren und über die Brücke sichern
+//   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit deutscher Sprache zeigt: echtes Mitschreiben
+// Aufruf: node tools/smoke/smoke.mjs   (vorher: python3 tools/prepare_assets.py [--no-model])
+import { chromium } from 'playwright-core';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
+const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
+const ASR_VIDEO = process.env.SP_ASR_VIDEO && fs.existsSync(process.env.SP_ASR_VIDEO) ? process.env.SP_ASR_VIDEO : null;
+const hasModel = fs.existsSync(path.join(DIRS[1], 'www/asr/decoder_model_merged_quantized.onnx'));
+
+// Wie in der App: /assets/<pfad> aus Basis-Modul oder Asset Pack
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/test/sprache.mp4' && ASR_VIDEO) { res.writeHead(200, { 'content-type': 'video/mp4' }); fs.createReadStream(ASR_VIDEO).pipe(res); return; }
+  const rel = decodeURIComponent(u.pathname).replace(/^\/assets\//, '');
+  if (!u.pathname.startsWith('/assets/www/') || rel.includes('..')) { res.writeHead(404).end(); return; }
+  const file = DIRS.map(d => path.join(d, rel)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
+  if (!file) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// Attrappe der App-Brücke (MainActivity → AppBridge). Wird vor allen Skripten der Seite gesetzt.
+const fake = () => {
+  window.__t = { saves: {}, wake: [], claude: [], settings: 0, imm: [] };
+  const T = window.__t;
+  window.SPAppNative = {
+    info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }),
+    hasKey: () => true,
+    keepScreenOn: on => { T.wake.push(on); },
+    immersive: on => { T.imm.push(on); },
+    saveBegin: (name, mime) => { const id = 's' + Object.keys(T.saves).length; T.saves[id] = { name, mime, bytes: 0, chunks: 0, done: null }; return id; },
+    saveChunk: (id, b64) => { const s = T.saves[id]; s.bytes += atob(b64).length; s.chunks++; return true; },
+    saveEnd: (id, ok) => { T.saves[id].done = ok; return ok ? 'Filme/Schnittplatz' : ''; },
+    claude: (id, payload) => {
+      T.claude.push(JSON.parse(payload));
+      setTimeout(() => window.__spApp.done(id, { ok: true, text: 'Gern:\n```json\n{"titel":"Test-Titel","einstieg":null,"kuerzen":[],"betonen":[1],"abschluss":"Folgen!"}\n```' }), 30);
+    },
+    claudeCancel: () => {},
+    askKey: id => setTimeout(() => window.__spApp.done(id, { ok: true }), 10),
+    openSettings: () => { T.settings++; },
+  };
+};
+
+const fails = [];
+const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${what}${info ? ': ' + info : ''}`); if (!ok) fails.push(what); };
+
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
+const errors = [];
+page.on('pageerror', e => errors.push(String(e && e.message || e)));
+page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('response', r => {
+  const u = new URL(r.url());
+  if (r.status() >= 400 && !(!hasModel && u.pathname.startsWith('/assets/www/asr/'))) errors.push(`HTTP ${r.status()} ${u.pathname}`);
+});
+await page.addInitScript(fake);
+await page.goto(`${base}/assets/www/index.html`);
+await page.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
+
+// 1. geladen
+check(await page.evaluate(() => !!document.getElementById('b-app')), 'Zahnrad für die App-Einstellungen');
+check(await page.evaluate(() => window.SP.isMobile()), 'Handy-Ansicht aktiv');
+await page.click('#b-app');
+check(await page.evaluate(() => window.__t.settings === 1), 'Zahnrad öffnet die Einstellungen der App');
+
+// 2. Selbsttest
+const st = await page.evaluate(async () => (await window.SP.selftest()).map(t => ({ name: t.name, ok: t.ok, info: t.info, ms: t.ms })));
+for (const t of st) console.log(`     Selbsttest ${t.ok ? 'ok ' : 'NEIN'} ${t.name}: ${t.info || ''} (${t.ms} ms)`);
+const need = ['Sichere Umgebung', 'Video kodieren (H.264)', 'Video dekodieren', 'Schreiben, lesen, vergleichen', 'Hintergrund-Arbeiter', 'Projekt merken', 'Schriften', 'Sichern'];
+if (hasModel) need.push('Spracherkennung (WebAssembly)');
+for (const n of need) { const t = st.find(x => x.name === n); check(!!(t && t.ok), 'Selbsttest: ' + n, t ? t.info : 'fehlt'); }
+const fonts = st.find(x => x.name === 'Schriften');
+check(!!fonts && /^\d+ geladen$/.test(fonts.info || ''), 'Alle Schriften lokal geladen', fonts && fonts.info);
+const sv = st.find(x => x.name === 'Sichern');
+check(!!sv && sv.info === 'in Filme, Bilder, Downloads', 'Sichern läuft über die App', sv && sv.info);
+
+// 3. Sichern über die Brücke
+const save = await page.evaluate(async () => {
+  const n = 7 * 1024 * 1024 + 123;
+  const ok = await window.SP.saveFile('probe.mp4', new Blob([new Uint8Array(n)], { type: 'video/mp4' }));
+  window.SP.toast('Video gesichert.');
+  const s = Object.values(window.__t.saves).pop();
+  return { ok, n, s, toast: document.getElementById('toasts').textContent };
+});
+check(save.ok && save.s.bytes === save.n && save.s.done === true && save.s.chunks >= 3, 'Sichern: vollständig, in Stücken', `${save.s.bytes} von ${save.n} Bytes, ${save.s.chunks} Stücke`);
+check(/Filme\/Schnittplatz/.test(save.toast), 'Hinweis nennt den Ort', save.toast.trim().slice(0, 80));
+
+// 4. Claude mit Attrappe
+const cl = await page.evaluate(async () => {
+  await window.SP.suggestReady;
+  const f = await window.claude.use('sample');
+  const j = await f.json('Test', {});
+  const lim = await f.limits();
+  const p = await (await window.claude.use('permissions')).request(['sample']);
+  return { fn: !!window.SP.suggest.fn, j, lim, p, sent: window.__t.claude.length };
+});
+check(cl.fn, 'Vorschläge von Claude sind in der App verfügbar');
+check(cl.j && cl.j.titel === 'Test-Titel' && cl.j.abschluss === 'Folgen!', 'Antwort von Claude wird gelesen', JSON.stringify(cl.j));
+check(cl.p && cl.p.sample === 'granted' && cl.lim.images.maxCount === 12 && cl.sent === 1, 'Erlaubnis und Bildgrenze');
+
+// 5. Zurück-Taste und Bildschirm an
+const back = await page.evaluate(async () => {
+  window.SP.help();
+  const open = !!document.querySelector('.ask');
+  const a = window.__spApp.back();
+  await new Promise(r => setTimeout(r, 50));
+  const closed = !document.querySelector('.ask');
+  const b = window.__spApp.back();
+  const l = await navigator.wakeLock.request('screen'); await l.release();
+  return { open, a, closed, b, wake: window.__t.wake.slice(-2) };
+});
+check(back.open && back.a === true && back.closed, 'Zurück schließt den Dialog');
+check(back.b === false, 'Zurück ohne Dialog geht an die App');
+check(back.wake[0] === true && back.wake[1] === false, 'Bildschirm-an-Sperre geht an die App');
+const big = await page.evaluate(async () => {
+  const wait = () => new Promise(r => setTimeout(r, 80));
+  const fsOff = document.fullscreenEnabled === false;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true }));
+  await wait();
+  const on = document.body.classList.contains('vollbild');
+  const handled = window.__spApp.back();
+  await wait();
+  return { fsOff, on, handled, off: !document.body.classList.contains('vollbild'), imm: window.__t.imm.slice() };
+});
+check(big.fsOff && big.on && big.handled && big.off, 'Vollbild über den Weg der Seite, Zurück verlässt es', JSON.stringify(big));
+check(big.imm.join() === 'true,false', 'Systemleisten aus und wieder an', big.imm.join());
+
+// 6. Beispielprojekt exportieren und sichern
+const ex = await page.evaluate(async () => {
+  const SP = window.SP;
+  let r = null; SP.on('exported', x => { r = x; });
+  const t0 = performance.now();
+  const ok = await SP.startExport({ auto: true });
+  if (!ok || !r) return { ok: false };
+  const saved = await SP.saveFile('beispiel.mp4', r.blob);
+  const s = Object.values(window.__t.saves).pop();
+  return { ok, saved, size: r.blob.size, bytes: s.bytes, sec: Math.round((performance.now() - t0) / 1000), check: (r.check || []).filter(c => !c.ok).map(c => c.text) };
+});
+check(ex.ok && ex.saved && ex.size > 100000 && ex.bytes === ex.size, 'Export des Beispiels und Sichern', ex.ok ? `${(ex.size / 1e6).toFixed(1)} MB in ${ex.sec} s` : 'Export fehlgeschlagen');
+if (ex.check && ex.check.length) console.log('     Hinweise der Dateiprüfung:', ex.check.join(' | '));
+
+// 7. echtes Mitschreiben
+if (hasModel && ASR_VIDEO) {
+  const asr = await page.evaluate(async url => {
+    const SP = window.SP;
+    SP.startFresh('Spracherkennung');
+    const blob = await (await fetch(url)).blob();
+    const added = await SP.importFiles([new File([blob], 'sprache.mp4', { type: 'video/mp4' })]);
+    const v = added.find(a => a.kind === 'video');
+    if (!v) return { ok: false, why: 'kein Video importiert' };
+    SP.asr.lang = 'de';
+    const t0 = performance.now();
+    const ok = await SP.asr.start(v.id, { quiet: true });
+    const words = SP.tlWords().map(x => x.text);
+    return { ok, words, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
+  }, `${base}/test/sprache.mp4`);
+  const text = (asr.words || []).join(' ');
+  const hits = ['hallo', 'willkommen', 'schnittplatz', 'untertitel'].filter(w => text.toLowerCase().includes(w));
+  check(asr.ok && hits.length >= 2, 'Mitschreiben mit Whisper (deutsch)', `${asr.sec} s, erkannt: „${text.slice(0, 140)}“${asr.err ? ' Fehler: ' + asr.err : ''}`);
+} else {
+  console.log(`     Mitschreiben nicht geprüft (${hasModel ? 'kein Testvideo' : 'Modell fehlt'})`);
+}
+
+const real = errors.filter(e => !/favicon/i.test(e));
+check(real.length === 0, 'Keine Fehler in der Seite', real.slice(0, 5).join(' | '));
+await browser.close();
+server.close();
+console.log(fails.length ? `\n${fails.length} Prüfung(en) fehlgeschlagen.` : '\nAlle Prüfungen bestanden.');
+process.exit(fails.length ? 1 : 0);

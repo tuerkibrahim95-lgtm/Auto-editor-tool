@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "note": "App-Fassung: ganze Dateien statt Teilstücken. Die großen Dateien legt tools/prepare_assets.py ins Asset Pack.",
+ "parts": {
+  "wasm": [{ "u": "asr/ort-wasm-simd-threaded.wasm", "n": 11210254 }],
+  "encoder": [{ "u": "asr/encoder_model_quantized.onnx", "n": 92326160 }],
+  "decoder": [{ "u": "asr/decoder_model_merged_quantized.onnx", "n": 156750845 }],
+  "vocab": [{ "u": "asr/vocab.json", "n": 1036584 }],
+  "gen": [{ "u": "asr/gen.json", "n": 3893 }]
+ }
+}

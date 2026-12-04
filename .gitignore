@@ -1,0 +1,28 @@
+# Erzeugt von tools/prepare_assets.py
+/build/
+/android/app/src/main/assets/
+/android/model/src/main/assets/
+/.model-cache/
+
+# Gradle und Android Studio
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/model/build/
+/android/local.properties
+/android/.idea/
+/android/.kotlin/
+*.iml
+
+# Prüfung
+/tools/smoke/node_modules/
+/tools/smoke/out/
+
+# Lokal
+/out/
+bundletool.jar
+ci.log
+.DS_Store
+Thumbs.db
+*.jks
+!/android/keystore/test.jks

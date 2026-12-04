@@ -1,0 +1,149 @@
+name: Android-App
+
+# Baut bei jedem Push die App: Seite prüfen (Chrome, mit echter Spracherkennung), Bundle (AAB) für Google Play,
+# daraus eine Test-APK zum Installieren am Handy. Auf main entsteht zusätzlich ein Release mit der APK.
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md', 'docs/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SP_MODEL_CACHE: ${{ github.workspace }}/.model-cache
+
+jobs:
+  build:
+    name: APK und Bundle bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sprachmodell aus dem Zwischenspeicher
+        uses: actions/cache@v4
+        with:
+          path: .model-cache
+          key: model-whisper-small-q8-36050c4-ort-1.22.0-v1
+
+      - name: Seite und Sprachmodell vorbereiten
+        run: python3 tools/prepare_assets.py 2>&1 | tee -a ci.log
+
+      - name: Testvideo mit deutscher Sprache erzeugen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+          mkdir -p tools/smoke/out
+          espeak-ng -v de -s 140 -w tools/smoke/out/sprache.wav "Hallo und herzlich willkommen. Heute zeige ich dir den Schnittplatz. Die Untertitel kommen ganz von allein."
+          ffmpeg -loglevel error -y -f lavfi -i color=c=0x2b3530:s=720x1280:r=30 -i tools/smoke/out/sprache.wav \
+            -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart tools/smoke/out/sprache.mp4
+
+      - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Mitschreiben)
+        env:
+          SP_ASR_VIDEO: tools/smoke/out/sprache.mp4
+        run: |
+          npm ci --prefix tools/smoke --no-audit --no-fund
+          node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Upload-Schlüssel für Google Play (nur wenn als Secret hinterlegt)
+        env:
+          KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "SP_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "PLAY_SIGNED=1" >> "$GITHUB_ENV"
+            echo "Bundle wird mit dem Upload-Schlüssel signiert."
+          else
+            echo "Kein Upload-Schlüssel hinterlegt: Bundle ist nur mit dem Test-Schlüssel signiert (nicht für Google Play)."
+          fi
+
+      - name: Bundle bauen (AAB)
+        working-directory: android
+        env:
+          SP_UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          SP_UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          SP_UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace bundleRelease 2>&1 | tee -a ../ci.log
+
+      - name: Test-APK aus dem Bundle (zum Installieren am Handy)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="1.0.${GITHUB_RUN_NUMBER}"
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          mkdir -p out
+          gh release download --repo google/bundletool --pattern 'bundletool-all-*.jar' --output bundletool.jar
+          java -jar bundletool.jar build-apks --bundle="$AAB" --output=out/universal.apks --mode=universal \
+            --ks=android/keystore/test.jks --ks-pass=pass:schnittplatz-test --ks-key-alias=test --key-pass=pass:schnittplatz-test 2>&1 | tee -a ci.log
+          unzip -p out/universal.apks universal.apk > "out/Schnittplatz-$V.apk"
+          echo "Inhalt der APK (Auszug):" | tee -a ci.log
+          unzip -l "out/Schnittplatz-$V.apk" | grep -E 'assets/www/' | tee -a ci.log
+          n=$(unzip -l "out/Schnittplatz-$V.apk" | grep -c -E 'assets/www/(index\.html|app/bridge\.js|asr/(manifest\.json|gen\.json|vocab\.json|decoder_model_merged_quantized\.onnx|encoder_model_quantized\.onnx|ort-wasm-simd-threaded\.wasm))$')
+          if [ "$n" != 8 ]; then echo "::error::In der APK fehlen Teile der Seite oder des Sprachmodells ($n von 8)."; exit 1; fi
+          cp "$AAB" "out/Schnittplatz-$V.aab"
+          rm out/universal.apks
+          ls -la out | tee -a ci.log
+          echo "SP_VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: APK als Ergebnis des Laufs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schnittplatz-${{ env.SP_VERSION }}-apk
+          path: out/Schnittplatz-*.apk
+          retention-days: 14
+          compression-level: 0
+
+      - name: Release mit APK (nur main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files="out/Schnittplatz-$SP_VERSION.apk"
+          if [ "${PLAY_SIGNED:-}" = "1" ]; then files="$files out/Schnittplatz-$SP_VERSION.aab"; fi
+          if gh release view "v$SP_VERSION" > /dev/null 2>&1; then
+            gh release upload "v$SP_VERSION" $files --clobber
+          else
+            gh release create "v$SP_VERSION" $files --target "$GITHUB_SHA" \
+              --title "Schnittplatz $SP_VERSION" --notes-file .github/release-notes.md --latest
+          fi
+
+      - name: Bei Fehler – Protokoll in den Zweig ci-logs
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -E "error:|FAILURE|What went wrong|FEHL|Error:|Exception" ci.log | head -10 | sed 's/^/::error::/' || true
+          mkdir -p /tmp/logs
+          { echo "Lauf $GITHUB_RUN_NUMBER, Commit $GITHUB_SHA, Zweig $GITHUB_REF_NAME"; echo; cat ci.log 2>/dev/null || echo "kein Protokoll"; } > /tmp/logs/ci.log
+          cd /tmp/logs
+          git init -q -b ci-logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci.log
+          git commit -q -m "Protokoll von Lauf $GITHUB_RUN_NUMBER"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-logs

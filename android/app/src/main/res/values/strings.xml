@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Schnittplatz</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="claude_ask_title">Claude verbinden</string>
+    <string name="claude_intro">Claude ist freiwillig. Mit einem eigenen API-Schlüssel schlägt Claude Titel, Einstieg und Kürzungen vor und führt in der Automatik Regie. Claude bekommt nur den Text des Transkripts und ausgewählte Bilder, nie Video oder Ton. Die Kosten laufen über deinen Schlüssel.</string>
+    <string name="claude_ask_intro">Für Vorschläge und Regie braucht die App einen API-Schlüssel von Anthropic. Er bleibt verschlüsselt auf diesem Gerät. Claude bekommt nur den Text des Transkripts und ausgewählte Bilder, nie Video oder Ton.</string>
+    <string name="key_hint">API-Schlüssel (sk-ant-…)</string>
+    <string name="key_hint_saved">Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.</string>
+    <string name="key_invalid">Ein Anthropic-Schlüssel beginnt mit sk-ant-</string>
+    <string name="key_missing">Bitte einen Schlüssel eintragen.</string>
+    <string name="key_get">Schlüssel bei Anthropic holen</string>
+    <string name="key_delete">Schlüssel löschen</string>
+    <string name="key_deleted">Schlüssel gelöscht.</string>
+    <string name="saved">Gespeichert.</string>
+    <string name="model_label">Modell</string>
+    <string name="app_section">App</string>
+    <string name="selftest">Selbsttest</string>
+    <string name="licenses">Lizenzen und Datenschutz</string>
+    <string name="privacy">Videos, Ton und Projekte bleiben auf diesem Gerät. Die Spracherkennung läuft ohne Internet. Nur wenn du Claude nutzt, gehen der Text des Transkripts und ausgewählte Bilder an Anthropic (api.anthropic.com).</string>
+    <string name="version">Version %1$s</string>
+    <string name="save">Speichern</string>
+    <string name="save_continue">Speichern und weiter</string>
+    <string name="close">Schließen</string>
+    <string name="without_claude">Ohne Claude</string>
+
+    <string name="webview_missing">Auf diesem Gerät fehlt „Android System WebView“. Installiere oder aktiviere sie im Play Store, dann starte Schnittplatz neu.</string>
+    <string name="webview_old">Deine „Android System WebView“ ist veraltet (Version %1$s). Für Export und Spracherkennung bitte im Play Store aktualisieren.</string>
+    <string name="update">Aktualisieren</string>
+    <string name="later">Später</string>
+    <string name="renderer_memory">Der Arbeitsspeicher war voll. Schnittplatz wurde neu geladen, dein Projekt ist gemerkt.</string>
+    <string name="renderer_crash">Die Ansicht ist abgestürzt und wurde neu geladen.</string>
+</resources>

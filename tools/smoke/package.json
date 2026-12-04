@@ -1,0 +1,9 @@
+{
+  "name": "schnittplatz-smoke",
+  "private": true,
+  "type": "module",
+  "description": "Prüft die Seite der App in Chrome (tools/smoke/smoke.mjs)",
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
