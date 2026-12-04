@@ -47,9 +47,9 @@ Ab dem nächsten Bau auf `main` hängt am Release zusätzlich `Schnittplatz-….
 2. **Geschlossener Test**: mindestens 12 Tester, 14 Tage am Stück (siehe Punkt 1).
 3. **Produktion beantragen**, dann veröffentlichen.
 
-Jede neue Fassung: auf `main` pushen, GitHub baut, `.aab` aus dem Release in Play hochladen. Die Versionsnummer zählt automatisch hoch (Nummer des Baus).
+Jede neue Fassung: auf `main` pushen, GitHub baut, `.aab` aus dem Release in Play hochladen. Die Versionsnummer zählt automatisch hoch (Nummer des Baus). Benenne die Workflow-Datei `.github/workflows/android.yml` nicht um: GitHub zählt dann wieder ab 1, und Play lehnt kleinere Nummern ab.
 
 ## Gut zu wissen
 
 - Die Test-APK aus den Releases und die Play-Fassung haben verschiedene Signaturen. Wer von der Test-APK auf Play wechselt, muss die Test-APK vorher deinstallieren (Projekte gehen dabei verloren, vorher als Datei sichern).
-- Größe: rund 15 MB App plus 260 MB Sprachmodell. Play zeigt beim Download über Mobilfunk einen Hinweis auf die Größe.
+- Größe: rund 5 MB App plus 260 MB Sprachmodell. Play zeigt beim Download über Mobilfunk einen Hinweis auf die Größe.

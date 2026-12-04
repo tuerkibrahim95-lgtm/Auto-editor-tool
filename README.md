@@ -4,7 +4,7 @@ Kleines Instagram-Studio fürs Handy: Rohvideo rein, fertiges Hochkant-Video rau
 
 ## Am Handy installieren
 
-1. Unter [Releases](../../releases/latest) die neueste `Schnittplatz-1.0.….apk` am Handy herunterladen (rund 250 MB, am besten im WLAN).
+1. Unter [Releases](../../releases/latest) die neueste `Schnittplatz-1.0.….apk` am Handy herunterladen (rund 265 MB, am besten im WLAN).
 2. Öffnen und installieren. Android fragt beim ersten Mal, ob der Browser oder die Dateien-App Apps installieren darf: erlauben.
 3. Neue Fassungen installieren sich über die alte. Projekte bleiben erhalten, weil jede Test-APK mit demselben Test-Schlüssel signiert ist.
 
@@ -29,7 +29,15 @@ android/model/             Asset Pack für Google Play: das Sprachmodell (Play e
 .github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release
 ```
 
+Die Seite selbst kommt in der App nicht ins Netz: Die App liefert ihr nur die eigenen Inhalte, alles andere wird abgelehnt (Content-Security-Policy in `AssetServer`, zusätzlich `shouldInterceptRequest`). Nur die Anfrage an Claude geht hinaus, und die stellt die App, nicht die Seite.
+
 Die Seite bleibt die eine Quelle. Was die App anders braucht, steht als Liste in `tools/prepare_assets.py` (`PATCHES`) und wird bei jedem Bau neu angewendet. Ändert sich die Seite so, dass eine Stelle nicht mehr passt, bricht der Bau mit einer klaren Meldung ab.
+
+## Grenzen am Handy
+
+- **App offen lassen.** Export und Mitschreiben laufen nur zuverlässig, solange Schnittplatz im Vordergrund ist. Der Bildschirm bleibt dabei von selbst an. Im Hintergrund bremst Android die Seite, und bei knappem Speicher beendet es sie. Das Projekt ist dann gemerkt, der Vorgang beginnt von vorn.
+- **Mitschreiben braucht Zeit und Speicher.** Whisper rechnet in der WebView auf einem Kern. Je nach Handy kann das länger dauern als das Video selbst. Das Modell belegt dabei mehrere hundert MB Arbeitsspeicher. Auf Geräten mit 4 GB oder weniger kann Android die Ansicht deshalb neu laden.
+- **Material liegt doppelt.** Die Seite merkt sich importierte Videos im Speicher der App, damit ein Projekt nach dem Schließen wieder aufgeht. Ein Video von 1 GB belegt also zusätzlich 1 GB, bis das Projekt gelöscht ist.
 
 ## Selbst bauen
 

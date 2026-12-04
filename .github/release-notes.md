@@ -1,6 +1,6 @@
 **Installieren am Handy**
 
-1. Die Datei `Schnittplatz-….apk` unten unter „Assets“ am Handy herunterladen (rund 250 MB, am besten im WLAN).
+1. Die Datei `Schnittplatz-….apk` unten unter „Assets“ am Handy herunterladen (rund 265 MB, am besten im WLAN).
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
