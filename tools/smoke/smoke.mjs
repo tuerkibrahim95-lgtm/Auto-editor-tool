@@ -6,7 +6,8 @@
 //   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
 //   6. Beispielprojekt exportieren und über die Brücke sichern
 //   7. Nur wenn das Modell da ist: echtes Mitschreiben der Vergleichsaufnahme (tools/quality/referenz, oder SP_ASR_VIDEO und
-//      SP_ASR_REF). Wörter, Untertitel-Karten und .srt gehen nach tools/smoke/out/ für tools/quality/measure_captions.py
+//      SP_ASR_REF), Wortgrenzen mit Vosk. Wörter, Untertitel-Karten und .srt gehen nach tools/smoke/out/ für
+//      tools/quality/measure_captions.py
 //   8. Messlauf der App (Zahnrad → Messlauf) mit dem beiliegenden Prüfmuster
 //   Für die Messung (tools/quality/measure.py) liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels)
 //   und muster-export.mp4 (Ergebnis des Messlaufs)
@@ -344,15 +345,20 @@ if (hasModel && ASR_VIDEO) {
     const { style, per, hl, upper, punct } = SP.P.captions;
     // Schnitte: jedes Wort einzeln herausschneiden, wie beim Löschen im Text (SP.cutSlips), danach den alten Stand zurück
     const take = SP.P.takes.find(k => k.asset === v.id), kept = JSON.stringify(take.kept);
-    const CW = (SP.P.words[v.id] || []).map(w => ({ k: take.id, s: w.s, e: w.e, t: w.t }));
+    const CW = (SP.P.words[v.id] || []).map(w => ({ k: take.id, s: w.s, e: w.e, t: w.t, h: w.h || 0 }));   // h: gehörte Grenzen (wie SP.slipWords)
     const cuts = CW.map((w, i) => { const r = { k: take.id, a: i, b: i }; SP.cutSlips(CW, [r]); take.kept = JSON.parse(kept); return { t: w.t, from: +r.from.toFixed(3), to: +r.to.toFixed(3) }; });
     const cues = SP.srtCues().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.lines.join(' '), idx: c.words.map(w => at.get(w)) }));
-    return { ok, words, cards, cues, cuts, srt: SP.toSrt(), captions: { style, per, hl, upper, punct }, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
+    return { ok, words, cards, cues, cuts, srt: SP.toSrt(), captions: { style, per, hl, upper, punct }, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000), grenzen: (SP.asr.last && SP.asr.last.grenzen) || null };
   }, { url: `${base}/test/sprache.mp4`, lang });
   const said = (asr.words || []).map(w => w.t).join(' '), low = said.toLowerCase();
   const want = ASR_REF ? ASR_REF.woerter.map(w => w.t.toLowerCase()) : ['hallo', 'willkommen', 'schnittplatz', 'untertitel'];
   const hits = want.filter(w => low.includes(w)).length / want.length;
+  const g = asr.grenzen;
   check(asr.ok && hits >= 0.5, `Mitschreiben mit Whisper (${lang})`, `${asr.sec} s, ${Math.round(100 * hits)} % der Wörter gefunden: „${said.slice(0, 140)}“${asr.err ? ' Fehler: ' + asr.err : ''}`);
+  // Wortgrenzen: In der App hört Vosk nach, wo die Wörter liegen (web/app/wortgrenzen.js). Das Modell liegt im Asset Pack.
+  const voskModel = fs.existsSync(path.join(DIRS[1], 'www/asr/vosk/de/dateien.json'));
+  if (voskModel) check(!!g && !g.error && g.heard >= 0.8 * g.words, 'Wortgrenzen gehört (Vosk)', g ? `${g.heard} von ${g.words} Wörtern, ${g.snap} Kanten an Pausen, Modell ${g.loadMs} ms (${g.heapMB} MB), zusammen ${g.ms} ms${g.error ? ', Fehler: ' + g.error : ''}` : 'nicht gelaufen');
+  else console.log('     Wortgrenzen nicht geprüft (Vosk-Modell fehlt)');
   if (ASR_REF && asr.ok) {
     fs.mkdirSync(OUT, { recursive: true });
     const { srt, ...rest } = asr;

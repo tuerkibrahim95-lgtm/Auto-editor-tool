@@ -19,15 +19,16 @@ Schreibt in den Ordner:
 Woher die Zeiten kommen: Die Bibliothek libespeak-ng meldet beim Sprechen zu jedem Wort, an welcher Stelle der Ausgabe es
 beginnt. Das ist der Beginn des ersten Lauts. Nach einer Pause ist das nicht immer der erste hörbare Ton: Bei „K“, „P“
 oder „T“ beginnt der Laut mit einem stillen Verschluss. Dort gilt deshalb der erste hörbare Ton als Beginn des Worts, im
-Fluss der Rede die Lautgrenze. Beide Werte stehen in der Datei. Ende eines Worts: vor einer Pause der letzte hörbare Ton,
-sonst der Beginn des nächsten Worts.
+Fluss der Rede die Lautgrenze. Beide Werte stehen in der Datei. Ende eines Worts: der letzte hörbare Ton, wenn bis zum
+nächsten Wort Stille folgt (ab 20 ms, auch ohne Pause, etwa der Verschluss vor „d“), sonst der Beginn des nächsten Worts.
 
-Für schon eingefrorene Aufnahmen trägt `--enden` die Enden aus dem MP4 nach, ohne espeak-ng:
-    python3 tools/quality/make_speech.py tools/quality/referenz --enden
+Für schon eingefrorene Aufnahmen berechnet `--zeiten` Beginn und Ende jedes Worts neu, aus den gemeldeten Stellen und dem
+Ton im MP4, ohne espeak-ng und ohne den Ton zu ändern:
+    python3 tools/quality/make_speech.py tools/quality/referenz --zeiten
 
 Gegenproben, sonst bricht das Skript ab:
   - Die gemeldeten Wörter sind genau die Wörter des Texts, in derselben Reihenfolge.
-  - Nach jeder Pause setzt der Ton höchstens 100 ms nach dem gemeldeten Beginn ein, nie davor.
+  - Nach jeder Pause setzt der Ton höchstens 100 ms nach dem gemeldeten Beginn ein und höchstens 10 ms davor.
   - Der Ton im MP4 liegt auf 1 ms genau so wie in der Ausgabe des Synthesizers (Vorlauf des AAC-Encoders ausgeglichen).
 
 Braucht espeak-ng samt libespeak-ng (Ubuntu: apt install espeak-ng), ffmpeg und numpy.
@@ -62,6 +63,8 @@ LEAD, TAIL = 0.6, 0.8            # Stille vor und nach der Rede (Sekunden)
 PAUSE_MIN = 0.12                 # so lange Stille vor einem Wort gilt als Pause
 ONSET_DB = -40                   # hörbar: lauter als 40 dB unter dem lautesten Abschnitt
 ONSET_MAX = 0.10                 # Verschluss am Wortanfang höchstens so lang
+EARLY_MAX = 0.01                 # so weit darf der Ton vor der gemeldeten Stelle einsetzen (Übergang im Synthesizer)
+GAP_MIN = 0.02                   # so lange Stille zwischen zwei Wörtern zählt als Lücke (Ende vor dem nächsten Wort)
 MP4_SHIFT_MAX = 0.001            # Ton im MP4 gegen die Ausgabe des Synthesizers
 
 EVENT_LIST_TERMINATED, EVENT_WORD = 0, 1
@@ -149,24 +152,28 @@ def words_of(text, events):
 
 
 def envelope(x, rate, step=0.005):
+    """Lautstärke in Abschnitten von rund 5 ms. Zurück kommt die echte Länge eines Abschnitts: Bei 22050 Hz sind das
+    110 Abtastwerte, also 4,9887 ms. (Bis Dezember 2026 stand hier 5 ms. Dann lagen Beginn nach einer Pause und Ende vor
+    einer Pause um 0,23 % der Zeit zu spät, gegen Ende der Aufnahme A rund 55 ms. --zeiten hat das korrigiert.)"""
     n = int(rate * step)
     frames = x[:len(x) // n * n].astype(np.float64).reshape(-1, n)
-    return np.sqrt((frames ** 2).mean(axis=1) + 1e-12), step
+    return np.sqrt((frames ** 2).mean(axis=1) + 1e-12), n / rate
 
 
 def onsets(x, rate, words):
     """Beginn jedes Worts: nach einer Pause der erste hörbare Ton, sonst die Lautgrenze des Synthesizers."""
     env, step = envelope(x, rate)
     loud = env > env.max() * 10 ** (ONSET_DB / 20)
+    early = int(round(EARLY_MAX / step))
     out, checked = [], []
     for w, s in words:
         k = int(round(s / step))
-        before = loud[max(0, k - int(PAUSE_MIN / step)):k]
+        before = loud[max(0, k - early - int(PAUSE_MIN / step)):max(0, k - early)]
         if not before.any():
-            ahead = np.nonzero(loud[k:k + int(0.5 / step)])[0]
+            ahead = np.nonzero(loud[k - early:k + int(0.5 / step)])[0]
             if not len(ahead):
                 sys.exit(f'Nach dem gemeldeten Beginn von „{w}“ ({s:.3f} s) ist nichts zu hören')
-            onset = (k + ahead[0]) * step
+            onset = (k - early + ahead[0]) * step
             if onset - s > ONSET_MAX:
                 sys.exit(f'„{w}“: Ton setzt {1000 * (onset - s):.0f} ms nach dem gemeldeten Beginn ein (höchstens {1000 * ONSET_MAX:.0f})')
             checked.append((w, onset - s))
@@ -179,18 +186,25 @@ def onsets(x, rate, words):
 
 
 def add_ends(x, rate, words):
-    """Ende jedes Worts: vor einer Pause der letzte hörbare Ton, sonst der Beginn des nächsten Worts."""
+    """Ende jedes Worts: der letzte hörbare Ton vor dem nächsten Wort, wenn dazwischen Stille liegt (auch kürzer als eine
+    Pause, etwa der Verschluss vor „d“ oder „t“). Sonst, im Fluss der Rede, der Beginn des nächsten Worts. Ein Schnitt
+    irgendwo in der Stille trifft die Grenze (W1); bis Dezember 2026 zählte nur Stille ab einer Pause von 120 ms."""
     env, step = envelope(x, rate)
     loud = env > env.max() * 10 ** (ONSET_DB / 20)
+    early = int(round(EARLY_MAX / step))
     for i, w in enumerate(words):
         nxt = words[i + 1] if i + 1 < len(words) else None
-        if nxt is not None and not nxt['nach_pause']:
-            w['e'] = nxt['s']
-            continue
-        j = (int(nxt['s'] / step) if nxt else len(loud)) - 1
+        end = int(round(nxt['s'] / step)) if nxt else len(loud)
+        j = end - 1
+        while nxt is not None and j > end - 1 - early and j > 0 and loud[j]:
+            j -= 1                               # das nächste Wort darf kurz vor der gemeldeten Stelle einsetzen
+        k = j
         while j > 0 and not loud[j]:
             j -= 1
-        w['e'] = round((j + 1) * step, 4)
+        if nxt is not None and not nxt['nach_pause'] and (k - j) * step < GAP_MIN:
+            w['e'] = nxt['s']                    # keine Stille dazwischen
+        else:
+            w['e'] = round(min((j + 1) * step, nxt['s'] if nxt else len(loud) * step), 4)
     return words
 
 
@@ -217,23 +231,33 @@ def shift_in_mp4(mp4, x, rate):
     return lags[k] / rate
 
 
-def fill_ends(folder):
-    """Trägt in eingefrorene Aufnahmen die Enden der Wörter nach (Ton aus dem MP4, wie ihn ffmpeg liest)."""
+def fill_times(folder):
+    """Berechnet in eingefrorenen Aufnahmen Beginn und Ende jedes Worts neu: aus den gemeldeten Stellen des Synthesizers
+    (synth, unverändert) und dem Ton im MP4, wie ihn ffmpeg liest. Der Ton selbst bleibt, wie er ist."""
     for json_file in sorted(pathlib.Path(folder).glob('sprache*-woerter.json')):
         ref = json.loads(json_file.read_text(encoding='utf-8'))
         mp4 = json_file.with_name(json_file.name.replace('-woerter.json', '.mp4'))
         rate = 22050
         x = np.frombuffer(run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-map', '0:a:0', '-ac', '1', '-ar', str(rate),
                                '-f', 's16le', '-']), dtype=np.int16)
-        add_ends(x, rate, ref['woerter'])
+        old = ref['woerter']
+        new, checked = onsets(x, rate, [(w['t'], w['synth']) for w in old])
+        new = add_ends(x, rate, new)
+        moved = [(w['t'], n['s'] - w['s'], n['e'] - w.get('e', n['e'])) for w, n in zip(old, new)]
+        flips = sum(w['nach_pause'] != n['nach_pause'] for w, n in zip(old, new))
+        ref['woerter'] = new
         json_file.write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding='utf-8')
-        print(f'{json_file.name}: Enden für {len(ref["woerter"])} Wörter nachgetragen')
+        ds, de = max(moved, key=lambda m: abs(m[1])), max(moved, key=lambda m: abs(m[2]))
+        ms = sorted(1000 * d for _, d in checked)
+        print(f'{json_file.name}: {len(new)} Wörter, {len(checked)} nach einer Pause (Ton setzt {ms[0]:.0f} bis {ms[-1]:.0f} ms nach dem '
+              f'gemeldeten Beginn ein); größte Änderung Beginn „{ds[0]}“ {1000 * ds[1]:+.0f} ms, Ende „{de[0]}“ {1000 * de[2]:+.0f} ms, '
+              f'{flips} Wörter jetzt anders als „nach Pause“ eingestuft')
 
 
 def main():
     args = sys.argv[1:]
-    if len(args) == 2 and args[1] == '--enden':
-        fill_ends(args[0])
+    if len(args) == 2 and args[1] == '--zeiten':
+        fill_times(args[0])
         return
     take = 'a'
     if len(args) == 3 and args[1] == '--aufnahme' and args[2] in TAKES:

@@ -3,6 +3,7 @@
 //   node tools/smoke/wortzeiten.mjs a            Aufnahme A (tools/quality/referenz/sprache.mp4)
 //   node tools/smoke/wortzeiten.mjs b c          mehrere Aufnahmen nacheinander
 //   SP_VARIANTE=datei.js node tools/smoke/wortzeiten.mjs a    mit eigenem Code, der vor dem Zuordnen läuft
+//   SP_OHNE_VOSK=1 node tools/smoke/wortzeiten.mjs a     nur geschätzte Wortzeiten (zum Vergleich)
 //
 // Die Spracherkennung läuft je Aufnahme einmal; ihr Ergebnis bleibt in tools/smoke/out/werkbank-<x>-erkennung.json
 // liegen. Danach rechnet die Werkbank nur noch die Zuordnung der Wörter neu (Sekunden statt einer halben Minute) und
@@ -49,7 +50,7 @@ for (const take of takes) {
   const stem = STEM[take], refFile = path.join(REF, `${stem}-woerter.json`), cacheFile = path.join(OUT, `werkbank-${take}-erkennung.json`);
   const ref = JSON.parse(fs.readFileSync(refFile, 'utf8'));
   const cache = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : null;
-  const r = await page.evaluate(async ({ url, lang, cache, styles }) => {
+  const r = await page.evaluate(async ({ url, lang, cache, styles, hear }) => {
     const SP = window.SP;
     SP.startFresh('Werkbank');
     const blob = await (await fetch(url)).blob();
@@ -65,14 +66,16 @@ for (const take of takes) {
     // Wie die Seite nach der Erkennung: Fenster, Wörter je Fenster, Überlappungen auflösen
     const wins = SP.asrWindows(A, 0, A.dur);
     if (wins.length !== res.length) return { ok: false, why: `Fenster passen nicht zur gespeicherten Erkennung (${wins.length} statt ${res.length})` };
-    const words = wins.flatMap((w, i) => SP.asrWords(A, w, res[i].segs)).sort((x, y) => x.s - y.s);
-    for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);
+    // Wörter legen wie nach dem Mitschreiben: geschätzt, dann gehört (Vosk, web/app/wortgrenzen.js); mit SP_OHNE_VOSK nur geschätzt
+    const pcm = (await SP.resample(A.audio, 16000, true)).getChannelData(0), G = window.SP_WORTGRENZEN;
+    const words = await SP.asrPlace(A, wins, res, pcm, hear ? 50261 : 0);
+    const grenzen = hear && G ? { ...(G.last || {}), error: G.error } : null;
     SP.end(); SP.begin('Werkbank'); SP.setWords(id, words, 'whisper'); SP.end();
-    const out = { ok: true, res, sec, words: SP.tlWords().map(w => ({ t: w.text, s: +w.t0.toFixed(3), e: +w.t1.toFixed(3) })), styles: {}, diag: window.__diag || null };
+    const out = { ok: true, res, sec, grenzen, words: SP.tlWords().map(w => ({ t: w.text, s: +w.t0.toFixed(3), e: +w.t1.toFixed(3) })), styles: {}, diag: window.__diag || null };
     window.__diag = null;
     // Schnitte: jedes Wort einzeln herausschneiden, wie beim Löschen im Text (SP.cutSlips), und den Bereich festhalten
     const take = SP.P.takes.find(k => k.asset === id), keep = JSON.stringify(take.kept);
-    const CW = (SP.P.words[id] || []).map(w => ({ k: take.id, s: w.s, e: w.e, t: w.t }));
+    const CW = (SP.P.words[id] || []).map(w => ({ k: take.id, s: w.s, e: w.e, t: w.t, h: w.h || 0 }));   // h: welche Grenzen gehört sind (wie SP.slipWords)
     out.cuts = CW.map((w, i) => { const r = { k: take.id, a: i, b: i }; SP.cutSlips(CW, [r]); take.kept = JSON.parse(keep); return { t: w.t, s: w.s, e: w.e, from: +r.from.toFixed(3), to: +r.to.toFixed(3) }; });
     for (const st of styles) {
       SP.edit('Stil', P => { Object.assign(P.captions, SP.CAPS[st], { style: st }); });
@@ -80,15 +83,17 @@ for (const take of takes) {
       out.styles[st] = { per: SP.P.captions.per, srt: SP.toSrt(), cues: SP.srtCues().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.lines.join(' '), idx: c.words.map(w => at.get(w)) })), cards: SP.cards().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.words.map(w => w.text).join(' '), idx: c.words.map(w => at.get(w)) })) };
     }
     return out;
-  }, { url: `${base}/ref/${stem}.mp4`, lang: ref.lang || 'de', cache, styles: ['pop'] });
+  }, { url: `${base}/ref/${stem}.mp4`, lang: ref.lang || 'de', cache, styles: ['pop'], hear: !process.env.SP_OHNE_VOSK });
   if (!r.ok) { console.error(`Aufnahme ${take.toUpperCase()}: ${r.why}`); failed = true; continue; }
   if (!cache) { fs.writeFileSync(cacheFile, JSON.stringify({ res: r.res })); console.log(`Aufnahme ${take.toUpperCase()}: Erkennung in ${r.sec.toFixed(0)} s, gespeichert`); }
   if (r.diag) fs.writeFileSync(path.join(OUT, `werkbank-${take}-diag.json`), JSON.stringify(r.diag));   // Diagnose aus einer Variante (window.__diag)
+  if (r.grenzen) console.log(`Aufnahme ${take.toUpperCase()}: Wortgrenzen gehört bei ${r.grenzen.heard} von ${r.grenzen.words} Wörtern, ${r.grenzen.snap} Kanten an Pausen, Modell ${(r.grenzen.loadMs / 1000).toFixed(1)} s (${r.grenzen.heapMB} MB), ${r.grenzen.composed} zusammengesetzte Wörter geteilt, zusammen ${(r.grenzen.ms / 1000).toFixed(1)} s${r.grenzen.error ? ', Fehler: ' + r.grenzen.error : ''}`);
+  else if (!process.env.SP_OHNE_VOSK) console.log(`Aufnahme ${take.toUpperCase()}: Wortgrenzen nur geschätzt (kein Modell für Vosk)`);
   const st = r.styles.pop, rec = path.join(OUT, `werkbank-${take}-erkannt.json`), srt = path.join(OUT, `werkbank-${take}.srt`);
   fs.writeFileSync(rec, JSON.stringify({ words: r.words, cards: st.cards, cues: st.cues, cuts: r.cuts, captions: { style: 'pop', per: st.per } }));
   fs.writeFileSync(srt, st.srt);
   try {
-    process.stdout.write(execFileSync('python3', [path.join(ROOT, 'tools/quality/measure_captions.py'), refFile, rec, srt, '--bekannt', 'U1,W1',
+    process.stdout.write(execFileSync('python3', [path.join(ROOT, 'tools/quality/measure_captions.py'), refFile, rec, srt,
       '--json', path.join(OUT, `werkbank-${take}-messung.json`), '--name', `Aufnahme ${take.toUpperCase()} (${ref.stimme}, ${ref.tempo} Wörter/min)`]).toString());
   } catch (e) { process.stdout.write(String(e.stdout || '')); failed = true; }
 }

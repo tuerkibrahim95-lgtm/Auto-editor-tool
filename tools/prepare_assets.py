@@ -3,30 +3,35 @@
 
   android/app/src/main/assets/www/          Seite (für die App angepasst), App-Brücke, Schriften, Lizenzen  -> Basis-Modul
   android/model/src/main/assets/www/asr/    Sprachmodell (Whisper small, ONNX, int8) und ONNX Runtime       -> Asset Pack "model"
+                                   asr/vosk/  Wortgrenzen: Vosk (Kaldi als WebAssembly) mit deutschem Modell
   (beide Ordner sind erzeugt und stehen nicht im Git)
 
 Die Quelle bleibt web/schnittplatz.html, genau so, wie sie als Artifact läuft. Die Anpassungen für die
 App stehen unten in PATCHES und werden bei jedem Bau neu angewendet. Passt eine Stelle nicht mehr
 (weil die Seite geändert wurde), bricht der Bau mit einer klaren Meldung ab.
 
-Das Modell (rund 260 MB) wird einmal nach build/model-cache geladen (oder $SP_MODEL_CACHE) und per
-Größe und SHA-256 geprüft. Die Quellen sind auf eine feste Revision festgelegt.
+Die Modelle (Whisper rund 260 MB, Vosk rund 50 MB) werden einmal nach build/model-cache geladen (oder $SP_MODEL_CACHE)
+und per Größe und SHA-256 geprüft. Die Quellen sind auf eine feste Revision festgelegt.
 
   python3 tools/prepare_assets.py             alles
   python3 tools/prepare_assets.py --no-model  nur die Seite, z. B. zum Testen im Browser
 """
 import argparse
+import base64
 import hashlib
 import io
+import json
 import os
 import pathlib
 import re
 import shutil
+import struct
 import sys
 import tarfile
 import tempfile
 import time
 import urllib.request
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / 'web'
@@ -37,6 +42,8 @@ CACHE = pathlib.Path(os.environ.get('SP_MODEL_CACHE') or (BUILD / 'model-cache')
 
 HF = 'https://huggingface.co/onnx-community/whisper-small/resolve/36050c46d777d46dc4b5f43f6d90574fc38f8732/onnx/'
 ORT_NPM = 'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.22.0.tgz'
+VOSK_ZIP = 'vosk-model-small-de-0.15.zip'
+VOSK_NPM = 'vosk-browser-0.0.8.tgz'
 MODEL = [
     # Datei, Bytes, SHA-256, Quellen (erste, die klappt)
     ('ort-wasm-simd-threaded.wasm', 11210254, '71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4',
@@ -46,6 +53,80 @@ MODEL = [
      [HF + 'encoder_model_quantized.onnx']),
     ('decoder_model_merged_quantized.onnx', 156750845, 'ec07c3cbb64172c39791e26ee870a65ac22b458c36722bfe2776b3dbf741e0c9',
      [HF + 'decoder_model_merged_quantized.onnx']),
+    # Wortgrenzen (docs/ABNAHME.md, U1 und W1): Vosk hört, wo die Wörter liegen, die Whisper geschrieben hat. Das deutsche
+    # Modell (klein, Apache-2.0) unverändert von der Quelle; die WebAssembly-Fassung von Vosk (vosk-browser, Apache-2.0) aus npm.
+    (VOSK_ZIP, 46499967, 'b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43',
+     ['https://alphacephei.com/vosk/models/' + VOSK_ZIP]),
+    (VOSK_NPM, 2366480, 'fd16fc7e64c935d7a79cf07c8f67d84232b6485376a59144af8a234979a9a4b4',
+     ['https://registry.npmjs.org/vosk-browser/-/' + VOSK_NPM]),
+]
+VOSK_FILES = {VOSK_ZIP, VOSK_NPM}          # werden nicht verlinkt, sondern in asr/vosk/ aufbereitet (build_vosk)
+# Gr.fst ist das große Sprachmodell für freies Diktat (29 MB). Vosk bekommt hier immer eine Grammatik (den Text von
+# Whisper) und braucht es nicht; die Wortliste daraus steht als graph/words.txt dabei.
+VOSK_SKIP = {'graph/Gr.fst'}
+
+# Der Arbeiter von vosk-browser steckt als Base64 in dist/vosk.js. Er wird ausgepackt und an fünf Stellen angepasst.
+VOSK_WORKER_PATCHES = [
+    ('Vosk: Modell aus den Dateien der App, nur im Arbeitsspeicher',
+     '        load(modelUrl) {\n            return __awaiter(this, void 0, void 0, function* () {\n                const storagePath = "/vosk";',
+     '''        load(modelUrl, given) {
+            // Schnittplatz: Das Modell kommt als einzelne Dateien (asr/vosk/de, Liste in dateien.json), von der Seite übergeben
+            // (so lädt in der App nur die Seite selbst) oder hier geladen. Es geht nur in den Arbeitsspeicher: kein Archiv zum
+            // Entpacken, keine zweite Kopie in IndexedDB.
+            return __awaiter(this, void 0, void 0, function* () {
+                this.Vosk = yield LoadVosk();
+                this.Vosk.SetLogLevel(this.logger.getLogLevel());
+                const root = "/modell", names = [];
+                let files = given;
+                if (!files) {
+                    const list = new URL(modelUrl, location.href), res = yield fetch(list);
+                    if (!res.ok) throw new Error(`Wortgrenzen: Modell fehlt (${res.status})`);
+                    files = [];
+                    for (const [name, size] of (yield res.json()).dateien) {
+                        const r = yield fetch(new URL(name, list)), b = yield r.arrayBuffer();
+                        if (!r.ok || b.byteLength !== size) throw new Error(`Wortgrenzen: ${name} unvollständig (${b.byteLength} von ${size} Bytes)`);
+                        files.push([name, b]);
+                    }
+                }
+                for (const [name, buf] of files) {
+                    const dirs = (root + "/" + name).split("/").slice(1, -1), data = new Uint8Array(buf);
+                    for (let i = 1; i <= dirs.length; i++) { try { this.Vosk.FS.mkdir("/" + dirs.slice(0, i).join("/")); } catch (e) { /* schon da */ } }
+                    if (name === "graph/words.txt") this.vocab = new Set(new TextDecoder().decode(data).split("\\n").map(l => l.split(" ")[0]).filter(Boolean));
+                    this.Vosk.FS.writeFile(root + "/" + name, data, { canOwn: true });   // ohne Kopie
+                    names.push(name);
+                }
+                files = given = null;
+                this.model = new this.Vosk.Model(root);
+                for (const name of names) this.Vosk.FS.unlink(root + "/" + name);   // steckt jetzt im Modell
+                return { heap: this.Vosk.HEAPU8.length, words: this.vocab ? this.vocab.size : 0 };
+            });
+        }
+        loadArchive(modelUrl) {   // der ursprüngliche Weg (Archiv laden, entpacken, in IndexedDB halten); hier ungenutzt
+            return __awaiter(this, void 0, void 0, function* () {
+                const storagePath = "/vosk";''', 1),
+    ('Vosk: Modell von der Seite annehmen', '                this.load(modelUrl)\n                    .then((result) => {',
+     '                this.load(modelUrl, message.files)\n                    .then((result) => {', 1),
+    ('Vosk: unbekannte Wörter der Grammatik als [unk]',
+     '                    if (grammar) {\n                        recognizer = new this.Vosk.Recognizer(this.model, sampleRate, grammar);',
+     '''                    if (grammar) {
+                        // Schnittplatz: Wörter, die das Modell nicht kennt, als [unk]. Sonst ließe Vosk sie still weg, und ihre Zeit
+                        // fiele den Nachbarn zu.
+                        if (this.vocab) grammar = JSON.stringify(JSON.parse(grammar).map(p => p.split(" ").filter(Boolean).map(w => (this.vocab.has(w) ? w : "[unk]")).join(" ")));
+                        recognizer = new this.Vosk.Recognizer(this.model, sampleRate, grammar);''', 1),
+    ('Vosk: fragen, welche Wörter das Modell kennt',
+     '            if (ClientMessage.isTerminateMessage(message)) {\n                this.terminate();\n                return;\n            }\n',
+     '''            if (ClientMessage.isTerminateMessage(message)) {
+                this.terminate();
+                return;
+            }
+            if (message.action === "vocab") {   // Schnittplatz: welche Wörter kennt das Modell? (Wortgrenzen, zusammengesetzte Wörter)
+                ctx.postMessage({ event: "vocab", known: (message.words || []).map(w => !!(this.vocab && this.vocab.has(w))) });
+                return;
+            }
+''', 1),
+    ('Vosk: Ton nicht bei jeder Nachricht als Text ausgeben',
+     '            this.logger.debug(JSON.stringify(message));',
+     '            if (this.logger.getLogLevel() >= 3) this.logger.debug(JSON.stringify(message));   // Schnittplatz: sonst jedes Mal der ganze Ton als Text', 1),
 ]
 
 # (Zweck, alt, neu, wie oft genau)
@@ -78,6 +159,46 @@ PATCHES = [
     ('Wortzeiten: Zuordnung auf Abschnitten ohne Polster', '    let sp = A.env ? SP.iv.clip(SP.speechOf(A, 0), a0, b0) : [];', '    let sp = A.env ? SP.iv.clip(SP.wordSpeechOf(A), a0, b0) : [];', 1),
     ('Wortzeiten: letztes Wort vor einer Pause gedehnt', '        const [sa, sb] = sp[j], W = pre[q] - pre[p], warp = A.env ? warpOf(A, sa, sb) : (x => sa + x * (sb - sa));\n        let s = sa;\n        for (let k = p; k < q; k++) {\n          let e = k === q - 1 ? sb : warp((pre[k + 1] - pre[p]) / W);',
      '        const [sa, sb] = sp[j], warp = A.env ? warpOf(A, sa, sb) : (x => sa + x * (sb - sa));\n        // Vor einer Pause dehnt sich das letzte Wort: Es bekommt im Abschnitt mehr Zeit\n        const lp = [0]; for (let k = p; k < q; k++) lp.push(lp[lp.length - 1] + w[k] + (k === q - 1 && q - p > 1 ? 0.08 : 0)); const W = lp[lp.length - 1];\n        let s = sa;\n        for (let k = p; k < q; k++) {\n          let e = k === q - 1 ? sb : warp(lp[k + 1 - p] / W);', 1),
+    # Wortgrenzen hören (docs/ABNAHME.md, U1 und W1): Nach Whisper legt Vosk den Text auf die Sprache (web/app/wortgrenzen.js).
+    # SP.asrPlace macht aus den Fenstern die Wörter, für das Mitschreiben und für die Werkbank (tools/smoke/wortzeiten.mjs).
+    ('Wortgrenzen: Wörter legen an einer Stelle', '  /* ---------- Ablauf ---------- */\n  async function start(assetId, opt = {}) {',
+     '  // Wörter auf die Sprache legen: geschätzt (SP.asrWords) und, wo die App das Modell hat, gehört (app/wortgrenzen.js)\n'
+     '  SP.asrPlace = async (A, wins, res, pcm, lang, opt = {}) => {\n'
+     '    let per = wins.map((w, i) => SP.asrWords(A, w, res[i].segs)); const G = window.SP_WORTGRENZEN;\n'
+     '    if (G) try { per = (await G.place(A, wins, per, pcm, lang, opt)) || per; } catch (e) { if (e && e.name === \'AbortError\') throw e; G.error = String((e && e.message) || e); console.warn(G.error); }\n'
+     '    const words = per.flat().sort((x, y) => x.s - y.s);\n'
+     '    for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);\n'
+     '    return words;\n'
+     '  };\n\n'
+     '  /* ---------- Ablauf ---------- */\n  async function start(assetId, opt = {}) {', 1),
+    ('Wortgrenzen: nach Whisper hören', "      run.step = 'Wörter auf die Sprache legen'; run.p = 0.99; tick();\n      const words = wins.flatMap((w, i) => SP.asrWords(A, w, res[i].segs)).sort((x, y) => x.s - y.s);\n      for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);\n",
+     "      // Whisper gibt seinen Speicher frei, bevor Vosk die Wortgrenzen hört\n"
+     "      const words = await SP.asrPlace(A, wins, res, pcm, lang, { signal: ctl.signal, before: () => { R.stop(); run.step = 'Wortgrenzen hören'; run.p = 0.92; tick(); }, onP: p => { run.p = 0.92 + 0.07 * p; tick(); } }); halt();\n"
+     "      run.step = 'Wörter auf die Sprache legen'; run.p = 0.99; tick();\n", 1),
+    # Schnitt an gehörten Grenzen (W1): Wörter tragen h (1 Beginn gehört, 2 Ende gehört). Liegt an einer gehörten Grenze keine Pause,
+    # schneidet die Seite an der leisesten Stelle höchstens 15 ms neben der Grenze (halber Schritt von Vosk), statt im Umkreis
+    # von 50 ms; das traf oft den Verschluss des nächsten Lauts. h bleibt beim Speichern und Laden des Projekts erhalten.
+    ('Wortgrenzen: gehört bleibt am Wort', "t: String(w.t).trim().slice(0, 80), ...(w.em ? { em: true } : {}) }));\n    P.wordSrc[assetId] = src;",
+     "t: String(w.t).trim().slice(0, 80), ...(w.em ? { em: true } : {}), ...(w.h > 0 && w.h < 4 ? { h: w.h | 0 } : {}) }));\n    P.wordSrc[assetId] = src;", 1),
+    ('Wortgrenzen: gehört bleibt im gespeicherten Projekt', '...(w.em === true ? { em: true } : {}), ...(w.hide === true ? { hide: true } : {}) }); }',
+     '...(w.em === true ? { em: true } : {}), ...(w.hide === true ? { hide: true } : {}), ...(w.h > 0 && w.h < 4 ? { h: w.h | 0 } : {}) }); }', 1),
+    ('Wortgrenzen: gehört in der Wortliste fürs Schneiden', 'out.push({ w, k: k.id, asset: k.asset, t: norm(w.t), raw: w.t, s: w.s, e: w.e, gap, kept: SP.isKept(k, w) });',
+     'out.push({ w, k: k.id, asset: k.asset, t: norm(w.t), raw: w.t, s: w.s, e: w.e, h: w.h || 0, gap, kept: SP.isKept(k, w) });', 1),
+    ('Wortgrenzen: an gehörter Grenze schneiden', '  function quiet(A, x, y, side, air) {\n    const lo = Math.min(x, y) - 0.05, hi = Math.max(x, y) + 0.05, sp = SP.speechOf(A, 0); let g = null;\n',
+     '  function quiet(A, x, y, side, air, heard) {\n    const lo = Math.min(x, y) - 0.05, hi = Math.max(x, y) + 0.05, sp = SP.speechOf(A, 0); let g = null;\n'
+     '    if (heard) {                                        // Grenze gehört (app/wortgrenzen.js)\n'
+     '      for (let i = 1; i < sp.length; i++) { const a = sp[i - 1][1], b = sp[i][0]; if (b - a >= 0.09 && a < y + 0.03 && b > x - 0.03) { g = [a, b]; break; } }\n'
+     '      if (g) return side === \'ende\' ? Math.min(g[1], g[0] + air * 1.15) : Math.max(g[0], g[1] - air);   // Pause genau dazwischen: hinein wie sonst\n'
+     '      const B = (x + y) / 2, env = t => { const f = t * 100, i = Math.floor(f), r = f - i; return A.env[i] * (1 - r) + A.env[i + 1] * r; };\n'
+     '      let best = B, v = Infinity; for (let t = B - 0.015; t <= B + 0.0151; t += 0.005) { const e = env(t); if (isFinite(e) && e < v - 1e-9) { v = e; best = t; } }\n'
+     '      return best;\n'
+     '    }\n', 1),
+    ('Wortgrenzen: Schnitt weiß, ob die Grenze gehört ist',
+     "let s = p ? (A && A.env ? quiet(A, p.e, W[r.a].s, 'ende', air) : (p.e + W[r.a].s) / 2) : k.a0, e = n ? (A && A.env ? quiet(A, W[r.b].e, n.s, 'anfang', air) : (W[r.b].e + n.s) / 2) : k.b0;",
+     "let s = p ? (A && A.env ? quiet(A, p.e, W[r.a].s, 'ende', air, (p.h & 2) && (W[r.a].h & 1)) : (p.e + W[r.a].s) / 2) : k.a0, e = n ? (A && A.env ? quiet(A, W[r.b].e, n.s, 'anfang', air, (W[r.b].h & 2) && (n.h & 1)) : (W[r.b].e + n.s) / 2) : k.b0;", 1),
+    ('Wortgrenzen: Platz im Fortschritt', 'run.p = 0.32 + 0.66 * (doneSec / total);', 'run.p = 0.32 + 0.6 * (doneSec / total);', 1),
+    ('Wortgrenzen: im Bericht des Laufs', 'hearMs: T.end - T.ready, sec: total, res, lang };',
+     'hearMs: T.end - T.ready, sec: total, res, lang, grenzen: window.SP_WORTGRENZEN ? { ...(window.SP_WORTGRENZEN.last || {}), error: window.SP_WORTGRENZEN.error } : null };', 1),
     ('Wortzeiten: Satzgrenzen an den echten Pausen', '    const gaps = []; for (let k = 1; k < win.sp.length; k++) { const w = win.sp[k][0] - win.sp[k - 1][1]; if (w >= 0.28 && win.sp[k][0] > win.x0 && win.sp[k - 1][1] < win.x1) { const m = (win.sp[k - 1][1] + win.sp[k][0]) / 2,',
      '    const wsp = A.env ? SP.wordSpeechOf(A) : win.sp, gaps = []; for (let k = 1; k < wsp.length; k++) { const w = wsp[k][0] - wsp[k - 1][1]; if (w >= 0.28 && wsp[k][0] > win.x0 && wsp[k - 1][1] < win.x1) { const m = (wsp[k - 1][1] + wsp[k][0]) / 2,', 1),
     # Untertitel-Datei: Millisekunden und Sekunden getrennt gerundet ließ 12,9996 s als 00:00:12,000 stehen, eine Sekunde zu früh
@@ -87,8 +208,8 @@ PATCHES = [
     ('Schriften aus der App statt von Google',
      re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">'),
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
-    ('App-Brücke vor allen Skripten laden',
-     '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script>window.SP_DEMO=', 1),
+    ('App-Brücke und Wortgrenzen vor allen Skripten laden',
+     '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "
@@ -243,13 +364,101 @@ def build_model() -> None:
     for name in ('manifest.json', 'gen.json', 'vocab.json'):
         shutil.copy(WEB / 'asr' / name, MODEL_OUT / name)
     for name, size, _, _ in MODEL:
+        if name in VOSK_FILES:
+            continue
         src, dest = CACHE / name, MODEL_OUT / name
         try:
             os.link(src, dest)
         except OSError:
             shutil.copy(src, dest)
-    total = sum(f.stat().st_size for f in MODEL_OUT.iterdir())
+    build_vosk()
+    total = sum(f.stat().st_size for f in MODEL_OUT.rglob('*') if f.is_file())
     print(f'Sprachmodell: {MODEL_OUT.relative_to(ROOT)} ({total >> 20} MB)')
+
+
+def fst_words(data: bytes) -> list:
+    """Wortliste (Symboltabelle der Ausgabe) aus dem Kopf einer OpenFst-Datei."""
+    pos = 0
+
+    def take(fmt):
+        nonlocal pos
+        v = struct.unpack_from(fmt, data, pos)
+        pos += struct.calcsize(fmt)
+        return v
+
+    def text():
+        nonlocal pos
+        (n,) = take('<i')
+        pos += n
+        return data[pos - n:pos].decode('utf-8')
+
+    def table():
+        if take('<i')[0] != 2125658996:
+            raise ValueError('keine Symboltabelle')
+        text()                                   # Name
+        _, size = take('<qq')
+        out = []
+        for _ in range(size):
+            word = text()
+            out.append((word, take('<q')[0]))
+        return out
+
+    if take('<i')[0] != 2125659606:
+        raise ValueError('kein OpenFst')
+    text(), text()                               # Art der Datei, Art der Kanten
+    _, flags = take('<ii')
+    take('<Qqqq')                                # Eigenschaften, Start, Zustände, Kanten
+    if flags & 1:
+        table()                                  # Eingabe
+    if not flags & 2:
+        raise ValueError('keine Wortliste in der Datei')
+    return table()
+
+
+def build_vosk() -> None:
+    """asr/vosk/worker.js (Vosk als WebAssembly) und asr/vosk/de/ (Modell als einzelne Dateien, Liste in dateien.json)."""
+    out = MODEL_OUT / 'vosk'
+    out.mkdir()
+    with tarfile.open(CACHE / VOSK_NPM, 'r:gz') as t:
+        js = t.extractfile('package/dist/vosk.js').read().decode('utf-8')
+    m = re.search(r"createBase64WorkerFactory\('([A-Za-z0-9+/=]+)'", js)
+    if not m:
+        sys.exit('Vosk: Arbeiter in vosk.js nicht gefunden')
+    src = base64.b64decode(m.group(1)).decode('latin-1')       # wie atob() in vosk.js
+    src = src[src.index('\n', 10) + 1:]                         # erste Zeile weg, wie createURL() in vosk.js
+    src = src.replace('\r\n', '\n')                            # der TypeScript-Teil hat Windows-Zeilenenden
+    for why, old, new, n in VOSK_WORKER_PATCHES:
+        if src.count(old) != n:
+            sys.exit(f'Vosk-Anpassung passt nicht: „{why}“ – erwartet {n}×, gefunden {src.count(old)}×')
+        src = src.replace(old, new)
+    head = ('/* vosk-browser 0.0.8 (Ciaran O\'Reilly, Apache License 2.0): der Arbeiter aus dist/vosk.js. Geändert für Schnittplatz\n'
+            '   an den mit „Schnittplatz“ markierten Stellen (tools/prepare_assets.py, VOSK_WORKER_PATCHES). Lizenzen: app/NOTICES.txt */\n')
+    (out / 'worker.js').write_text(head + src, encoding='utf-8')
+    de, files = out / 'de', []
+    with zipfile.ZipFile(CACHE / VOSK_ZIP) as z:
+        for info in z.infolist():
+            if info.is_dir():
+                continue
+            top, rel = info.filename.split('/', 1)
+            if rel == 'graph/Gr.fst':
+                words = fst_words(z.read(info))
+            if rel in VOSK_SKIP:
+                continue
+            dest = de / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(z.read(info))
+            files.append(rel)
+    if not (de / 'graph' / 'words.txt').exists():
+        (de / 'graph' / 'words.txt').write_text(''.join(f'{w} {k}\n' for w, k in words), encoding='utf-8')
+        files.append('graph/words.txt')
+    # Lizenz und Beschreibung liegen dabei, werden aber nicht geladen
+    load = sorted(f for f in files if f not in ('COPYING', 'README'))
+    (de / 'dateien.json').write_text(json.dumps({'modell': VOSK_ZIP.removesuffix('.zip'),
+                                                 'dateien': [[f, (de / f).stat().st_size] for f in load]}, indent=1),
+                                     encoding='utf-8')
+    size = sum((de / f).stat().st_size for f in load)
+    print(f'Wortgrenzen: {out.relative_to(ROOT)} (Arbeiter {len(src) >> 20} MB, Modell {size >> 20} MB in {len(load)} Dateien, '
+          f'{len(words)} Wörter)')
 
 
 def main() -> None:

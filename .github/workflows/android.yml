@@ -48,9 +48,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .model-cache
-          key: model-whisper-small-q8-36050c4-ort-1.22.0-v1
+          key: model-whisper-small-q8-36050c4-ort-1.22.0-vosk-de-0.15-vb-0.0.8-v2
 
-      - name: Seite und Sprachmodell vorbereiten
+      - name: Seite und Sprachmodelle vorbereiten (Whisper, Vosk)
         run: python3 tools/prepare_assets.py 2>&1 | tee -a ci.log
 
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
@@ -71,11 +71,10 @@ jobs:
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
             --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
-          # Bekannte Lücken (docs/ABNAHME.md): U1 und W1 (Einsatz der Wörter, Schnitt an der Wortgrenze) brauchen eine
-          # akustische Erkennung der Wortgrenzen. Sie stehen im Protokoll, machen den Lauf aber nicht rot. Alles andere gilt
-          # streng; die Trefferquote an Aufnahme A ist gegen Rückschritt geschützt (höchstens 8 %).
+          # Alle Kriterien gelten streng, auch Einsatz der Wörter (U1) und Schnitt an der Wortgrenze (W1): Die Wortgrenzen hört
+          # Vosk (web/app/wortgrenzen.js). Die Trefferquote an Aufnahme A ist gegen Rückschritt geschützt (höchstens 8 %).
           python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json tools/smoke/out/sprache-erkannt.json \
-            tools/smoke/out/sprache.srt --bekannt U1,W1 --wer-max 8 --json tools/smoke/out/untertitel-messung.json \
+            tools/smoke/out/sprache.srt --wer-max 8 --json tools/smoke/out/untertitel-messung.json \
             --name "Untertitel und Schnitt, Aufnahme A (Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           # Kontrollaufnahmen B und C (andere Texte, Stimmen, Tempi): dieselben Grenzen, Trefferquote nur als Angabe
           node tools/smoke/wortzeiten.mjs b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt

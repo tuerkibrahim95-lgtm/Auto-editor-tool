@@ -9,7 +9,7 @@
  "woerter": [
   {
    "t": "Wenn",
-   "s": 0.615,
+   "s": 0.6136,
    "synth": 0.6,
    "nach_pause": true,
    "e": 0.861
@@ -26,11 +26,11 @@
    "s": 1.018,
    "synth": 1.018,
    "nach_pause": false,
-   "e": 1.46
+   "e": 1.4567
   },
   {
    "t": "mit",
-   "s": 1.6,
+   "s": 1.5964,
    "synth": 1.595,
    "nach_pause": true,
    "e": 1.798
@@ -47,11 +47,11 @@
    "s": 2.032,
    "synth": 2.032,
    "nach_pause": false,
-   "e": 2.375
+   "e": 2.3696
   },
   {
    "t": "zur",
-   "s": 2.555,
+   "s": 2.5492,
    "synth": 2.507,
    "nach_pause": true,
    "e": 2.817
@@ -68,11 +68,11 @@
    "s": 3.24,
    "synth": 3.24,
    "nach_pause": false,
-   "e": 3.745
+   "e": 3.7365
   },
   {
    "t": "merkst",
-   "s": 3.94,
+   "s": 3.9311,
    "synth": 3.929,
    "nach_pause": true,
    "e": 4.371
@@ -89,11 +89,11 @@
    "s": 4.523,
    "synth": 4.523,
    "nach_pause": false,
-   "e": 4.975
+   "e": 4.9637
   },
   {
    "t": "wie",
-   "s": 5.18,
+   "s": 5.1683,
    "synth": 5.155,
    "nach_pause": true,
    "e": 5.323
@@ -131,11 +131,11 @@
    "s": 7.087,
    "synth": 7.087,
    "nach_pause": false,
-   "e": 7.38
+   "e": 7.3633
   },
   {
    "t": "Gestern",
-   "s": 7.78,
+   "s": 7.7624,
    "synth": 7.749,
    "nach_pause": true,
    "e": 8.155
@@ -145,7 +145,7 @@
    "s": 8.155,
    "synth": 8.155,
    "nach_pause": false,
-   "e": 8.567
+   "e": 8.5356
   },
   {
    "t": "am",
@@ -173,7 +173,7 @@
    "s": 9.241,
    "synth": 9.241,
    "nach_pause": false,
-   "e": 9.555
+   "e": 9.5234
   },
   {
    "t": "im",
@@ -194,11 +194,11 @@
    "s": 10.108,
    "synth": 10.108,
    "nach_pause": false,
-   "e": 10.475
+   "e": 10.4512
   },
   {
    "t": "und",
-   "s": 10.615,
+   "s": 10.5909,
    "synth": 10.593,
    "nach_pause": true,
    "e": 10.801
@@ -236,11 +236,11 @@
    "s": 12.01,
    "synth": 12.01,
    "nach_pause": false,
-   "e": 12.58
+   "e": 12.5515
   },
   {
    "t": "Ich",
-   "s": 12.965,
+   "s": 12.9356,
    "synth": 12.94,
    "nach_pause": true,
    "e": 13.078
@@ -257,11 +257,11 @@
    "s": 13.431,
    "synth": 13.431,
    "nach_pause": false,
-   "e": 14.15
+   "e": 14.1179
   },
   {
    "t": "die",
-   "s": 14.35,
+   "s": 14.3224,
    "synth": 14.307,
    "nach_pause": true,
    "e": 14.423
@@ -278,13 +278,13 @@
    "s": 15.088,
    "synth": 15.088,
    "nach_pause": false,
-   "e": 15.919
+   "e": 15.7791
   },
   {
    "t": "und",
-   "s": 15.919,
+   "s": 15.9188,
    "synth": 15.919,
-   "nach_pause": false,
+   "nach_pause": true,
    "e": 16.154
   },
   {
@@ -299,11 +299,11 @@
    "s": 16.649,
    "synth": 16.649,
    "nach_pause": false,
-   "e": 17.235
+   "e": 17.1959
   },
   {
    "t": "Nach",
-   "s": 17.655,
+   "s": 17.615,
    "synth": 17.615,
    "nach_pause": true,
    "e": 17.895
@@ -334,7 +334,7 @@
    "s": 18.869,
    "synth": 18.869,
    "nach_pause": false,
-   "e": 19.113
+   "e": 19.0816
   },
   {
    "t": "er",
@@ -348,11 +348,11 @@
    "s": 19.206,
    "synth": 19.206,
    "nach_pause": false,
-   "e": 20.065
+   "e": 20.0195
   },
   {
    "t": "direkt",
-   "s": 20.27,
+   "s": 20.224,
    "synth": 20.213,
    "nach_pause": true,
    "e": 20.681
@@ -383,11 +383,11 @@
    "s": 21.644,
    "synth": 21.644,
    "nach_pause": false,
-   "e": 22.215
+   "e": 22.1646
   },
   {
    "t": "Genau",
-   "s": 22.615,
+   "s": 22.5637,
    "synth": 22.55,
    "nach_pause": true,
    "e": 22.817
@@ -432,7 +432,7 @@
    "s": 24.486,
    "synth": 24.486,
    "nach_pause": false,
-   "e": 25.05
+   "e": 24.9932
   }
  ],
  "quelle": "tools/quality/make_speech.py"
