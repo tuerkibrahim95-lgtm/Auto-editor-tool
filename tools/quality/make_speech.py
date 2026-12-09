@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Erzeugt die Vergleichsaufnahme für die Untertitel: ein deutscher Text, gesprochen von espeak-ng, mit dem Beginn jedes Worts.
 
-    python3 tools/quality/make_speech.py tools/smoke/out
+    python3 tools/quality/make_speech.py tools/quality/referenz
+
+Die Aufnahme ist eingefroren (tools/quality/referenz, erzeugt mit espeak-ng 1.52.0 auf Ubuntu 24.04), damit Messungen
+über Wochen vergleichbar bleiben. Neu erzeugen nur, wenn der Text sich ändern soll, und dann den Stand in
+docs/ABNAHME.md neu messen.
 
 Schreibt in den Ordner:
   sprache.mp4           H.264 und AAC in MP4, wie eine Aufnahme vom Handy

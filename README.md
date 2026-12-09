@@ -46,8 +46,9 @@ Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAH
 - **Am Handy:** Zahnrad → Messlauf. Die App rechnet ein Prüfmuster (Farbfelder, Bildzähler, Blitz und Piepton) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt bleibt unter „Projekte“.
 - **Auswerten:** `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` (braucht ffmpeg und numpy). Geprüft werden Datei, Bildfolge, Farbtreue, Bildtreue und der Versatz von Ton zu Bild.
 - **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
+- **Untertitel:** Der Smoke-Test lässt eine Vergleichsaufnahme mit bekannten Wortzeiten mitschreiben (`tools/quality/referenz`), `tools/quality/measure_captions.py` misst Trefferquote, Einsatz der Wörter und Zeilen, Standzeit und Lesetempo.
 
-Bei jedem Push läuft derselbe Messlauf in Chrome und wird genauso ausgewertet.
+Bei jedem Push läuft das alles in Chrome und wird genauso ausgewertet. Die Messdateien des letzten Laufs liegen im Zweig `messdateien`.
 
 ## Selbst bauen
 

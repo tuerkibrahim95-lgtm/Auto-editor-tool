@@ -5,9 +5,8 @@
 //   4. Claude-Weg mit Attrappe: Vorschläge kommen an, JSON wird gelesen
 //   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
 //   6. Beispielprojekt exportieren und über die Brücke sichern
-//   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit Sprache zeigt: echtes Mitschreiben. Mit SP_ASR_REF
-//      (Wortzeiten von tools/quality/make_speech.py) gehen Wörter, Untertitel-Karten und .srt nach tools/smoke/out/ für
-//      tools/quality/measure_captions.py
+//   7. Nur wenn das Modell da ist: echtes Mitschreiben der Vergleichsaufnahme (tools/quality/referenz, oder SP_ASR_VIDEO und
+//      SP_ASR_REF). Wörter, Untertitel-Karten und .srt gehen nach tools/smoke/out/ für tools/quality/measure_captions.py
 //   8. Messlauf der App (Zahnrad → Messlauf) mit dem beiliegenden Prüfmuster
 //   Für die Messung (tools/quality/measure.py) liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels)
 //   und muster-export.mp4 (Ergebnis des Messlaufs)
@@ -21,8 +20,12 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
-const ASR_VIDEO = process.env.SP_ASR_VIDEO && fs.existsSync(process.env.SP_ASR_VIDEO) ? process.env.SP_ASR_VIDEO : null;
-const ASR_REF = process.env.SP_ASR_REF && fs.existsSync(process.env.SP_ASR_REF) ? JSON.parse(fs.readFileSync(process.env.SP_ASR_REF, 'utf8')) : null;
+// Sprache fürs Mitschreiben: ohne Angabe die eingefrorene Vergleichsaufnahme (tools/quality/referenz, docs/ABNAHME.md)
+const REF_DIR = path.join(ROOT, 'tools/quality/referenz');
+const pick = (env, file) => [process.env[env], path.join(REF_DIR, file)].find(f => f && fs.existsSync(f)) || null;
+const ASR_VIDEO = pick('SP_ASR_VIDEO', 'sprache.mp4');
+const ASR_REF_FILE = process.env.SP_ASR_VIDEO && !process.env.SP_ASR_REF ? null : pick('SP_ASR_REF', 'sprache-woerter.json');
+const ASR_REF = ASR_REF_FILE ? JSON.parse(fs.readFileSync(ASR_REF_FILE, 'utf8')) : null;
 const OUT = path.join(ROOT, 'tools/smoke/out');
 const hasModel = fs.existsSync(path.join(DIRS[1], 'www/asr/decoder_model_merged_quantized.onnx'));
 // Dieselbe Regel, mit der die App die Seite ausliefert (Content-Security-Policy): Die Seite darf nur sich selbst laden.

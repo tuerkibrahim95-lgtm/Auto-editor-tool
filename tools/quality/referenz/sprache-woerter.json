@@ -1,0 +1,473 @@
+{
+ "text": "Hallo und herzlich willkommen zurück. Heute zeige ich dir, wie du aus einem langen Video in wenigen Minuten ein starkes Kurzvideo machst. Zuerst schneiden wir alle Pausen heraus, damit es keine Längen gibt. Danach kommen die Untertitel, Wort für Wort, genau im Takt der Sprache. Klingt einfach? Ist es auch. Am Ende prüfen wir Ton, Farbe und Schärfe, bevor das Video auf dein Handy geht. Probier es gleich selbst aus und sag mir, wie es geklappt hat!",
+ "lang": "de",
+ "stimme": "de",
+ "tempo": 175,
+ "espeak": "1.52.0",
+ "dauer": 28.018,
+ "woerter": [
+  {
+   "t": "Hallo",
+   "s": 0.61,
+   "synth": 0.6,
+   "nach_pause": true
+  },
+  {
+   "t": "und",
+   "s": 0.87,
+   "synth": 0.87,
+   "nach_pause": false
+  },
+  {
+   "t": "herzlich",
+   "s": 1.064,
+   "synth": 1.064,
+   "nach_pause": false
+  },
+  {
+   "t": "willkommen",
+   "s": 1.536,
+   "synth": 1.536,
+   "nach_pause": false
+  },
+  {
+   "t": "zurück",
+   "s": 1.98,
+   "synth": 1.98,
+   "nach_pause": false
+  },
+  {
+   "t": "Heute",
+   "s": 2.76,
+   "synth": 2.742,
+   "nach_pause": true
+  },
+  {
+   "t": "zeige",
+   "s": 3.082,
+   "synth": 3.082,
+   "nach_pause": false
+  },
+  {
+   "t": "ich",
+   "s": 3.449,
+   "synth": 3.449,
+   "nach_pause": false
+  },
+  {
+   "t": "dir",
+   "s": 3.571,
+   "synth": 3.571,
+   "nach_pause": false
+  },
+  {
+   "t": "wie",
+   "s": 4.035,
+   "synth": 4.01,
+   "nach_pause": true
+  },
+  {
+   "t": "du",
+   "s": 4.159,
+   "synth": 4.159,
+   "nach_pause": false
+  },
+  {
+   "t": "aus",
+   "s": 4.324,
+   "synth": 4.324,
+   "nach_pause": false
+  },
+  {
+   "t": "einem",
+   "s": 4.54,
+   "synth": 4.54,
+   "nach_pause": false
+  },
+  {
+   "t": "langen",
+   "s": 4.769,
+   "synth": 4.769,
+   "nach_pause": false
+  },
+  {
+   "t": "Video",
+   "s": 5.043,
+   "synth": 5.043,
+   "nach_pause": false
+  },
+  {
+   "t": "in",
+   "s": 5.508,
+   "synth": 5.508,
+   "nach_pause": false
+  },
+  {
+   "t": "wenigen",
+   "s": 5.635,
+   "synth": 5.635,
+   "nach_pause": false
+  },
+  {
+   "t": "Minuten",
+   "s": 6.042,
+   "synth": 6.042,
+   "nach_pause": false
+  },
+  {
+   "t": "ein",
+   "s": 6.453,
+   "synth": 6.453,
+   "nach_pause": false
+  },
+  {
+   "t": "starkes",
+   "s": 6.594,
+   "synth": 6.594,
+   "nach_pause": false
+  },
+  {
+   "t": "Kurzvideo",
+   "s": 7.035,
+   "synth": 7.035,
+   "nach_pause": false
+  },
+  {
+   "t": "machst",
+   "s": 7.671,
+   "synth": 7.671,
+   "nach_pause": false
+  },
+  {
+   "t": "Zuerst",
+   "s": 8.41,
+   "synth": 8.351,
+   "nach_pause": true
+  },
+  {
+   "t": "schneiden",
+   "s": 8.91,
+   "synth": 8.91,
+   "nach_pause": false
+  },
+  {
+   "t": "wir",
+   "s": 9.334,
+   "synth": 9.334,
+   "nach_pause": false
+  },
+  {
+   "t": "alle",
+   "s": 9.519,
+   "synth": 9.519,
+   "nach_pause": false
+  },
+  {
+   "t": "Pausen",
+   "s": 9.703,
+   "synth": 9.703,
+   "nach_pause": false
+  },
+  {
+   "t": "heraus",
+   "s": 10.057,
+   "synth": 10.057,
+   "nach_pause": false
+  },
+  {
+   "t": "damit",
+   "s": 10.745,
+   "synth": 10.707,
+   "nach_pause": true
+  },
+  {
+   "t": "es",
+   "s": 11.012,
+   "synth": 11.012,
+   "nach_pause": false
+  },
+  {
+   "t": "keine",
+   "s": 11.149,
+   "synth": 11.149,
+   "nach_pause": false
+  },
+  {
+   "t": "Längen",
+   "s": 11.406,
+   "synth": 11.406,
+   "nach_pause": false
+  },
+  {
+   "t": "gibt",
+   "s": 11.693,
+   "synth": 11.693,
+   "nach_pause": false
+  },
+  {
+   "t": "Danach",
+   "s": 12.44,
+   "synth": 12.403,
+   "nach_pause": true
+  },
+  {
+   "t": "kommen",
+   "s": 12.678,
+   "synth": 12.678,
+   "nach_pause": false
+  },
+  {
+   "t": "die",
+   "s": 12.955,
+   "synth": 12.955,
+   "nach_pause": false
+  },
+  {
+   "t": "Untertitel",
+   "s": 13.084,
+   "synth": 13.084,
+   "nach_pause": false
+  },
+  {
+   "t": "Wort",
+   "s": 13.88,
+   "synth": 13.88,
+   "nach_pause": false
+  },
+  {
+   "t": "für",
+   "s": 14.186,
+   "synth": 14.186,
+   "nach_pause": false
+  },
+  {
+   "t": "Wort",
+   "s": 14.383,
+   "synth": 14.383,
+   "nach_pause": false
+  },
+  {
+   "t": "genau",
+   "s": 14.907,
+   "synth": 14.907,
+   "nach_pause": false
+  },
+  {
+   "t": "im",
+   "s": 15.241,
+   "synth": 15.241,
+   "nach_pause": false
+  },
+  {
+   "t": "Takt",
+   "s": 15.37,
+   "synth": 15.37,
+   "nach_pause": false
+  },
+  {
+   "t": "der",
+   "s": 15.698,
+   "synth": 15.698,
+   "nach_pause": false
+  },
+  {
+   "t": "Sprache",
+   "s": 15.823,
+   "synth": 15.823,
+   "nach_pause": false
+  },
+  {
+   "t": "Klingt",
+   "s": 16.735,
+   "synth": 16.65,
+   "nach_pause": true
+  },
+  {
+   "t": "einfach",
+   "s": 17.037,
+   "synth": 17.037,
+   "nach_pause": false
+  },
+  {
+   "t": "Ist",
+   "s": 17.86,
+   "synth": 17.821,
+   "nach_pause": true
+  },
+  {
+   "t": "es",
+   "s": 18.004,
+   "synth": 18.004,
+   "nach_pause": false
+  },
+  {
+   "t": "auch",
+   "s": 18.157,
+   "synth": 18.157,
+   "nach_pause": false
+  },
+  {
+   "t": "Am",
+   "s": 18.805,
+   "synth": 18.766,
+   "nach_pause": true
+  },
+  {
+   "t": "Ende",
+   "s": 18.89,
+   "synth": 18.89,
+   "nach_pause": false
+  },
+  {
+   "t": "prüfen",
+   "s": 19.145,
+   "synth": 19.145,
+   "nach_pause": false
+  },
+  {
+   "t": "wir",
+   "s": 19.562,
+   "synth": 19.562,
+   "nach_pause": false
+  },
+  {
+   "t": "Ton",
+   "s": 19.725,
+   "synth": 19.725,
+   "nach_pause": false
+  },
+  {
+   "t": "Farbe",
+   "s": 20.259,
+   "synth": 20.259,
+   "nach_pause": false
+  },
+  {
+   "t": "und",
+   "s": 20.558,
+   "synth": 20.558,
+   "nach_pause": false
+  },
+  {
+   "t": "Schärfe",
+   "s": 20.751,
+   "synth": 20.751,
+   "nach_pause": false
+  },
+  {
+   "t": "bevor",
+   "s": 21.302,
+   "synth": 21.302,
+   "nach_pause": false
+  },
+  {
+   "t": "das",
+   "s": 21.626,
+   "synth": 21.626,
+   "nach_pause": false
+  },
+  {
+   "t": "Video",
+   "s": 21.795,
+   "synth": 21.795,
+   "nach_pause": false
+  },
+  {
+   "t": "auf",
+   "s": 22.258,
+   "synth": 22.258,
+   "nach_pause": false
+  },
+  {
+   "t": "dein",
+   "s": 22.422,
+   "synth": 22.422,
+   "nach_pause": false
+  },
+  {
+   "t": "Handy",
+   "s": 22.606,
+   "synth": 22.606,
+   "nach_pause": false
+  },
+  {
+   "t": "geht",
+   "s": 22.932,
+   "synth": 22.932,
+   "nach_pause": false
+  },
+  {
+   "t": "Probier",
+   "s": 23.655,
+   "synth": 23.561,
+   "nach_pause": true
+  },
+  {
+   "t": "es",
+   "s": 23.984,
+   "synth": 23.984,
+   "nach_pause": false
+  },
+  {
+   "t": "gleich",
+   "s": 24.112,
+   "synth": 24.112,
+   "nach_pause": false
+  },
+  {
+   "t": "selbst",
+   "s": 24.404,
+   "synth": 24.404,
+   "nach_pause": false
+  },
+  {
+   "t": "aus",
+   "s": 24.91,
+   "synth": 24.91,
+   "nach_pause": false
+  },
+  {
+   "t": "und",
+   "s": 25.238,
+   "synth": 25.238,
+   "nach_pause": false
+  },
+  {
+   "t": "sag",
+   "s": 25.445,
+   "synth": 25.445,
+   "nach_pause": false
+  },
+  {
+   "t": "mir",
+   "s": 25.766,
+   "synth": 25.766,
+   "nach_pause": false
+  },
+  {
+   "t": "wie",
+   "s": 26.21,
+   "synth": 26.21,
+   "nach_pause": false
+  },
+  {
+   "t": "es",
+   "s": 26.362,
+   "synth": 26.362,
+   "nach_pause": false
+  },
+  {
+   "t": "geklappt",
+   "s": 26.486,
+   "synth": 26.486,
+   "nach_pause": false
+  },
+  {
+   "t": "hat",
+   "s": 27.002,
+   "synth": 27.002,
+   "nach_pause": false
+  }
+ ],
+ "quelle": "tools/quality/make_speech.py"
+}
