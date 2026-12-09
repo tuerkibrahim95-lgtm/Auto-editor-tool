@@ -2,9 +2,12 @@
 """Misst die Untertitel gegen die Vergleichsaufnahme. Grenzen und Herkunft: docs/ABNAHME.md, Abschnitt Untertitel.
 
     python3 tools/quality/measure_captions.py sprache-woerter.json sprache-erkannt.json sprache.srt
+    python3 tools/quality/measure_captions.py sprache-woerter.json - aufnahme.srt     nur aus der Datei, ohne Wortzeiten
 
   sprache-woerter.json  von make_speech.py: Text und Beginn jedes Worts (die Wahrheit)
-  sprache-erkannt.json  vom Smoke-Test: Wörter der Seite mit Zeiten und ihre Untertitel-Karten
+  sprache-erkannt.json  vom Smoke-Test: Wörter der Seite mit Zeiten und ihre Untertitel-Karten.
+                        Mit „-“ zählt nur die .srt-Datei: für eine echte Aufnahme vom Handy, bei der niemand weiß, wann
+                        genau jedes Wort beginnt. Dann gibt es Trefferquote, Standzeit und Lesetempo, aber keinen Einsatz.
   sprache.srt           die Datei, die die Seite als Untertitel sichert
 
   --bekannt U3,U4  diese Kriterien sind als Lücke bekannt: Sie werden gezeigt, machen den Lauf aber nicht rot
@@ -32,7 +35,7 @@ SHOW_MIN, SHOW_MAX = 5 / 6, 7.0   # Standzeit einer Zeile
 CPS_MAX = 17.0                    # Zeichen je Sekunde
 SRT_TOL = 0.0015                  # Zeitstempel der Datei gegen die Untertitel im Bild
 
-GROUP = 'Untertitel (Vergleichsaufnahme)'
+GROUP = 'Untertitel'
 
 
 def norm(word):
@@ -115,15 +118,25 @@ def main():
     ap.add_argument('--name')
     a = ap.parse_args()
     ref = json.loads(pathlib.Path(a.referenz).read_text(encoding='utf-8'))
-    rec = json.loads(pathlib.Path(a.erkannt).read_text(encoding='utf-8'))
-    cues = parse_srt(pathlib.Path(a.srt).read_text(encoding='utf-8'))
+    cues = parse_srt(pathlib.Path(a.srt).read_text(encoding='utf-8-sig'))
+    if a.erkannt == '-':
+        # Nur die Datei: Wörter ohne eigene Zeiten, Karten sind die Zeilen
+        rec = {'words': [], 'cards': []}
+        for q in cues:
+            idx = []
+            for w in q['text'].split():
+                idx.append(len(rec['words']))
+                rec['words'].append({'t': w, 's': q['a'], 'e': q['b']})
+            rec['cards'].append({'t0': q['a'], 'end': q['b'], 'text': q['text'], 'idx': idx})
+    else:
+        rec = json.loads(pathlib.Path(a.erkannt).read_text(encoding='utf-8'))
     rep = Report(known=[x.strip() for x in a.bekannt.split(',') if x.strip()])
 
     R, H = ref['woerter'], rec['words']
     pairs = align([norm(w['t']) for w in R], [norm(w['t']) for w in H])
     sub, dele, ins = (sum(1 for p in pairs if p[2] == k) for k in 'SDI')
     match = {j: i for i, j, k in pairs if k == '='}
-    timed = 'synth' in R[0] if R else False
+    timed = bool(R) and 's' in R[0] and a.erkannt != '-'
 
     # U5: Trefferquote. An synthetischer Sprache nur eine Angabe: Die Grenze gilt für eine echte Aufnahme
     wer = (sub + dele + ins) / max(1, len(R))
@@ -146,7 +159,9 @@ def main():
     # Karten der Seite und Zeilen der Datei gehören zusammen
     cards = rec['cards']
     same = len(cards) == len(cues)
-    if same:
+    if a.erkannt == '-':
+        pass                                    # nur die Datei: nichts, womit sie sich vergleichen ließe
+    elif same:
         bad = [(n, c, q) for n, (c, q) in enumerate(zip(cards, cues))
                if abs(c['t0'] - q['a']) > SRT_TOL or abs(c['end'] - q['b']) > SRT_TOL or c['text'] != q['text']]
         rep.add('U6', GROUP, 'Untertitel-Datei gleich dem Bild', f'{len(cues) - len(bad)} von {len(cues)} Zeilen gleich',
