@@ -168,7 +168,8 @@ Woher die Zeiten kommen: Die Spracherkennung liefert Text in Abschnitten. Wann j
 fest: Sie zählt Silben, verteilt die Wörter über die Sprechabschnitte und zieht Grenzen auf Täler im Pegel. Eine
 akustische Erkennung der Wortgrenzen gibt es nicht. Die Einzelwerte zeigen zwei Fehler:
 
-- **Satzanfänge kommen zu früh**, im Mittel 55 ms (−30 bis −85 ms). Die Sprechabschnitte sind fürs Schneiden gepolstert:
+- **Satzanfänge kommen zu früh**, im Mittel 55 ms: 9 von 10 zwischen 30 und 85 ms zu früh, der zehnte („Probier“) ist
+  durch den zweiten Fehler verschoben. Die Sprechabschnitte sind fürs Schneiden gepolstert:
   Der Beginn wandert über eine Schwelle zurück und bekommt 30 ms dazu, das Ende 50 ms. Für Schnitte ist das gewollt, damit
   kein Wortanfang fehlt. Die Wortzuordnung nimmt aber dieselben Abschnitte.
 - **Wörter rutschen über eine Satzpause.** Der größte Ausreißer: „…auf dein Handy geht. Probier es…“. „geht“ landet im
