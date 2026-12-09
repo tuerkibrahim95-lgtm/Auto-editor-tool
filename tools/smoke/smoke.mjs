@@ -5,7 +5,9 @@
 //   4. Claude-Weg mit Attrappe: Vorschläge kommen an, JSON wird gelesen
 //   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
 //   6. Beispielprojekt exportieren und über die Brücke sichern
-//   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit deutscher Sprache zeigt: echtes Mitschreiben
+//   7. Nur wenn das Modell da ist und SP_ASR_VIDEO auf ein Video mit Sprache zeigt: echtes Mitschreiben. Mit SP_ASR_REF
+//      (Wortzeiten von tools/quality/make_speech.py) gehen Wörter, Untertitel-Karten und .srt nach tools/smoke/out/ für
+//      tools/quality/measure_captions.py
 //   8. Messlauf der App (Zahnrad → Messlauf) mit dem beiliegenden Prüfmuster
 //   Für die Messung (tools/quality/measure.py) liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels)
 //   und muster-export.mp4 (Ergebnis des Messlaufs)
@@ -20,6 +22,7 @@ const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'a
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const ASR_VIDEO = process.env.SP_ASR_VIDEO && fs.existsSync(process.env.SP_ASR_VIDEO) ? process.env.SP_ASR_VIDEO : null;
+const ASR_REF = process.env.SP_ASR_REF && fs.existsSync(process.env.SP_ASR_REF) ? JSON.parse(fs.readFileSync(process.env.SP_ASR_REF, 'utf8')) : null;
 const OUT = path.join(ROOT, 'tools/smoke/out');
 const hasModel = fs.existsSync(path.join(DIRS[1], 'www/asr/decoder_model_merged_quantized.onnx'));
 // Dieselbe Regel, mit der die App die Seite ausliefert (Content-Security-Policy): Die Seite darf nur sich selbst laden.
@@ -133,6 +136,13 @@ const srt = await page.evaluate(async () => {
 });
 await page.click('#rail button[data-tab="auto"]');
 check(srt.found && /-untertitel\.srt$/.test(srt.name || '') && srt.mime === 'application/x-subrip' && srt.done === true && /Untertitel gesichert in Downloads\/Schnittplatz/.test(srt.toast || ''), 'Untertitel werden als .srt gesichert', JSON.stringify(srt).slice(0, 200));
+// Zeitstempel knapp vor einer vollen Sekunde (Gleitkomma: 12,9996 s) dürfen nicht auf die volle Sekunde davor fallen
+const stamps = await page.evaluate(() => {
+  const SP = window.SP, keep = SP.cards;
+  SP.cards = () => [{ t0: 12.9996, end: 3659.9999, words: [{ text: 'a' }] }, { t0: 0.0004, end: 59.99951, words: [{ text: 'b' }] }];
+  try { return SP.toSrt().split('\n').filter(l => l.includes('-->')); } finally { SP.cards = keep; }
+});
+check(stamps[0] === '00:00:13,000 --> 01:01:00,000' && stamps[1] === '00:00:00,000 --> 00:01:00,000', 'Untertitel-Datei: Zeiten knapp vor einer vollen Sekunde', stamps.join(' | '));
 
 // 4. Claude mit Attrappe
 const cl = await page.evaluate(async () => {
@@ -313,22 +323,35 @@ if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull(
 
 // 7. echtes Mitschreiben
 if (hasModel && ASR_VIDEO) {
-  const asr = await page.evaluate(async url => {
+  const lang = (ASR_REF && ASR_REF.lang) || 'de';
+  const asr = await page.evaluate(async ({ url, lang }) => {
     const SP = window.SP;
     SP.startFresh('Spracherkennung');
     const blob = await (await fetch(url)).blob();
     const added = await SP.importFiles([new File([blob], 'sprache.mp4', { type: 'video/mp4' })]);
     const v = added.find(a => a.kind === 'video');
     if (!v) return { ok: false, why: 'kein Video importiert' };
-    SP.asr.lang = 'de';
+    SP.asr.lang = lang;
     const t0 = performance.now();
     const ok = await SP.asr.start(v.id, { quiet: true });
-    const words = SP.tlWords().map(x => x.text);
-    return { ok, words, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
-  }, `${base}/test/sprache.mp4`);
-  const text = (asr.words || []).join(' ');
-  const hits = ['hallo', 'willkommen', 'schnittplatz', 'untertitel'].filter(w => text.toLowerCase().includes(w));
-  check(asr.ok && hits.length >= 2, 'Mitschreiben mit Whisper (deutsch)', `${asr.sec} s, erkannt: „${text.slice(0, 140)}“${asr.err ? ' Fehler: ' + asr.err : ''}`);
+    // So, wie es im Bild steht: Wörter auf der Zeitleiste und die Karten, zu denen die Seite sie zusammenfasst
+    const W = SP.tlWords(), at = new Map(W.map((w, i) => [w, i]));
+    const words = W.map(w => ({ t: w.text, s: +w.t0.toFixed(3), e: +w.t1.toFixed(3) }));
+    const cards = SP.cards().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.words.map(w => w.text).join(' '), idx: c.words.map(w => at.get(w)) }));
+    const { style, per, hl, upper, punct } = SP.P.captions;
+    return { ok, words, cards, srt: SP.toSrt(), captions: { style, per, hl, upper, punct }, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
+  }, { url: `${base}/test/sprache.mp4`, lang });
+  const said = (asr.words || []).map(w => w.t).join(' '), low = said.toLowerCase();
+  const want = ASR_REF ? ASR_REF.woerter.map(w => w.t.toLowerCase()) : ['hallo', 'willkommen', 'schnittplatz', 'untertitel'];
+  const hits = want.filter(w => low.includes(w)).length / want.length;
+  check(asr.ok && hits >= 0.5, `Mitschreiben mit Whisper (${lang})`, `${asr.sec} s, ${Math.round(100 * hits)} % der Wörter gefunden: „${said.slice(0, 140)}“${asr.err ? ' Fehler: ' + asr.err : ''}`);
+  if (ASR_REF && asr.ok) {
+    fs.mkdirSync(OUT, { recursive: true });
+    const { srt, ...rest } = asr;
+    fs.writeFileSync(path.join(OUT, 'sprache-erkannt.json'), JSON.stringify({ quelle: 'tools/smoke/smoke.mjs', chrome: browser.version(), ...rest }, null, 1));
+    fs.writeFileSync(path.join(OUT, 'sprache.srt'), srt);
+    check(asr.cards.length > 0 && asr.cards.every(c => c.idx.every(i => Number.isInteger(i))), 'Untertitel-Karten und Wörter für die Messung', `${asr.words.length} Wörter, ${asr.cards.length} Karten → tools/smoke/out/sprache-erkannt.json, sprache.srt`);
+  }
 } else {
   console.log(`     Mitschreiben nicht geprüft (${hasModel ? 'kein Testvideo' : 'Modell fehlt'})`);
 }

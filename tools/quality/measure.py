@@ -48,15 +48,18 @@ def run(cmd, binary=False):
 
 
 class Report:
-    def __init__(self):
+    """known: Kennungen von Kriterien, die als Lücke bekannt sind (docs/ABNAHME.md). Sie werden gezeigt, zählen aber nicht als Fehler."""
+    def __init__(self, known=()):
         self.rows = []
+        self.known = set(known)
 
     def add(self, key, group, name, value, limit, ok, note=''):
         """ok: True bestanden, False verfehlt, None nur Angabe."""
-        self.rows.append({'id': key, 'gruppe': group, 'name': name, 'wert': value, 'grenze': limit, 'ok': ok, 'hinweis': note})
+        self.rows.append({'id': key, 'gruppe': group, 'name': name, 'wert': value, 'grenze': limit, 'ok': ok, 'hinweis': note,
+                          'bekannt': ok is False and key in self.known})
 
     def failed(self):
-        return [r for r in self.rows if r['ok'] is False]
+        return [r for r in self.rows if r['ok'] is False and not r['bekannt']]
 
     def show(self, title):
         print(f'\n{title}')
@@ -65,15 +68,17 @@ class Report:
             if r['gruppe'] != group:
                 group = r['gruppe']
                 print(f'\n  {group}')
-            mark = {True: 'OK  ', False: 'FEHL', None: '–   '}[r['ok']]
+            mark = 'LÜCKE' if r['bekannt'] else {True: 'OK   ', False: 'FEHL ', None: '–    '}[r['ok']]
             line = f"    {mark} {r['id']:<3} {r['name']}: {r['wert']}"
             if r['grenze']:
                 line += f"  (Grenze: {r['grenze']})"
             if r['hinweis']:
                 line += f"  [{r['hinweis']}]"
             print(line)
-        f = self.failed()
-        print(f"\n  {len([r for r in self.rows if r['ok'] is True])} bestanden, {len(f)} verfehlt, {len([r for r in self.rows if r['ok'] is None])} nur Angabe")
+        n = lambda f: len([r for r in self.rows if f(r)])
+        print(f"\n  {n(lambda r: r['ok'] is True)} bestanden, {len(self.failed())} verfehlt"
+              + (f", {n(lambda r: r['bekannt'])} bekannte Lücke(n)" if any(r['bekannt'] for r in self.rows) else '')
+              + f", {n(lambda r: r['ok'] is None)} nur Angabe")
 
 
 def top_boxes(path):

@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Erzeugt die Vergleichsaufnahme für die Untertitel: ein deutscher Text, gesprochen von espeak-ng, mit dem Beginn jedes Worts.
+
+    python3 tools/quality/make_speech.py tools/smoke/out
+
+Schreibt in den Ordner:
+  sprache.mp4           H.264 und AAC in MP4, wie eine Aufnahme vom Handy
+  sprache-woerter.json  Text, Sprache und Beginn jedes Worts in Sekunden (Zeit im Video)
+
+Woher die Zeiten kommen: Die Bibliothek libespeak-ng meldet beim Sprechen zu jedem Wort, an welcher Stelle der Ausgabe es
+beginnt. Das ist der Beginn des ersten Lauts. Nach einer Pause ist das nicht immer der erste hörbare Ton: Bei „K“, „P“
+oder „T“ beginnt der Laut mit einem stillen Verschluss. Dort gilt deshalb der erste hörbare Ton als Beginn des Worts, im
+Fluss der Rede die Lautgrenze. Beide Werte stehen in der Datei.
+
+Gegenproben, sonst bricht das Skript ab:
+  - Die gemeldeten Wörter sind genau die Wörter des Texts, in derselben Reihenfolge.
+  - Nach jeder Pause setzt der Ton höchstens 100 ms nach dem gemeldeten Beginn ein, nie davor.
+  - Der Ton im MP4 liegt auf 1 ms genau so wie in der Ausgabe des Synthesizers (Vorlauf des AAC-Encoders ausgeglichen).
+
+Braucht espeak-ng samt libespeak-ng (Ubuntu: apt install espeak-ng), ffmpeg und numpy.
+"""
+import ctypes
+import ctypes.util
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import wave
+
+import numpy as np
+
+# Ein Reel zum Mitsprechen: verschieden lange Sätze, Kommas, eine Frage. Keine Zahlen, keine Fremdwörter, keine Namen:
+# Dort gäbe es mehrere richtige Schreibweisen, und die Trefferquote misst dann die Schreibweise statt des Hörens.
+TEXT = ('Hallo und herzlich willkommen zurück. Heute zeige ich dir, wie du aus einem langen Video in wenigen Minuten '
+        'ein starkes Kurzvideo machst. Zuerst schneiden wir alle Pausen heraus, damit es keine Längen gibt. Danach kommen '
+        'die Untertitel, Wort für Wort, genau im Takt der Sprache. Klingt einfach? Ist es auch. Am Ende prüfen wir Ton, '
+        'Farbe und Schärfe, bevor das Video auf dein Handy geht. Probier es gleich selbst aus und sag mir, wie es geklappt hat!')
+VOICE, RATE = 'de', 175          # Wörter je Minute: zügig, wie in Reels üblich
+LEAD, TAIL = 0.6, 0.8            # Stille vor und nach der Rede (Sekunden)
+PAUSE_MIN = 0.12                 # so lange Stille vor einem Wort gilt als Pause
+ONSET_DB = -40                   # hörbar: lauter als 40 dB unter dem lautesten Abschnitt
+ONSET_MAX = 0.10                 # Verschluss am Wortanfang höchstens so lang
+MP4_SHIFT_MAX = 0.001            # Ton im MP4 gegen die Ausgabe des Synthesizers
+
+EVENT_LIST_TERMINATED, EVENT_WORD = 0, 1
+AUDIO_OUTPUT_SYNCHRONOUS, INITIALIZE_DONT_EXIT = 2, 0x8000
+POS_CHARACTER, CHARS_UTF8, PARAM_RATE = 1, 1, 1
+
+
+class _Id(ctypes.Union):
+    _fields_ = [('number', ctypes.c_int), ('name', ctypes.c_char_p), ('string', ctypes.c_char * 8)]
+
+
+class _Event(ctypes.Structure):
+    _fields_ = [('type', ctypes.c_int), ('unique_identifier', ctypes.c_uint), ('text_position', ctypes.c_int),
+                ('length', ctypes.c_int), ('audio_position', ctypes.c_int), ('sample', ctypes.c_int),
+                ('user_data', ctypes.c_void_p), ('id', _Id)]
+
+
+_CALLBACK = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.POINTER(_Event))
+
+
+def _library():
+    for name in (ctypes.util.find_library('espeak-ng'), 'libespeak-ng.so.1', 'libespeak-ng.so'):
+        if not name:
+            continue
+        try:
+            return ctypes.CDLL(name)
+        except OSError:
+            pass
+    sys.exit('libespeak-ng fehlt (Ubuntu: sudo apt install espeak-ng)')
+
+
+def synthesize(text, voice, rate):
+    """Spricht den Text. Gibt Abtastrate, Abtastwerte (int16) und die Wort-Ereignisse (Stelle, Länge, ms) zurück."""
+    lib = _library()
+    lib.espeak_Initialize.restype = ctypes.c_int
+    lib.espeak_Initialize.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_char_p, ctypes.c_int]
+    lib.espeak_Info.restype = ctypes.c_char_p
+    lib.espeak_Info.argtypes = [ctypes.c_void_p]
+    lib.espeak_SetSynthCallback.argtypes = [_CALLBACK]
+    lib.espeak_SetVoiceByName.argtypes = [ctypes.c_char_p]
+    lib.espeak_SetParameter.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    lib.espeak_Synth.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_uint, ctypes.c_int, ctypes.c_uint,
+                                 ctypes.c_uint, ctypes.POINTER(ctypes.c_uint), ctypes.c_void_p]
+    rate_hz = lib.espeak_Initialize(AUDIO_OUTPUT_SYNCHRONOUS, 0, None, INITIALIZE_DONT_EXIT)
+    if rate_hz <= 0:
+        sys.exit('espeak-ng ließ sich nicht starten')
+    chunks, events = [], []
+
+    def on_audio(wav, n, ev):
+        if n > 0 and wav:
+            chunks.append(ctypes.string_at(wav, n * 2))
+        i = 0
+        while ev[i].type != EVENT_LIST_TERMINATED:
+            if ev[i].type == EVENT_WORD:
+                events.append((ev[i].text_position, ev[i].length, ev[i].audio_position))
+            i += 1
+        return 0
+
+    callback = _CALLBACK(on_audio)          # Verweis halten, solange die Bibliothek ihn aufruft
+    lib.espeak_SetSynthCallback(callback)
+    if lib.espeak_SetVoiceByName(voice.encode()) != 0:
+        sys.exit(f'Stimme „{voice}“ fehlt in espeak-ng')
+    lib.espeak_SetParameter(PARAM_RATE, rate, 0)
+    raw = text.encode('utf-8')
+    if lib.espeak_Synth(raw, len(raw) + 1, 0, POS_CHARACTER, 0, CHARS_UTF8, None, None) != 0:
+        sys.exit('espeak-ng: Sprachausgabe gescheitert')
+    lib.espeak_Synchronize()
+    version = (lib.espeak_Info(None) or b'?').decode(errors='replace')
+    lib.espeak_Terminate()
+    return rate_hz, np.frombuffer(b''.join(chunks), dtype=np.int16).copy(), events, version
+
+
+def words_of(text, events):
+    """Ordnet jedem Ereignis sein Wort im Text zu. Die Bibliothek zählt die Stelle in Zeichen; ob ab 0 oder 1, wird geprüft."""
+    want = re.findall(r'\w+', text)
+    for base in (1, 0):
+        got = []
+        for pos, length, ms in events:
+            m = re.match(r'\w+', text[pos - base:pos - base + max(length, 1)])
+            got.append((m.group(0) if m else '', ms / 1000))
+        if [w for w, _ in got] == want:
+            return got
+    sys.exit('Die Wörter des Synthesizers passen nicht zum Text:\n  Text:  ' + ' '.join(want)
+             + '\n  Gemeldet: ' + ' '.join(repr(text[p - 1:p - 1 + n]) for p, n, _ in events))
+
+
+def envelope(x, rate, step=0.005):
+    n = int(rate * step)
+    frames = x[:len(x) // n * n].astype(np.float64).reshape(-1, n)
+    return np.sqrt((frames ** 2).mean(axis=1) + 1e-12), step
+
+
+def onsets(x, rate, words):
+    """Beginn jedes Worts: nach einer Pause der erste hörbare Ton, sonst die Lautgrenze des Synthesizers."""
+    env, step = envelope(x, rate)
+    loud = env > env.max() * 10 ** (ONSET_DB / 20)
+    out, checked = [], []
+    for w, s in words:
+        k = int(round(s / step))
+        before = loud[max(0, k - int(PAUSE_MIN / step)):k]
+        if not before.any():
+            ahead = np.nonzero(loud[k:k + int(0.5 / step)])[0]
+            if not len(ahead):
+                sys.exit(f'Nach dem gemeldeten Beginn von „{w}“ ({s:.3f} s) ist nichts zu hören')
+            onset = (k + ahead[0]) * step
+            if onset - s > ONSET_MAX:
+                sys.exit(f'„{w}“: Ton setzt {1000 * (onset - s):.0f} ms nach dem gemeldeten Beginn ein (höchstens {1000 * ONSET_MAX:.0f})')
+            checked.append((w, onset - s))
+            out.append({'t': w, 's': round(onset, 4), 'synth': round(s, 4), 'nach_pause': True})
+        else:
+            out.append({'t': w, 's': round(s, 4), 'synth': round(s, 4), 'nach_pause': False})
+    if len(checked) < 5:
+        sys.exit(f'Zu wenige Pausen für die Gegenprobe der Wortzeiten ({len(checked)})')
+    return out, checked
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True)
+    if r.returncode != 0:
+        sys.exit(f'Befehl gescheitert: {" ".join(cmd[:6])} …\n{r.stderr.decode(errors="replace")[-600:]}')
+    return r.stdout
+
+
+def shift_in_mp4(mp4, x, rate):
+    """Versatz des Tons im MP4 gegen die Ausgabe des Synthesizers (Sekunden), über die Kreuzkorrelation."""
+    y = np.frombuffer(run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-map', '0:a:0', '-ac', '1', '-ar', str(rate),
+                           '-f', 'f32le', '-']), dtype=np.float32).astype(np.float64)
+    a = x.astype(np.float64) / 32768
+    n = min(len(a), len(y))
+    a, y = a[:n], y[:n]
+    size = 1 << int(np.ceil(np.log2(2 * n)))
+    c = np.fft.irfft(np.fft.rfft(y, size) * np.conj(np.fft.rfft(a, size)), size)
+    lim = int(0.05 * rate)
+    lags = np.concatenate([np.arange(0, lim + 1), np.arange(-lim, 0)])
+    vals = np.concatenate([c[:lim + 1], c[-lim:]])
+    k = int(np.argmax(vals))
+    return lags[k] / rate
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    out = pathlib.Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    rate, speech, events, version = synthesize(TEXT, VOICE, RATE)
+    words = words_of(TEXT, events)
+    pad0, pad1 = np.zeros(int(LEAD * rate), np.int16), np.zeros(int(TAIL * rate), np.int16)
+    x = np.concatenate([pad0, speech, pad1])
+    lead = len(pad0) / rate
+    words, checked = onsets(x, rate, [(w, s + lead) for w, s in words])
+
+    wav = out / 'sprache.wav'
+    with wave.open(str(wav), 'wb') as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        f.writeframes(x.tobytes())
+    dur = len(x) / rate
+    mp4 = out / 'sprache.mp4'
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=0x2b3530:s=720x1280:r=30:d={dur:.3f}', '-i', str(wav),
+         '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-g', '30',
+         '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', str(mp4)])
+    shift = shift_in_mp4(mp4, x, rate)
+    if abs(shift) > MP4_SHIFT_MAX:
+        sys.exit(f'Ton im MP4 liegt {1000 * shift:+.1f} ms neben der Ausgabe des Synthesizers (höchstens ±{1000 * MP4_SHIFT_MAX:.0f} ms)')
+
+    speech_s = words[-1]['s'] - words[0]['s']
+    ref = {'text': TEXT, 'lang': 'de', 'stimme': VOICE, 'tempo': RATE, 'espeak': version, 'dauer': round(dur, 3),
+           'woerter': words, 'quelle': 'tools/quality/make_speech.py'}
+    (out / 'sprache-woerter.json').write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding='utf-8')
+    ms = sorted(1000 * d for _, d in checked)
+    print(f'Vergleichsaufnahme: {len(words)} Wörter, {dur:.1f} s, espeak-ng {version}, {RATE} Wörter je Minute '
+          f'({60 * len(words) / speech_s:.0f} gemessen)')
+    print(f'  Gegenprobe Wortzeiten: {len(checked)} Wörter nach einer Pause, Ton setzt {ms[0]:.0f} bis {ms[-1]:.0f} ms nach dem '
+          f'gemeldeten Beginn ein')
+    print(f'  Gegenprobe MP4: Ton liegt {1000 * shift:+.2f} ms neben der Ausgabe des Synthesizers')
+    print(f'  {mp4}  {out / "sprache-woerter.json"}')
+
+
+if __name__ == '__main__':
+    main()

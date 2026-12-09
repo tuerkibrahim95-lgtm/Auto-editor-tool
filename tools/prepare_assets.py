@@ -50,6 +50,10 @@ MODEL = [
 
 # (Zweck, alt, neu, wie oft genau)
 PATCHES = [
+    # Untertitel-Datei: Millisekunden und Sekunden getrennt gerundet ließ 12,9996 s als 00:00:12,000 stehen, eine Sekunde zu früh
+    ('Untertitel-Datei: Zeitstempel aus ganzen Millisekunden',
+     "const stamp = t => { const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = Math.floor(t) % 60, ms = Math.round((t % 1) * 1000) % 1000, p = (n, l = 2) => String(n).padStart(l, '0'); return `${p(h)}:${p(m)}:${p(s)},${p(ms, 3)}`; };",
+     "const stamp = t => { const T = Math.max(0, Math.round(t * 1000)), h = Math.floor(T / 3600000), m = Math.floor(T / 60000) % 60, s = Math.floor(T / 1000) % 60, ms = T % 1000, p = (n, l = 2) => String(n).padStart(l, '0'); return `${p(h)}:${p(m)}:${p(s)},${p(ms, 3)}`; };", 1),
     ('Schriften aus der App statt von Google',
      re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">'),
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
