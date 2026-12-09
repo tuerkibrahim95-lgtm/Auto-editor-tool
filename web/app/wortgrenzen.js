@@ -198,11 +198,12 @@
   const busyElsewhere = SP => !!(SP.asr && SP.asr.run) || (SP.locked && SP.locked());
   const refine = async (assetId, opt = {}) => {
     const SP = window.SP, A = SP.A.get(assetId), W0 = (SP.P.words[assetId] || []).slice();
-    if (G.refining || !A || !A.audio || !W0.length || (SP.asr && SP.asr.lang) !== 'de' || busyElsewhere(SP) || !(await available())) return false;
+    if (G.refining || !A || !A.audio || !W0.length || (SP.asr && SP.asr.lang) !== 'de' || busyElsewhere(SP)) return false;
+    G.refining = true;                                          // sofort, noch vor dem ersten await: nie zwei auf einmal
     const sig = P => JSON.stringify((P.words[assetId] || []).map(w => [w.t, w.s, w.e, !!w.em, !!w.hide])), before = sig(SP.P), pid = SP.P.id;
     const ctl = new AbortController(), watch = setInterval(() => { if (busyElsewhere(SP) || SP.P.id !== pid) ctl.abort(); }, 400);
-    G.refining = true;
     try {
+      if (!(await available())) return false;
       const ks = SP.P.takes.filter(k => k.asset === assetId), a0 = ks.length ? Math.min(...ks.map(k => k.a0)) : 0, b0 = ks.length ? Math.max(...ks.map(k => k.b0)) : A.dur;
       const wins = SP.asrWindows(A, a0, b0); if (!wins.length) return false;
       const per = wins.map(() => []);                           // jedes Wort in das Fenster, in dem es (geschätzt) liegt
@@ -235,6 +236,7 @@
   const check = async () => {
     if (!(await available())) throw new Error('Modell fehlt in dieser Installation');
     if (G.refining) return 'hört gerade eingefügten Text nach';   // kein zweites Modell im Speicher
+    if (window.SP.asr && window.SP.asr.run) return 'Mitschreiben läuft gerade';
     const t0 = performance.now(), job = await open();
     try {
       await hear(job, new Float32Array(SR), ['ja', '[unk]']);

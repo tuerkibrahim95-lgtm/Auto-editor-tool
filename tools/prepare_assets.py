@@ -75,7 +75,7 @@ VOSK_WORKER_PATCHES = [
             // Entpacken, keine zweite Kopie in IndexedDB.
             return __awaiter(this, void 0, void 0, function* () {
                 // Gr.fst fehlt mit Absicht (VOSK_SKIP); die Meldung von OpenFst darüber ist keine Störung
-                this.Vosk = yield LoadVosk({ printErr: m => { if (!/Gr\.fst/.test(String(m))) console.warn(m); } });
+                this.Vosk = yield LoadVosk({ printErr: m => { if (!/Gr\\.fst/.test(String(m))) console.warn(m); } });
                 this.Vosk.SetLogLevel(this.logger.getLogLevel());
                 const root = "/modell", names = [];
                 let files = given;
