@@ -1,0 +1,425 @@
+{
+ "aufnahme": "B",
+ "text": "Wenige Dinge machen ein Video stark: Licht, Ton und Tempo. Beim Licht reicht oft ein Fenster. Beim Ton hilft ein kleines Mikrofon, das du an die Kleidung steckst. Und das Tempo? Das entsteht im Schnitt. Lass jede Pause weg, die nichts erzählt. Sprich, als würdest du einer Freundin etwas zeigen. Dann bleiben die Leute dran, bis zum letzten Satz.",
+ "lang": "de",
+ "stimme": "de+f3",
+ "tempo": 195,
+ "espeak": "1.52.0",
+ "dauer": 19.545,
+ "woerter": [
+  {
+   "t": "Wenige",
+   "s": 0.61,
+   "synth": 0.6,
+   "nach_pause": true,
+   "e": 0.927
+  },
+  {
+   "t": "Dinge",
+   "s": 0.927,
+   "synth": 0.927,
+   "nach_pause": false,
+   "e": 1.142
+  },
+  {
+   "t": "machen",
+   "s": 1.142,
+   "synth": 1.142,
+   "nach_pause": false,
+   "e": 1.412
+  },
+  {
+   "t": "ein",
+   "s": 1.412,
+   "synth": 1.412,
+   "nach_pause": false,
+   "e": 1.535
+  },
+  {
+   "t": "Video",
+   "s": 1.535,
+   "synth": 1.535,
+   "nach_pause": false,
+   "e": 1.885
+  },
+  {
+   "t": "stark",
+   "s": 1.885,
+   "synth": 1.885,
+   "nach_pause": false,
+   "e": 2.24
+  },
+  {
+   "t": "Licht",
+   "s": 2.42,
+   "synth": 2.418,
+   "nach_pause": true,
+   "e": 2.821
+  },
+  {
+   "t": "Ton",
+   "s": 2.821,
+   "synth": 2.821,
+   "nach_pause": false,
+   "e": 3.089
+  },
+  {
+   "t": "und",
+   "s": 3.089,
+   "synth": 3.089,
+   "nach_pause": false,
+   "e": 3.271
+  },
+  {
+   "t": "Tempo",
+   "s": 3.271,
+   "synth": 3.271,
+   "nach_pause": false,
+   "e": 3.79
+  },
+  {
+   "t": "Beim",
+   "s": 3.94,
+   "synth": 3.927,
+   "nach_pause": true,
+   "e": 4.092
+  },
+  {
+   "t": "Licht",
+   "s": 4.092,
+   "synth": 4.092,
+   "nach_pause": false,
+   "e": 4.309
+  },
+  {
+   "t": "reicht",
+   "s": 4.309,
+   "synth": 4.309,
+   "nach_pause": false,
+   "e": 4.588
+  },
+  {
+   "t": "oft",
+   "s": 4.588,
+   "synth": 4.588,
+   "nach_pause": false,
+   "e": 4.806
+  },
+  {
+   "t": "ein",
+   "s": 4.806,
+   "synth": 4.806,
+   "nach_pause": false,
+   "e": 4.94
+  },
+  {
+   "t": "Fenster",
+   "s": 4.94,
+   "synth": 4.94,
+   "nach_pause": false,
+   "e": 5.465
+  },
+  {
+   "t": "Beim",
+   "s": 5.63,
+   "synth": 5.613,
+   "nach_pause": true,
+   "e": 5.781
+  },
+  {
+   "t": "Ton",
+   "s": 5.781,
+   "synth": 5.781,
+   "nach_pause": false,
+   "e": 6.049
+  },
+  {
+   "t": "hilft",
+   "s": 6.049,
+   "synth": 6.049,
+   "nach_pause": false,
+   "e": 6.38
+  },
+  {
+   "t": "ein",
+   "s": 6.38,
+   "synth": 6.38,
+   "nach_pause": false,
+   "e": 6.513
+  },
+  {
+   "t": "kleines",
+   "s": 6.513,
+   "synth": 6.513,
+   "nach_pause": false,
+   "e": 6.871
+  },
+  {
+   "t": "Mikrofon",
+   "s": 6.871,
+   "synth": 6.871,
+   "nach_pause": false,
+   "e": 7.605
+  },
+  {
+   "t": "das",
+   "s": 7.605,
+   "synth": 7.605,
+   "nach_pause": false,
+   "e": 7.737
+  },
+  {
+   "t": "du",
+   "s": 7.737,
+   "synth": 7.737,
+   "nach_pause": false,
+   "e": 7.874
+  },
+  {
+   "t": "an",
+   "s": 7.874,
+   "synth": 7.874,
+   "nach_pause": false,
+   "e": 7.989
+  },
+  {
+   "t": "die",
+   "s": 7.989,
+   "synth": 7.989,
+   "nach_pause": false,
+   "e": 8.093
+  },
+  {
+   "t": "Kleidung",
+   "s": 8.093,
+   "synth": 8.093,
+   "nach_pause": false,
+   "e": 8.489
+  },
+  {
+   "t": "steckst",
+   "s": 8.489,
+   "synth": 8.489,
+   "nach_pause": false,
+   "e": 8.895
+  },
+  {
+   "t": "Und",
+   "s": 9.14,
+   "synth": 9.121,
+   "nach_pause": true,
+   "e": 9.295
+  },
+  {
+   "t": "das",
+   "s": 9.295,
+   "synth": 9.295,
+   "nach_pause": false,
+   "e": 9.446
+  },
+  {
+   "t": "Tempo",
+   "s": 9.446,
+   "synth": 9.446,
+   "nach_pause": false,
+   "e": 10.054
+  },
+  {
+   "t": "Das",
+   "s": 10.054,
+   "synth": 10.054,
+   "nach_pause": false,
+   "e": 10.216
+  },
+  {
+   "t": "entsteht",
+   "s": 10.216,
+   "synth": 10.216,
+   "nach_pause": false,
+   "e": 10.685
+  },
+  {
+   "t": "im",
+   "s": 10.685,
+   "synth": 10.685,
+   "nach_pause": false,
+   "e": 10.801
+  },
+  {
+   "t": "Schnitt",
+   "s": 10.801,
+   "synth": 10.801,
+   "nach_pause": false,
+   "e": 11.17
+  },
+  {
+   "t": "Lass",
+   "s": 11.385,
+   "synth": 11.363,
+   "nach_pause": true,
+   "e": 11.543
+  },
+  {
+   "t": "jede",
+   "s": 11.543,
+   "synth": 11.543,
+   "nach_pause": false,
+   "e": 11.786
+  },
+  {
+   "t": "Pause",
+   "s": 11.786,
+   "synth": 11.786,
+   "nach_pause": false,
+   "e": 12.065
+  },
+  {
+   "t": "weg",
+   "s": 12.065,
+   "synth": 12.065,
+   "nach_pause": false,
+   "e": 12.459
+  },
+  {
+   "t": "die",
+   "s": 12.459,
+   "synth": 12.459,
+   "nach_pause": false,
+   "e": 12.547
+  },
+  {
+   "t": "nichts",
+   "s": 12.547,
+   "synth": 12.547,
+   "nach_pause": false,
+   "e": 12.873
+  },
+  {
+   "t": "erzählt",
+   "s": 12.873,
+   "synth": 12.873,
+   "nach_pause": false,
+   "e": 13.42
+  },
+  {
+   "t": "Sprich",
+   "s": 13.67,
+   "synth": 13.631,
+   "nach_pause": true,
+   "e": 14.107
+  },
+  {
+   "t": "als",
+   "s": 14.107,
+   "synth": 14.107,
+   "nach_pause": false,
+   "e": 14.264
+  },
+  {
+   "t": "würdest",
+   "s": 14.264,
+   "synth": 14.264,
+   "nach_pause": false,
+   "e": 14.606
+  },
+  {
+   "t": "du",
+   "s": 14.606,
+   "synth": 14.606,
+   "nach_pause": false,
+   "e": 14.717
+  },
+  {
+   "t": "einer",
+   "s": 14.717,
+   "synth": 14.717,
+   "nach_pause": false,
+   "e": 14.875
+  },
+  {
+   "t": "Freundin",
+   "s": 14.875,
+   "synth": 14.875,
+   "nach_pause": false,
+   "e": 15.31
+  },
+  {
+   "t": "etwas",
+   "s": 15.31,
+   "synth": 15.31,
+   "nach_pause": false,
+   "e": 15.67
+  },
+  {
+   "t": "zeigen",
+   "s": 15.67,
+   "synth": 15.67,
+   "nach_pause": false,
+   "e": 16.145
+  },
+  {
+   "t": "Dann",
+   "s": 16.355,
+   "synth": 16.309,
+   "nach_pause": true,
+   "e": 16.448
+  },
+  {
+   "t": "bleiben",
+   "s": 16.448,
+   "synth": 16.448,
+   "nach_pause": false,
+   "e": 16.774
+  },
+  {
+   "t": "die",
+   "s": 16.774,
+   "synth": 16.774,
+   "nach_pause": false,
+   "e": 16.885
+  },
+  {
+   "t": "Leute",
+   "s": 16.885,
+   "synth": 16.885,
+   "nach_pause": false,
+   "e": 17.149
+  },
+  {
+   "t": "dran",
+   "s": 17.149,
+   "synth": 17.149,
+   "nach_pause": false,
+   "e": 17.666
+  },
+  {
+   "t": "bis",
+   "s": 17.666,
+   "synth": 17.666,
+   "nach_pause": false,
+   "e": 17.813
+  },
+  {
+   "t": "zum",
+   "s": 17.813,
+   "synth": 17.813,
+   "nach_pause": false,
+   "e": 18.023
+  },
+  {
+   "t": "letzten",
+   "s": 18.023,
+   "synth": 18.023,
+   "nach_pause": false,
+   "e": 18.401
+  },
+  {
+   "t": "Satz",
+   "s": 18.401,
+   "synth": 18.401,
+   "nach_pause": false,
+   "e": 18.74
+  }
+ ],
+ "quelle": "tools/quality/make_speech.py"
+}

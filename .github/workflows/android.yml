@@ -56,10 +56,7 @@ jobs:
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-numpy espeak-ng > /dev/null
-          # vorübergehend: Kontrollaufnahmen B und C einmal erzeugen, dann eingefroren nach tools/quality/referenz
-          python3 tools/quality/make_speech.py tools/smoke/out --aufnahme b 2>&1 | tee -a ci.log
-          python3 tools/quality/make_speech.py tools/smoke/out --aufnahme c 2>&1 | tee -a ci.log
+          sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         run: |
@@ -74,12 +71,14 @@ jobs:
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
             --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
-          # Bekannte Lücken (docs/ABNAHME.md): U1 und U2 (Einsatz der Wörter und Zeilen) sind das Ziel der nächsten Arbeit,
-          # U3 und U4 (Standzeit, Lesetempo nach Netflix) verfehlt der Stil „pop“ mit 3 Wörtern je Zeile bauartbedingt.
-          # Sie stehen im Protokoll, machen den Lauf aber nicht rot. Alles andere gilt streng.
+          # Bekannte Lücken (docs/ABNAHME.md): U1 und W1 (Einsatz der Wörter, Schnitt an der Wortgrenze) brauchen eine
+          # akustische Erkennung der Wortgrenzen. Sie stehen im Protokoll, machen den Lauf aber nicht rot. Alles andere gilt
+          # streng; die Trefferquote an Aufnahme A ist gegen Rückschritt geschützt (höchstens 8 %).
           python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json tools/smoke/out/sprache-erkannt.json \
-            tools/smoke/out/sprache.srt --bekannt U1,U2,U3,U4 --json tools/smoke/out/untertitel-messung.json \
-            --name "Untertitel (Vergleichsaufnahme, Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+            tools/smoke/out/sprache.srt --bekannt U1,W1 --wer-max 8 --json tools/smoke/out/untertitel-messung.json \
+            --name "Untertitel und Schnitt, Aufnahme A (Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Kontrollaufnahmen B und C (andere Texte, Stimmen, Tempi): dieselben Grenzen, Trefferquote nur als Angabe
+          node tools/smoke/wortzeiten.mjs b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
@@ -89,7 +88,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt sprache-b.mp4 sprache-b-woerter.json sprache-c.mp4 sprache-c-woerter.json; do
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }

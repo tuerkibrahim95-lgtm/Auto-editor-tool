@@ -11,6 +11,8 @@
   sprache.srt           die Datei, die die Seite als Untertitel sichert
 
   --bekannt U3,U4  diese Kriterien sind als Lücke bekannt: Sie werden gezeigt, machen den Lauf aber nicht rot
+  --wer-max N      Trefferquote als Kriterium: höchstens N % Wortfehler (sonst nur Angabe). Für echte Sprache 13
+                   (whisper-small, Common Voice 9 Deutsch, laut Whisper-Paper), als Rückschrittsschutz an Aufnahme A 8
   --json DATEI     Ergebnisse und jede einzelne Abweichung zusätzlich als JSON
   --name TEXT      Überschrift der Ausgabe
 
@@ -31,9 +33,14 @@ FRAME = 1 / 30
 START_OK = 2 * FRAME              # Einsatz höchstens 2 Bilder neben dem Ton
 START_SHARE = 0.90                # … bei mindestens 90 % der Wörter oder Zeilen
 START_MAX = 0.200                 # … und nirgends mehr als 200 ms
-SHOW_MIN, SHOW_MAX = 5 / 6, 7.0   # Standzeit einer Zeile
-CPS_MAX = 17.0                    # Zeichen je Sekunde
+SHOW_MIN, SHOW_MAX = 5 / 6, 7.0   # Standzeit eines Untertitels (Netflix)
+CPS_MAX = 17.0                    # Zeichen je Sekunde, Leer- und Satzzeichen mitgezählt (Netflix, Deutsch)
+HOLD = 12 * FRAME                 # Nachlauf nach dem Ton, höchstens 12 Bilder (Netflix)
+LINE_MAX, LINES_MAX = 42, 2       # Zeichen je Zeile, Zeilen je Untertitel (Netflix)
+GAP_MIN = 2 * FRAME               # Abstand zwischen Untertiteln (Netflix)
+PHRASE_GAP = 0.55                 # so lange Pause trennt Phrasen (Karten im Bild)
 SRT_TOL = 0.0015                  # Zeitstempel der Datei gegen die Untertitel im Bild
+CUT_OK, CUT_SHARE, CUT_MAX = 0.030, 0.90, 0.080   # Schnittkante: 30 ms bei 90 % der Wörter, keine über 80 ms
 
 GROUP = 'Untertitel'
 
@@ -78,7 +85,7 @@ def parse_srt(text):
             sys.exit(f'Zeile der Untertitel-Datei nicht lesbar: {lines[1]!r}')
         g = [int(x) for x in m.groups()]
         cues.append({'a': g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000, 'b': g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000,
-                     'text': ' '.join(lines[2:])})
+                     'text': ' '.join(lines[2:]), 'lines': lines[2:]})
     return cues
 
 
@@ -114,20 +121,15 @@ def main():
     ap.add_argument('erkannt')
     ap.add_argument('srt')
     ap.add_argument('--bekannt', default='')
+    ap.add_argument('--wer-max', type=float)
     ap.add_argument('--json')
     ap.add_argument('--name')
     a = ap.parse_args()
     ref = json.loads(pathlib.Path(a.referenz).read_text(encoding='utf-8'))
     cues = parse_srt(pathlib.Path(a.srt).read_text(encoding='utf-8-sig'))
     if a.erkannt == '-':
-        # Nur die Datei: Wörter ohne eigene Zeiten, Karten sind die Zeilen
-        rec = {'words': [], 'cards': []}
-        for q in cues:
-            idx = []
-            for w in q['text'].split():
-                idx.append(len(rec['words']))
-                rec['words'].append({'t': w, 's': q['a'], 'e': q['b']})
-            rec['cards'].append({'t0': q['a'], 'end': q['b'], 'text': q['text'], 'idx': idx})
+        # Nur die Datei: Wörter ohne eigene Zeiten
+        rec = {'words': [{'t': w, 's': q['a'], 'e': q['b']} for q in cues for w in q['text'].split()]}
     else:
         rec = json.loads(pathlib.Path(a.erkannt).read_text(encoding='utf-8'))
     rep = Report(known=[x.strip() for x in a.bekannt.split(',') if x.strip()])
@@ -138,12 +140,14 @@ def main():
     match = {j: i for i, j, k in pairs if k == '='}
     timed = bool(R) and 's' in R[0] and a.erkannt != '-'
 
-    # U5: Trefferquote. An synthetischer Sprache nur eine Angabe: Die Grenze gilt für eine echte Aufnahme
+    # U5: Trefferquote. Ohne --wer-max nur eine Angabe (synthetische Sprache sagt wenig über echte Aufnahmen)
     wer = (sub + dele + ins) / max(1, len(R))
     wrong = [f'„{R[i]["t"]}“→„{H[j]["t"]}“' if k == 'S' else f'„{R[i]["t"]}“ fehlt' if k == 'D' else f'„{H[j]["t"]}“ zu viel'
              for i, j, k in pairs if k != '=']
     rep.add('U5', GROUP, 'Trefferquote', f'{100 * wer:.1f} % Wortfehler bei {len(R)} Wörtern ({sub} falsch, {dele} fehlen, {ins} zu viel)',
-            '', None, ('Fehler: ' + ', '.join(wrong[:8]) + (' …' if len(wrong) > 8 else '')) if wrong else 'alle Wörter richtig')
+            f'höchstens {a.wer_max:g} % Wortfehler' if a.wer_max is not None else '',
+            None if a.wer_max is None else 100 * wer <= a.wer_max + 1e-9,
+            ('Fehler: ' + ', '.join(wrong[:8]) + (' …' if len(wrong) > 8 else '')) if wrong else 'alle Wörter richtig')
 
     details = {'woerter': [], 'zeilen': []}
     if timed:
@@ -156,47 +160,109 @@ def main():
                                        'nach_pause': R[i].get('nach_pause', False)})
         start_row(rep, 'U1', 'Einsatz der Wörter', errs, 'Wörtern')
 
-    # Karten der Seite und Zeilen der Datei gehören zusammen
-    cards = rec['cards']
-    same = len(cards) == len(cues)
-    if a.erkannt == '-':
-        pass                                    # nur die Datei: nichts, womit sie sich vergleichen ließe
-    elif same:
-        bad = [(n, c, q) for n, (c, q) in enumerate(zip(cards, cues))
-               if abs(c['t0'] - q['a']) > SRT_TOL or abs(c['end'] - q['b']) > SRT_TOL or c['text'] != q['text']]
-        rep.add('U6', GROUP, 'Untertitel-Datei gleich dem Bild', f'{len(cues) - len(bad)} von {len(cues)} Zeilen gleich',
-                'Zeiten auf 1 ms und Text gleich', not bad,
-                '; '.join(f'Zeile {n + 1}: Datei {q["a"]:.3f}–{q["b"]:.3f} „{q["text"]}“, im Bild {c["t0"]:.3f}–{c["end"]:.3f} „{c["text"]}“'
-                          for n, c, q in bad[:3]))
-    else:
-        rep.add('U6', GROUP, 'Untertitel-Datei gleich dem Bild', f'{len(cues)} Zeilen in der Datei, {len(cards)} im Bild',
-                'Zeiten auf 1 ms und Text gleich', False)
+    # Die Untertitel-Datei (klassische Untertitel) und die Untertitel im Bild (Karten) sind zwei Dinge
+    cards = rec.get('cards') or []
+    calc = rec.get('cues') or []                 # was die Seite für die Datei berechnet hat (Zeiten, Text, Wörter)
+    if a.erkannt != '-':
+        bad = []
+        if len(calc) != len(cues):
+            bad.append(f'{len(cues)} Untertitel in der Datei, {len(calc)} berechnet')
+        else:
+            for n, (c, q) in enumerate(zip(calc, cues)):
+                if abs(c['t0'] - q['a']) > SRT_TOL or abs(c['end'] - q['b']) > SRT_TOL or c['text'] != q['text']:
+                    bad.append(f'Nr. {n + 1}: Datei {q["a"]:.3f}–{q["b"]:.3f} „{q["text"]}“, berechnet {c["t0"]:.3f}–{c["end"]:.3f}')
+        if ' '.join(q['text'] for q in cues).split() != [w['t'] for w in H]:
+            bad.append('Wörter der Datei weichen von den Wörtern im Bild ab')
+        for n, q in enumerate(cues):
+            if len(q['lines']) > LINES_MAX or any(len(x) > LINE_MAX for x in q['lines']):
+                bad.append(f'Nr. {n + 1}: {len(q["lines"])} Zeilen, längste {max(len(x) for x in q["lines"])} Zeichen')
+            if n and q['a'] - cues[n - 1]['b'] < GAP_MIN - 0.0015:
+                bad.append(f'Nr. {n + 1}: {1000 * (q["a"] - cues[n - 1]["b"]):.0f} ms Abstand zum vorigen')
+        rep.add('U6', GROUP, 'Untertitel-Datei richtig geschrieben', f'{len(cues)} Untertitel' + (f', {len(bad)} Fehler' if bad else ', ohne Fehler'),
+                'Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand', not bad,
+                '; '.join(bad[:3]))
 
+    same = len(calc) == len(cues) and a.erkannt != '-'
     if timed and same:
-        # U2: Einsatz der Zeilen (Netflix: auf 1 bis 2 Bilder am Beginn des Tons)
+        # U2: Einsatz der Untertitel in der Datei (Netflix: auf 1 bis 2 Bilder am Beginn des Tons)
         errs = []
-        for c, q in zip(cards, cues):
+        for c, q in zip(calc, cues):
             j = c['idx'][0] if c['idx'] else None
             if j is None or j not in match:
                 continue
             e = q['a'] - R[match[j]]['s']
             errs.append(e)
             details['zeilen'].append({'text': q['text'], 'soll': R[match[j]]['s'], 'ist': q['a'], 'abweichung': round(e, 4)})
-        start_row(rep, 'U2', 'Einsatz der Zeilen', errs, 'Zeilen')
+        start_row(rep, 'U2', 'Einsatz der Untertitel (Datei)', errs, 'Untertiteln')
 
     if cues:
         durs = [q['b'] - q['a'] for q in cues]
         short = [d for d in durs if d < SHOW_MIN - 1e-6]
-        rep.add('U3', GROUP, 'Standzeit einer Zeile',
+        rep.add('U3', GROUP, 'Standzeit eines Untertitels (Datei)',
                 f'{min(durs):.2f} bis {max(durs):.2f} s, {len(short)} von {len(durs)} kürzer als 5/6 s',
-                'mindestens 5/6 s, höchstens 7 s', not short and max(durs) <= SHOW_MAX)
-        cps = [len(q['text']) / d for q, d in zip(cues, durs) if d > 0]
-        fast = [x for x in cps if x > CPS_MAX]
+                'mindestens 5/6 s, höchstens 7 s', not short and max(durs) <= SHOW_MAX + 1e-6)
+        # U4: höchstens 17 Zeichen/s. Wörtliche Untertitel können nicht langsamer sein als die Rede: Ist sie selbst schneller,
+        # muss der Untertitel die längste erlaubte Standzeit ausschöpfen; dann zählt er als so schnell wie gesprochen
+        fast, speech_bound = [], 0
+        for n, (q, d) in enumerate(zip(cues, durs)):
+            cps = len(q['text']) / d if d > 0 else 99
+            if cps <= CPS_MAX + 1e-9:
+                continue
+            if same and calc[n]['idx']:
+                # die längste erlaubte Standzeit: bis 12 Bilder nach dem Ton, höchstens bis 2 Bilder vor dem nächsten Untertitel
+                t1 = max(H[j]['e'] for j in calc[n]['idx'])
+                nxt = cues[n + 1]['a'] - GAP_MIN if n + 1 < len(cues) else float('inf')
+                longest = min(t1 + HOLD, nxt)
+                if len(q['text']) / max(1e-3, longest - q['a']) > CPS_MAX and q['b'] >= longest - 0.002:
+                    speech_bound += 1
+                    continue
+            fast.append(cps)
+        cps_all = [len(q['text']) / d for q, d in zip(cues, durs) if d > 0]
         speech = ''
         if timed and len(R) > 1:
             speech = f'Sprechtempo der Aufnahme {len(" ".join(w["t"] for w in R)) / (R[-1]["s"] - R[0]["s"]):.1f} Zeichen/s'
-        rep.add('U4', GROUP, 'Lesetempo', f'höchstens {max(cps):.1f} Zeichen/s, {len(fast)} von {len(cps)} Zeilen über {CPS_MAX:g}',
-                f'höchstens {CPS_MAX:g} Zeichen je Sekunde', not fast, speech)
+        rep.add('U4', GROUP, 'Lesetempo (Datei)', f'höchstens {max(cps_all):.1f} Zeichen/s; über 17: {speech_bound} so schnell wie gesprochen, {len(fast)} zu schnell',
+                'höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf', not fast, speech)
+
+    if cards and a.erkannt != '-':
+        # U7: Karten im Bild ohne verwaiste Wörter. Ein Wort steht nur allein, wenn es allein eine Phrase ist
+        per = (rec.get('captions') or {}).get('per') or 3
+        orphans = []
+        if per > 1:
+            for c in cards:
+                if len(c['idx']) != 1:
+                    continue
+                j = c['idx'][0]
+                inner_before = j > 0 and not re.search(r'[.!?…]["“”]?$', H[j - 1]['t']) and H[j]['s'] - H[j - 1]['e'] < PHRASE_GAP
+                inner_after = j + 1 < len(H) and not re.search(r'[.!?…]["“”]?$', H[j]['t']) and H[j + 1]['s'] - H[j]['e'] < PHRASE_GAP
+                if inner_before or inner_after:
+                    orphans.append(H[j]['t'])
+        rep.add('U7', GROUP, 'Karten im Bild ohne verwaiste Wörter', f'{len(cards)} Karten, {len(orphans)} mit einem einzelnen Wort mitten im Satz',
+                'ein Wort steht nur allein, wenn es allein eine Phrase ist', not orphans, ', '.join(f'„{x}“' for x in orphans[:6]))
+
+    # W1: Schnitt an der Wortgrenze. Jedes Wort einzeln herausgeschnitten (wie beim Löschen im Text): Die linke Kante muss
+    # zwischen dem Ende des Vorgängers und dem Beginn des Worts liegen, die rechte zwischen dem Ende des Worts und dem Beginn
+    # des Nachfolgers. Gemessen wird, wie weit eine Kante aus diesem Bereich ragt.
+    cuts = rec.get('cuts') or []
+    if timed and cuts and 'e' in R[0]:
+        errs = []
+        for j, i in sorted(match.items()):
+            if i == 0 or i + 1 >= len(R) or j >= len(cuts):
+                continue
+            c, w, pv, nx = cuts[j], R[i], R[i - 1], R[i + 1]
+            left = max(0.0, c['from'] - w['s'], pv['e'] - c['from'])
+            right = max(0.0, w['e'] - c['to'], c['to'] - nx['s'])
+            errs.append(max(left, right))
+            details.setdefault('schnitte', []).append({'wort': w['t'], 'von': c['from'], 'bis': c['to'], 'soll_von': [pv['e'], w['s']],
+                                                       'soll_bis': [w['e'], nx['s']], 'abweichung': round(max(left, right), 4)})
+        if errs:
+            a_ = sorted(errs)
+            share = sum(x <= CUT_OK + 1e-9 for x in a_) / len(a_)
+            p90 = a_[min(len(a_) - 1, int(0.9 * len(a_)))]
+            rep.add('W1', 'Schnitt (Vergleichsaufnahme)', 'Schnitt an der Wortgrenze',
+                    f'{100 * share:.0f} % von {len(a_)} Schnitten höchstens 30 ms daneben, 90 % höchstens {1000 * p90:.0f} ms, größte {1000 * a_[-1]:.0f} ms',
+                    f'{100 * CUT_SHARE:.0f} % höchstens 30 ms, keiner über {1000 * CUT_MAX:.0f} ms', share >= CUT_SHARE and a_[-1] <= CUT_MAX,
+                    'jedes Wort einzeln herausgeschnitten wie beim Löschen im Text')
 
     style = rec.get('captions') or {}
     title = a.name or f'Untertitel: {pathlib.Path(a.srt).name}'

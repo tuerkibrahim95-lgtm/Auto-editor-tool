@@ -14,12 +14,16 @@ docs/ABNAHME.md neu messen.
 
 Schreibt in den Ordner:
   sprache.mp4           H.264 und AAC in MP4, wie eine Aufnahme vom Handy (B: sprache-b.mp4, C: sprache-c.mp4)
-  sprache-woerter.json  Text, Sprache und Beginn jedes Worts in Sekunden (Zeit im Video)
+  sprache-woerter.json  Text, Sprache, Beginn und Ende jedes Worts in Sekunden (Zeit im Video)
 
 Woher die Zeiten kommen: Die Bibliothek libespeak-ng meldet beim Sprechen zu jedem Wort, an welcher Stelle der Ausgabe es
 beginnt. Das ist der Beginn des ersten Lauts. Nach einer Pause ist das nicht immer der erste hörbare Ton: Bei „K“, „P“
 oder „T“ beginnt der Laut mit einem stillen Verschluss. Dort gilt deshalb der erste hörbare Ton als Beginn des Worts, im
-Fluss der Rede die Lautgrenze. Beide Werte stehen in der Datei.
+Fluss der Rede die Lautgrenze. Beide Werte stehen in der Datei. Ende eines Worts: vor einer Pause der letzte hörbare Ton,
+sonst der Beginn des nächsten Worts.
+
+Für schon eingefrorene Aufnahmen trägt `--enden` die Enden aus dem MP4 nach, ohne espeak-ng:
+    python3 tools/quality/make_speech.py tools/quality/referenz --enden
 
 Gegenproben, sonst bricht das Skript ab:
   - Die gemeldeten Wörter sind genau die Wörter des Texts, in derselben Reihenfolge.
@@ -174,6 +178,22 @@ def onsets(x, rate, words):
     return out, checked
 
 
+def add_ends(x, rate, words):
+    """Ende jedes Worts: vor einer Pause der letzte hörbare Ton, sonst der Beginn des nächsten Worts."""
+    env, step = envelope(x, rate)
+    loud = env > env.max() * 10 ** (ONSET_DB / 20)
+    for i, w in enumerate(words):
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        if nxt is not None and not nxt['nach_pause']:
+            w['e'] = nxt['s']
+            continue
+        j = (int(nxt['s'] / step) if nxt else len(loud)) - 1
+        while j > 0 and not loud[j]:
+            j -= 1
+        w['e'] = round((j + 1) * step, 4)
+    return words
+
+
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True)
     if r.returncode != 0:
@@ -197,8 +217,24 @@ def shift_in_mp4(mp4, x, rate):
     return lags[k] / rate
 
 
+def fill_ends(folder):
+    """Trägt in eingefrorene Aufnahmen die Enden der Wörter nach (Ton aus dem MP4, wie ihn ffmpeg liest)."""
+    for json_file in sorted(pathlib.Path(folder).glob('sprache*-woerter.json')):
+        ref = json.loads(json_file.read_text(encoding='utf-8'))
+        mp4 = json_file.with_name(json_file.name.replace('-woerter.json', '.mp4'))
+        rate = 22050
+        x = np.frombuffer(run(['ffmpeg', '-v', 'error', '-i', str(mp4), '-map', '0:a:0', '-ac', '1', '-ar', str(rate),
+                               '-f', 's16le', '-']), dtype=np.int16)
+        add_ends(x, rate, ref['woerter'])
+        json_file.write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding='utf-8')
+        print(f'{json_file.name}: Enden für {len(ref["woerter"])} Wörter nachgetragen')
+
+
 def main():
     args = sys.argv[1:]
+    if len(args) == 2 and args[1] == '--enden':
+        fill_ends(args[0])
+        return
     take = 'a'
     if len(args) == 3 and args[1] == '--aufnahme' and args[2] in TAKES:
         take = args[2]
@@ -213,6 +249,7 @@ def main():
     x = np.concatenate([pad0, speech, pad1])
     lead = len(pad0) / rate
     words, checked = onsets(x, rate, [(w, s + lead) for w, s in words])
+    words = add_ends(x, rate, words)
 
     wav = out / f'{stem}.wav'
     with wave.open(str(wav), 'wb') as f:

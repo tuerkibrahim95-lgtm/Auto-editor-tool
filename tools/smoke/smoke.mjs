@@ -141,9 +141,9 @@ await page.click('#rail button[data-tab="auto"]');
 check(srt.found && /-untertitel\.srt$/.test(srt.name || '') && srt.mime === 'application/x-subrip' && srt.done === true && /Untertitel gesichert in Downloads\/Schnittplatz/.test(srt.toast || ''), 'Untertitel werden als .srt gesichert', JSON.stringify(srt).slice(0, 200));
 // Zeitstempel knapp vor einer vollen Sekunde (Gleitkomma: 12,9996 s) dürfen nicht auf die volle Sekunde davor fallen
 const stamps = await page.evaluate(() => {
-  const SP = window.SP, keep = SP.cards;
-  SP.cards = () => [{ t0: 12.9996, end: 3659.9999, words: [{ text: 'a' }] }, { t0: 0.0004, end: 59.99951, words: [{ text: 'b' }] }];
-  try { return SP.toSrt().split('\n').filter(l => l.includes('-->')); } finally { SP.cards = keep; }
+  const SP = window.SP, keep = SP.srtCues;
+  SP.srtCues = () => [{ t0: 12.9996, end: 3659.9999, lines: ['a'] }, { t0: 0.0004, end: 59.99951, lines: ['b'] }];
+  try { return SP.toSrt().split('\n').filter(l => l.includes('-->')); } finally { SP.srtCues = keep; }
 });
 check(stamps[0] === '00:00:13,000 --> 01:01:00,000' && stamps[1] === '00:00:00,000 --> 00:01:00,000', 'Untertitel-Datei: Zeiten knapp vor einer vollen Sekunde', stamps.join(' | '));
 
@@ -342,7 +342,12 @@ if (hasModel && ASR_VIDEO) {
     const words = W.map(w => ({ t: w.text, s: +w.t0.toFixed(3), e: +w.t1.toFixed(3) }));
     const cards = SP.cards().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.words.map(w => w.text).join(' '), idx: c.words.map(w => at.get(w)) }));
     const { style, per, hl, upper, punct } = SP.P.captions;
-    return { ok, words, cards, srt: SP.toSrt(), captions: { style, per, hl, upper, punct }, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
+    // Schnitte: jedes Wort einzeln herausschneiden, wie beim Löschen im Text (SP.cutSlips), danach den alten Stand zurück
+    const take = SP.P.takes.find(k => k.asset === v.id), kept = JSON.stringify(take.kept);
+    const CW = (SP.P.words[v.id] || []).map(w => ({ k: take.id, s: w.s, e: w.e, t: w.t }));
+    const cuts = CW.map((w, i) => { const r = { k: take.id, a: i, b: i }; SP.cutSlips(CW, [r]); take.kept = JSON.parse(kept); return { t: w.t, from: +r.from.toFixed(3), to: +r.to.toFixed(3) }; });
+    const cues = SP.srtCues().map(c => ({ t0: +c.t0.toFixed(3), end: +c.end.toFixed(3), text: c.lines.join(' '), idx: c.words.map(w => at.get(w)) }));
+    return { ok, words, cards, cues, cuts, srt: SP.toSrt(), captions: { style, per, hl, upper, punct }, err: SP.asr.err, sec: Math.round((performance.now() - t0) / 1000) };
   }, { url: `${base}/test/sprache.mp4`, lang });
   const said = (asr.words || []).map(w => w.t).join(' '), low = said.toLowerCase();
   const want = ASR_REF ? ASR_REF.woerter.map(w => w.t.toLowerCase()) : ['hallo', 'willkommen', 'schnittplatz', 'untertitel'];
@@ -353,7 +358,7 @@ if (hasModel && ASR_VIDEO) {
     const { srt, ...rest } = asr;
     fs.writeFileSync(path.join(OUT, 'sprache-erkannt.json'), JSON.stringify({ quelle: 'tools/smoke/smoke.mjs', chrome: browser.version(), ...rest }, null, 1));
     fs.writeFileSync(path.join(OUT, 'sprache.srt'), srt);
-    check(asr.cards.length > 0 && asr.cards.every(c => c.idx.every(i => Number.isInteger(i))), 'Untertitel-Karten und Wörter für die Messung', `${asr.words.length} Wörter, ${asr.cards.length} Karten → tools/smoke/out/sprache-erkannt.json, sprache.srt`);
+    check(asr.cards.length > 0 && [...asr.cards, ...asr.cues].every(c => c.idx.every(i => Number.isInteger(i))) && asr.cuts.length === asr.words.length, 'Untertitel-Karten, Wörter und Schnitte für die Messung', `${asr.words.length} Wörter, ${asr.cards.length} Karten, ${asr.cuts.length} Schnitte → tools/smoke/out/sprache-erkannt.json, sprache.srt`);
   }
 } else {
   console.log(`     Mitschreiben nicht geprüft (${hasModel ? 'kein Testvideo' : 'Modell fehlt'})`);
