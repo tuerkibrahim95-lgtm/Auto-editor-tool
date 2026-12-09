@@ -78,6 +78,8 @@ jobs:
             --name "Untertitel und Schnitt, Aufnahme A (Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           # Kontrollaufnahmen B und C (andere Texte, Stimmen, Tempi): dieselben Grenzen, Trefferquote nur als Angabe
           node tools/smoke/wortzeiten.mjs b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Eingefügter Text statt Erkennung (der richtige Text, Wortgrenzen von Vosk im Hintergrund): alle drei Aufnahmen
+          SP_TEXT=1 node tools/smoke/wortzeiten.mjs a b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
@@ -140,8 +142,19 @@ jobs:
           unzip -p out/universal.apks universal.apk > "out/Schnittplatz-$V.apk"
           echo "Inhalt der APK (Auszug):" | tee -a ci.log
           unzip -l "out/Schnittplatz-$V.apk" | grep -E 'assets/www/' | tee -a ci.log
-          n=$(unzip -l "out/Schnittplatz-$V.apk" | grep -c -E 'assets/www/(index\.html|app/bridge\.js|app/muster\.mp4|asr/(manifest\.json|gen\.json|vocab\.json|decoder_model_merged_quantized\.onnx|encoder_model_quantized\.onnx|ort-wasm-simd-threaded\.wasm))$')
-          if [ "$n" != 9 ]; then echo "::error::In der APK fehlen Teile der Seite oder des Sprachmodells ($n von 9)."; exit 1; fi
+          # Seite, Brücke, Whisper und Vosk samt jeder Modelldatei aus asr/vosk/de/dateien.json müssen in der APK stehen
+          python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
+          import json, sys, zipfile
+          names = set(zipfile.ZipFile(sys.argv[1]).namelist())
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/muster.mp4', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+                  'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
+                  'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
+          miss = [w for w in want if 'assets/www/' + w not in names]
+          if miss:
+              print(f'::error::In der APK fehlen Teile der Seite oder der Sprachmodelle: {", ".join(miss)}')
+              sys.exit(1)
+          print(f'APK vollständig: {len(want)} Teile der Seite und der Sprachmodelle')
+          PY
           cp "$AAB" "out/Schnittplatz-$V.aab"
           rm out/universal.apks
           ls -la out | tee -a ci.log

@@ -165,7 +165,7 @@ PATCHES = [
      '  // Wörter auf die Sprache legen: geschätzt (SP.asrWords) und, wo die App das Modell hat, gehört (app/wortgrenzen.js)\n'
      '  SP.asrPlace = async (A, wins, res, pcm, lang, opt = {}) => {\n'
      '    let per = wins.map((w, i) => SP.asrWords(A, w, res[i].segs)); const G = window.SP_WORTGRENZEN;\n'
-     '    if (G) try { per = (await G.place(A, wins, per, pcm, lang, opt)) || per; } catch (e) { if (e && e.name === \'AbortError\') throw e; G.error = String((e && e.message) || e); console.warn(G.error); }\n'
+     '    if (G) { G.error = \'\'; G.last = null; try { per = (await G.place(A, wins, per, pcm, lang, opt)) || per; } catch (e) { if (e && e.name === \'AbortError\') throw e; G.error = String((e && e.message) || e); console.warn(G.error); } }\n'
      '    const words = per.flat().sort((x, y) => x.s - y.s);\n'
      '    for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);\n'
      '    return words;\n'
@@ -173,7 +173,7 @@ PATCHES = [
      '  /* ---------- Ablauf ---------- */\n  async function start(assetId, opt = {}) {', 1),
     ('Wortgrenzen: nach Whisper hören', "      run.step = 'Wörter auf die Sprache legen'; run.p = 0.99; tick();\n      const words = wins.flatMap((w, i) => SP.asrWords(A, w, res[i].segs)).sort((x, y) => x.s - y.s);\n      for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);\n",
      "      // Whisper gibt seinen Speicher frei, bevor Vosk die Wortgrenzen hört\n"
-     "      const words = await SP.asrPlace(A, wins, res, pcm, lang, { signal: ctl.signal, before: () => { R.stop(); run.step = 'Wortgrenzen hören'; run.p = 0.92; tick(); }, onP: p => { run.p = 0.92 + 0.07 * p; tick(); } }); halt();\n"
+     "      const words = await SP.asrPlace(A, wins, res, pcm, opt.lied ? 0 : lang, { signal: ctl.signal, before: () => { R.stop(); run.step = 'Wortgrenzen hören'; run.p = 0.92; tick(); }, onP: p => { run.p = 0.92 + 0.07 * p; tick(); } }); halt();   // Gesang: ungemessen, bleibt geschätzt\n"
      "      run.step = 'Wörter auf die Sprache legen'; run.p = 0.99; tick();\n", 1),
     # Schnitt an gehörten Grenzen (W1): Wörter tragen h (1 Beginn gehört, 2 Ende gehört). Liegt an einer gehörten Grenze keine Pause,
     # schneidet die Seite an der leisesten Stelle höchstens 15 ms neben der Grenze (halber Schritt von Vosk), statt im Umkreis
@@ -196,6 +196,16 @@ PATCHES = [
     ('Wortgrenzen: Schnitt weiß, ob die Grenze gehört ist',
      "let s = p ? (A && A.env ? quiet(A, p.e, W[r.a].s, 'ende', air) : (p.e + W[r.a].s) / 2) : k.a0, e = n ? (A && A.env ? quiet(A, W[r.b].e, n.s, 'anfang', air) : (W[r.b].e + n.s) / 2) : k.b0;",
      "let s = p ? (A && A.env ? quiet(A, p.e, W[r.a].s, 'ende', air, (p.h & 2) && (W[r.a].h & 1)) : (p.e + W[r.a].s) / 2) : k.a0, e = n ? (A && A.env ? quiet(A, W[r.b].e, n.s, 'anfang', air, (W[r.b].h & 2) && (n.h & 1)) : (W[r.b].e + n.s) / 2) : k.b0;", 1),
+    ('Wortgrenzen: eigenen Text nachhören', "    const W = SP.alignText(A, text, isFinite(a0) ? a0 : 0, isFinite(b0) ? b0 : A.dur);\n    if (W.length) SP.setWords(assetId, W, 'text');\n",
+     "    const W = SP.alignText(A, text, isFinite(a0) ? a0 : 0, isFinite(b0) ? b0 : A.dur);\n    if (W.length) SP.setWords(assetId, W, 'text');\n"
+     "    if (W.length && window.SP_WORTGRENZEN) window.SP_WORTGRENZEN.later(assetId);   // Vosk hört im Hintergrund nach (app/wortgrenzen.js)\n", 1),
+    ('Wortgrenzen: Hinweis, wenn sie nur geschätzt sind',
+     "if (!opt.quiet) SP.toast(`${SP.plural(words.length, 'Wort', 'Wörter')} mitgeschrieben.`, { action: { label: 'Rückgängig', fn: SP.undo } });",
+     "if (!opt.quiet) SP.toast(`${SP.plural(words.length, 'Wort', 'Wörter')} mitgeschrieben.${window.SP_WORTGRENZEN && window.SP_WORTGRENZEN.error ? ' Die Wortgrenzen sind nur geschätzt.' : ''}`, { action: { label: 'Rückgängig', fn: SP.undo } });", 1),
+    ('Selbsttest: Wortgrenzen (Vosk lädt und hört)', "    await run('Projekt merken', async () => {",
+     "    if (window.SP_WORTGRENZEN) await run('Wortgrenzen (Vosk)', () => window.SP_WORTGRENZEN.check());\n    await run('Projekt merken', async () => {", 1),
+    ('Wortgrenzen: Liedtext bleibt geschätzt', 'const ok = await SP.asr.start(k.asset, { quiet: true });',
+     'const ok = await SP.asr.start(k.asset, { quiet: true, lied: true });', 1),
     ('Wortgrenzen: Platz im Fortschritt', 'run.p = 0.32 + 0.66 * (doneSec / total);', 'run.p = 0.32 + 0.6 * (doneSec / total);', 1),
     ('Wortgrenzen: im Bericht des Laufs', 'hearMs: T.end - T.ready, sec: total, res, lang };',
      'hearMs: T.end - T.ready, sec: total, res, lang, grenzen: window.SP_WORTGRENZEN ? { ...(window.SP_WORTGRENZEN.last || {}), error: window.SP_WORTGRENZEN.error } : null };', 1),

@@ -16,8 +16,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Am Handy | Zahnrad → **Messlauf**. Die App rechnet das Muster (ohne Bewegung, ohne Untertitel, Full HD, Qualität „Hoch“) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt wird vorher gespeichert und bleibt unter „Projekte“ |
 | Auswertung | `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` |
 | Lautheit | `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache (das Muster hat nur Pieptöne) |
-| Untertitel und Schnitt | Drei Vergleichsaufnahmen in `tools/quality/referenz`, gesprochen von espeak-ng (`tools/quality/make_speech.py`): A (77 Wörter, Stimme de, 175 Wörter/min), B (59 Wörter, de+f3, 195) und C (61 Wörter, de+m3, 150), jeweils anderer Text. Beginn und Ende jedes Worts meldet der Synthesizer selbst; nach einer Pause gilt der erste hörbare Ton. Die Seite schreibt mit der echten Spracherkennung mit, `tools/quality/measure_captions.py` vergleicht Wörter, Zeiten, Untertitel-Datei, Karten im Bild und Schnitte. Eingestellt wird nur an A; B und C dienen als Gegenprobe gegen Zuschneiden auf eine Aufnahme |
-| Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden |
+| Untertitel und Schnitt | Drei Vergleichsaufnahmen in `tools/quality/referenz`, gesprochen von espeak-ng (`tools/quality/make_speech.py`): A (77 Wörter, Stimme de, 175 Wörter/min), B (59 Wörter, de+f3, 195) und C (61 Wörter, de+m3, 150), jeweils anderer Text. Den Beginn jedes Worts meldet der Synthesizer selbst; nach einer Pause gilt der erste hörbare Ton. Ende eines Worts: der letzte hörbare Ton, wenn bis zum nächsten Wort Stille folgt (ab 20 ms), sonst der Beginn des nächsten. Die Seite schreibt mit der echten Spracherkennung mit (Whisper für den Text, Vosk für die Wortgrenzen), `tools/quality/measure_captions.py` vergleicht Wörter, Zeiten, Untertitel-Datei, Karten im Bild und Schnitte. Eingestellt wird nur an A; B und C dienen als Gegenprobe gegen Zuschneiden auf eine Aufnahme |
+| Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden. `SP_TEXT=1`: der richtige Text, eingefügt wie in der App (statt Erkennung). `SP_OHNE_VOSK=1`: nur die Schätzung, zum Vergleich |
 | Echte Sprache | Du liest den Text unten am Handy ein, lässt mitschreiben und sicherst die Untertitel (.srt). `python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json - aufnahme.srt` misst daraus Trefferquote, Standzeit und Lesetempo. Wann genau jedes Wort beginnt, weiß bei einer echten Aufnahme niemand, darum hier keine Zeiten |
 | Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen, danach dieselbe Auswertung (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
@@ -29,9 +29,10 @@ verdorbene Datei (Ton 50 ms verschoben, ein Bild entfernt, falsche Farbkennzeich
 Groß- und Kleinschreibung und Satzzeichen zählen nicht) und misst Zeiten nur an Wörtern, die in beiden gleich sind.
 Gegenprobe: An erfundenen Daten mit eingebauten Fehlern (ein Wort fehlt, eins falsch, eins zu viel, ein Ausreißer von
 150 ms, eine Zeile der Datei eine Sekunde verrutscht) findet es genau diese. Die Vergleichsaufnahmen prüfen sich beim
-Erzeugen selbst: Wortfolge gleich dem Text, nach jeder Pause setzt der Ton 2 bis 94 ms nach dem gemeldeten Beginn ein
-(der stille Verschluss bei K, P, T), der Ton im MP4 liegt auf 0,00 ms wie die Ausgabe des Synthesizers. Sie sind
-eingefroren, damit Messungen über Wochen vergleichbar bleiben: hier und auf GitHub kommen dieselben Zahlen heraus.
+Erzeugen selbst: Wortfolge gleich dem Text, nach jeder Pause setzt der Ton −4 bis 47 ms nach dem gemeldeten Beginn ein
+(davor der Übergang im Synthesizer, danach der stille Verschluss bei K, P, T), der Ton im MP4 liegt auf 0,00 ms wie die
+Ausgabe des Synthesizers. Sie sind eingefroren, damit Messungen über Wochen vergleichbar bleiben: hier und auf GitHub
+kommen dieselben Zahlen heraus. Am 9. Dezember 2026 wurden ihre Wortzeiten korrigiert (siehe „Behoben“), der Ton blieb gleich.
 
 ## Kriterien
 
@@ -123,21 +124,25 @@ jedem Protokoll.
 
 ### Untertitel und Schnitt (Vergleichsaufnahmen, Chrome)
 
-Stil „pop“ (3 Wörter je Karte). Auf GitHub und hier dieselben Zahlen. In Klammern der Stand vor dieser Runde.
+Stil „pop“ (3 Wörter je Karte), Wortgrenzen von Vosk. Auf GitHub und hier dieselben Zahlen. In Klammern der Stand nur
+mit der Schätzung, gemessen an denselben (korrigierten) Vergleichsaufnahmen.
 
 | Nr. | A (de, 175) | B (de+f3, 195) | C (de+m3, 150) | |
 | --- | --- | --- | --- | --- |
-| U1 | 71 % (42 %), größte 453 ms (638) | 63 % (40 %), größte 238 ms (495) | 78 % (41 %), größte 254 ms (501) | **Lücke**: Ziel 90 %, keins über 200 ms. Mitte jetzt −6 bis −13 ms (vorher bis +54) |
-| U2 | 100 %, größte 65 ms | 100 %, größte 45 ms | 100 %, größte 65 ms | bestanden |
-| U3 | 1,99 bis 4,77 s | 1,61 bis 3,44 s | 2,84 bis 5,11 s | bestanden (vorher 7 von 29 Zeilen unter 5/6 s, kürzeste 0,19 s) |
-| U4 | bis 18,7; 2 so schnell wie gesprochen | bis 21,1; 7 so schnell wie gesprochen | bis 16,4 | bestanden. Die Aufnahmen selbst: A 16,5 Zeichen/s, B ist schneller |
+| U1 | 100 %, 90 % bis 25 ms, größte 51 ms (71 %, größte 468 ms) | 100 %, 29 ms, größte 47 ms (63 %, 238 ms) | 100 %, 29 ms, größte 43 ms (78 %, 254 ms) | bestanden. Mitte −3, −5 und −1 ms |
+| U2 | 100 %, größte 17 ms | 100 %, größte 9 ms | 100 %, größte 15 ms | bestanden |
+| U3 | 1,99 bis 4,77 s | 1,61 bis 3,44 s | 2,84 bis 5,11 s | bestanden |
+| U4 | bis 18,5; 3 so schnell wie gesprochen | bis 21,1; 7 so schnell wie gesprochen | bis 16,4 | bestanden. Die Aufnahmen selbst: A 16,5 Zeichen/s, B ist schneller |
 | U5 | 5,2 % | 13,6 % | 4,9 % | Angabe; A gegen Rückschritt geschützt. Synthetische Sprache sagt wenig über echte |
 | U6 | 8 Untertitel, ohne Fehler | 7, ohne Fehler | 6, ohne Fehler | bestanden |
 | U7 | 31 Karten, keine Waise | 23, keine | 22, keine | bestanden |
-| W1 | 41 % (14 %), 90 % bis 195 ms (343) | 24 % (10 %), 90 % bis 174 ms (410) | 57 % (21 %), 90 % bis 195 ms (306) | **Lücke**: Ziel 90 % höchstens 30 ms |
+| W1 | 93 %, 90 % bis 26 ms, größte 51 ms (46 %, größte 380 ms) | 90 %, 43 ms, größte 58 ms (32 %, 211 ms) | 98 %, 24 ms, größte 32 ms (57 %, 244 ms) | bestanden. B knapp, siehe „Bekannte Abweichungen“ |
 
-Im Lauf bei jedem Push stehen U1 und W1 als bekannte Lücken: sichtbar im Protokoll, aber kein Fehler des Laufs. Alles
-andere gilt dort streng, für alle drei Aufnahmen.
+Eingefügter Text statt Erkennung (`SP_TEXT=1`, der richtige Text): alle Kriterien bestanden, U1 an allen drei
+Aufnahmen 100 %, W1 93, 93 und 97 % (nur mit der Schätzung 47, 33 und 47 %).
+
+Im Lauf bei jedem Push gelten alle Kriterien streng, für alle drei Aufnahmen. Dort steht auch, wie viele Wörter Vosk
+gehört hat (A: 76 von 77) und wie lange es dauerte.
 
 ### Zweiter Rechner (dieselbe Fassung von Chrome, Intel Xeon mit AVX-512, ohne Grafikkarte)
 
@@ -146,39 +151,61 @@ Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0
 ### Handy
 
 Offen, das sind die Tests. Die App lief noch auf keinem Gerät unter Messung. Gebraucht werden: die Datei aus dem Messlauf,
-ein Export einer echten Aufnahme mit Sprache, ein Bild des Selbsttests und die .srt-Datei zum „Text zum Einlesen“.
+ein Export einer echten Aufnahme mit Sprache, ein Bild des Selbsttests, die .srt-Datei zum „Text zum Einlesen“ und wie
+lange das Mitschreiben dauerte (Whisper und Wortgrenzen).
 
-## Offene Entscheidung: Wortgrenzen hören statt schätzen (U1, W1)
+## Wortgrenzen: Whisper schreibt, Vosk hört (U1, W1)
 
-Woher die Zeiten kommen: Die Spracherkennung (Whisper) liefert Text in Abschnitten, mit Zeitmarken nur an deren Grenzen,
-oft grob (bei A alle 14 auf ganzen Sekunden, bei B und C teils feiner). Wann jedes Wort beginnt und endet, schätzt die Seite: Sie
-verteilt die Wörter nach ihrer Dauer über die Sprechabschnitte und zieht Grenzen auf Täler im Pegel. Eine akustische
-Erkennung der Wortgrenzen gibt es nicht.
+Die Spracherkennung (Whisper) liefert Text in Abschnitten, mit Zeitmarken nur an deren Grenzen, oft grob (bei A alle 14
+auf ganzen Sekunden). Wann jedes Wort beginnt und endet, hat die Seite bisher geschätzt: Wörter nach ihrer Dauer über die
+Sprechabschnitte verteilt, Grenzen auf Täler im Pegel. Weiter als bis 71 % (U1) und 46 % (W1) an A kam das nicht;
+jede weitere Stellschraube verbesserte eine Aufnahme und verschlechterte eine andere.
 
-Was diese Runde an der Schätzung verbessert hat, an allen drei Aufnahmen in dieselbe Richtung:
+So ist es jetzt, in der App:
 
-- Sprechabschnitte ohne das Polster fürs Schneiden: Satzanfänge kamen im Mittel 55 ms zu früh, Pausen wirkten 80 ms
-  kürzer, und Wörter rutschten über Satzpausen („…auf dein Handy geht. Probier…“: „geht“ 638 ms zu spät).
-- Dauer eines Worts aus Lauten und Silben statt nur aus Silben („starkes“ dauert länger als „Video“).
-- Dehnung vor Satzzeichen und vor Pausen, wie in jeder Sprache am Ende einer Phrase.
+1. Nach Whisper gibt die Seite dessen Speicher frei und lädt Vosk: Kaldi als WebAssembly (vosk-browser) mit dem kleinen
+   deutschen Modell vosk-model-small-de-0.15 von Alpha Cephei, beides Apache 2.0, im Asset Pack und per SHA-256 geprüft.
+2. Je Fenster hört Vosk denselben Ton wie Whisper, mit dessen Text als Grammatik (ein Sprachmodell nur aus diesen Wörtern,
+   in dieser Folge). Zahlen werden ausgeschrieben („2024“ → „zweitausendvierundzwanzig“), zusammengesetzte Wörter, die das
+   Modell nicht kennt, in bekannte Teile zerlegt („losgeflogen“ → „los geflogen“), alles Übrige steht als [unk].
+3. Die gehörten Wörter werden den geschriebenen über die Editierdistanz zugeordnet. Wörter, die Vosk nicht findet, legt
+   die Schätzung zwischen ihre gehörten Nachbarn; deren Kanten gelten dann auch für sie.
+4. Vosk rechnet in Schritten von 30 ms und setzt Grenzen im Mittel 20 ms zu spät, an allen drei Stimmen gleich (+20, +21,
+   +20 ms im Fluss der Rede). Das wird abgezogen. An echten Pausen (ab 120 ms Stille) rückt die Kante auf den Beginn oder
+   das Ende des Tons, so wie die Seite ihn misst; kürzere Stille ist meist der Verschluss vor „d“, „t“, „b“.
+5. Schnitt: An einer gehörten Grenze ohne Pause schneidet die Seite an der leisesten Stelle höchstens 15 ms neben der
+   Grenze (ein halber Schritt von Vosk), statt im Umkreis von 50 ms. Liegt eine Pause dazwischen, kommt der Schnitt wie
+   bisher hinein. Jedes Wort merkt sich, welche seiner Grenzen gehört sind, auch im gespeicherten Projekt.
+6. Eingefügter Text oder eine Textdatei: erst geschätzt wie bisher, dann hört Vosk im Hintergrund nach („Wortgrenzen
+   nachgehört.“). Die Zeiten kommen nur an, wenn bis dahin niemand die Wörter geändert hat. Untertitel-Dateien (.srt)
+   bringen ihre Zeiten selbst mit und bleiben, wie sie sind.
 
-Warum das nicht bis zum Ziel reicht: Weitere Stellschrauben (Gewicht von Kommas an Abschnittsgrenzen, Schwelle für
-Silbenkerne, Gewicht der Kerne) verbessern A und verschlechtern B oder umgekehrt. Das ist Zuschneiden, kein Fortschritt.
-Die Silbenkerne im Pegel liegen je Abschnitt im Mittel um etwa eine Silbe neben der wahren Zahl, auch im Vokalband.
+Was es kostet: Die Test-APK wird 75 MB größer (338 statt 264 MB; Modell 67 MB, Vosk 4 MB). Am Rechner lädt Vosk in
+1,6 s und hört dann eine Sekunde Sprache in etwa 0,1 s; im Speicher belegt es 115 MB, Whisper ist dann schon beendet. Wie
+lange es am Handy dauert, zeigt der Test. Fällt Vosk aus (zu wenig Speicher, fehlendes Modell), bleibt es bei der Schätzung, und der
+Hinweis nach dem Mitschreiben sagt es („Die Wortgrenzen sind nur geschätzt.“); den Fehler nennt `SP.asr.last.grenzen`.
+Ob Vosk am Gerät läuft, zeigt der Selbsttest (Zahnrad → Selbsttest, Punkt „Wortgrenzen (Vosk)“): Er lädt das Modell und
+hört eine Sekunde.
 
-Wie es Profis machen: Klassische Aligner (Kaldi, Montreal Forced Aligner) treffen Wortgrenzen im Mittel auf 19 bis 25 ms;
-Whispers eigene Wortzeiten (Cross-Attention) liegen in Vergleichen deutlich weiter daneben, im besten Fall rund 41 ms.
-
-**Vorschlag: Vosk.** Kaldi-basiert, läuft auf Android, Lizenz Apache 2.0. Das kleine deutsche Modell
-(vosk-model-small-de-0.15) hat 45 MB und braucht zur Laufzeit etwa 300 MB Speicher. Es würde den Text von Whisper auf den
-Ton legen (Erkennung auf genau diese Wörter beschränkt) und die Wortgrenzen liefern; Whisper bleibt für den Text. Andere
-Sprachen behalten die Schätzung, bis ihr Modell dazukommt (Englisch 40 MB, Türkisch 35 MB).
-
-Kosten: die App wird um rund 50 MB je Sprache größer, eine neue Komponente kommt dazu. Gewinn: Untertitel und vor allem
-Schnitte an Wortgrenzen (Wort löschen, Füllwörter entfernen) auf dem Niveau eines Schnittprogramms. Ohne Vosk bleiben U1
-und W1 auf dem Stand oben. Das entscheidest du.
+Grenzen: Das Modell kann nur Deutsch. Andere Sprachen behalten die Schätzung, bis ihr Modell dazukommt (Englisch 40 MB,
+Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungemessen, dafür gibt es keine Vergleichsaufnahme.
 
 ## Bekannte Abweichungen
+
+### W1 an Aufnahme B: knapp, wegen zweier Verschlüsse
+
+B besteht W1 mit genau 90 %. Vier der fünf Schnitte über 30 ms liegen an zwei Grenzen, vor „das“ und vor „bis“. Dort
+summt zwischen den Wörtern rund 110 ms lang der Verschluss des „d“ und des „b“, um −40 dB, genau an der Schwelle für
+„hörbar“. Vosk und die Seite hören darin eine kurze Stille und schneiden in deren Mitte; die Vergleichsaufnahme rechnet
+das Summen dem Wort davor zu, weil der Synthesizer „das“ erst am Knall beginnen lässt. Beides ist vertretbar, zu hören
+ist der Unterschied nicht. Der fünfte Schnitt folgt einem Hörfehler von Whisper („nicht“ statt „nichts“). Mit dem
+richtigen Text (eingefügt) besteht B mit 93 %.
+
+### Versatz von Vosk: an synthetischer Sprache eingemessen
+
+Die 20 ms, um die Vosk Grenzen zu spät setzt, sind an den drei Stimmen von espeak-ng gemessen. An echter Sprache lässt
+sich das nicht nachmessen, weil dort niemand weiß, wann genau jedes Wort beginnt. Spielraum bleibt: U1 erlaubt 67 ms,
+gemessen sind 90 % bis 29 ms.
 
 ### B2: Blau hängt am Rechenweg des Browsers
 
@@ -216,7 +243,10 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 | Zeitstempel der Untertitel-Datei (U6) | Sekunden und Millisekunden getrennt gerundet: 12,9996 s wurde 00:00:12,000, eine Sekunde zu früh | aus ganzen Millisekunden gerechnet, mit eigenem Test |
 | Untertitel-Datei hing am Bildstil (U2 bis U4) | Die .srt war eine Kopie der Karten: im Stil „pop“ 3 Wörter je Zeile, im Stil „Ein Wort“ ein Wort je Zeile | eigene klassische Untertitel nach Netflix: ein Satz je Untertitel, kurze Sätze zusammen, lange am Komma geteilt, 2 Zeilen zu 42 Zeichen, 5/6 bis 7 s, 2 Bilder Abstand, Nachlauf 12 Bilder |
 | Einzelne Wörter blitzten auf (U7) | Karten stur nach Höchstzahl gefüllt: 4 Wörter wurden 3 + 1, das letzte stand 0,19 s | Phrasen gleichmäßig verteilt (2 + 2), Höchstzahl je Stil unverändert |
-| Wortzeiten (U1, W1) | gepolsterte Abschnitte, Dauer nur aus Silben, keine Dehnung am Phrasenende | siehe oben, „Offene Entscheidung“ |
+| Messfehler in den Vergleichsaufnahmen (U1, W1) | `make_speech.py` rechnete die Lautstärke in Abschnitten von 110 Abtastwerten, zählte sie aber als 5 ms statt 4,9887 ms. Beginn nach einer Pause und Ende vor einer Pause lagen dadurch um 0,23 % der Zeit zu spät, gegen Ende von A rund 55 ms, und 6 Wörter nach einer Pause galten als „im Fluss“. Gefunden, weil Vosk und die Lautstärke der Seite übereinstimmend früher lagen, mit einem Fehler, der mit der Zeit wuchs | richtig gerechnet, alle Wortzeiten mit `--zeiten` aus dem eingefrorenen Ton neu bestimmt, der Ton blieb gleich. Der Ton darf bis 10 ms vor der gemeldeten Stelle einsetzen (Übergang im Synthesizer) |
+| Ende eines Worts vor kurzer Stille (W1) | Stille unter 120 ms (Verschluss vor „d“ oder „t“, kurze Pause am Komma) zählte nicht: Das Ende lag am Beginn des nächsten Worts, ein Schnitt mitten in diese Stille galt als bis zu 125 ms daneben | Ende am letzten hörbaren Ton, wenn mindestens 20 ms Stille folgen |
+| Wortzeiten (U1, W1) | geschätzt: Abschnitte mit Polster, Dauer nur aus Silben, keine Dehnung am Phrasenende. Diese Schätzung ist verbessert und bleibt für andere Sprachen | Vosk hört die Grenzen (siehe „Wortgrenzen“): U1 an allen drei Aufnahmen 100 %, W1 90 bis 98 % |
+| Schnitt an der Wortgrenze (W1) | die leiseste Stelle im Umkreis von 50 ms, oft im Verschluss des nächsten Lauts | an gehörten Grenzen höchstens 15 ms daneben |
 
 ## Text zum Einlesen (U5)
 
@@ -229,7 +259,7 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Entscheidung zu den Wortgrenzen (Vosk oder Stand lassen).
-2. Tests am Handy: Messlauf, Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“, Tempo und
-   Standfestigkeit (H1 bis H5, U5).
+1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK mit Vosk.
+2. Tests am Handy: Messlauf, Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“ samt Dauer des
+   Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
 3. Lücken aus den Tests, die größte zuerst.

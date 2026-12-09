@@ -1,6 +1,6 @@
 # Schnittplatz in Google Play anbieten
 
-Die App ist dafür vorbereitet: Ziel-API 36 (Pflicht für neue Apps seit 31. August 2026), Android App Bundle, Sprachmodell als Asset Pack (Play erlaubt im Basis-Modul 200 MB, ein Asset Pack bis 1,5 GB), keine Berechtigungen außer Internet für Claude. Was du selbst tun musst:
+Die App ist dafür vorbereitet: Ziel-API 36 (Pflicht für neue Apps seit 31. August 2026), Android App Bundle, Sprachmodelle als Asset Pack (Play erlaubt im Basis-Modul 200 MB, ein Asset Pack bis 1,5 GB), keine Berechtigungen außer Internet für Claude. Was du selbst tun musst:
 
 ## 1. Entwicklerkonto
 
@@ -52,4 +52,4 @@ Jede neue Fassung: auf `main` pushen, GitHub baut, `.aab` aus dem Release in Pla
 ## Gut zu wissen
 
 - Die Test-APK aus den Releases und die Play-Fassung haben verschiedene Signaturen. Wer von der Test-APK auf Play wechselt, muss die Test-APK vorher deinstallieren (Projekte gehen dabei verloren, vorher als Datei sichern).
-- Größe: rund 5 MB App plus 260 MB Sprachmodell. Play zeigt beim Download über Mobilfunk einen Hinweis auf die Größe.
+- Größe: rund 5 MB App plus 320 MB Sprachmodelle (Whisper 260 MB, Vosk 70 MB). Play zeigt beim Download über Mobilfunk einen Hinweis auf die Größe.

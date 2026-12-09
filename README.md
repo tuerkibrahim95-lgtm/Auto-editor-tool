@@ -1,10 +1,10 @@
 # Schnittplatz
 
-Kleines Instagram-Studio fürs Handy: Rohvideo rein, fertiges Hochkant-Video raus. Schnitt, Untertitel Wort für Wort, Bilder an der richtigen Stelle, Farbe, Studio-Ton, Export als MP4. Die Spracherkennung (Whisper) läuft direkt auf dem Gerät, ohne Internet. Auf Wunsch führt Claude Regie: Titel, stärkster Einstieg, Kürzungen, Betonungen.
+Kleines Instagram-Studio fürs Handy: Rohvideo rein, fertiges Hochkant-Video raus. Schnitt, Untertitel Wort für Wort, Bilder an der richtigen Stelle, Farbe, Studio-Ton, Export als MP4. Die Spracherkennung (Whisper) läuft direkt auf dem Gerät, ohne Internet; wo jedes Wort beginnt und endet, hört danach Vosk. Auf Wunsch führt Claude Regie: Titel, stärkster Einstieg, Kürzungen, Betonungen.
 
 ## Am Handy installieren
 
-1. Unter [Releases](../../releases/latest) die neueste `Schnittplatz-1.0.….apk` am Handy herunterladen (rund 265 MB, am besten im WLAN).
+1. Unter [Releases](../../releases/latest) die neueste `Schnittplatz-1.0.….apk` am Handy herunterladen (rund 340 MB, am besten im WLAN).
 2. Öffnen und installieren. Android fragt beim ersten Mal, ob der Browser oder die Dateien-App Apps installieren darf: erlauben.
 3. Neue Fassungen installieren sich über die alte. Projekte bleiben erhalten, weil jede Test-APK mit demselben Test-Schlüssel signiert ist.
 
@@ -20,12 +20,13 @@ Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://conso
 web/schnittplatz.html      Der Schnittplatz selbst (eine Datei, genau wie das Artifact in Claude)
 web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, Claude über eigenen Schlüssel,
                            Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad
+web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
-tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt das Modell (geprüft per SHA-256)
+tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)
 tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz)
-android/model/             Asset Pack für Google Play: das Sprachmodell (Play erlaubt im Basis-Modul nur 200 MB)
+android/model/             Asset Pack für Google Play: die Sprachmodelle, Whisper und Vosk (Play erlaubt im Basis-Modul nur 200 MB)
 .github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release
 ```
 
@@ -36,7 +37,7 @@ Die Seite bleibt die eine Quelle. Was die App anders braucht, steht als Liste in
 ## Grenzen am Handy
 
 - **App offen lassen.** Export und Mitschreiben laufen nur zuverlässig, solange Schnittplatz im Vordergrund ist. Der Bildschirm bleibt dabei von selbst an. Im Hintergrund bremst Android die Seite, und bei knappem Speicher beendet es sie. Das Projekt ist dann gemerkt, der Vorgang beginnt von vorn.
-- **Mitschreiben braucht Zeit und Speicher.** Whisper rechnet in der WebView auf einem Kern. Je nach Handy kann das länger dauern als das Video selbst. Das Modell belegt dabei mehrere hundert MB Arbeitsspeicher. Auf Geräten mit 4 GB oder weniger kann Android die Ansicht deshalb neu laden.
+- **Mitschreiben braucht Zeit und Speicher.** Whisper rechnet in der WebView auf einem Kern. Je nach Handy kann das länger dauern als das Video selbst. Das Modell belegt dabei mehrere hundert MB Arbeitsspeicher. Auf Geräten mit 4 GB oder weniger kann Android die Ansicht deshalb neu laden. Danach hört Vosk die Wortgrenzen (am Rechner rund ein Sechstel der Länge des Videos, 115 MB); Whisper hat seinen Speicher dann schon freigegeben.
 - **Material liegt doppelt.** Die Seite merkt sich importierte Videos im Speicher der App, damit ein Projekt nach dem Schließen wieder aufgeht. Ein Video von 1 GB belegt also zusätzlich 1 GB, bis das Projekt gelöscht ist.
 
 ## Qualität: woran gemessen wird
@@ -46,7 +47,7 @@ Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAH
 - **Am Handy:** Zahnrad → Messlauf. Die App rechnet ein Prüfmuster (Farbfelder, Bildzähler, Blitz und Piepton) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt bleibt unter „Projekte“.
 - **Auswerten:** `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` (braucht ffmpeg und numpy). Geprüft werden Datei, Bildfolge, Farbtreue, Bildtreue und der Versatz von Ton zu Bild.
 - **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
-- **Untertitel und Schnitt:** Drei Vergleichsaufnahmen mit bekannten Wortzeiten (`tools/quality/referenz`, verschiedene Texte, Stimmen, Tempi) werden mit der echten Spracherkennung mitgeschrieben. `tools/quality/measure_captions.py` misst Trefferquote, Einsatz der Wörter, die Untertitel-Datei nach Netflix, Karten im Bild und Schnitte an Wortgrenzen. Werkbank für Arbeiten an den Wortzeiten: `node tools/smoke/wortzeiten.mjs a b c` (Erkennung zwischengespeichert, danach Sekunden).
+- **Untertitel und Schnitt:** Drei Vergleichsaufnahmen mit bekannten Wortzeiten (`tools/quality/referenz`, verschiedene Texte, Stimmen, Tempi) werden mit der echten Spracherkennung mitgeschrieben, die Wortgrenzen hört Vosk. `tools/quality/measure_captions.py` misst Trefferquote, Einsatz der Wörter, die Untertitel-Datei nach Netflix, Karten im Bild und Schnitte an Wortgrenzen. Werkbank für Arbeiten an den Wortzeiten: `node tools/smoke/wortzeiten.mjs a b c` (Erkennung zwischengespeichert, danach Sekunden; `SP_TEXT=1` für eingefügten Text, `SP_OHNE_VOSK=1` zum Vergleich ohne Vosk).
 
 Bei jedem Push läuft das alles in Chrome und wird genauso ausgewertet. Die Messdateien des letzten Laufs liegen im Zweig `messdateien`.
 
@@ -55,7 +56,7 @@ Bei jedem Push läuft das alles in Chrome und wird genauso ausgewertet. Die Mess
 GitHub baut automatisch. Lokal (Python 3, JDK 17, Android SDK):
 
 ```
-python tools/prepare_assets.py      # Seite + Sprachmodell (einmal rund 260 MB Download)
+python tools/prepare_assets.py      # Seite + Sprachmodelle (einmal rund 310 MB Download)
 cd android
 ./gradlew bundleRelease             # Windows: gradlew.bat bundleRelease
 ```
@@ -66,10 +67,12 @@ Seite allein im Browser prüfen: `python tools/prepare_assets.py --no-model`, da
 
 Schlägt ein Bau auf GitHub fehl, liegt das Protokoll zusätzlich im Zweig `ci-logs`.
 
+Das Vosk-Modell kommt von alphacephei.com. Wo diese Seite nicht erreichbar ist, liegt dieselbe Datei (gleiche SHA-256) im Zweig `modell-vosk`: `git show origin/modell-vosk:vosk-model-small-de-0.15.zip > build/model-cache/vosk-model-small-de-0.15.zip`.
+
 ## Google Play
 
 Schritt für Schritt in [docs/PLAY_STORE.md](docs/PLAY_STORE.md), Datenschutzerklärung in [PRIVACY.md](PRIVACY.md).
 
 ## Lizenzen
 
-Fremde Bestandteile (Whisper, ONNX Runtime, Schriften) stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); in der App unter Zahnrad → Lizenzen.
+Fremde Bestandteile (Whisper, ONNX Runtime, Vosk, Schriften) stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); in der App unter Zahnrad → Lizenzen.

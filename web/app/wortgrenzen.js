@@ -4,7 +4,8 @@
    jedes Fensters als Grammatik und legt ihn auf denselben Ton, den Whisper gehört hat. Wörter, die Vosk nicht findet,
    legt die Schätzung zwischen ihre gehörten Nachbarn. Wo eine Pause ist, gilt die Kante aus der Lautstärke.
    Fehlt das Modell (Seite im Browser) oder ist die Sprache nicht Deutsch, bleibt es bei der Schätzung.
-   Aufruf aus der Seite (tools/prepare_assets.py, SP.asrPlace): window.SP_WORTGRENZEN.place(A, wins, per, pcm, lang, opt) */
+   Aufruf aus der Seite (tools/prepare_assets.py): SP.asrPlace nach dem Mitschreiben → place(A, wins, per, pcm, lang, opt);
+   SP.alignTo für eigenen Text → later(assetId), im Hintergrund */
 (function () {
   'use strict';
   const BASE = 'asr/vosk/', LIST = BASE + 'de/dateien.json', DE = 50261, SR = 16000;
@@ -77,11 +78,12 @@
     return n ? [...n, ...(pct ? ['prozent'] : [])] : [w];
   };
 
-  // Wörter, die das Modell nicht kennt, sind im Deutschen oft zusammengesetzt („losgeflogen“, „Schnittplatz“). Dann hört Vosk
-  // die Teile („los geflogen“), sonst steht [unk] für das ganze Wort (das macht der Arbeiter). Teile ab 3 Buchstaben, so
-  // gleich lang wie möglich, höchstens drei.
+  // Wörter, die das Modell nicht kennt, sind im Deutschen oft zusammengesetzt („losgeflogen“, „Schnittplatz“, „Social-Media“).
+  // Dann hört Vosk die Teile („los geflogen“), sonst steht [unk] für das ganze Wort (das macht der Arbeiter). Erst an den
+  // Bindestrichen, sonst Teile ab 3 Buchstaben, so gleich lang wie möglich, höchstens drei.
   const splits = w => {
     const out = [], n = w.length;
+    if (w.includes('-')) { const p = w.split('-').filter(Boolean); return p.length > 1 && p.length <= 4 ? [p] : out; }
     if (n < 6 || !/^\p{L}+$/u.test(w)) return out;
     for (let i = 3; i <= n - 3; i++) out.push([w.slice(0, i), w.slice(i)]);
     for (let i = 3; i <= n - 6; i++) for (let j = i + 3; j <= n - 3; j++) out.push([w.slice(0, i), w.slice(i, j), w.slice(j)]);
@@ -189,6 +191,48 @@
     }
   };
 
-  G.place = place; G.available = available; G.tokensOf = tokensOf;
+  /* ---------- Eigener Text (eingefügt oder als Textdatei) ---------- */
+  // SP.alignTo legt ihn sofort geschätzt auf die Sprache. Danach hört Vosk im Hintergrund nach, mit derselben Zuordnung wie
+  // nach dem Mitschreiben. Die Zeiten kommen nur an, wenn bis dahin niemand die Wörter geändert hat; während des Mitschreibens
+  // oder eines Exports wartet nichts im Hintergrund (Speicher).
+  const busyElsewhere = SP => !!(SP.asr && SP.asr.run) || (SP.locked && SP.locked());
+  const refine = async (assetId, opt = {}) => {
+    const SP = window.SP, A = SP.A.get(assetId), W0 = (SP.P.words[assetId] || []).slice();
+    if (G.refining || !A || !A.audio || !W0.length || (SP.asr && SP.asr.lang) !== 'de' || busyElsewhere(SP) || !(await available())) return false;
+    const sig = P => JSON.stringify((P.words[assetId] || []).map(w => [w.t, w.s, w.e, !!w.em, !!w.hide])), before = sig(SP.P), pid = SP.P.id;
+    const ctl = new AbortController(), watch = setInterval(() => { if (busyElsewhere(SP) || SP.P.id !== pid) ctl.abort(); }, 400);
+    G.refining = true;
+    try {
+      const ks = SP.P.takes.filter(k => k.asset === assetId), a0 = ks.length ? Math.min(...ks.map(k => k.a0)) : 0, b0 = ks.length ? Math.max(...ks.map(k => k.b0)) : A.dur;
+      const wins = SP.asrWindows(A, a0, b0); if (!wins.length) return false;
+      const per = wins.map(() => []);                           // jedes Wort in das Fenster, in dem es (geschätzt) liegt
+      for (const w of W0) { const m = (w.s + w.e) / 2; let best = 0, d = Infinity; wins.forEach((x, i) => { const g = m < x.x0 ? x.x0 - m : m > x.x1 ? m - x.x1 : 0; if (g < d) { d = g; best = i; } }); per[best].push({ s: w.s, e: w.e, t: w.t }); }
+      const pcm = (await SP.resample(A.audio, 16000, true)).getChannelData(0);
+      const out = await place(A, wins, per, pcm, DE, { signal: ctl.signal, onP: opt.onP });
+      if (!out || ctl.signal.aborted || sig(SP.P) !== before) return false;   // inzwischen geändert: nichts überschreiben
+      const words = out.flat();
+      for (let i = 1; i < words.length; i++) if (words[i - 1].e > words[i].s) words[i - 1].e = Math.max(words[i - 1].s + 0.04, words[i].s);
+      words.forEach((w, i) => { if (W0[i] && W0[i].em) w.em = true; });
+      SP.setWords(assetId, words, SP.P.wordSrc[assetId] || 'text');
+      return true;
+    } catch (e) {
+      if (!(e && e.name === 'AbortError')) { G.error = String((e && e.message) || e); console.warn(G.error); }
+      return false;
+    } finally { clearInterval(watch); G.refining = false; }
+  };
+  // Aus SP.alignTo: nicht warten, die Seite bleibt bedienbar
+  const later = assetId => { setTimeout(() => { refine(assetId).then(ok => { if (ok && window.SP) window.SP.toast('Wortgrenzen nachgehört.'); }); }, 50); };
+
+  // Selbsttest (Zahnrad → Selbsttest): Modell laden und eine Sekunde hören. Zeigt am Handy, ob Speicher und WebView reichen.
+  const check = async () => {
+    if (!(await available())) throw new Error('Modell fehlt in dieser Installation');
+    const t0 = performance.now(), job = await open();
+    try {
+      await hear(job, new Float32Array(SR), ['ja', '[unk]']);
+      return `Modell geladen und gehört in ${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} s, ${Math.round((job.info.heap || 0) / 1048576)} MB`;
+    } finally { job.close(); }
+  };
+
+  G.place = place; G.available = available; G.tokensOf = tokensOf; G.refine = refine; G.later = later; G.check = check;
   window.SP_WORTGRENZEN = G;
 })();

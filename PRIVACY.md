@@ -10,7 +10,7 @@ Schnittplatz bearbeitet deine Videos auf deinem Gerät. Wir betreiben keinen Ser
 
 ## Was auf deinem Gerät bleibt
 
-Videos, Fotos, Musik, Ton, Projekte, Transkripte und Exporte bleiben auf deinem Gerät. Die Spracherkennung (Whisper) läuft vollständig auf dem Gerät, ohne Internet. Gesicherte Dateien legt die App in den Ordnern Filme, Bilder und Download unter „Schnittplatz“ ab.
+Videos, Fotos, Musik, Ton, Projekte, Transkripte und Exporte bleiben auf deinem Gerät. Die Spracherkennung (Whisper) und das Erkennen der Wortgrenzen (Vosk) laufen vollständig auf dem Gerät, ohne Internet. Gesicherte Dateien legt die App in den Ordnern Filme, Bilder und Download unter „Schnittplatz“ ab.
 
 ## Freiwillig: Vorschläge von Claude
 

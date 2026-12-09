@@ -1,6 +1,6 @@
 // Prüft die Seite der App in Chrome, ohne Handy: so, wie die App sie ausliefert (gleiche Pfade, gleiche Brücke).
 //   1. lädt ohne Fehler, Zahnrad ist da
-//   2. Selbsttest der Seite (Kodieren, Arbeiter, Speicher, Schriften, Sichern, Modell)
+//   2. Selbsttest der Seite (Kodieren, Arbeiter, Speicher, Schriften, Sichern, Modell, Wortgrenzen)
 //   3. Sichern läuft über die App-Brücke (stückweise, vollständig), Ort steht im Hinweis
 //   4. Claude-Weg mit Attrappe: Vorschläge kommen an, JSON wird gelesen
 //   5. Zurück-Taste schließt Dialoge, Bildschirm-an-Sperre geht an die App, Platz beim Tippen, Schalter folgt dem Schlüssel
@@ -102,6 +102,7 @@ const st = await page.evaluate(async () => (await window.SP.selftest()).map(t =>
 for (const t of st) console.log(`     Selbsttest ${t.ok ? 'ok ' : 'NEIN'} ${t.name}: ${t.info || ''} (${t.ms} ms)`);
 const need = ['Sichere Umgebung', 'Video kodieren (H.264)', 'Video dekodieren', 'Schreiben, lesen, vergleichen', 'Hintergrund-Arbeiter', 'Projekt merken', 'Schriften', 'Sichern'];
 if (hasModel) need.push('Spracherkennung (WebAssembly)');
+if (fs.existsSync(path.join(DIRS[1], 'www/asr/vosk/de/dateien.json'))) need.push('Wortgrenzen (Vosk)');   // lädt das Modell und hört eine Sekunde
 for (const n of need) { const t = st.find(x => x.name === n); check(!!(t && t.ok), 'Selbsttest: ' + n, t ? t.info : 'fehlt'); }
 const fonts = st.find(x => x.name === 'Schriften');
 check(!!fonts && /^\d+ geladen$/.test(fonts.info || ''), 'Alle Schriften lokal geladen', fonts && fonts.info);
