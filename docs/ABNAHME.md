@@ -174,9 +174,9 @@ App vor dieser Runde, nur mit der festgelegten Art je Schnitt.
 | Ü7 | bestanden | verfehlt | über 4 kHz am Schnitt höchstens −83,6 dBFS, sonst −99,8 dBFS. Vorher an 5 von 23 Schnitten ein einzelner voller Abtastwert (bis −14 dBFS) |
 
 Beobachtung ohne Folgen für die Abnahme: Der Encoder von Chrome ohne Grafikkarte übergeht sehr kleine gleichmäßige
-Änderungen in glatten Flächen. Im Überblenden fehlen deshalb an manchen Schnitten die ersten beiden Schritte (0,5 und
-4 %), das Bild setzt mit 15 % ein. Gezeichnet ist es richtig (in der Seite nachgemessen), am Handy kodiert ein anderer
-Encoder.
+Änderungen in glatten Flächen. Im Überblenden fehlen deshalb an manchen Schnitten die ersten Schritte (0,5, 4 und
+15 %), das Bild setzt mit 15 bis 35 % ein. Gezeichnet ist es richtig (in der Seite nachgemessen), am Handy kodiert ein
+anderer Encoder.
 
 ### Untertitel und Schnitt (Vergleichsaufnahmen, Chrome)
 
@@ -253,8 +253,10 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
 Auch die Vorschau lässt das alte Bild im Übergang weiterlaufen (der Smoke-Test liest dazu den Zähler im Bild der
 Vorschau). Sie spielt je Quelle zwei Videos im Wechsel; im Griff läuft das zweite noch für das alte Bild. Braucht der
 nächste Schnitt dieselbe Quelle, und kommt er früher als 0,9 s nach dem Schnitt (0,3 s Übergang, 0,6 s zum
-Bereitlegen), zeigt die Vorschau das alte Bild stehend wie früher, damit sie am nächsten Schnitt nicht hängt. Ebenso
-nach einem Sprung beim Abspielen. Der Export ist davon nicht betroffen. Angehalten zeigt die Vorschau im Überblenden,
+Bereitlegen), zeigt die Vorschau das alte Bild stehend wie früher, damit sie am nächsten Schnitt nicht hängt. Springt
+die Vorschau beim Abspielen neu an (etwa wenn nach dem Laden eine Tonanalyse fertig wird), bleibt das zuletzt gezeigte
+alte Bild stehen, statt zurückzuspringen. Der Export ist davon nicht betroffen. Geprüft auch mit dem eigenen Decoder der
+Vorschau (für Geräte, deren Video-Element die Datei nicht abspielt). Angehalten zeigt die Vorschau im Überblenden,
 Schieben und Wisch das neue Bild ohne Übergang (vorher beim Schieben und Wisch den leeren Grund).
 
 ### Wisch: Zähler verwischt
