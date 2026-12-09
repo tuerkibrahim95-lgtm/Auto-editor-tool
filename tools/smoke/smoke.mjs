@@ -367,6 +367,17 @@ if (hasModel && ASR_VIDEO) {
     fs.writeFileSync(path.join(OUT, 'sprache.srt'), srt);
     check(asr.cards.length > 0 && [...asr.cards, ...asr.cues].every(c => c.idx.every(i => Number.isInteger(i))) && asr.cuts.length === asr.words.length, 'Untertitel-Karten, Wörter und Schnitte für die Messung', `${asr.words.length} Wörter, ${asr.cards.length} Karten, ${asr.cuts.length} Schnitte → tools/smoke/out/sprache-erkannt.json, sprache.srt`);
   }
+  // Eingefügter Text: SP.alignTo legt ihn sofort geschätzt, Vosk hört im Hintergrund nach (Hinweis „Wortgrenzen nachgehört.“)
+  if (voskModel && ASR_REF && asr.ok) {
+    const tx = await page.evaluate(async ({ text }) => {
+      const SP = window.SP, id = SP.P.takes[0].asset, n = SP.alignTo(id, text), t0 = performance.now();
+      let W = [];
+      while (performance.now() - t0 < 30000) { W = SP.P.words[id] || []; if (W.length && W.filter(w => w.h).length >= 0.8 * W.length) break; await SP.sleep(200); }
+      await SP.sleep(400);
+      return { n, words: W.length, heard: W.filter(w => w.h === 3).length, ms: Math.round(performance.now() - t0), toast: document.body.innerText.includes('Wortgrenzen nachgehört'), err: (window.SP_WORTGRENZEN || {}).error || '' };
+    }, { text: ASR_REF.text });
+    check(tx.n > 0 && tx.words === tx.n && tx.heard >= 0.8 * tx.n && tx.toast && !tx.err, 'Eingefügter Text: Wortgrenzen im Hintergrund nachgehört', `${tx.heard} von ${tx.n} Wörtern gehört, nach ${tx.ms} ms, Hinweis ${tx.toast ? 'da' : 'fehlt'}${tx.err ? ', Fehler: ' + tx.err : ''}`);
+  }
 } else {
   console.log(`     Mitschreiben nicht geprüft (${hasModel ? 'kein Testvideo' : 'Modell fehlt'})`);
 }

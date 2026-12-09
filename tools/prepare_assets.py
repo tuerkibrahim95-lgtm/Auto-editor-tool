@@ -74,7 +74,8 @@ VOSK_WORKER_PATCHES = [
             // (so lädt in der App nur die Seite selbst) oder hier geladen. Es geht nur in den Arbeitsspeicher: kein Archiv zum
             // Entpacken, keine zweite Kopie in IndexedDB.
             return __awaiter(this, void 0, void 0, function* () {
-                this.Vosk = yield LoadVosk();
+                // Gr.fst fehlt mit Absicht (VOSK_SKIP); die Meldung von OpenFst darüber ist keine Störung
+                this.Vosk = yield LoadVosk({ printErr: m => { if (!/Gr\.fst/.test(String(m))) console.warn(m); } });
                 this.Vosk.SetLogLevel(this.logger.getLogLevel());
                 const root = "/modell", names = [];
                 let files = given;
@@ -206,6 +207,9 @@ PATCHES = [
      "    if (window.SP_WORTGRENZEN) await run('Wortgrenzen (Vosk)', () => window.SP_WORTGRENZEN.check());\n    await run('Projekt merken', async () => {", 1),
     ('Wortgrenzen: Liedtext bleibt geschätzt', 'const ok = await SP.asr.start(k.asset, { quiet: true });',
      'const ok = await SP.asr.start(k.asset, { quiet: true, lied: true });', 1),
+    ('Wortgrenzen: geänderter Text behält die gehörten Außenkanten',
+     "    W.splice(a, b - a + 1, ...neu);\n  });",
+     "    if (neu.length) { if (W[a].h & 1) neu[0].h = 1; if (W[b].h & 2) neu[neu.length - 1].h = (neu[neu.length - 1].h || 0) | 2; }   // innen neu verteilt, außen gehört\n    W.splice(a, b - a + 1, ...neu);\n  });", 1),
     ('Wortgrenzen: Platz im Fortschritt', 'run.p = 0.32 + 0.66 * (doneSec / total);', 'run.p = 0.32 + 0.6 * (doneSec / total);', 1),
     ('Wortgrenzen: im Bericht des Laufs', 'hearMs: T.end - T.ready, sec: total, res, lang };',
      'hearMs: T.end - T.ready, sec: total, res, lang, grenzen: window.SP_WORTGRENZEN ? { ...(window.SP_WORTGRENZEN.last || {}), error: window.SP_WORTGRENZEN.error } : null };', 1),

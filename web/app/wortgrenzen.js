@@ -220,12 +220,21 @@
       return false;
     } finally { clearInterval(watch); G.refining = false; }
   };
-  // Aus SP.alignTo: nicht warten, die Seite bleibt bedienbar
-  const later = assetId => { setTimeout(() => { refine(assetId).then(ok => { if (ok && window.SP) window.SP.toast('Wortgrenzen nachgehört.'); }); }, 50); };
+  // Aus SP.alignTo: nicht warten, die Seite bleibt bedienbar. Kommt neuer Text, während Vosk noch hört, ist danach er dran.
+  let again = null, soon = false;
+  const run = assetId => refine(assetId).then(ok => {
+    if (ok && window.SP) window.SP.toast('Wortgrenzen nachgehört.');
+    if (again) { const a = again; again = null; run(a); }
+  });
+  const later = assetId => {
+    if (G.refining || soon) { again = assetId; return; }
+    soon = true; setTimeout(() => { soon = false; run(assetId); }, 50);
+  };
 
   // Selbsttest (Zahnrad → Selbsttest): Modell laden und eine Sekunde hören. Zeigt am Handy, ob Speicher und WebView reichen.
   const check = async () => {
     if (!(await available())) throw new Error('Modell fehlt in dieser Installation');
+    if (G.refining) return 'hört gerade eingefügten Text nach';   // kein zweites Modell im Speicher
     const t0 = performance.now(), job = await open();
     try {
       await hear(job, new Float32Array(SR), ['ja', '[unk]']);
