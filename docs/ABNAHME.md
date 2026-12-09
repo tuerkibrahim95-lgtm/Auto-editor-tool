@@ -13,17 +13,29 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Was | Womit |
 | --- | --- |
 | Prüfmuster | `web/app/muster.mp4` (erzeugt mit `tools/quality/make_pattern.py`): 8 s, 1080 × 1920, 30 Bilder/s. Zwölf Farbfelder, ein Bildzähler aus hellen und dunklen Blöcken, zu jeder vollen Sekunde ein Blitz im Bild und ein Piepton |
-| Am Handy | Zahnrad → **Messlauf**. Die App rechnet das Muster (ohne Bewegung, ohne Untertitel, Full HD, Qualität „Hoch“) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt wird vorher gespeichert und bleibt unter „Projekte“ |
-| Auswertung | `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` |
+| Übergangsmuster | `web/app/uebergang.mp4` (erzeugt mit `tools/quality/make_transitions.py`, Aufbau und Erwartung in `tools/quality/transitions.py`): 28 s, Szenen in Türkis und Bernstein, gleich hell, jede mit eigenem Bildzähler und Dauerton (440 und 660 Hz). Der Messlauf lädt es zweimal (zwei Aufnahmen) und schneidet nach dem Plan `web/app/uebergang.json`: jede Art einmal mit Abstand, dann Blitz, Schwarzblende und Lichtleck je mehrmals alle 0,3 s, dann Überblenden alle 0,2 bis 0,4 s, zuletzt ein Übergang zur zweiten Aufnahme, bei dem der ersten nach 3 Bildern das Material ausgeht. 24 Abschnitte, 15,9 s |
+| Am Handy | Zahnrad → **Messlauf**. Die App rechnet beide Muster (ohne Bewegung, ohne Untertitel, Full HD, Qualität „Hoch“) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` und `schnittplatz-uebergaenge-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt wird vorher gespeichert und bleibt unter „Projekte“ |
+| Auswertung | `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` und `python3 tools/quality/measure_transitions.py schnittplatz-uebergaenge-….mp4` |
 | Lautheit | `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache (das Muster hat nur Pieptöne) |
 | Untertitel und Schnitt | Drei Vergleichsaufnahmen in `tools/quality/referenz`, gesprochen von espeak-ng (`tools/quality/make_speech.py`): A (77 Wörter, Stimme de, 175 Wörter/min), B (59 Wörter, de+f3, 195) und C (61 Wörter, de+m3, 150), jeweils anderer Text. Den Beginn jedes Worts meldet der Synthesizer selbst; nach einer Pause gilt der erste hörbare Ton. Ende eines Worts: der letzte hörbare Ton, wenn bis zum nächsten Wort Stille folgt (ab 20 ms), sonst der Beginn des nächsten. Die Seite schreibt mit der echten Spracherkennung mit (Whisper für den Text, Vosk für die Wortgrenzen), `tools/quality/measure_captions.py` vergleicht Wörter, Zeiten, Untertitel-Datei, Karten im Bild und Schnitte. Eingestellt wird nur an A; B und C dienen als Gegenprobe gegen Zuschneiden auf eine Aufnahme |
+| Werkbank Messlauf | `node tools/smoke/messlauf.mjs`: der Messlauf der App in Chrome, ohne den ganzen Smoke-Test, danach die Übergänge gemessen. `SP_VARIANTE=datei.js` lässt eigenen Code vorher in der Seite laufen (so entstanden die Gegenproben der App unten) |
 | Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden. `SP_TEXT=1`: der richtige Text, eingefügt wie in der App (statt Erkennung). `SP_OHNE_VOSK=1`: nur die Schätzung, zum Vergleich |
 | Echte Sprache | Du liest den Text unten am Handy ein, lässt mitschreiben und sicherst die Untertitel (.srt). `python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json - aufnahme.srt` misst daraus Trefferquote, Standzeit und Lesetempo. Wann genau jedes Wort beginnt, weiß bei einer echten Aufnahme niemand, darum hier keine Zeiten |
-| Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
+| Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
 Werkzeugs: Das Muster gegen sich selbst gemessen besteht alles (Versatz 0,1 ms, Farbe 1 von 255). Eine absichtlich
 verdorbene Datei (Ton 50 ms verschoben, ein Bild entfernt, falsche Farbkennzeichnung) fällt in genau diesen drei Punkten durch.
+
+`measure_transitions.py` liest die Zähler (welches Quellbild wo steht), die Farbe der Flächen (wie weit ein Übergang
+ist), die Abweichung jedes Bilds von seinem Quellbild, die Leuchtdichte und den Rotanteil je Block von 40 × 40 Pixeln und
+den Ton über 4 kHz. Was wo zu erwarten ist, rechnet `transitions.py` aus dem Plan und den Regeln oben (Fenster, Abstand
+der Blitze, Griff), nichts davon kommt aus der App. Bezug für „sauber“ sind die ruhigen Bilder derselben Datei, so zählt
+eine Farbabweichung des Geräts (B2) nicht doppelt. Gegenprobe (`tools/quality/gegenprobe_transitions.py`, bei jedem
+Push): ein guter Messlauf, neu kodiert und auf je eine Weise verdorben (ein Bild doppelt, zwei Bilder im Überblenden
+vertauscht, Blitz ein Bild zu spät, Rest nach der Schwarzblende, Lücke beim Schieben, vier weiße Bilder in einer
+Sekunde, ein Knacken am Schnitt). Jede Fassung verfehlt genau das passende Kriterium, die unveränderte keins. Dazu zwei
+Fassungen der App selbst: ohne den Abstand der Blitze verfehlt sie Ü6 (4 Blitze in einer Sekunde), ohne Griff nur Ü3.
 
 `measure_captions.py` ordnet die erkannten Wörter dem bekannten Text über die Editierdistanz zu (ersetzt, fehlt, zu viel;
 Groß- und Kleinschreibung und Satzzeichen zählen nicht) und misst Zeiten nur an Wörtern, die in beiden gleich sind.
@@ -94,12 +106,36 @@ Netflix, unabhängig vom Stil. Die **Karten im Bild** folgen dem gewählten Stil
 | --- | --- | --- | --- |
 | W1 | Schnitt an der Wortgrenze: Ein Wort wird herausgeschnitten wie beim Löschen im Text. Die linke Kante muss zwischen dem Ende des Vorgängers und dem Beginn des Worts liegen, die rechte zwischen dem Ende des Worts und dem Beginn des Nachfolgers | 90 % der Schnitte höchstens 30 ms außerhalb, keiner über 80 ms | E: 30 ms ist etwa ein Plosiv. Mehr hört man als abgeschnittenen Anlaut oder als Rest des gelöschten Worts |
 
+### Übergänge
+
+Gemessen am Übergangsmuster (siehe „So wird gemessen“). Jede Art hat ein Fenster um den Schnitt; so verspricht es die
+Auswahl unter „Bild → Übergänge“:
+
+| Art | vor dem Schnitt | ab dem Schnitt |
+| --- | --- | --- |
+| Überblenden, Zoom, Schieben, Wisch, Blitz | – | 0,3 s |
+| Schwarzblende | 0,16 s | 0,16 s |
+| Lichtleck | 0,24 s | 0,42 s |
+| Harter Schnitt | – | – |
+
+Ein Fenster endet früher, wenn vorher der nächste Schnitt kommt.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| Ü1 | Am Schnitt: Schon das erste Bild nach dem Schnitt gehört zum Übergang, bei Schwarzblende und Lichtleck auch das letzte davor. Ist das neue Bild einmal fertig, bleibt es fertig (kein Aufblitzen des Ziels), und fertig ist es spätestens am Ende des Fensters | auf 1 Bild genau | E: Ein Bild zu früh oder zu spät sieht man als Zucken am Schnitt |
+| Ü2 | Gleichmäßiger Verlauf: Überblenden, Schieben und Wisch laufen nur vorwärts, Zoom nur auf 100 % zu. Blitz, Schwarzblende und Lichtleck schwellen einmal an und einmal ab | nie mehr als 2 % des Wegs zurück, kein Schritt über die Hälfte des Wegs in einem Bild | E: Ein Rückschritt flackert, die Hälfte des Wegs in einem Bild wirkt wie ein harter Schnitt |
+| Ü3 | Keine Standbilder: Jedes Bild zeigt das richtige Quellbild. Das neue läuft vom ersten Bild des Übergangs an, das alte läuft im Übergang weiter, solange die Quelle dahinter Material hat. Außerhalb der Übergänge ist keins doppelt, keins fehlt | jedes lesbare Bild genau | N: Premiere baut Übergänge aus dem Material hinter dem Schnitt und warnt, wenn es fehlt, dass der Übergang wiederholte Bilder enthält; Netflix zählt doppelte und fehlende Bilder als Fehler. Wie dort steht das alte Bild nur, wenn kein Material da ist oder sein eigener Übergang noch läuft |
+| Ü4 | Saubere Ränder: Außerhalb der Fenster gleicht jedes Bild seinem Quellbild, ohne Rest des Effekts, ohne Versatz, ohne Zoom | höchstens 2 von 255 mehr Abweichung (Mittel über Rot, Grün, Blau) als die ruhigen Bilder derselben Datei, bei 99 % der Bildpunkte höchstens 12 mehr | E. Bezug auf die eigene Datei, damit eine Farbabweichung des Geräts (B2) nicht doppelt zählt |
+| Ü5 | Keine Lücken: Während Überblenden, Schieben, Wisch und Zoom zeigt kein Bildteil etwas anderes als das alte Bild, das neue oder eine Mischung der beiden, etwa den dunklen Hintergrund | höchstens 0,5 % der Fläche je Bild | E |
+| Ü6 | Lichtempfindlichkeit: Blitze sind Paare gegenläufiger Änderungen der Leuchtdichte um mindestens 20 cd/m², das dunklere Bild unter 160 cd/m² (Spitzenweiß 200 cd/m²), dazu Wechsel zu und von gesättigtem Rot. Es zählt, was auf mindestens 25 % der Fläche gleichzeitig blitzt | höchstens 3 Blitze in jeder Sekunde, allgemein und rot | N: ITU-R BT.1702-3 (2023) und WCAG 2.3.1. Die App selbst lässt blitzende Übergänge (Blitz, Schwarzblende, Lichtleck) höchstens einmal je Sekunde zu und schneidet dazwischen hart (E) |
+| Ü7 | Ton am Schnitt: kein Knacken | Anteil über 4 kHz in jedem 5-ms-Fenster bis 15 ms um den Schnitt höchstens −70 dBFS | N: Netflix zählt Knacken (Audio Artifacts) als Fehler. Grenze E: Ein harter Schnitt im Dauerton liegt bei rund −32 dBFS, eine Blende von 6 ms bei −80 dBFS; −70 dBFS sind 56 dB unter der Lautheit des Programms (T1) |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
 | --- | --- | --- | --- |
 | H1 | Selbsttest (Zahnrad → Selbsttest) | alle Punkte bestanden | E |
-| H2 | Messlauf | D1 bis D8, S1, S2, B1 bis B3 bestanden, Ton als AAC | E |
+| H2 | Messlauf | D1 bis D8, S1, S2, B1 bis B3, Ü1 bis Ü7 bestanden, Ton als AAC | E |
 | H3 | Lautheit an einer echten Aufnahme mit Sprache | T1, T2 bestanden | E |
 | H4 | Tempo des Exports | Messlauf (8 s Video) in höchstens 16 s | E |
 | H5 | Standfestigkeit | ein Reel von 60 s dreimal hintereinander ohne Absturz und ohne schwarze Bilder | E |
@@ -121,6 +157,26 @@ jedem Protokoll.
 | B1 | bestanden | 240 Bilder, keins doppelt, keins fehlt |
 | B2 | bestanden | 1 von 255 |
 | B3 | bestanden | SSIM 0,9999 |
+
+### Übergänge (Messlauf, Chrome ohne Grafikkarte)
+
+Gemessen am 9. Dezember 2026 hier und mit derselben Fassung von Chrome. In der Spalte „vorher“ die App vor dieser Runde,
+nur mit der festgelegten Art je Schnitt.
+
+| Nr. | Ergebnis | vorher | |
+| --- | --- | --- | --- |
+| Ü1 | bestanden | verfehlt | 15 Übergänge, jeder ab dem ersten Bild nach dem Schnitt, jeder am Ende seines Fensters fertig. Vorher blitzte es auch an Schnitten, die hart sein müssen (kein Abstand der Blitze) |
+| Ü2 | bestanden | verfehlt | Überblenden 0, 1, 5, 15, 35, 66, 86, 96, 99, 100 % (größter Schritt 30 %), Schieben und Wisch ebenso, Zoom 122, 116, 110, 107, 104, 102, 101, 100 % (größter Schritt 29 % des Wegs). Blitz klingt in 9 Bildern ab, Schwarzblende 4 Bilder hinein, 5 heraus, Lichtleck 7 Bilder an, 9 ab |
+| Ü3 | bestanden | verfehlt | 466 Zähler gelesen, alle richtig. Das alte Bild läuft an fünf Schnitten nachweislich weiter (beim Wisch auch, dort ist der Zähler verwischt), beim Wechsel der Aufnahme bis zum Ende des Materials, danach steht es. An zwei Schnitten steht es, weil sein eigener Übergang noch lief. Vorher stand es an allen fünf (27 Bilder) |
+| Ü4 | bestanden | verfehlt | 304 Bilder außerhalb der Fenster, keins mit Rest (höchstens +0,3 über den ruhigen Bildern) |
+| Ü5 | bestanden | verfehlt | nirgends Fremdes. Vorher drei Bilder des Wisch: links ein dunkler Streifen von rund 60 Pixeln (6,3 % der Fläche), danach rechts ein Schatten (1,9 und 2,6 %) |
+| Ü6 | bestanden | verfehlt | höchstens 1 Blitz je Sekunde, nie rot. Ohne Abstand der Blitze 4 je Sekunde |
+| Ü7 | bestanden | verfehlt | über 4 kHz am Schnitt höchstens −83,6 dBFS, sonst −99,8 dBFS. Vorher an 5 von 23 Schnitten ein einzelner voller Abtastwert (bis −14 dBFS) |
+
+Beobachtung ohne Folgen für die Abnahme: Der Encoder von Chrome ohne Grafikkarte übergeht sehr kleine gleichmäßige
+Änderungen in glatten Flächen. Im Überblenden fehlen deshalb an manchen Schnitten die ersten beiden Schritte (0,5 und
+4 %), das Bild setzt mit 15 % ein. Gezeichnet ist es richtig (in der Seite nachgemessen), am Handy kodiert ein anderer
+Encoder.
 
 ### Untertitel und Schnitt (Vergleichsaufnahmen, Chrome)
 
@@ -150,7 +206,7 @@ Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0
 
 ### Handy
 
-Offen, das sind die Tests. Die App lief noch auf keinem Gerät unter Messung. Gebraucht werden: die Datei aus dem Messlauf,
+Offen, das sind die Tests. Die App lief noch auf keinem Gerät unter Messung. Gebraucht werden: die beiden Dateien aus dem Messlauf,
 ein Export einer echten Aufnahme mit Sprache, ein Bild des Selbsttests, die .srt-Datei zum „Text zum Einlesen“ und wie
 lange das Mitschreiben dauerte (Whisper und Wortgrenzen).
 
@@ -191,6 +247,18 @@ Grenzen: Das Modell kann nur Deutsch. Andere Sprachen behalten die Schätzung, b
 Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungemessen, dafür gibt es keine Vergleichsaufnahme.
 
 ## Bekannte Abweichungen
+
+### Vorschau: das alte Bild steht im Übergang
+
+Beim Abspielen zeigt die Vorschau im Überblenden, Schieben und Wisch das letzte Bild vor dem Schnitt, stehend. Der Export
+lässt es weiterlaufen (Ü3). Die Vorschau spielt je Quelle zwei Videos im Wechsel; ein drittes nur für die 0,3 s des
+Übergangs kostete am Handy Speicher und Sprünge, und gemessen und geliefert wird der Export. Angehalten zeigt die
+Vorschau an diesen Stellen das neue Bild ohne Übergang (vorher beim Schieben und Wisch den leeren Grund).
+
+### Wisch: Zähler verwischt
+
+Im Wisch sind die Zähler nicht lesbar, Ü3 wird dort nicht an Zählern gemessen. Das alte Bild kommt dort aus demselben
+Griff wie beim Überblenden und Schieben (eine Stelle im Code), und Ü1, Ü2 und Ü5 sind auch für den Wisch gemessen.
 
 ### W1 an Aufnahme B: knapp, wegen zweier Verschlüsse
 
@@ -234,7 +302,19 @@ einen Lauf lockern (`--farbe-max 10`), damit die übrigen Punkte sichtbar bleibe
 Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst um (Rohwerte lesen, eigene Matrix), statt
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
-## Behoben in dieser Runde
+## Behoben
+
+### In dieser Runde: Übergänge
+
+| Was | Ursache | Wirkung |
+| --- | --- | --- |
+| Knacken an etwa jedem zweiten Schnitt (Ü7), jeder Export mit Schnitten, auch ohne Übergang | Jeder Abschnitt bekommt einen eigenen Verstärker, der im Web Audio auf 1 steht, bis sein erster Zeitpunkt kommt. Der Schnitt liegt durch Rundung manchmal einen Hauch nach dem Abtastwert, mit dem die Quelle anfängt: Dieser eine Wert ging mit voller Lautstärke durch, bis −14 dBFS über 4 kHz. Gefunden mit dem Dauerton des Übergangsmusters, in Chrome nachgestellt (12 von 23 Schnittzeiten betroffen) | Verstärker stehen von Anfang an auf 0, für Abschnitte, Spuren im Mehrspur-Modus und Musik. Am Schnitt jetzt höchstens −83,6 dBFS über 4 kHz |
+| Altes Bild stand im Übergang (Ü3) | Überblenden, Schieben und Wisch zeigten das letzte Bild vor dem Schnitt, 0,3 s lang stehend, dazu ein Bild doppelt am Schnitt | Griff wie in Premiere: Das alte Bild läuft aus dem Material hinter seinem Schnitt weiter. Der Leser, der es bis zum Schnitt gelesen hat, liest weiter; das neue Bild bekommt einen eigenen (höchstens zwei zugleich). Es steht nur, wo kein Material mehr ist oder sein eigener Übergang noch lief |
+| Lücke beim Wisch (Ü5) | Ab 62 % des Wegs zeichnete die Seite das alte Bild nicht mehr: links blieb für ein Bild ein dunkler Streifen von rund 60 Pixeln. Danach reichten die Kopien des neuen Bilds nicht bis an den rechten Rand, zwei Bilder lang ein Schatten | Erst beide Bilder deckend an ihrem Platz, darüber die Bewegungsspur. Gleich starke Kopien wie vorher (je ein Achtel) |
+| Blitze ohne Abstand (Ü6) | Mit „auch an Schnitten im selben Video“ und schnellen Schnitten blitzte es bis zu viermal je Sekunde; ITU-R BT.1702-3 erlaubt drei | Blitz, Schwarzblende und Lichtleck höchstens einmal je Sekunde, dazwischen harter Schnitt. Unter „Bild → Übergänge“ steht es dabei |
+| Vorschau angehalten zeigte beim Schieben und Wisch den leeren Grund | Ohne altes Bild schob die Seite das neue trotzdem ins Bild | ohne altes Bild das neue Bild, wie schon beim Überblenden |
+
+### Runde davor: Untertitel, Schnitt, Ton zu Bild (in `main`)
 
 | Was | Ursache | Wirkung |
 | --- | --- | --- |
@@ -259,7 +339,7 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK mit Vosk.
-2. Tests am Handy: Messlauf, Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“ samt Dauer des
-   Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
+1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK.
+2. Tests am Handy: Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“ samt
+   Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
 3. Lücken aus den Tests, die größte zuerst.

@@ -200,11 +200,39 @@
   };
 
   /* ---------- Messlauf: Prüfmuster rechnen und sichern (Zahnrad → Messlauf) ---------- */
-  // Das Muster liegt der App bei (app/muster.mp4, erzeugt mit tools/quality/make_pattern.py): Farbfelder, Bildzähler,
-  // Blitz und Piepton zu jeder vollen Sekunde. Gerechnet wird ohne Bewegung und ohne Untertitel, in Full HD und höchster Qualität.
-  // Gemessen wird außerhalb der App, damit sie sich nicht selbst benotet: tools/quality/measure.py --muster (docs/ABNAHME.md).
+  // Zwei Muster liegen der App bei:
+  //  1. app/muster.mp4 (tools/quality/make_pattern.py): Farbfelder, Bildzähler, Blitz und Piepton zu jeder vollen Sekunde
+  //  2. app/uebergang.mp4 mit dem Plan app/uebergang.json (tools/quality/make_transitions.py): Szenen mit Zähler und
+  //     Dauerton, zweimal geladen (zwei Aufnahmen) und nach Plan geschnitten, an jedem Schnitt eine festgelegte Art Übergang
+  // Gerechnet wird ohne Bewegung und ohne Untertitel, in Full HD und höchster Qualität. Gemessen wird außerhalb der App,
+  // damit sie sich nicht selbst benotet: tools/quality/measure.py --muster und measure_transitions.py (docs/ABNAHME.md).
   let measuring = false;
   const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
+  const fetchFile = async (url, name, why) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(why);
+    return new File([await res.blob()], name, { type: 'video/mp4' });
+  };
+  // Ein Muster rechnen und sichern. setup() richtet das Projekt ein, nachdem die Dateien geladen sind
+  const measureOne = async (SP, files, setup, prefix) => {
+    SP.startFresh('Messlauf');
+    const id = SP.P.id, added = await SP.importFiles(files);
+    if (!added || added.filter(a => a.kind === 'video').length !== files.length) throw new Error('Das Prüfmuster ließ sich nicht laden.');
+    SP.edit('Messlauf', P => { P.motion.punch = false; P.motion.drift = false; P.captions.on = false; });
+    setup();
+    SP.showTab('export');
+    let r = null; const off = SP.on('exported', x => { r = x; });
+    const t0 = performance.now();
+    try { if (!(await SP.startExport({ auto: true })) || !r) return { ok: false, why: 'Export fehlgeschlagen' }; }   // den Grund hat die Seite schon gemeldet
+    finally { off(); }
+    const sec = (performance.now() - t0) / 1000, R = r.report || {};
+    // Eigener Name je Lauf: Android hängt bei gleichem Namen „ (1)“ an, und der Hinweis nennte dann den falschen
+    const name = `${prefix}-${stamp()}.${r.ext || 'mp4'}`;
+    const saved = await SP.saveFile(name, r.blob);
+    const where = saved && lastSave && lastSave.where ? lastSave.where : '';
+    lastSave = null;
+    return { ok: true, id, saved, name, where, sec, blob: r.blob, report: R, check: (r.check || []).filter(c => !c.ok).map(c => c.text) };
+  };
   const measure = async () => {
     const SP = window.SP;
     if (!SP || !SP.ready) return { ok: false, why: 'nicht bereit' };
@@ -215,48 +243,53 @@
     const P = SP.P, leer = P.demo ? !SP.history.undo.length : !P.takes.length;
     const keeps = SP.store && SP.store.ok ? 'Es bleibt auf diesem Gerät unter „Projekte“.' : 'Sichere es vorher als Datei, wenn du es behalten willst.';
     const what = leer ? '' : ' ' + (P.demo ? 'Das Beispiel und deine Änderungen daran verschwinden.' : `Dafür wird „${P.name}“ geschlossen. ${keeps}`);
-    const go = await SP.ask('Messlauf', 'Die App rechnet ein Prüfmuster von 8 Sekunden und sichert es als Video. An dieser Datei lässt sich messen, wie genau Bild, Farbe und Ton auf diesem Gerät herauskommen.' + what, 'Starten');
+    const go = await SP.ask('Messlauf', 'Die App rechnet zwei Prüfmuster und sichert sie als Videos: eins für Bild, Farbe und Ton (8 Sekunden), eins für Übergänge an Schnitten (16 Sekunden). An diesen Dateien lässt sich messen, wie genau alles auf diesem Gerät herauskommt.' + what, 'Starten');
     if (!go) return { ok: false, why: 'abgelehnt' };
     if (busyNow()) { SP.toast('Schnittplatz arbeitet noch. Danach geht der Messlauf.'); return { ok: false, why: 'beschäftigt' }; }   // während der Rückfrage gestartet
     measuring = true;
-    let off = null;
     // Immer in voller Größe und höchster Qualität messen; die Wahl im Export-Bereich gilt danach wieder
     const E = SP.exportState, keep = E ? { small: E.small, quality: E.quality } : null;
+    let one = null;
     try {
       if (E) { E.small = false; E.quality = 'hoch'; }
-      const res = await fetch('app/muster.mp4');
-      if (!res.ok) throw new Error('Das Prüfmuster fehlt in dieser App.');
-      const file = new File([await res.blob()], 'muster.mp4', { type: 'video/mp4' });
+      const muster = await fetchFile('app/muster.mp4', 'muster.mp4', 'Das Prüfmuster fehlt in dieser App.');
+      const planRes = await fetch('app/uebergang.json'), plan = planRes.ok ? await planRes.json() : null;
+      if (!plan) throw new Error('Das Prüfmuster für Übergänge fehlt in dieser App.');
+      const ueb = await fetchFile('app/' + plan.datei, plan.datei, 'Das Prüfmuster für Übergänge fehlt in dieser App.');
       // Den letzten Stand sofort speichern, bevor das Projekt geschlossen wird (sonst wartet die Seite bis zu 2,5 s)
       try { if (SP.store && SP.store.flush) await SP.store.flush(); } catch (e) { /* meldet die Seite selbst */ }
-      SP.startFresh('Messlauf');
-      const added = await SP.importFiles([file]);
-      if (!added || !added.some(a => a.kind === 'video')) throw new Error('Das Prüfmuster ließ sich nicht laden.');
-      SP.edit('Messlauf', P => { P.motion.punch = false; P.motion.drift = false; P.captions.on = false; });
-      SP.showTab('export');
-      let r = null; off = SP.on('exported', x => { r = x; });
-      const t0 = performance.now();
-      const ok = await SP.startExport({ auto: true });
-      if (!ok || !r) return { ok: false, why: 'Export fehlgeschlagen' };   // den Grund hat die Seite schon gemeldet
-      const sec = (performance.now() - t0) / 1000, R = r.report || {};
-      // Eigener Name je Lauf: Android hängt bei gleichem Namen „ (1)“ an, und der Hinweis nennte dann den falschen
-      const name = `schnittplatz-messung-${stamp()}.${r.ext || 'mp4'}`;
-      const saved = await SP.saveFile(name, r.blob);
-      const where = saved && lastSave && lastSave.where ? lastSave.where : '';
-      lastSave = null;
-      const out = { ok: true, saved, name, where, sec, blob: r.blob, report: R, check: (r.check || []).filter(c => !c.ok).map(c => c.text) };
-      if (!saved) { SP.toast('Der Messlauf ist gerechnet, das Sichern hat aber nicht geklappt.', { kind: 'fehler' }); return out; }
-      const soft = R.hw === 'prefer-software';
+      // 1. Bild, Farbe, Ton
+      one = await measureOne(SP, [muster], () => {}, 'schnittplatz-messung');
+      if (!one.ok) return one;
+      // 2. Übergänge: dieselbe Datei als zwei Aufnahmen, geschnitten nach Plan, die Art je Schnitt aus dem Plan
+      let two;
+      try {
+        two = await measureOne(SP, [1, 2].map(n => new File([ueb], plan.datei.replace(/\.mp4$/, `-${n}.mp4`), { type: 'video/mp4' })), () => {
+          SP.edit('Messlauf Übergänge', P => {
+            P.takes.forEach((k, i) => { k.kept = plan.aufnahmen[i].map(r => [r[0], r[1]]); });
+            Object.assign(P.motion, { emph: false, plan: false, open: false, trans: 'ueber', transAll: true });   // an jedem Schnitt, die Art aus dem Plan
+            P.audio.sfx = false; P.progress.on = false;
+          });
+          if (SP.tl.segs.length !== plan.abschnitte || SP.tl.frames !== plan.bilder_aus) throw new Error(`Der Plan für Übergänge passt nicht (${SP.tl.segs.length} Abschnitte, ${SP.tl.frames} Bilder).`);
+          SP.transPlan = plan.uebergaenge.slice();
+        }, 'schnittplatz-uebergaenge');
+      } finally { SP.transPlan = null; }
+      // Das Projekt des ersten Musters stammt von diesem Lauf; es bleibt nur das letzte, wie bisher eins je Lauf
+      try { if (SP.store && SP.store.drop && one.id !== SP.P.id) { await SP.store.flush(); await SP.store.drop(one.id); await SP.store.sweep(); } } catch (e) { /* bleibt eben liegen */ }
+      const out = { ...one, ueb: two };
+      if (!two.ok) return { ...out, ok: false, why: two.why };
+      if (!one.saved || !two.saved) { SP.toast('Der Messlauf ist gerechnet, das Sichern hat aber nicht geklappt.', { kind: 'fehler' }); return out; }
+      const R = one.report, soft = R.hw === 'prefer-software', where = one.where || two.where, s = x => x.toFixed(1).replace('.', ',');
       // Nicht warten: Der Hinweis bleibt stehen, bis er geschlossen wird. Ein Knopf genügt, abzubrechen gibt es nichts
-      SP.ask('Messlauf fertig', `Gesichert${where ? ' in ' + where : ''} als „${name}“. Gerechnet in ${sec.toFixed(1).replace('.', ',')} Sekunden`
-        + ` (${R.w}×${R.h}, ${R.fps} Bilder/s, Bild ${R.video}${soft ? ', ohne Hardware' : ''}, Ton ${R.audio}). Schick diese Datei zum Messen weiter.`, 'Fertig');
+      SP.ask('Messlauf fertig', `Gesichert${where ? ' in ' + where : ''} als „${one.name}“ und „${two.name}“. Gerechnet in ${s(one.sec)} und ${s(two.sec)} Sekunden`
+        + ` (${R.w}×${R.h}, ${R.fps} Bilder/s, Bild ${R.video}${soft ? ', ohne Hardware' : ''}, Ton ${R.audio}). Schick beide Dateien zum Messen weiter.`, 'Fertig');
       const box = [...document.querySelectorAll('.ask')].pop(), extra = box && box.querySelector('.btn:not(.primary)');
       if (extra) extra.remove();
       return out;
     } catch (e) {
-      SP.toast(e && e.message && e.message.length < 160 ? e.message : 'Der Messlauf hat nicht geklappt.', { kind: 'fehler' });
+      SP.toast((e && e.message && e.message.length < 160 ? e.message : 'Der Messlauf hat nicht geklappt.') + (one && one.saved ? ' Das erste Prüfmuster ist gesichert.' : ''), { kind: 'fehler' });
       return { ok: false, why: String(e && e.message || e) };
-    } finally { if (off) off(); if (E && keep) Object.assign(E, keep); measuring = false; }
+    } finally { if (E && keep) Object.assign(E, keep); measuring = false; }
   };
 
   /* ---------- Rückweg aus der App ---------- */
