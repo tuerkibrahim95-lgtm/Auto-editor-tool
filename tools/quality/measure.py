@@ -8,8 +8,8 @@
 
   --opus-erlaubt   Opus statt AAC gilt nicht als Fehler (Chrome unter Linux kann kein AAC schreiben)
   --ohne-ton       Lautheit und Ton-Datenrate nicht prüfen (das Prüfmuster hat nur Pieptöne)
-  --farbe-max N    Grenze der Farbtreue für diesen Lauf. Nur für den Prüflauf in Chrome ohne Grafikkarte gedacht:
-                   Dort rechnet Chrome Blau ungenau um (docs/ABNAHME.md). Am Handy gilt die Vorgabe
+  --farbe-max N    Grenze der Farbtreue für diesen Lauf. Nur für Rechner, deren Chrome Blau ungenau umrechnet
+                   (docs/ABNAHME.md). Auf GitHub und am Handy gilt die Vorgabe
   --json DATEI     Ergebnisse zusätzlich als JSON
   --name TEXT      Überschrift der Ausgabe
 

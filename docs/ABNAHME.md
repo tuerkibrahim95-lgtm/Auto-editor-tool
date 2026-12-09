@@ -82,9 +82,9 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 
 ## Stand
 
-### Chrome unter Linux, ohne Grafikkarte (Lauf bei jedem Push)
+### Chrome ohne Grafikkarte auf GitHub (Lauf bei jedem Push)
 
-Gemessen am 4. Dezember 2026 an der Fassung 1.0.5 der Seite.
+Gemessen am 4. und 9. Dezember 2026 an der Fassung 1.0.5 der Seite. Welche Fassung von Chrome lief, steht im Protokoll.
 
 | Nr. | Ergebnis | |
 | --- | --- | --- |
@@ -94,9 +94,13 @@ Gemessen am 4. Dezember 2026 an der Fassung 1.0.5 der Seite.
 | S1 | bestanden, mit Beobachtung | Ton 12,5 ms nach dem Bild, gleichbleibend. Siehe unten |
 | S2 | bestanden | 0,0 ms |
 | B1 | bestanden | 240 Bilder, keins doppelt, keins fehlt |
-| B2 | **verfehlt** | 9 von 255: Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten |
+| B2 | bestanden | 1 von 255 |
 | B3 | bestanden | SSIM 0,9999 |
 | U1 bis U4 | offen | Messung fehlt |
+
+### Zweiter Rechner (Chrome for Testing 158, ohne Grafikkarte)
+
+Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten.
 
 ### Handy
 
@@ -105,9 +109,9 @@ echten Aufnahme mit Sprache, ein Bild des Selbsttests.
 
 ## Bekannte Abweichungen
 
-### B2: Blau ist in Chrome ohne Grafikkarte zu schwach
+### B2: Blau hängt am Rechenweg des Browsers
 
-Die Ursache ist eingegrenzt. Ein Bild des Musters wurde durch jede Stufe verfolgt:
+Auf dem zweiten Rechner wurde ein Bild des Musters durch jede Stufe verfolgt:
 
 | Stufe | Blaues Feld | |
 | --- | --- | --- |
@@ -116,17 +120,18 @@ Die Ursache ist eingegrenzt. Ein Bild des Musters wurde durch jede Stufe verfolg
 | Von Chrome auf die Zeichenfläche gerechnet | 0, 0, 182 | **falsch** |
 | Von der Seite für den Encoder gerechnet | Y 27, U 208, V 121 | richtig für 0, 0, 182 |
 
-Chrome rechnet beim Zeichnen eines dekodierten Bildes den Blau-Anteil mit dem Faktor 2,0 statt 2,112 (BT.709). Das passt
-auf alle zwölf Felder und trifft nur Farben mit viel oder wenig Blau, Grau bleibt genau. Vermutlich ist es eine
-Festkomma-Grenze der Umrechnung auf dem Prozessor. Die eigene Umrechnung der Seite (Rot/Grün/Blau nach YUV) ist auf den
-Zähler genau, auf der Grafikkarte wie auf dem Prozessor.
+Chrome rechnet dort beim Zeichnen eines dekodierten Bildes den Blau-Anteil mit dem Faktor 2,0 statt 2,112 (BT.709). Das
+passt auf alle zwölf Felder und trifft nur Farben mit viel oder wenig Blau, Grau bleibt genau. Es sieht nach einer
+Festkomma-Grenze der Umrechnung auf dem Prozessor aus. Die eigene Umrechnung der Seite (Rot/Grün/Blau nach YUV) ist auf
+den Zähler genau, auf der Grafikkarte wie auf dem Prozessor. Der Chrome auf GitHub rechnet genau (1 von 255). Warum der
+eine genau rechnet und der andere nicht, ist nicht geklärt: andere Fassung, anderer Prozessor.
 
 Was das heißt: Der Fehler sitzt im Browser, nicht im Schnittplatz, und er hängt am Rechenweg. Am Handy dekodiert in der
 Regel die Hardware, umgerechnet wird auf der Grafikkarte. Ob das Handy betroffen ist, zeigt erst der Messlauf. Die Seite
 merkt den Fehler selbst: Ihre Dateiprüfung meldet dann „Bild weicht von der Vorlage ab“.
 
-Im Lauf bei jedem Push ist die Grenze deshalb auf 10 gelockert (`--farbe-max 10`), damit er nicht dauerhaft rot ist und
-trotzdem anschlägt, wenn es schlechter wird. Am Handy gilt 4.
+Der Lauf bei jedem Push prüft mit der strengen Grenze 4. Auf einem Rechner wie dem zweiten lässt sich die Grenze für
+einen Lauf lockern (`--farbe-max 10`), damit die übrigen Punkte sichtbar bleiben.
 
 Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst um (Rohwerte lesen, eigene Matrix), statt
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.

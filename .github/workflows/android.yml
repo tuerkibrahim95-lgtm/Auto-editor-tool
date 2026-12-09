@@ -70,14 +70,13 @@ jobs:
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
 
       # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
-      # Chrome läuft hier ohne Grafikkarte und ohne AAC: Opus ist erlaubt, und für die Farbtreue gilt 10 statt 4,
-      # weil Chrome auf diesem Rechenweg Blau ungenau umrechnet. Am Handy gelten die strengen Grenzen.
+      # Chrome unter Linux schreibt kein AAC: Opus ist hier erlaubt. Alle anderen Grenzen gelten streng.
       - name: Export messen (Abnahmekriterien)
         run: |
           python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
           python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
-            --ohne-ton --opus-erlaubt --farbe-max 10 --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
+            --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
 
       - uses: gradle/actions/setup-gradle@v6
         with:

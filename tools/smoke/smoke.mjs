@@ -71,6 +71,7 @@ const fails = [];
 const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${what}${info ? ': ' + info : ''}`); if (!ok) fails.push(what); };
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+console.log(`Chrome ${browser.version()} (${CHROME})`);   // Farbumrechnung und Encoder hängen an der Fassung
 const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
 const errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
