@@ -1,0 +1,439 @@
+{
+ "aufnahme": "C",
+ "text": "Wenn du morgens mit dem Rad zur Arbeit fährst, merkst du schnell, wie viel man unterwegs entdecken kann. Gestern stand am Fluss ein Reiher im flachen Wasser und hat sich kein bisschen bewegt. Ich habe angehalten, die Kamera ausgepackt und einfach gewartet. Nach ein paar Minuten ist er losgeflogen, direkt über meinen Kopf hinweg. Genau für solche Momente lohnt sich Geduld.",
+ "lang": "de",
+ "stimme": "de+m3",
+ "tempo": 150,
+ "espeak": "1.52.0",
+ "dauer": 25.799,
+ "woerter": [
+  {
+   "t": "Wenn",
+   "s": 0.6136,
+   "synth": 0.6,
+   "nach_pause": true,
+   "e": 0.861
+  },
+  {
+   "t": "du",
+   "s": 0.861,
+   "synth": 0.861,
+   "nach_pause": false,
+   "e": 1.018
+  },
+  {
+   "t": "morgens",
+   "s": 1.018,
+   "synth": 1.018,
+   "nach_pause": false,
+   "e": 1.4567
+  },
+  {
+   "t": "mit",
+   "s": 1.5964,
+   "synth": 1.595,
+   "nach_pause": true,
+   "e": 1.798
+  },
+  {
+   "t": "dem",
+   "s": 1.798,
+   "synth": 1.798,
+   "nach_pause": false,
+   "e": 2.032
+  },
+  {
+   "t": "Rad",
+   "s": 2.032,
+   "synth": 2.032,
+   "nach_pause": false,
+   "e": 2.3696
+  },
+  {
+   "t": "zur",
+   "s": 2.5492,
+   "synth": 2.507,
+   "nach_pause": true,
+   "e": 2.817
+  },
+  {
+   "t": "Arbeit",
+   "s": 2.817,
+   "synth": 2.817,
+   "nach_pause": false,
+   "e": 3.24
+  },
+  {
+   "t": "fährst",
+   "s": 3.24,
+   "synth": 3.24,
+   "nach_pause": false,
+   "e": 3.7365
+  },
+  {
+   "t": "merkst",
+   "s": 3.9311,
+   "synth": 3.929,
+   "nach_pause": true,
+   "e": 4.371
+  },
+  {
+   "t": "du",
+   "s": 4.371,
+   "synth": 4.371,
+   "nach_pause": false,
+   "e": 4.523
+  },
+  {
+   "t": "schnell",
+   "s": 4.523,
+   "synth": 4.523,
+   "nach_pause": false,
+   "e": 4.9637
+  },
+  {
+   "t": "wie",
+   "s": 5.1683,
+   "synth": 5.155,
+   "nach_pause": true,
+   "e": 5.323
+  },
+  {
+   "t": "viel",
+   "s": 5.323,
+   "synth": 5.323,
+   "nach_pause": false,
+   "e": 5.673
+  },
+  {
+   "t": "man",
+   "s": 5.673,
+   "synth": 5.673,
+   "nach_pause": false,
+   "e": 5.871
+  },
+  {
+   "t": "unterwegs",
+   "s": 5.871,
+   "synth": 5.871,
+   "nach_pause": false,
+   "e": 6.522
+  },
+  {
+   "t": "entdecken",
+   "s": 6.522,
+   "synth": 6.522,
+   "nach_pause": false,
+   "e": 7.087
+  },
+  {
+   "t": "kann",
+   "s": 7.087,
+   "synth": 7.087,
+   "nach_pause": false,
+   "e": 7.3633
+  },
+  {
+   "t": "Gestern",
+   "s": 7.7624,
+   "synth": 7.749,
+   "nach_pause": true,
+   "e": 8.155
+  },
+  {
+   "t": "stand",
+   "s": 8.155,
+   "synth": 8.155,
+   "nach_pause": false,
+   "e": 8.5356
+  },
+  {
+   "t": "am",
+   "s": 8.567,
+   "synth": 8.567,
+   "nach_pause": false,
+   "e": 8.718
+  },
+  {
+   "t": "Fluss",
+   "s": 8.718,
+   "synth": 8.718,
+   "nach_pause": false,
+   "e": 9.064
+  },
+  {
+   "t": "ein",
+   "s": 9.064,
+   "synth": 9.064,
+   "nach_pause": false,
+   "e": 9.241
+  },
+  {
+   "t": "Reiher",
+   "s": 9.241,
+   "synth": 9.241,
+   "nach_pause": false,
+   "e": 9.5234
+  },
+  {
+   "t": "im",
+   "s": 9.555,
+   "synth": 9.555,
+   "nach_pause": false,
+   "e": 9.693
+  },
+  {
+   "t": "flachen",
+   "s": 9.693,
+   "synth": 9.693,
+   "nach_pause": false,
+   "e": 10.108
+  },
+  {
+   "t": "Wasser",
+   "s": 10.108,
+   "synth": 10.108,
+   "nach_pause": false,
+   "e": 10.4512
+  },
+  {
+   "t": "und",
+   "s": 10.5909,
+   "synth": 10.593,
+   "nach_pause": true,
+   "e": 10.801
+  },
+  {
+   "t": "hat",
+   "s": 10.801,
+   "synth": 10.801,
+   "nach_pause": false,
+   "e": 11.035
+  },
+  {
+   "t": "sich",
+   "s": 11.035,
+   "synth": 11.035,
+   "nach_pause": false,
+   "e": 11.238
+  },
+  {
+   "t": "kein",
+   "s": 11.238,
+   "synth": 11.238,
+   "nach_pause": false,
+   "e": 11.577
+  },
+  {
+   "t": "bisschen",
+   "s": 11.577,
+   "synth": 11.577,
+   "nach_pause": false,
+   "e": 12.01
+  },
+  {
+   "t": "bewegt",
+   "s": 12.01,
+   "synth": 12.01,
+   "nach_pause": false,
+   "e": 12.5515
+  },
+  {
+   "t": "Ich",
+   "s": 12.9356,
+   "synth": 12.94,
+   "nach_pause": true,
+   "e": 13.078
+  },
+  {
+   "t": "habe",
+   "s": 13.078,
+   "synth": 13.078,
+   "nach_pause": false,
+   "e": 13.431
+  },
+  {
+   "t": "angehalten",
+   "s": 13.431,
+   "synth": 13.431,
+   "nach_pause": false,
+   "e": 14.1179
+  },
+  {
+   "t": "die",
+   "s": 14.3224,
+   "synth": 14.307,
+   "nach_pause": true,
+   "e": 14.423
+  },
+  {
+   "t": "Kamera",
+   "s": 14.423,
+   "synth": 14.423,
+   "nach_pause": false,
+   "e": 15.088
+  },
+  {
+   "t": "ausgepackt",
+   "s": 15.088,
+   "synth": 15.088,
+   "nach_pause": false,
+   "e": 15.7791
+  },
+  {
+   "t": "und",
+   "s": 15.9188,
+   "synth": 15.919,
+   "nach_pause": true,
+   "e": 16.154
+  },
+  {
+   "t": "einfach",
+   "s": 16.154,
+   "synth": 16.154,
+   "nach_pause": false,
+   "e": 16.649
+  },
+  {
+   "t": "gewartet",
+   "s": 16.649,
+   "synth": 16.649,
+   "nach_pause": false,
+   "e": 17.1959
+  },
+  {
+   "t": "Nach",
+   "s": 17.615,
+   "synth": 17.615,
+   "nach_pause": true,
+   "e": 17.895
+  },
+  {
+   "t": "ein",
+   "s": 17.895,
+   "synth": 17.895,
+   "nach_pause": false,
+   "e": 18.064
+  },
+  {
+   "t": "paar",
+   "s": 18.064,
+   "synth": 18.064,
+   "nach_pause": false,
+   "e": 18.373
+  },
+  {
+   "t": "Minuten",
+   "s": 18.373,
+   "synth": 18.373,
+   "nach_pause": false,
+   "e": 18.869
+  },
+  {
+   "t": "ist",
+   "s": 18.869,
+   "synth": 18.869,
+   "nach_pause": false,
+   "e": 19.0816
+  },
+  {
+   "t": "er",
+   "s": 19.113,
+   "synth": 19.113,
+   "nach_pause": false,
+   "e": 19.206
+  },
+  {
+   "t": "losgeflogen",
+   "s": 19.206,
+   "synth": 19.206,
+   "nach_pause": false,
+   "e": 20.0195
+  },
+  {
+   "t": "direkt",
+   "s": 20.224,
+   "synth": 20.213,
+   "nach_pause": true,
+   "e": 20.681
+  },
+  {
+   "t": "über",
+   "s": 20.681,
+   "synth": 20.681,
+   "nach_pause": false,
+   "e": 20.938
+  },
+  {
+   "t": "meinen",
+   "s": 20.938,
+   "synth": 20.938,
+   "nach_pause": false,
+   "e": 21.241
+  },
+  {
+   "t": "Kopf",
+   "s": 21.241,
+   "synth": 21.241,
+   "nach_pause": false,
+   "e": 21.644
+  },
+  {
+   "t": "hinweg",
+   "s": 21.644,
+   "synth": 21.644,
+   "nach_pause": false,
+   "e": 22.1646
+  },
+  {
+   "t": "Genau",
+   "s": 22.5637,
+   "synth": 22.55,
+   "nach_pause": true,
+   "e": 22.817
+  },
+  {
+   "t": "für",
+   "s": 22.817,
+   "synth": 22.817,
+   "nach_pause": false,
+   "e": 23.056
+  },
+  {
+   "t": "solche",
+   "s": 23.056,
+   "synth": 23.056,
+   "nach_pause": false,
+   "e": 23.46
+  },
+  {
+   "t": "Momente",
+   "s": 23.46,
+   "synth": 23.46,
+   "nach_pause": false,
+   "e": 23.909
+  },
+  {
+   "t": "lohnt",
+   "s": 23.909,
+   "synth": 23.909,
+   "nach_pause": false,
+   "e": 24.266
+  },
+  {
+   "t": "sich",
+   "s": 24.266,
+   "synth": 24.266,
+   "nach_pause": false,
+   "e": 24.486
+  },
+  {
+   "t": "Geduld",
+   "s": 24.486,
+   "synth": 24.486,
+   "nach_pause": false,
+   "e": 24.9932
+  }
+ ],
+ "quelle": "tools/quality/make_speech.py"
+}

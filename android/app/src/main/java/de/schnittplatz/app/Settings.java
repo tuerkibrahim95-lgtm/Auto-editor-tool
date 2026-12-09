@@ -100,6 +100,12 @@ final class Settings {
                 a.runJs("window.__spApp&&window.__spApp.help()");
             });
             box.addView(test);
+            Button measure = flat(a, a.getString(R.string.measure));
+            measure.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                a.runJs("window.__spApp&&window.__spApp.measure&&window.__spApp.measure()");
+            });
+            box.addView(measure);
             Button lic = flat(a, a.getString(R.string.licenses));
             lic.setOnClickListener(v -> notices(a));
             box.addView(lic);

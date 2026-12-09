@@ -48,26 +48,59 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .model-cache
-          key: model-whisper-small-q8-36050c4-ort-1.22.0-v1
+          key: model-whisper-small-q8-36050c4-ort-1.22.0-vosk-de-0.15-vb-0.0.8-v2
 
-      - name: Seite und Sprachmodell vorbereiten
+      - name: Seite und Sprachmodelle vorbereiten (Whisper, Vosk)
         run: python3 tools/prepare_assets.py 2>&1 | tee -a ci.log
 
-      - name: Testvideo mit deutscher Sprache erzeugen
+      - name: Werkzeuge für die Messung (ffmpeg, numpy)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
-          mkdir -p tools/smoke/out
-          espeak-ng -v de -s 140 -w tools/smoke/out/sprache.wav "Hallo und herzlich willkommen. Heute zeige ich dir den Schnittplatz. Die Untertitel kommen ganz von allein."
-          ffmpeg -loglevel error -y -f lavfi -i color=c=0x2b3530:s=720x1280:r=30 -i tools/smoke/out/sprache.wav \
-            -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart tools/smoke/out/sprache.mp4
+          sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
 
-      - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Mitschreiben)
-        env:
-          SP_ASR_VIDEO: tools/smoke/out/sprache.mp4
+      - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         run: |
           npm ci --prefix tools/smoke --no-audit --no-fund
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
+
+      # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
+      # Chrome unter Linux schreibt kein AAC: Opus ist hier erlaubt. Alle anderen Grenzen gelten streng.
+      - name: Export und Untertitel messen (Abnahmekriterien)
+        run: |
+          python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
+            --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
+            --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Alle Kriterien gelten streng, auch Einsatz der Wörter (U1) und Schnitt an der Wortgrenze (W1): Die Wortgrenzen hört
+          # Vosk (web/app/wortgrenzen.js). Die Trefferquote an Aufnahme A ist gegen Rückschritt geschützt (höchstens 8 %).
+          python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json tools/smoke/out/sprache-erkannt.json \
+            tools/smoke/out/sprache.srt --wer-max 8 --json tools/smoke/out/untertitel-messung.json \
+            --name "Untertitel und Schnitt, Aufnahme A (Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Kontrollaufnahmen B und C (andere Texte, Stimmen, Tempi): dieselben Grenzen, Trefferquote nur als Angabe
+          node tools/smoke/wortzeiten.mjs b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Eingefügter Text statt Erkennung (der richtige Text, Wortgrenzen von Vosk im Hintergrund): alle drei Aufnahmen
+          SP_TEXT=1 node tools/smoke/wortzeiten.mjs a b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
+      # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
+      # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
+      - name: Messdateien in den Zweig messdateien
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/mess
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json; do
+            [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
+          done
+          [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
+          echo "Lauf $GITHUB_RUN_NUMBER, Commit $GITHUB_SHA, Zweig $GITHUB_REF_NAME" > /tmp/mess/LAUF.txt
+          cd /tmp/mess
+          git init -q -b messdateien
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Messdateien von Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" messdateien
 
       - uses: gradle/actions/setup-gradle@v6
         with:
@@ -109,8 +142,19 @@ jobs:
           unzip -p out/universal.apks universal.apk > "out/Schnittplatz-$V.apk"
           echo "Inhalt der APK (Auszug):" | tee -a ci.log
           unzip -l "out/Schnittplatz-$V.apk" | grep -E 'assets/www/' | tee -a ci.log
-          n=$(unzip -l "out/Schnittplatz-$V.apk" | grep -c -E 'assets/www/(index\.html|app/bridge\.js|asr/(manifest\.json|gen\.json|vocab\.json|decoder_model_merged_quantized\.onnx|encoder_model_quantized\.onnx|ort-wasm-simd-threaded\.wasm))$')
-          if [ "$n" != 8 ]; then echo "::error::In der APK fehlen Teile der Seite oder des Sprachmodells ($n von 8)."; exit 1; fi
+          # Seite, Brücke, Whisper und Vosk samt jeder Modelldatei aus asr/vosk/de/dateien.json müssen in der APK stehen
+          python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
+          import json, sys, zipfile
+          names = set(zipfile.ZipFile(sys.argv[1]).namelist())
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/muster.mp4', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+                  'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
+                  'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
+          miss = [w for w in want if 'assets/www/' + w not in names]
+          if miss:
+              print(f'::error::In der APK fehlen Teile der Seite oder der Sprachmodelle: {", ".join(miss)}')
+              sys.exit(1)
+          print(f'APK vollständig: {len(want)} Teile der Seite und der Sprachmodelle')
+          PY
           cp "$AAB" "out/Schnittplatz-$V.aab"
           rm out/universal.apks
           ls -la out | tee -a ci.log

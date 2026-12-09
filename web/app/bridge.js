@@ -199,6 +199,66 @@
     document.addEventListener('focusout', () => setTimeout(syncKbd, 0));
   };
 
+  /* ---------- Messlauf: Prüfmuster rechnen und sichern (Zahnrad → Messlauf) ---------- */
+  // Das Muster liegt der App bei (app/muster.mp4, erzeugt mit tools/quality/make_pattern.py): Farbfelder, Bildzähler,
+  // Blitz und Piepton zu jeder vollen Sekunde. Gerechnet wird ohne Bewegung und ohne Untertitel, in Full HD und höchster Qualität.
+  // Gemessen wird außerhalb der App, damit sie sich nicht selbst benotet: tools/quality/measure.py --muster (docs/ABNAHME.md).
+  let measuring = false;
+  const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; };
+  const measure = async () => {
+    const SP = window.SP;
+    if (!SP || !SP.ready) return { ok: false, why: 'nicht bereit' };
+    // Auch das Mitschreiben zählt: Der Export unten läuft mit auto, und den hält die Seite dann nicht selbst auf
+    const busyNow = () => measuring || working() || (SP.locked && SP.locked()) || (SP.asr && SP.asr.run) || (SP.auto && SP.auto.run) || (SP.importing && SP.importing());
+    if (busyNow()) { SP.toast(measuring ? 'Der Messlauf läuft schon.' : 'Schnittplatz arbeitet noch. Danach geht der Messlauf.'); return { ok: false, why: 'beschäftigt' }; }
+    // Wie „Neu“ in der Seite: Ein leeres Projekt braucht keine Rückfrage, ein eigenes bleibt unter „Projekte“
+    const P = SP.P, leer = P.demo ? !SP.history.undo.length : !P.takes.length;
+    const keeps = SP.store && SP.store.ok ? 'Es bleibt auf diesem Gerät unter „Projekte“.' : 'Sichere es vorher als Datei, wenn du es behalten willst.';
+    const what = leer ? '' : ' ' + (P.demo ? 'Das Beispiel und deine Änderungen daran verschwinden.' : `Dafür wird „${P.name}“ geschlossen. ${keeps}`);
+    const go = await SP.ask('Messlauf', 'Die App rechnet ein Prüfmuster von 8 Sekunden und sichert es als Video. An dieser Datei lässt sich messen, wie genau Bild, Farbe und Ton auf diesem Gerät herauskommen.' + what, 'Starten');
+    if (!go) return { ok: false, why: 'abgelehnt' };
+    if (busyNow()) { SP.toast('Schnittplatz arbeitet noch. Danach geht der Messlauf.'); return { ok: false, why: 'beschäftigt' }; }   // während der Rückfrage gestartet
+    measuring = true;
+    let off = null;
+    // Immer in voller Größe und höchster Qualität messen; die Wahl im Export-Bereich gilt danach wieder
+    const E = SP.exportState, keep = E ? { small: E.small, quality: E.quality } : null;
+    try {
+      if (E) { E.small = false; E.quality = 'hoch'; }
+      const res = await fetch('app/muster.mp4');
+      if (!res.ok) throw new Error('Das Prüfmuster fehlt in dieser App.');
+      const file = new File([await res.blob()], 'muster.mp4', { type: 'video/mp4' });
+      // Den letzten Stand sofort speichern, bevor das Projekt geschlossen wird (sonst wartet die Seite bis zu 2,5 s)
+      try { if (SP.store && SP.store.flush) await SP.store.flush(); } catch (e) { /* meldet die Seite selbst */ }
+      SP.startFresh('Messlauf');
+      const added = await SP.importFiles([file]);
+      if (!added || !added.some(a => a.kind === 'video')) throw new Error('Das Prüfmuster ließ sich nicht laden.');
+      SP.edit('Messlauf', P => { P.motion.punch = false; P.motion.drift = false; P.captions.on = false; });
+      SP.showTab('export');
+      let r = null; off = SP.on('exported', x => { r = x; });
+      const t0 = performance.now();
+      const ok = await SP.startExport({ auto: true });
+      if (!ok || !r) return { ok: false, why: 'Export fehlgeschlagen' };   // den Grund hat die Seite schon gemeldet
+      const sec = (performance.now() - t0) / 1000, R = r.report || {};
+      // Eigener Name je Lauf: Android hängt bei gleichem Namen „ (1)“ an, und der Hinweis nennte dann den falschen
+      const name = `schnittplatz-messung-${stamp()}.${r.ext || 'mp4'}`;
+      const saved = await SP.saveFile(name, r.blob);
+      const where = saved && lastSave && lastSave.where ? lastSave.where : '';
+      lastSave = null;
+      const out = { ok: true, saved, name, where, sec, blob: r.blob, report: R, check: (r.check || []).filter(c => !c.ok).map(c => c.text) };
+      if (!saved) { SP.toast('Der Messlauf ist gerechnet, das Sichern hat aber nicht geklappt.', { kind: 'fehler' }); return out; }
+      const soft = R.hw === 'prefer-software';
+      // Nicht warten: Der Hinweis bleibt stehen, bis er geschlossen wird. Ein Knopf genügt, abzubrechen gibt es nichts
+      SP.ask('Messlauf fertig', `Gesichert${where ? ' in ' + where : ''} als „${name}“. Gerechnet in ${sec.toFixed(1).replace('.', ',')} Sekunden`
+        + ` (${R.w}×${R.h}, ${R.fps} Bilder/s, Bild ${R.video}${soft ? ', ohne Hardware' : ''}, Ton ${R.audio}). Schick diese Datei zum Messen weiter.`, 'Fertig');
+      const box = [...document.querySelectorAll('.ask')].pop(), extra = box && box.querySelector('.btn:not(.primary)');
+      if (extra) extra.remove();
+      return out;
+    } catch (e) {
+      SP.toast(e && e.message && e.message.length < 160 ? e.message : 'Der Messlauf hat nicht geklappt.', { kind: 'fehler' });
+      return { ok: false, why: String(e && e.message || e) };
+    } finally { if (off) off(); if (E && keep) Object.assign(E, keep); measuring = false; }
+  };
+
   /* ---------- Rückweg aus der App ---------- */
   let warned = 0;
   window.__spApp = {
@@ -219,6 +279,8 @@
       return false;
     },
     help() { const SP = window.SP; if (SP && SP.help) SP.help(); },
+    // Zahnrad → Messlauf: Prüfmuster rechnen und sichern
+    measure,
     // Die App meldet, wenn in den Einstellungen ein Schlüssel dazukam oder gelöscht wurde
     key(on) { autoClaude(!!on); }
   };
@@ -249,7 +311,7 @@
     if (end && ex && !document.getElementById('b-app')) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'ib'; b.id = 'b-app';
-      b.title = 'App: Claude, Selbsttest, Lizenzen'; b.setAttribute('aria-label', 'App-Einstellungen');
+      b.title = 'App: Claude, Selbsttest, Messlauf, Lizenzen'; b.setAttribute('aria-label', 'App-Einstellungen');
       b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/></svg>';
       b.onclick = () => N.openSettings();
       end.insertBefore(b, ex);
