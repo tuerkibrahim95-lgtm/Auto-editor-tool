@@ -1,0 +1,28 @@
+# Einmalig: holt das Vosk-Modell (Deutsch, klein) von der Quelle und legt es unverändert in den Zweig modell-vosk,
+# damit es auch dort ankommt, wo alphacephei.com nicht erreichbar ist. Größe und SHA-256 stehen im Protokoll.
+name: Vosk-Modell holen
+on: push
+permissions:
+  contents: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Laden, prüfen, in den Zweig modell-vosk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          Z=vosk-model-small-de-0.15.zip
+          curl -fsSL --retry 3 -o "$Z" "https://alphacephei.com/vosk/models/$Z"
+          ls -l "$Z"; stat -c 'Bytes %s' "$Z"; sha256sum "$Z"
+          unzip -l "$Z"
+          mkdir out && mv "$Z" out/ && cd out
+          sha256sum "$Z" > SHA256SUMS
+          unzip -l "$Z" > INHALT.txt
+          unzip -q "$Z" -d x && (cd x && find . -type f -exec sha256sum {} + | sort -k2) > DATEIEN.txt && rm -rf x
+          cat DATEIEN.txt
+          git init -q -b modell-vosk
+          git add -A
+          git -c user.name='Schnittplatz CI' -c user.email='ci@schnittplatz.invalid' commit -qm "Vosk-Modell vosk-model-small-de-0.15 (Quelle alphacephei.com, unverändert, Apache-2.0)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" modell-vosk
