@@ -43,8 +43,8 @@ Die Seite bleibt die eine Quelle. Was die App anders braucht, steht als Liste in
 
 Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAHME.md](docs/ABNAHME.md). Kurz:
 
-- **Am Handy:** Zahnrad → Messlauf. Die App rechnet ein Prüfmuster (Farbfelder, Bildzähler, Blitz und Piepton) und sichert `schnittplatz-messung.mp4` in Filme/Schnittplatz.
-- **Auswerten:** `python3 tools/quality/measure.py schnittplatz-messung.mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` (braucht ffmpeg und numpy). Geprüft werden Datei, Bildfolge, Farbtreue, Bildtreue und der Versatz von Ton zu Bild.
+- **Am Handy:** Zahnrad → Messlauf. Die App rechnet ein Prüfmuster (Farbfelder, Bildzähler, Blitz und Piepton) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt bleibt unter „Projekte“.
+- **Auswerten:** `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` (braucht ffmpeg und numpy). Geprüft werden Datei, Bildfolge, Farbtreue, Bildtreue und der Versatz von Ton zu Bild.
 - **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
 
 Bei jedem Push läuft derselbe Messlauf in Chrome und wird genauso ausgewertet.

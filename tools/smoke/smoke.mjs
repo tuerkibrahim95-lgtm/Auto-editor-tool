@@ -253,45 +253,60 @@ if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull(
 
 // 8. Messlauf der App (Zahnrad → Messlauf): Prüfmuster rechnen und über die Brücke sichern. Gemessen wird außerhalb.
 {
+  // Beschäftigt (hier: Mitschreiben läuft): keine Rückfrage, nichts passiert
+  const busy = await page.evaluate(async () => {
+    const SP = window.SP, id = SP.P.id; SP.asr.run = { fake: true };
+    try { const m = await window.__spApp.measure(); return { why: m.why, asked: !!document.querySelector('.ask'), same: SP.P.id === id }; }
+    finally { SP.asr.run = null; }
+  });
+  check(busy.why === 'beschäftigt' && !busy.asked && busy.same, 'Messlauf: wartet, solange mitgeschrieben wird', JSON.stringify(busy));
   const pat = await page.evaluate(async () => {
     const SP = window.SP, before = Object.keys(window.__t.saves).length;
     SP.exportState.small = true; SP.exportState.quality = 'klein';   // der Messlauf rechnet trotzdem voll und stellt die Wahl zurück
-    const run = window.__spApp.measure();
-    await new Promise(r => setTimeout(r, 80));
-    const start = document.querySelector('.ask .primary');
-    if (!start) return { ok: false, why: 'Rückfrage vor dem Messlauf fehlt' };
-    const asked = document.querySelector('.ask').textContent;
-    start.click();
-    const m = await run;
-    if (!m.ok) return { ok: false, why: m.why };
-    window.__t.blob = m.blob;
-    await new Promise(r => setTimeout(r, 80));
-    const done = document.querySelector('.ask'), told = done ? done.textContent : '';
-    if (done) document.querySelector('.ask .primary').click();
-    const s = Object.values(window.__t.saves)[before];
-    return { ok: true, size: m.blob.size, sec: Math.round(m.sec), report: m.report, check: m.check, dur: SP.tl.dur, asked, told, save: s || null, name: m.name, where: m.where,
-      motion: { ...SP.P.motion }, caps: SP.P.captions.on, kept: SP.exportState.small === true && SP.exportState.quality === 'klein' };
+    // Reihenfolge mitschreiben: Erst speichern, dann schließen
+    const order = [], flush = SP.store.flush, fresh = SP.startFresh;
+    SP.store.flush = () => { order.push('speichern'); return flush(); };
+    SP.startFresh = (...a) => { order.push('schließen'); return fresh(...a); };
+    const edited = SP.P.demo && SP.history.undo.length > 0;
+    try {
+      const run = window.__spApp.measure();
+      await new Promise(r => setTimeout(r, 80));
+      const start = document.querySelector('.ask .primary');
+      if (!start) return { ok: false, why: 'Rückfrage vor dem Messlauf fehlt' };
+      const asked = document.querySelector('.ask').textContent;
+      start.click();
+      const m = await run;
+      if (!m.ok) return { ok: false, why: m.why };
+      window.__t.blob = m.blob;
+      await new Promise(r => setTimeout(r, 80));
+      const done = document.querySelector('.ask'), told = done ? done.textContent : '', buttons = done ? done.querySelectorAll('button').length : 0;
+      if (done) document.querySelector('.ask .primary').click();
+      const s = Object.values(window.__t.saves)[before];
+      return { ok: true, size: m.blob.size, sec: Math.round(m.sec), report: m.report, check: m.check, dur: SP.tl.dur, asked, told, buttons, edited, order, save: s || null, name: m.name, where: m.where,
+        motion: { ...SP.P.motion }, caps: SP.P.captions.on, kept: SP.exportState.small === true && SP.exportState.quality === 'klein' };
+    } finally { SP.store.flush = flush; SP.startFresh = fresh; }
   });
   check(pat.ok && pat.size > 50000, 'Messlauf: Prüfmuster gerechnet', pat.ok ? `${(pat.size / 1e6).toFixed(1)} MB in ${pat.sec} s, ${pat.dur.toFixed(2)} s lang` : pat.why);
   if (pat.ok) {
     check(pat.motion.punch === false && pat.motion.drift === false && pat.caps === false, 'Messlauf: ohne Bewegung und ohne Untertitel');
     check(pat.report.w === 1080 && pat.report.h === 1920 && pat.kept, 'Messlauf: rechnet in voller Größe, die Wahl im Export-Bereich bleibt', `${pat.report.w}×${pat.report.h}, Wahl erhalten: ${pat.kept}`);
-    check(!!pat.save && pat.save.done === true && pat.save.bytes === pat.size && pat.save.name === 'schnittplatz-messung.mp4' && pat.save.mime === 'video/mp4', 'Messlauf: Datei geht vollständig über die App-Brücke', JSON.stringify(pat.save));
-    check(/Messlauf fertig/.test(pat.told) && pat.told.includes('Filme/Schnittplatz') && pat.told.includes('schnittplatz-messung.mp4'), 'Messlauf: Hinweis nennt Ort und Namen', pat.told.slice(0, 220));
-    check(!/aktuelles Projekt/.test(pat.asked), 'Messlauf: keine Warnung, wenn nur das Beispiel offen ist', pat.asked.slice(0, 120));
+    check(pat.order.join(',') === 'speichern,schließen', 'Messlauf: speichert das offene Projekt, bevor er es schließt', pat.order.join(' → '));
+    check(!!pat.save && pat.save.done === true && pat.save.bytes === pat.size && /^schnittplatz-messung-\d{4}-\d{2}-\d{2}-\d{6}\.mp4$/.test(pat.save.name) && pat.save.name === pat.name && pat.save.mime === 'video/mp4', 'Messlauf: Datei geht vollständig über die App-Brücke, eigener Name je Lauf', JSON.stringify(pat.save));
+    check(/Messlauf fertig/.test(pat.told) && pat.told.includes('Filme/Schnittplatz') && pat.told.includes(pat.name) && pat.buttons === 1, 'Messlauf: Hinweis nennt Ort und Namen, ein Knopf', pat.told.slice(0, 220));
+    check(pat.edited ? /verschwinden/.test(pat.asked) : !/geschlossen|verschwinden/.test(pat.asked), 'Messlauf: Rückfrage beim Beispiel wie bei „Neu“', pat.asked.slice(0, 160));
     console.log('     Bericht der Seite:', own(pat.report)); if (pat.check.length) console.log('     Hinweise der Dateiprüfung:', pat.check.join(' | '));
     await pull('muster-export.mp4');
-    // Eigenes Material offen (hier: das Muster selbst): Die Rückfrage warnt, Ablehnen lässt alles stehen
+    // Eigenes Material offen (hier: das Muster selbst): Die Rückfrage sagt, was geschlossen wird und dass es bleibt. Ablehnen lässt alles stehen
     const again = await page.evaluate(async () => {
       const SP = window.SP, id = SP.P.id, n = Object.keys(window.__t.saves).length;
       const run = window.__spApp.measure();
       await new Promise(r => setTimeout(r, 80));
-      const box = document.querySelector('.ask'), warned = !!box && /aktuelles Projekt/.test(box.textContent);
+      const box = document.querySelector('.ask'), text = box ? box.textContent : '';
       if (box) box.querySelector('.btn:not(.primary)').click();
       const m = await run;
-      return { warned, why: m.why, same: SP.P.id === id && Object.keys(SP.P.assets).length === 1, saves: Object.keys(window.__t.saves).length - n };
+      return { text: text.slice(-90), told: /Dafür wird „Messlauf“ geschlossen\. Es bleibt auf diesem Gerät unter „Projekte“\./.test(text), why: m.why, same: SP.P.id === id && Object.keys(SP.P.assets).length === 1, saves: Object.keys(window.__t.saves).length - n };
     });
-    check(again.warned && again.why === 'abgelehnt' && again.same && again.saves === 0, 'Messlauf: warnt bei eigenem Projekt, Ablehnen ändert nichts', JSON.stringify(again));
+    check(again.told && again.why === 'abgelehnt' && again.same && again.saves === 0, 'Messlauf: sagt bei eigenem Projekt, was geschlossen wird, Ablehnen ändert nichts', JSON.stringify(again));
   }
 }
 

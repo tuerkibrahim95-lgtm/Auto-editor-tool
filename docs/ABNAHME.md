@@ -13,8 +13,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Was | Womit |
 | --- | --- |
 | Prüfmuster | `web/app/muster.mp4` (erzeugt mit `tools/quality/make_pattern.py`): 8 s, 1080 × 1920, 30 Bilder/s. Zwölf Farbfelder, ein Bildzähler aus hellen und dunklen Blöcken, zu jeder vollen Sekunde ein Blitz im Bild und ein Piepton |
-| Am Handy | Zahnrad → **Messlauf**. Die App rechnet das Muster (ohne Bewegung, ohne Untertitel, Full HD, Qualität „Hoch“) und sichert `schnittplatz-messung.mp4` in Filme/Schnittplatz |
-| Auswertung | `python3 tools/quality/measure.py schnittplatz-messung.mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` |
+| Am Handy | Zahnrad → **Messlauf**. Die App rechnet das Muster (ohne Bewegung, ohne Untertitel, Full HD, Qualität „Hoch“) und sichert `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. Das offene Projekt wird vorher gespeichert und bleibt unter „Projekte“ |
+| Auswertung | `python3 tools/quality/measure.py schnittplatz-messung-….mp4 --muster --quelle web/app/muster.mp4 --ohne-ton` |
 | Lautheit | `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache (das Muster hat nur Pieptöne) |
 | Bei jedem Push | Derselbe Messlauf in Chrome, danach dieselbe Auswertung (`.github/workflows/android.yml`) |
 
