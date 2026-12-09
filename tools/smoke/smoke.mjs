@@ -8,9 +8,9 @@
 //   7. Nur wenn das Modell da ist: echtes Mitschreiben der Vergleichsaufnahme (tools/quality/referenz, oder SP_ASR_VIDEO und
 //      SP_ASR_REF), Wortgrenzen mit Vosk. Wörter, Untertitel-Karten und .srt gehen nach tools/smoke/out/ für
 //      tools/quality/measure_captions.py
-//   8. Messlauf der App (Zahnrad → Messlauf) mit dem beiliegenden Prüfmuster
-//   Für die Messung (tools/quality/measure.py) liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels)
-//   und muster-export.mp4 (Ergebnis des Messlaufs)
+//   8. Messlauf der App (Zahnrad → Messlauf) mit den beiliegenden Prüfmustern (Bild, Farbe, Ton; Übergänge)
+//   Für die Messung liegen danach in tools/smoke/out/: beispiel.mp4 (Export des Beispiels), muster-export.mp4 und
+//   uebergang-export.mp4 (Ergebnisse des Messlaufs, für tools/quality/measure.py und measure_transitions.py)
 // Aufruf: node tools/smoke/smoke.mjs   (vorher: python3 tools/prepare_assets.py [--no-model])
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -255,19 +255,19 @@ check(ex.ok && ex.saved && ex.size > 100000 && ex.bytes === ex.size, 'Export des
 if (ex.check && ex.check.length) console.log('     Hinweise der Dateiprüfung:', ex.check.join(' | '));
 // Was die Seite über ihren Export sagt; tools/quality/measure.py misst dieselbe Datei unabhängig nach
 const own = r => r ? `${r.w}×${r.h}, ${r.fps} Bilder/s, ${r.video} (${r.hw}), Ton ${r.audio}, ${Number(r.lufs).toFixed(1)} LUFS, Spitze ${Number(r.tp).toFixed(1)} dBTP, Vorlauf des Ton-Encoders ${r.delay} Abtastwerte, gerechnet in ${Number(r.seconds).toFixed(1)} s` : 'kein Bericht';
-const pull = async file => {
-  // Den zuletzt exportierten Blob aus der Seite holen und ablegen
+const pull = async (file, key = 'blob') => {
+  // Einen exportierten Blob aus der Seite holen und ablegen
   fs.mkdirSync(OUT, { recursive: true });
-  const size = await page.evaluate(() => window.__t.blob.size), fd = fs.openSync(path.join(OUT, file), 'w');
+  const size = await page.evaluate(k => window.__t[k].size, key), fd = fs.openSync(path.join(OUT, file), 'w');
   for (let o = 0; o < size; o += 3 << 20) {
-    const b64 = await page.evaluate(async ([a, b]) => { const u = new Uint8Array(await window.__t.blob.slice(a, b).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, [o, Math.min(size, o + (3 << 20))]);
+    const b64 = await page.evaluate(async ([k, a, b]) => { const u = new Uint8Array(await window.__t[k].slice(a, b).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, [key, o, Math.min(size, o + (3 << 20))]);
     fs.writeSync(fd, Buffer.from(b64, 'base64'));
   }
   fs.closeSync(fd);
 };
 if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull('beispiel.mp4'); }
 
-// 8. Messlauf der App (Zahnrad → Messlauf): Prüfmuster rechnen und über die Brücke sichern. Gemessen wird außerhalb.
+// 8. Messlauf der App (Zahnrad → Messlauf): beide Prüfmuster rechnen und über die Brücke sichern. Gemessen wird außerhalb.
 {
   // Beschäftigt (hier: Mitschreiben läuft): keine Rückfrage, nichts passiert
   const busy = await page.evaluate(async () => {
@@ -293,25 +293,34 @@ if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull(
       start.click();
       const m = await run;
       if (!m.ok) return { ok: false, why: m.why };
-      window.__t.blob = m.blob;
+      window.__t.blob = m.blob; window.__t.blob2 = m.ueb.blob;
       await new Promise(r => setTimeout(r, 80));
       const done = document.querySelector('.ask'), told = done ? done.textContent : '', buttons = done ? done.querySelectorAll('button').length : 0;
       if (done) document.querySelector('.ask .primary').click();
-      const s = Object.values(window.__t.saves)[before];
-      return { ok: true, size: m.blob.size, sec: Math.round(m.sec), report: m.report, check: m.check, dur: SP.tl.dur, asked, told, buttons, edited, order, save: s || null, name: m.name, where: m.where,
-        motion: { ...SP.P.motion }, caps: SP.P.captions.on, kept: SP.exportState.small === true && SP.exportState.quality === 'klein' };
+      const saves = Object.values(window.__t.saves).slice(before), u = m.ueb;
+      const projects = (await SP.store.list()).filter(p => p.name === 'Messlauf').length;
+      return { ok: true, size: m.blob.size, sec: Math.round(m.sec), report: m.report, check: m.check, dur: SP.tl.dur, asked, told, buttons, edited, order, save: saves[0] || null, name: m.name, where: m.where,
+        ueb: { size: u.blob.size, sec: Math.round(u.sec), report: u.report, check: u.check, save: saves[1] || null, name: u.name, segs: SP.tl.segs.length, plan: SP.transPlan === null, takes: SP.P.takes.length },
+        motion: { ...SP.P.motion }, caps: SP.P.captions.on, kept: SP.exportState.small === true && SP.exportState.quality === 'klein', projects };
     } finally { SP.store.flush = flush; SP.startFresh = fresh; }
   });
-  check(pat.ok && pat.size > 50000, 'Messlauf: Prüfmuster gerechnet', pat.ok ? `${(pat.size / 1e6).toFixed(1)} MB in ${pat.sec} s, ${pat.dur.toFixed(2)} s lang` : pat.why);
+  check(pat.ok && pat.size > 50000, 'Messlauf: Prüfmuster gerechnet', pat.ok ? `${(pat.size / 1e6).toFixed(1)} MB in ${pat.sec} s` : pat.why);
+  if (pat.ok) check(pat.ueb.size > 500000 && pat.ueb.segs === 24 && pat.ueb.takes === 2 && pat.ueb.plan, 'Messlauf: Übergänge gerechnet (zwei Aufnahmen, 24 Abschnitte, Plan danach wieder aus)',
+    `${(pat.ueb.size / 1e6).toFixed(1)} MB in ${pat.ueb.sec} s, ${pat.dur.toFixed(2)} s lang, ${pat.ueb.segs} Abschnitte`);
   if (pat.ok) {
     check(pat.motion.punch === false && pat.motion.drift === false && pat.caps === false, 'Messlauf: ohne Bewegung und ohne Untertitel');
     check(pat.report.w === 1080 && pat.report.h === 1920 && pat.kept, 'Messlauf: rechnet in voller Größe, die Wahl im Export-Bereich bleibt', `${pat.report.w}×${pat.report.h}, Wahl erhalten: ${pat.kept}`);
-    check(pat.order.join(',') === 'speichern,schließen', 'Messlauf: speichert das offene Projekt, bevor er es schließt', pat.order.join(' → '));
-    check(!!pat.save && pat.save.done === true && pat.save.bytes === pat.size && /^schnittplatz-messung-\d{4}-\d{2}-\d{2}-\d{6}\.mp4$/.test(pat.save.name) && pat.save.name === pat.name && pat.save.mime === 'video/mp4', 'Messlauf: Datei geht vollständig über die App-Brücke, eigener Name je Lauf', JSON.stringify(pat.save));
-    check(/Messlauf fertig/.test(pat.told) && pat.told.includes('Filme/Schnittplatz') && pat.told.includes(pat.name) && pat.buttons === 1, 'Messlauf: Hinweis nennt Ort und Namen, ein Knopf', pat.told.slice(0, 220));
+    check(pat.order[0] === 'speichern' && pat.order[1] === 'schließen', 'Messlauf: speichert das offene Projekt, bevor er es schließt', pat.order.join(' → '));
+    const whole = (sv, size, re, name) => !!sv && sv.done === true && sv.bytes === size && re.test(sv.name) && sv.name === name && sv.mime === 'video/mp4';
+    check(whole(pat.save, pat.size, /^schnittplatz-messung-\d{4}-\d{2}-\d{2}-\d{6}\.mp4$/, pat.name) && whole(pat.ueb.save, pat.ueb.size, /^schnittplatz-uebergaenge-\d{4}-\d{2}-\d{2}-\d{6}\.mp4$/, pat.ueb.name),
+      'Messlauf: beide Dateien gehen vollständig über die App-Brücke, eigener Name je Lauf', JSON.stringify([pat.save, pat.ueb.save]));
+    check(/Messlauf fertig/.test(pat.told) && pat.told.includes('Filme/Schnittplatz') && pat.told.includes(pat.name) && pat.told.includes(pat.ueb.name) && pat.buttons === 1, 'Messlauf: Hinweis nennt Ort und beide Namen, ein Knopf', pat.told.slice(0, 260));
+    check(pat.projects === 1, 'Messlauf: hinterlässt ein Projekt je Lauf', `${pat.projects} Projekte „Messlauf“`);
     check(pat.edited ? /verschwinden/.test(pat.asked) : !/geschlossen|verschwinden/.test(pat.asked), 'Messlauf: Rückfrage beim Beispiel wie bei „Neu“', pat.asked.slice(0, 160));
     console.log('     Bericht der Seite:', own(pat.report)); if (pat.check.length) console.log('     Hinweise der Dateiprüfung:', pat.check.join(' | '));
+    console.log('     Bericht der Seite (Übergänge):', own(pat.ueb.report)); if (pat.ueb.check.length) console.log('     Hinweise der Dateiprüfung (Übergänge):', pat.ueb.check.join(' | '));
     await pull('muster-export.mp4');
+    await pull('uebergang-export.mp4', 'blob2');
     // Eigenes Material offen (hier: das Muster selbst): Die Rückfrage sagt, was geschlossen wird und dass es bleibt. Ablehnen lässt alles stehen
     const again = await page.evaluate(async () => {
       const SP = window.SP, id = SP.P.id, n = Object.keys(window.__t.saves).length;
@@ -320,9 +329,50 @@ if (ex.ok) { console.log('     Bericht der Seite:', own(ex.report)); await pull(
       const box = document.querySelector('.ask'), text = box ? box.textContent : '';
       if (box) box.querySelector('.btn:not(.primary)').click();
       const m = await run;
-      return { text: text.slice(-90), told: /Dafür wird „Messlauf“ geschlossen\. Es bleibt auf diesem Gerät unter „Projekte“\./.test(text), why: m.why, same: SP.P.id === id && Object.keys(SP.P.assets).length === 1, saves: Object.keys(window.__t.saves).length - n };
+      return { text: text.slice(-90), told: /Dafür wird „Messlauf“ geschlossen\. Es bleibt auf diesem Gerät unter „Projekte“\./.test(text), why: m.why, same: SP.P.id === id && Object.keys(SP.P.assets).length === 2, saves: Object.keys(window.__t.saves).length - n };
     });
     check(again.told && again.why === 'abgelehnt' && again.same && again.saves === 0, 'Messlauf: sagt bei eigenem Projekt, was geschlossen wird, Ablehnen ändert nichts', JSON.stringify(again));
+    // Vorschau angehalten (kein altes Bild zur Hand): Schieben, Wisch und Überblenden zeigen das neue Bild, nie den leeren Grund
+    const still = await page.evaluate(() => {
+      const SP = window.SP, c = document.createElement('canvas'), src = document.createElement('canvas'), out = {};
+      c.width = 270; c.height = 480; src.width = 1080; src.height = 1920;
+      const x = c.getContext('2d', { alpha: false, willReadFrequently: true }), sx = src.getContext('2d'); sx.fillStyle = 'rgb(200,60,90)'; sx.fillRect(0, 0, 1080, 1920);
+      try {
+        for (const tr of ['schieben', 'wisch', 'ueber']) {
+          SP.transPlan = SP.tl.segs.slice(1).map(() => tr);
+          const g = SP.tl.segs[2], left = [];
+          for (const k of [1, 4, 7]) { SP.render(x, 270, 480, g.t0 + k / 30, () => ({ img: src, w: 1080, h: 1920, rot: 0 }), { purpose: 'vorschau', bare: true, grade: null }); left.push([...x.getImageData(2, 240, 1, 1).data].slice(0, 3).join(',')); }
+          out[tr] = { art: SP.transOf(g), left };
+        }
+      } finally { SP.transPlan = null; }
+      return out;
+    });
+    check(Object.values(still).every(v => v.art && v.left.every(c => c === '200,60,90')), 'Vorschau angehalten: Übergänge ohne altes Bild zeigen das neue, nie den Grund', JSON.stringify(still));
+    // Vorschau beim Abspielen: Im Überblenden läuft das alte Bild weiter (Griff), wie im Export. Gelesen wird der Zähler des
+    // alten Bilds in jedem Bild, das die Vorschau im Übergang zeichnet (Ereignis 'frame'). Langsame Rechner zeichnen in den
+    // 0,3 s nur wenige Bilder: bis zu drei Durchläufe, entschieden wird ab zwei lesbaren Bildern
+    const live = await page.evaluate(async () => {
+      const SP = window.SP, PL = SP.player, g = SP.tl.segs[2], c = PL.canvas, k = c.width / 1080, sleep = ms => new Promise(r => setTimeout(r, ms));
+      const x = c.getContext('2d', { willReadFrequently: true }), tries = [];
+      const bit = i => { const cx = (140 + i * 80 + 40) * k, w = 16 * k, h = 30 * k, a = x.getImageData(cx - w / 2, (990 + 65) * k - h / 2, w, h).data, b = x.getImageData(cx - w / 2, (990 + 215) * k - h / 2, w, h).data; let s1 = 0, s2 = 0; for (let j = 1; j < a.length; j += 4) { s1 += a[j]; s2 += b[j]; } s1 /= a.length / 4; s2 /= b.length / 4; return Math.abs(s1 - s2) < 24 ? null : s1 > s2 ? 1 : 0; };
+      const read = () => { let v = 0; for (let i = 0; i < 10; i++) { const b = bit(i); if (b === null) return null; v |= b << i; } return v; };   // Szene Y: niedrigstes Bit links
+      await sleep(1500);                                      // Vorschaubilder und Tonanalyse fertig, sonst springt die Vorschau neu an
+      for (let n = 0; n < 3; n++) {
+        const reads = []; let draws = 0;
+        const off = SP.on('frame', t => { if (t >= g.t0 && t < g.t0 + 0.3) { draws++; const v = read(); if (v !== null) reads.push(v); } });
+        PL.seek(g.t0 - 0.6); await sleep(300); await PL.play();
+        const until = performance.now() + 8000;                // spielt die Vorschau nicht, endet die Prüfung trotzdem
+        while (PL.playing && PL.t < g.t0 + 0.35 && performance.now() < until) await sleep(15);
+        PL.pause(); off(); tries.push({ reads, draws });
+        if (reads.length >= 3) break;
+      }
+      const best = tries.reduce((a, b) => (b.reads.length > a.reads.length ? b : a));
+      return { art: SP.transOf(g), tries, reads: best.reads };
+    });
+    // Stehendes Bild: ein Wert. Laufendes: mehrere, steigend (am Schnitt darf das Video der Uhr ein Bild hinterher sein)
+    const ups = live.reads.slice(1).every((v, i) => v >= live.reads[i]), distinct = new Set(live.reads).size;
+    if (live.reads.length < 2) console.log(`HINW Vorschau beim Abspielen: dieser Rechner zeichnet zu wenige Bilder im Übergang, nicht prüfbar: ${JSON.stringify(live.tries)}`);
+    else check(live.art === 'ueber' && ups && distinct >= 2, 'Vorschau beim Abspielen: im Überblenden läuft das alte Bild weiter (Griff)', JSON.stringify(live));
   }
 }
 

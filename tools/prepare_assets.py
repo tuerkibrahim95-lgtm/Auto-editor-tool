@@ -130,6 +130,68 @@ VOSK_WORKER_PATCHES = [
      '            if (this.logger.getLogLevel() >= 3) this.logger.debug(JSON.stringify(message));   // Schnittplatz: sonst jedes Mal der ganze Ton als Text', 1),
 ]
 
+# Übergänge (docs/ABNAHME.md, Ü1 bis Ü7): Art je Schnitt einmal je Zeitleiste berechnet. Blitzende Arten höchstens einmal
+# je Sekunde (Ü6). SP.transPlan (nur der Messlauf) legt die Art je Schnitt fest, sonst gilt die Einstellung wie bisher.
+TRANS_OF = """  // Art des Übergangs in den Abschnitt g, einmal je Zeitleiste berechnet. SP.transPlan (nur der Messlauf): die Art je Schnitt.
+  // Blitzende Arten höchstens einmal je Sekunde, dazwischen harter Schnitt: Schutz bei Lichtempfindlichkeit (ITU-R BT.1702-3,
+  // WCAG 2.3.1: nicht mehr als drei Blitze in einer Sekunde; docs/ABNAHME.md, Ü6)
+  SP.TRANS_FLASH = ['blitz', 'blende', 'licht'];
+  SP.TRANS_POST = { blende: 0.16, licht: 0.42 };         // Dauer ab dem Schnitt, sonst SP.TRANS_LEN
+  const transMemo = new WeakMap();
+  SP.transOf = g => {
+    if (!g || g.i === 0 || g.cont) return null;
+    const segs = SP.tl.segs; if (segs[g.i] !== g) return null;
+    const m = SP.P.motion, plan = SP.transPlan || null, key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}`;
+    let c = transMemo.get(segs);
+    if (!c || c.key !== key) {
+      const out = new Array(segs.length).fill(null); let cut = 0, last = -Infinity;
+      for (const s of segs) {
+        if (s.i === 0 || s.cont) continue;
+        const t = plan ? plan[cut] : s.first || m.transAll ? m.trans : null; cut++;
+        if (!t || t === 'keiner' || !SP.TRANS[t]) continue;
+        if (SP.TRANS_FLASH.includes(t)) { if (s.t0 - last < 1 - 1e-6) continue; last = s.t0; }
+        out[s.i] = t;
+      }
+      c = { key, out }; transMemo.set(segs, c);
+    }
+    return c.out[g.i];
+  };
+  // Braucht die Zeitleiste das alte Bild (Überblenden, Schieben, Wisch)?
+  SP.slides = () => SP.tl.segs.some(g => SP.TRANS_PREV.includes(SP.transOf(g)));
+  // Läuft das alte Bild im Übergang danach weiter (Griff)? Nur, wenn sein eigener Übergang bis zum Schnitt fertig war (Ü3)
+  SP.handleOk = g => { const own = SP.transOf(g); return !own || g.t1 - g.t0 >= (SP.TRANS_POST[own] || SP.TRANS_LEN) - 1e-6; };"""
+
+# Griff im Export (Ü3), zwischen den Lesern und dem Durchgang eingefügt
+HANDLE_FNS = """    // Griff (docs/ABNAHME.md, Ü3): Im Übergang läuft das alte Bild weiter, aus dem Material hinter seinem Schnitt, wie in
+    // Premiere. Der Leser, der es bis zum Schnitt gelesen hat, liest einfach weiter; das neue Bild bekommt einen eigenen.
+    // Es steht nur, wenn sein eigener Übergang beim Schnitt noch lief, oder ab dem Ende des Materials (dort das letzte Bild).
+    const dropHand = () => {
+      if (!hand) return; const h = hand; hand = null;
+      if (!readers.has(h.seg.asset) && readers.size < 2) readers.set(h.seg.asset, h.r); else h.r.close();
+    };
+    const handOver = (g, from, t) => {
+      dropHand();
+      if (!g || !SP.TRANS_PREV.includes(SP.transOf(g)) || t - g.t0 >= SP.TRANS_LEN) return;
+      from = from || SP.tl.segs[g.i - 1];
+      if (!from || from === g || (SP.P.multi && (from.asset === SP.P.multi.base || g.asset === SP.P.multi.base)) || !SP.handleOk(from)) return;
+      const A = SP.A.get(from.asset); if (!A) return;
+      let r = readers.get(from.asset);
+      if (r && lastSeg === from) readers.delete(from.asset); else r = A.webcodecs && !A.decodeFailed ? new DecoderReader(A) : new ElementReader(A);
+      hand = { seg: from, r, A };
+      if (!hc) { hc = document.createElement('canvas'); hc.width = W; hc.height = H; }
+    };
+    const handFrame = async (g, t) => {
+      if (!hand) return null;
+      if (t - g.t0 >= SP.TRANS_LEN) { dropHand(); return null; }
+      const so = Math.max(hand.seg.b - 0.0005, Math.min(hand.seg.b + (t - g.t0), hand.A.dur - 0.0005));
+      let img = null;
+      try { img = await hand.r.at(so); } catch (e) { console.info('Griff nicht lesbar, das alte Bild steht:', e && e.message); dropHand(); return null; }
+      if (!img) return null;
+      return SP.render(hc.getContext('2d', { alpha: false }), W, H, t, () => img, { seg: hand.seg, src: so, layer: true, purpose: 'export' }) ? hc : null;
+    };
+"""
+
+
 # (Zweck, alt, neu, wie oft genau)
 PATCHES = [
     # Ton zu Bild (docs/ABNAHME.md, S1): Der Kompressor der Stimme schaut 6 ms voraus. Bei mehreren Spuren glich die Seite das
@@ -284,6 +346,162 @@ PATCHES = [
      'Gesichert. In .srt umbenennen, dann versteht es jedes Programm.', 'Untertitel gesichert.', 2),
     ('Meldung: Regie ohne Claude-Schlüssel',
      'Claude ist nicht freigegeben, die Regie lief ohne.', 'Claude ist nicht verbunden, die Regie lief ohne.', 2),
+    # Übergänge (docs/ABNAHME.md, Ü1 bis Ü7). Der Messlauf legt die Art je Schnitt fest (SP.transPlan), sonst gilt die Einstellung.
+    ('Übergänge: Art je Schnitt, einmal je Zeitleiste berechnet, Blitze mit Abstand',
+     "  SP.transOf = g => { const m = SP.P.motion; if (!g || g.i === 0 || m.trans === 'keiner' || g.cont) return null; return g.first || m.transAll ? m.trans : null; };",
+     TRANS_OF, 1),
+    ('Übergänge: Hinweis zum Abstand der Blitze',
+     "h('p', { class: 'hint' }, 'Übergänge gibt es zwischen zwei Videos. Mit dem Schalter oben auch an jedem Schnitt.')));",
+     "h('p', { class: 'hint' }, 'Übergänge gibt es zwischen zwei Videos. Mit dem Schalter oben auch an jedem Schnitt.'), "
+     "SP.TRANS_FLASH.includes(m.trans) && h('p', { class: 'hint' }, 'Höchstens einmal je Sekunde, dazwischen bleibt der Schnitt hart. "
+     "Das schützt alle, die auf Lichtblitze empfindlich reagieren.')));", 1),
+    ('Übergänge: altes Bild nach der Art an den Schnitten (Export)',
+     '    const slide = SP.TRANS_PREV.includes(SP.P.motion.trans); let kA = null, kB = null, prev = null, lastSeg = null;',
+     '    const slide = SP.slides(); let kA = null, kB = null, prev = null, lastSeg = null, hand = null, hc = null;', 1),
+    ('Übergänge: altes Bild nach der Art an den Schnitten (Vorschau)',
+     'slide = SP.TRANS_PREV.includes(SP.P.motion.trans), g = slide ? SP.segAt(t) : null;',
+     'slide = SP.slides(), g = slide ? SP.segAt(t) : null;', 1),
+    ('Übergänge: Griff, höchstens zwei Leser zugleich',
+     '        for (const [id, x] of readers) if (readers.size >= 2) { x.close(); readers.delete(id); break; }',
+     '        for (const [id, x] of readers) if (readers.size >= (hand ? 1 : 2)) { x.close(); readers.delete(id); break; }', 1),
+    ('Übergänge: Griff, Leser und Bild',
+     '    // Mehrspur: je Spur ein eigener Leser; scheitert einer an der Zahl der Decoder, übernimmt das Video-Element\n',
+     HANDLE_FNS + '    // Mehrspur: je Spur ein eigener Leser; scheitert einer an der Zahl der Decoder, übernimmt das Video-Element\n', 1),
+    ('Übergänge: Griff, neu je Durchgang',
+     '      vChunks = []; vDesc = null; vColor = null; probes = []; err = null; prev = null; lastSeg = null; venc = makeEnc(); venc.configure(cfg);',
+     '      vChunks = []; vDesc = null; vColor = null; probes = []; err = null; prev = null; lastSeg = null; dropHand(); venc = makeEnc(); venc.configure(cfg);', 1),
+    ('Übergänge: Griff übernehmen, bevor das neue Bild gelesen wird',
+     '        const t = (F0 + i) / fps, g = SP.segAt(t + 1e-6), s = SP.clamp(g.a + (t - g.t0), g.a, g.b);\n',
+     '        const t = (F0 + i) / fps, g = SP.segAt(t + 1e-6), s = SP.clamp(g.a + (t - g.t0), g.a, g.b);\n'
+     '        if (slide && g !== lastSeg) handOver(g, lastSeg, t);\n', 1),
+    ('Übergänge: Griff zeichnen',
+     "        lastSeg = g;\n        SP.render(ctx, W, H, t, () => img, { prev, keep: slide ? kA : null, purpose: 'export', getTrack: k => (tm && tm.get(k.id)) || null });",
+     "        lastSeg = g;\n        const shown = slide ? (await handFrame(g, t)) || prev : prev;\n"
+     "        SP.render(ctx, W, H, t, () => img, { prev: shown, keep: slide ? kA : null, purpose: 'export', getTrack: k => (tm && tm.get(k.id)) || null });", 1),
+    ('Übergänge: Griff schließen (zweiter Durchgang)',
+     "useSoft = true; if (venc && venc.state !== 'closed') venc.close(); for (const r of readers.values()) r.close(); readers.clear();",
+     "useSoft = true; if (venc && venc.state !== 'closed') venc.close(); dropHand(); for (const r of readers.values()) r.close(); readers.clear();", 1),
+    ('Übergänge: Griff schließen (Ende)',
+     '      for (const r of readers.values()) r.close(); for (const r of tRead.values()) r.close();',
+     '      dropHand(); for (const r of readers.values()) r.close(); for (const r of tRead.values()) r.close();', 1),
+    ('Übergänge: Bild eines bestimmten Abschnitts zeichnen (Griff)',
+     '    const P = SP.P, g = SP.segAt(t);\n',
+     '    const P = SP.P, g = opt.seg || SP.segAt(t);           // opt.seg, opt.src: dieser Abschnitt an dieser Quellzeit (Griff)\n', 1),
+    ('Übergänge: Quellzeit des Griffs',
+     '    const s = SP.clamp(g.a + (t - g.t0), g.a, g.b - 0.0005), lied = P.multi && g.asset === P.multi.base,',
+     '    const s = opt.seg ? opt.src : SP.clamp(g.a + (t - g.t0), g.a, g.b - 0.0005), lied = P.multi && g.asset === P.multi.base,', 1),
+    ('Übergänge: nur die Bildebene (Griff)',
+     '    if (opt.bare) return !!S || multiOk;',
+     '    if (opt.bare || opt.layer) return !!S || multiOk;   // layer: Bildebene wie für keep, ohne Einblendungen', 1),
+    ('Übergänge: Schieben und Wisch nur mit altem Bild, Wisch ohne Lücke',
+     """      if (tr === 'schieben' && p < 1) {
+        const e = SP.ease.inOut(p); if (opt.prev) ctx.drawImage(opt.prev, -W * e, 0, W, H);
+        ctx.translate(W * (1 - e), 0); paint();
+      } else if (tr === 'ueber' && p < 1 && opt.prev) { ctx.drawImage(opt.prev, 0, 0, W, H); ctx.globalAlpha = SP.ease.inOut(p); paint(); }
+      else if (tr === 'wisch' && p < 1) {
+        // schneller Schwenk: altes Bild fliegt hinaus, neues herein, Bewegungsspur aus versetzten Kopien
+        const e = SP.ease.inOut(p), v = Math.sin(Math.PI * p) * W * 0.2, n = 7;
+        for (let i = 0; i < n; i++) { const off = ((i / (n - 1)) - 0.5) * v; ctx.globalAlpha = 1 / (i + 1); if (opt.prev && p < 0.62) ctx.drawImage(opt.prev, -W * e + off, 0, W, H); ctx.save(); ctx.translate(W * (1 - e) + off, 0); if (cooked) ctx.drawImage(cooked, 0, 0, W, H); else paint(); ctx.restore(); }
+      } else paint();""",
+     """      // Ohne altes Bild (Vorschau angehalten) gibt es keinen Übergang zu zeigen: dann das neue Bild, nie der leere Grund
+      if (tr === 'schieben' && p < 1 && opt.prev) {
+        const e = SP.ease.inOut(p); ctx.drawImage(opt.prev, -W * e, 0, W, H);
+        ctx.translate(W * (1 - e), 0); paint();
+      } else if (tr === 'ueber' && p < 1 && opt.prev) { ctx.drawImage(opt.prev, 0, 0, W, H); ctx.globalAlpha = SP.ease.inOut(p); paint(); }
+      else if (tr === 'wisch' && p < 1 && opt.prev) {
+        // schneller Schwenk: altes Bild fliegt hinaus, neues herein. Erst beide deckend an ihrem Platz, damit nie der Grund
+        // durchscheint (docs/ABNAHME.md, Ü5), darüber die Bewegungsspur aus versetzten Kopien, alle gleich stark
+        const e = SP.ease.inOut(p), v = Math.sin(Math.PI * p) * W * 0.2, n = 7, img = () => { if (cooked) ctx.drawImage(cooked, 0, 0, W, H); else paint(); };
+        ctx.drawImage(opt.prev, -W * e, 0, W, H); ctx.save(); ctx.translate(W * (1 - e), 0); img(); ctx.restore();
+        for (let i = 0; i < n; i++) { const off = ((i / (n - 1)) - 0.5) * v; ctx.globalAlpha = 1 / (i + 2); ctx.drawImage(opt.prev, -W * e + off, 0, W, H); ctx.save(); ctx.translate(W * (1 - e) + off, 0); img(); ctx.restore(); }
+      } else paint();""", 1),
+    # Ton am Schnitt (Ü7): Ein neuer Verstärker steht auf 1, bis sein erster Zeitpunkt kommt. Liegt der Schnitt durch
+    # Rundung einen Hauch nach dem Abtastwert, mit dem die Quelle anfängt, geht dieser eine Wert mit voller Lautstärke
+    # durch: Knacken bis −14 dBFS über 4 kHz, an etwa jedem zweiten Schnitt. Gefunden mit dem Übergangsmuster.
+    ('Ton am Schnitt: Abschnitt beginnt stumm',
+     '      v.gain.setValueAtTime(0.0001, when); v.gain.linearRampToValueAtTime(vol, when + F);',
+     '      v.gain.value = 0;                                   // bis zum ersten Zeitpunkt stumm, sonst knackt es (Ü7)\n'
+     '      v.gain.setValueAtTime(0.0001, when); v.gain.linearRampToValueAtTime(vol, when + F);', 1),
+    ('Ton am Schnitt: Stück einer Spur beginnt stumm',
+     'g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(1, when + F);',
+     'g.gain.value = 0; g.gain.setValueAtTime(0.0001, when); g.gain.linearRampToValueAtTime(1, when + F);', 1),
+    ('Ton am Schnitt: Musik beginnt mit ihrem eigenen Pegel',
+     '        v.gain.setValueAtTime(val(T), at);',
+     '        v.gain.value = val(T); v.gain.setValueAtTime(val(T), at);', 1),
+    # Griff auch in der Vorschau (Ü3): Beim Abspielen läuft das alte Video im Übergang weiter, wie im Export. Geht das nicht
+    # (kein Element frei, noch nicht bereit), bleibt es wie bisher beim letzten Bild.
+    ('Vorschau: Griff, Zustand',
+     "kA = null, kB = null, seen = null, prevOk = false, cur = { el: null, key: '' }, nxt = { el: null, key: '' };",
+     "kA = null, kB = null, seen = null, prevOk = false, cur = { el: null, key: '' }, nxt = { el: null, key: '' }, hnd = null, hcv = null, hcvTo = -1, curSeg = null;", 1),
+    ('Vorschau: Griff, Element nicht weggeben',
+     '      const busy = [cur.el, nxt.el], old =',
+     '      const busy = [cur.el, nxt.el, hnd && hnd.el], old =', 1),
+    ('Vorschau: Griff, Element nicht doppelt vergeben',
+     '    const el = E.find(v => v !== avoid) || E[0];',
+     '    const el = E.find(v => v !== avoid && (!hnd || v !== hnd.el)) || E[0];', 1),
+    ('Vorschau: Griff zeichnen',
+     'prev: slide && prevOk && PL.playing ? kB : null,',
+     'prev: (slide && PL.playing && hndFrame(t)) || (slide && prevOk && PL.playing ? kB : null),', 1),
+    ('Vorschau: Griff übernehmen am Schnitt',
+     """  function place() {
+    const g = SP.segAt(PL.t); if (!g) { cur.key = ''; return null; }
+    const s = SP.clamp(g.a + (PL.t - g.t0), g.a, g.b), k = keyOf(g);
+    if (liedSeg(g)) { if (cur.el) { cur.el.pause(); cur.el = null; } cur.key = k; syncTracks(s); return { g, s, lied: true }; }
+    if (cur.key !== k) {
+      if (nxt.key === k) { const o = cur; cur = nxt; nxt = o; nxt.key = ''; nxt.el && nxt.el.pause(); }
+      else assign(cur, g, s, nxt.key ? nxt.el : null);
+      if (PL.playing && cur.el) cur.el.play().catch(() => {});
+    }
+    return { g, s };
+  }""",
+     """  // Griff wie im Export (docs/ABNAHME.md, Ü3): Am Schnitt in ein Überblenden, Schieben oder Wisch läuft das alte Video
+  // 0,3 s weiter und wird als altes Bild gezeichnet. Ohne freies oder bereites Element bleibt es beim letzten Bild.
+  const dropHnd = () => { if (!hnd) return; const e = hnd.el; hnd = null; if (e && e !== cur.el && e !== nxt.el) { e.pause(); e.playbackRate = 1; } };
+  // Braucht der nächste Schnitt dieselbe Quelle, ist ihr zweites Element erst nach dem Griff frei: dann nur mit Zeit zum Bereitlegen
+  const room = (g, from) => { const L = SP.tl.segs; let n = g.i + 1; while (n < L.length && L[n].cont) n++; const f = L[n]; return !f || from.asset !== g.asset || f.asset !== g.asset || f.t0 - g.t0 >= SP.TRANS_LEN + 0.6; };
+  function hndFrame(t) {
+    const g = SP.segAt(t);
+    // Griff unterbrochen (Sprung beim Abspielen): sein letztes Bild bleibt stehen, statt auf das Bild vor dem Schnitt zurückzuspringen
+    if (!hnd) return hcv && g && g.i === hcvTo && t - g.t0 < SP.TRANS_LEN ? hcv : null;
+    if (!g || g.i !== hnd.to || t - g.t0 >= SP.TRANS_LEN) { dropHnd(); return null; }
+    const v = hnd.el, so = hnd.seg.b + (t - g.t0), A = SP.A.get(hnd.seg.asset);
+    if (v.codec) v.want(Math.min(so, A ? A.dur - 0.02 : so));
+    else if (v.readyState >= 2 && !v.seeking && !v.ended) { const d = v.currentTime - so; v.playbackRate = Math.abs(d) > 0.022 ? SP.clamp(1 - d * 1.8, 0.8, 1.25) : 1; if (v.paused) v.play().catch(() => {}); }
+    const img = v.codec ? v.image() : v.readyState >= 2 ? { img: v, w: v.videoWidth, h: v.videoHeight, rot: 0 } : null; if (!img) return null;
+    if (!hcv) hcv = document.createElement('canvas');
+    if (hcv.width !== PL.W || hcv.height !== PL.H) { hcv.width = PL.W; hcv.height = PL.H; }
+    if (!SP.render(hcv.getContext('2d', { alpha: false }), PL.W, PL.H, t, () => img, { seg: hnd.seg, src: so, layer: true, purpose: 'vorschau' })) return null;
+    hcvTo = hnd.to; return hcv;
+  }
+  function place() {
+    const g = SP.segAt(PL.t); if (!g) { cur.key = ''; return null; }
+    const s = SP.clamp(g.a + (PL.t - g.t0), g.a, g.b), k = keyOf(g);
+    if (liedSeg(g)) { if (cur.el) { cur.el.pause(); cur.el = null; } cur.key = k; curSeg = g; syncTracks(s); return { g, s, lied: true }; }
+    if (cur.key !== k) {
+      dropHnd();
+      const from = curSeg;
+      if (PL.playing && cur.el && from && from.i === g.i - 1 && SP.TRANS_PREV.includes(SP.transOf(g)) && SP.handleOk(from) && PL.t - g.t0 < SP.TRANS_LEN && room(g, from)) hnd = { el: cur.el, seg: from, to: g.i };
+      if (nxt.key === k) { const o = cur; cur = nxt; nxt = hnd ? { el: null, key: '' } : o; nxt.key = ''; if (!hnd && nxt.el) nxt.el.pause(); }
+      else assign(cur, g, s, nxt.key ? nxt.el : null);
+      if (hnd && cur.el === hnd.el) hnd = null;          // kein zweites Element frei: das alte Bild bleibt stehen
+      if (PL.playing && cur.el) cur.el.play().catch(() => {});
+    }
+    curSeg = g;
+    return { g, s };
+  }""", 1),
+    ('Vorschau: Griff, nächsten Abschnitt erst danach bereitlegen',
+     '    if (nxt.key !== keyOf(f)) { const p = SP.noVideo ? 0 : Math.min(LEAD, f.a); assign(nxt, f, f.a - p, cur.el);',
+     '    if (hnd && nxt.key !== keyOf(f)) { const E = els(f.asset); if (!E || !E.some(v => v !== cur.el && v !== hnd.el)) return; }   // das Element läuft noch als Griff\n'
+     '    if (nxt.key !== keyOf(f)) { const p = SP.noVideo ? 0 : Math.min(LEAD, f.a); assign(nxt, f, f.a - p, cur.el);', 1),
+    ('Vorschau: Griff endet beim Anhalten',
+     '    for (const s of [cur, nxt]) if (s.el) { s.el.pause(); s.el.playbackRate = 1; s.run = false; }',
+     '    dropHnd(); for (const s of [cur, nxt]) if (s.el) { s.el.pause(); s.el.playbackRate = 1; s.run = false; }', 1),
+    ('Vorschau: Griff endet beim Springen',
+     '    t = SP.clamp(t, 0, Math.max(0, SP.tl.dur)); PL.t = t;',
+     '    t = SP.clamp(t, 0, Math.max(0, SP.tl.dur)); PL.t = t; dropHnd(); curSeg = null;', 1),
+    ('Vorschau: Griff endet, wenn die Quelle geht',
+     "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; last = null;",
+     "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; if (hnd && p.els.includes(hnd.el)) hnd = null; last = null;", 1),
 ]
 
 

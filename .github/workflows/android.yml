@@ -71,6 +71,11 @@ jobs:
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
             --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Übergänge (Ü1 bis Ü7), danach die Gegenprobe: dieselbe Datei auf acht bekannte Weisen verdorben, genau das passende
+          # Kriterium muss anschlagen
+          python3 tools/quality/measure_transitions.py tools/smoke/out/uebergang-export.mp4 --opus-erlaubt --schnitte \
+            --json tools/smoke/out/uebergang-messung.json --name "Messlauf Übergänge (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          python3 tools/quality/gegenprobe_transitions.py tools/smoke/out/uebergang-export.mp4 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           # Alle Kriterien gelten streng, auch Einsatz der Wörter (U1) und Schnitt an der Wortgrenze (W1): Die Wortgrenzen hört
           # Vosk (web/app/wortgrenzen.js). Die Trefferquote an Aufnahme A ist gegen Rückschritt geschützt (höchstens 8 %).
           python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json tools/smoke/out/sprache-erkannt.json \
@@ -89,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json; do
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
@@ -146,7 +151,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/muster.mp4', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]

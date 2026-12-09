@@ -6,6 +6,6 @@
 
 Alles läuft auf dem Handy, auch die Spracherkennung und das Erkennen der Wortgrenzen, ohne Internet. Nur die freiwilligen Vorschläge von Claude brauchen einen eigenen API-Schlüssel (Zahnrad oben rechts in der App).
 
-**Qualität messen:** Zahnrad → Messlauf rechnet ein Prüfmuster und sichert es als `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` in Filme/Schnittplatz. An dieser Datei wird gemessen, wie genau Bild, Farbe und Ton auf deinem Gerät herauskommen (docs/ABNAHME.md).
+**Qualität messen:** Zahnrad → Messlauf rechnet zwei Prüfmuster und sichert sie in Filme/Schnittplatz: `schnittplatz-messung-<Datum>-<Uhrzeit>.mp4` und `schnittplatz-uebergaenge-<Datum>-<Uhrzeit>.mp4`. An diesen Dateien wird gemessen, wie genau Bild, Farbe, Ton und Übergänge auf deinem Gerät herauskommen (docs/ABNAHME.md).
 
 Die `.aab`-Datei hängt nur hier, wenn der Upload-Schlüssel für Google Play hinterlegt ist (siehe docs/PLAY_STORE.md).
