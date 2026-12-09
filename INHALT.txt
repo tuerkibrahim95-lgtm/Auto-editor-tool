@@ -1,0 +1,26 @@
+Archive:  vosk-model-small-de-0.15.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2020-12-03 10:04   vosk-model-small-de-0.15/
+        0  2020-10-07 19:24   vosk-model-small-de-0.15/am/
+ 15749291  2020-12-03 03:50   vosk-model-small-de-0.15/am/final.mdl
+        0  2020-10-07 19:25   vosk-model-small-de-0.15/graph/
+       42  2020-12-03 09:12   vosk-model-small-de-0.15/graph/disambig_tid.int
+ 41892842  2020-12-03 09:12   vosk-model-small-de-0.15/graph/HCLr.fst
+ 29472167  2020-12-03 09:12   vosk-model-small-de-0.15/graph/Gr.fst
+        0  2020-10-07 19:25   vosk-model-small-de-0.15/graph/phones/
+     4506  2020-12-03 09:12   vosk-model-small-de-0.15/graph/phones/word_boundary.int
+        0  2020-12-03 09:27   vosk-model-small-de-0.15/conf/
+      289  2020-06-19 15:16   vosk-model-small-de-0.15/conf/model.conf
+      108  2020-11-26 17:31   vosk-model-small-de-0.15/conf/mfcc.conf
+        0  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/
+       35  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/splice.conf
+   168048  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/final.dubm
+      803  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/global_cmvn.stats
+  8288887  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/final.ie
+        0  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/online_cmvn.conf
+    33775  2020-12-03 09:25   vosk-model-small-de-0.15/ivector/final.mat
+      795  2020-12-03 10:02   vosk-model-small-de-0.15/README
+    10173  2020-12-03 09:27   vosk-model-small-de-0.15/COPYING
+---------                     -------
+ 95621761                     21 files
