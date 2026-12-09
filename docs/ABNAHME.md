@@ -84,7 +84,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 
 ### Chrome ohne Grafikkarte auf GitHub (Lauf bei jedem Push)
 
-Gemessen am 4. und 9. Dezember 2026 an der Fassung 1.0.5 der Seite. Welche Fassung von Chrome lief, steht im Protokoll.
+Gemessen am 4. und 9. Dezember 2026 an der Fassung 1.0.5 der Seite, Chrome 158.0.8127.88. Die Fassung steht in jedem Protokoll.
 
 | Nr. | Ergebnis | |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Gemessen am 4. und 9. Dezember 2026 an der Fassung 1.0.5 der Seite. Welche Fassu
 | B3 | bestanden | SSIM 0,9999 |
 | U1 bis U4 | offen | Messung fehlt |
 
-### Zweiter Rechner (Chrome for Testing 158, ohne Grafikkarte)
+### Zweiter Rechner (dieselbe Fassung von Chrome, Intel Xeon mit AVX-512, ohne Grafikkarte)
 
 Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten.
 
@@ -123,11 +123,11 @@ Auf dem zweiten Rechner wurde ein Bild des Musters durch jede Stufe verfolgt:
 Chrome rechnet dort beim Zeichnen eines dekodierten Bildes den Blau-Anteil mit dem Faktor 2,0 statt 2,112 (BT.709). Das
 passt auf alle zwölf Felder und trifft nur Farben mit viel oder wenig Blau, Grau bleibt genau. Es sieht nach einer
 Festkomma-Grenze der Umrechnung auf dem Prozessor aus. Die eigene Umrechnung der Seite (Rot/Grün/Blau nach YUV) ist auf
-den Zähler genau, auf der Grafikkarte wie auf dem Prozessor. Der Chrome auf GitHub rechnet genau (1 von 255). Warum der
-eine genau rechnet und der andere nicht, ist nicht geklärt: andere Fassung, anderer Prozessor.
+den Zähler genau, auf der Grafikkarte wie auf dem Prozessor. Auf GitHub rechnet dieselbe Fassung von Chrome genau (1 von
+255). Der Unterschied liegt also am Prozessor: Chrome wählt je nach dessen Befehlssatz einen anderen Rechenweg.
 
-Was das heißt: Der Fehler sitzt im Browser, nicht im Schnittplatz, und er hängt am Rechenweg. Am Handy dekodiert in der
-Regel die Hardware, umgerechnet wird auf der Grafikkarte. Ob das Handy betroffen ist, zeigt erst der Messlauf. Die Seite
+Was das heißt: Der Fehler sitzt im Browser, nicht im Schnittplatz, und er hängt am Prozessor. Handys haben ARM-Prozessoren
+mit wieder anderem Rechenweg, meist dekodiert dort die Hardware. Ob das Handy betroffen ist, zeigt nur der Messlauf. Die Seite
 merkt den Fehler selbst: Ihre Dateiprüfung meldet dann „Bild weicht von der Vorlage ab“.
 
 Der Lauf bei jedem Push prüft mit der strengen Grenze 4. Auf einem Rechner wie dem zweiten lässt sich die Grenze für
