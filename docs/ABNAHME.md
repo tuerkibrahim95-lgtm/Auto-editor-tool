@@ -160,8 +160,8 @@ jedem Protokoll.
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
-Gemessen am 9. Dezember 2026 hier und mit derselben Fassung von Chrome. In der Spalte „vorher“ die App vor dieser Runde,
-nur mit der festgelegten Art je Schnitt.
+Gemessen am 9. Dezember 2026, Chrome 158, hier und auf GitHub mit denselben Ergebnissen. In der Spalte „vorher“ die
+App vor dieser Runde, nur mit der festgelegten Art je Schnitt.
 
 | Nr. | Ergebnis | vorher | |
 | --- | --- | --- | --- |
@@ -248,12 +248,14 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
 
 ## Bekannte Abweichungen
 
-### Vorschau: das alte Bild steht im Übergang
+### Vorschau: Griff nur, wenn Zeit zum Bereitlegen bleibt
 
-Beim Abspielen zeigt die Vorschau im Überblenden, Schieben und Wisch das letzte Bild vor dem Schnitt, stehend. Der Export
-lässt es weiterlaufen (Ü3). Die Vorschau spielt je Quelle zwei Videos im Wechsel; ein drittes nur für die 0,3 s des
-Übergangs kostete am Handy Speicher und Sprünge, und gemessen und geliefert wird der Export. Angehalten zeigt die
-Vorschau an diesen Stellen das neue Bild ohne Übergang (vorher beim Schieben und Wisch den leeren Grund).
+Auch die Vorschau lässt das alte Bild im Übergang weiterlaufen (der Smoke-Test liest dazu den Zähler im Bild der
+Vorschau). Sie spielt je Quelle zwei Videos im Wechsel; im Griff läuft das zweite noch für das alte Bild. Braucht der
+nächste Schnitt dieselbe Quelle, und kommt er früher als 0,9 s nach dem Schnitt (0,3 s Übergang, 0,6 s zum
+Bereitlegen), zeigt die Vorschau das alte Bild stehend wie früher, damit sie am nächsten Schnitt nicht hängt. Ebenso
+nach einem Sprung beim Abspielen. Der Export ist davon nicht betroffen. Angehalten zeigt die Vorschau im Überblenden,
+Schieben und Wisch das neue Bild ohne Übergang (vorher beim Schieben und Wisch den leeren Grund).
 
 ### Wisch: Zähler verwischt
 
@@ -312,7 +314,7 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 | Altes Bild stand im Übergang (Ü3) | Überblenden, Schieben und Wisch zeigten das letzte Bild vor dem Schnitt, 0,3 s lang stehend, dazu ein Bild doppelt am Schnitt | Griff wie in Premiere: Das alte Bild läuft aus dem Material hinter seinem Schnitt weiter. Der Leser, der es bis zum Schnitt gelesen hat, liest weiter; das neue Bild bekommt einen eigenen (höchstens zwei zugleich). Es steht nur, wo kein Material mehr ist oder sein eigener Übergang noch lief |
 | Lücke beim Wisch (Ü5) | Ab 62 % des Wegs zeichnete die Seite das alte Bild nicht mehr: links blieb für ein Bild ein dunkler Streifen von rund 60 Pixeln. Danach reichten die Kopien des neuen Bilds nicht bis an den rechten Rand, zwei Bilder lang ein Schatten | Erst beide Bilder deckend an ihrem Platz, darüber die Bewegungsspur. Gleich starke Kopien wie vorher (je ein Achtel) |
 | Blitze ohne Abstand (Ü6) | Mit „auch an Schnitten im selben Video“ und schnellen Schnitten blitzte es bis zu viermal je Sekunde; ITU-R BT.1702-3 erlaubt drei | Blitz, Schwarzblende und Lichtleck höchstens einmal je Sekunde, dazwischen harter Schnitt. Unter „Bild → Übergänge“ steht es dabei |
-| Vorschau angehalten zeigte beim Schieben und Wisch den leeren Grund | Ohne altes Bild schob die Seite das neue trotzdem ins Bild | ohne altes Bild das neue Bild, wie schon beim Überblenden |
+| Vorschau: altes Bild stand beim Abspielen, angehalten zeigten Schieben und Wisch den leeren Grund | Die Vorschau hielt das Video des alten Abschnitts am Schnitt an. Ohne altes Bild schob die Seite das neue trotzdem ins Bild | Griff auch in der Vorschau: Das Video des alten Abschnitts läuft 0,3 s weiter (Ausnahme siehe „Bekannte Abweichungen“). Ohne altes Bild das neue Bild, wie schon beim Überblenden |
 
 ### Runde davor: Untertitel, Schnitt, Ton zu Bild (in `main`)
 

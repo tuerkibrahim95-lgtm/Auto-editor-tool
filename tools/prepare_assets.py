@@ -428,6 +428,80 @@ PATCHES = [
     ('Ton am Schnitt: Musik beginnt mit ihrem eigenen Pegel',
      '        v.gain.setValueAtTime(val(T), at);',
      '        v.gain.value = val(T); v.gain.setValueAtTime(val(T), at);', 1),
+    # Griff auch in der Vorschau (Ü3): Beim Abspielen läuft das alte Video im Übergang weiter, wie im Export. Geht das nicht
+    # (kein Element frei, noch nicht bereit), bleibt es wie bisher beim letzten Bild.
+    ('Vorschau: Griff, Zustand',
+     "kA = null, kB = null, seen = null, prevOk = false, cur = { el: null, key: '' }, nxt = { el: null, key: '' };",
+     "kA = null, kB = null, seen = null, prevOk = false, cur = { el: null, key: '' }, nxt = { el: null, key: '' }, hnd = null, hcv = null, hcvTo = -1, curSeg = null;", 1),
+    ('Vorschau: Griff, Element nicht weggeben',
+     '      const busy = [cur.el, nxt.el], old =',
+     '      const busy = [cur.el, nxt.el, hnd && hnd.el], old =', 1),
+    ('Vorschau: Griff, Element nicht doppelt vergeben',
+     '    const el = E.find(v => v !== avoid) || E[0];',
+     '    const el = E.find(v => v !== avoid && (!hnd || v !== hnd.el)) || E[0];', 1),
+    ('Vorschau: Griff zeichnen',
+     'prev: slide && prevOk && PL.playing ? kB : null,',
+     'prev: (slide && PL.playing && hndFrame(t)) || (slide && prevOk && PL.playing ? kB : null),', 1),
+    ('Vorschau: Griff übernehmen am Schnitt',
+     """  function place() {
+    const g = SP.segAt(PL.t); if (!g) { cur.key = ''; return null; }
+    const s = SP.clamp(g.a + (PL.t - g.t0), g.a, g.b), k = keyOf(g);
+    if (liedSeg(g)) { if (cur.el) { cur.el.pause(); cur.el = null; } cur.key = k; syncTracks(s); return { g, s, lied: true }; }
+    if (cur.key !== k) {
+      if (nxt.key === k) { const o = cur; cur = nxt; nxt = o; nxt.key = ''; nxt.el && nxt.el.pause(); }
+      else assign(cur, g, s, nxt.key ? nxt.el : null);
+      if (PL.playing && cur.el) cur.el.play().catch(() => {});
+    }
+    return { g, s };
+  }""",
+     """  // Griff wie im Export (docs/ABNAHME.md, Ü3): Am Schnitt in ein Überblenden, Schieben oder Wisch läuft das alte Video
+  // 0,3 s weiter und wird als altes Bild gezeichnet. Ohne freies oder bereites Element bleibt es beim letzten Bild.
+  const dropHnd = () => { if (!hnd) return; const e = hnd.el; hnd = null; if (e && e !== cur.el && e !== nxt.el) { e.pause(); e.playbackRate = 1; } };
+  // Braucht der nächste Schnitt dieselbe Quelle, ist ihr zweites Element erst nach dem Griff frei: dann nur mit Zeit zum Bereitlegen
+  const room = (g, from) => { const L = SP.tl.segs; let n = g.i + 1; while (n < L.length && L[n].cont) n++; const f = L[n]; return !f || from.asset !== g.asset || f.asset !== g.asset || f.t0 - g.t0 >= SP.TRANS_LEN + 0.6; };
+  function hndFrame(t) {
+    const g = SP.segAt(t);
+    // Griff unterbrochen (Sprung beim Abspielen): sein letztes Bild bleibt stehen, statt auf das Bild vor dem Schnitt zurückzuspringen
+    if (!hnd) return hcv && g && g.i === hcvTo && t - g.t0 < SP.TRANS_LEN ? hcv : null;
+    if (!g || g.i !== hnd.to || t - g.t0 >= SP.TRANS_LEN) { dropHnd(); return null; }
+    const v = hnd.el, so = hnd.seg.b + (t - g.t0), A = SP.A.get(hnd.seg.asset);
+    if (v.codec) v.want(Math.min(so, A ? A.dur - 0.02 : so));
+    else if (v.readyState >= 2 && !v.seeking && !v.ended) { const d = v.currentTime - so; v.playbackRate = Math.abs(d) > 0.022 ? SP.clamp(1 - d * 1.8, 0.8, 1.25) : 1; if (v.paused) v.play().catch(() => {}); }
+    const img = v.codec ? v.image() : v.readyState >= 2 ? { img: v, w: v.videoWidth, h: v.videoHeight, rot: 0 } : null; if (!img) return null;
+    if (!hcv) hcv = document.createElement('canvas');
+    if (hcv.width !== PL.W || hcv.height !== PL.H) { hcv.width = PL.W; hcv.height = PL.H; }
+    if (!SP.render(hcv.getContext('2d', { alpha: false }), PL.W, PL.H, t, () => img, { seg: hnd.seg, src: so, layer: true, purpose: 'vorschau' })) return null;
+    hcvTo = hnd.to; return hcv;
+  }
+  function place() {
+    const g = SP.segAt(PL.t); if (!g) { cur.key = ''; return null; }
+    const s = SP.clamp(g.a + (PL.t - g.t0), g.a, g.b), k = keyOf(g);
+    if (liedSeg(g)) { if (cur.el) { cur.el.pause(); cur.el = null; } cur.key = k; curSeg = g; syncTracks(s); return { g, s, lied: true }; }
+    if (cur.key !== k) {
+      dropHnd();
+      const from = curSeg;
+      if (PL.playing && cur.el && from && from.i === g.i - 1 && SP.TRANS_PREV.includes(SP.transOf(g)) && SP.handleOk(from) && PL.t - g.t0 < SP.TRANS_LEN && room(g, from)) hnd = { el: cur.el, seg: from, to: g.i };
+      if (nxt.key === k) { const o = cur; cur = nxt; nxt = hnd ? { el: null, key: '' } : o; nxt.key = ''; if (!hnd && nxt.el) nxt.el.pause(); }
+      else assign(cur, g, s, nxt.key ? nxt.el : null);
+      if (hnd && cur.el === hnd.el) hnd = null;          // kein zweites Element frei: das alte Bild bleibt stehen
+      if (PL.playing && cur.el) cur.el.play().catch(() => {});
+    }
+    curSeg = g;
+    return { g, s };
+  }""", 1),
+    ('Vorschau: Griff, nächsten Abschnitt erst danach bereitlegen',
+     '    if (nxt.key !== keyOf(f)) { const p = SP.noVideo ? 0 : Math.min(LEAD, f.a); assign(nxt, f, f.a - p, cur.el);',
+     '    if (hnd && nxt.key !== keyOf(f)) { const E = els(f.asset); if (!E || !E.some(v => v !== cur.el && v !== hnd.el)) return; }   // das Element läuft noch als Griff\n'
+     '    if (nxt.key !== keyOf(f)) { const p = SP.noVideo ? 0 : Math.min(LEAD, f.a); assign(nxt, f, f.a - p, cur.el);', 1),
+    ('Vorschau: Griff endet beim Anhalten',
+     '    for (const s of [cur, nxt]) if (s.el) { s.el.pause(); s.el.playbackRate = 1; s.run = false; }',
+     '    dropHnd(); for (const s of [cur, nxt]) if (s.el) { s.el.pause(); s.el.playbackRate = 1; s.run = false; }', 1),
+    ('Vorschau: Griff endet beim Springen',
+     '    t = SP.clamp(t, 0, Math.max(0, SP.tl.dur)); PL.t = t;',
+     '    t = SP.clamp(t, 0, Math.max(0, SP.tl.dur)); PL.t = t; dropHnd(); curSeg = null;', 1),
+    ('Vorschau: Griff endet, wenn die Quelle geht',
+     "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; last = null;",
+     "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; if (hnd && p.els.includes(hnd.el)) hnd = null; last = null;", 1),
 ]
 
 
