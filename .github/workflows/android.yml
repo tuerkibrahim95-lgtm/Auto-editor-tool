@@ -56,7 +56,10 @@ jobs:
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
+          sudo apt-get install -y -qq ffmpeg python3-numpy espeak-ng > /dev/null
+          # vorübergehend: Kontrollaufnahmen B und C einmal erzeugen, dann eingefroren nach tools/quality/referenz
+          python3 tools/quality/make_speech.py tools/smoke/out --aufnahme b 2>&1 | tee -a ci.log
+          python3 tools/quality/make_speech.py tools/smoke/out --aufnahme c 2>&1 | tee -a ci.log
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         run: |
@@ -86,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt; do
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt sprache-b.mp4 sprache-b-woerter.json sprache-c.mp4 sprache-c-woerter.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }

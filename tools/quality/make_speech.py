@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Erzeugt die Vergleichsaufnahme für die Untertitel: ein deutscher Text, gesprochen von espeak-ng, mit dem Beginn jedes Worts.
 
-    python3 tools/quality/make_speech.py tools/quality/referenz
+    python3 tools/quality/make_speech.py tools/quality/referenz                  Aufnahme A (Text A, Stimme de, 175 Wörter/min)
+    python3 tools/quality/make_speech.py tools/quality/referenz --aufnahme b     Aufnahme B (Text B, Stimme de+f3, 195)
+    python3 tools/quality/make_speech.py tools/quality/referenz --aufnahme c     Aufnahme C (Text C, Stimme de+m3, 150)
+
+A dient zum Einstellen, B und C nur zur Kontrolle: anderer Text, andere Stimme, anderes Tempo. Was an A besser wird,
+muss an B und C genauso halten, sonst ist es auf A zugeschnitten.
 
 Die Aufnahme ist eingefroren (tools/quality/referenz, erzeugt mit espeak-ng 1.52.0 auf Ubuntu 24.04), damit Messungen
 über Wochen vergleichbar bleiben. Neu erzeugen nur, wenn der Text sich ändern soll, und dann den Stand in
 docs/ABNAHME.md neu messen.
 
 Schreibt in den Ordner:
-  sprache.mp4           H.264 und AAC in MP4, wie eine Aufnahme vom Handy
+  sprache.mp4           H.264 und AAC in MP4, wie eine Aufnahme vom Handy (B: sprache-b.mp4, C: sprache-c.mp4)
   sprache-woerter.json  Text, Sprache und Beginn jedes Worts in Sekunden (Zeit im Video)
 
 Woher die Zeiten kommen: Die Bibliothek libespeak-ng meldet beim Sprechen zu jedem Wort, an welcher Stelle der Ausgabe es
@@ -40,7 +45,15 @@ TEXT = ('Hallo und herzlich willkommen zurück. Heute zeige ich dir, wie du aus 
         'ein starkes Kurzvideo machst. Zuerst schneiden wir alle Pausen heraus, damit es keine Längen gibt. Danach kommen '
         'die Untertitel, Wort für Wort, genau im Takt der Sprache. Klingt einfach? Ist es auch. Am Ende prüfen wir Ton, '
         'Farbe und Schärfe, bevor das Video auf dein Handy geht. Probier es gleich selbst aus und sag mir, wie es geklappt hat!')
-VOICE, RATE = 'de', 175          # Wörter je Minute: zügig, wie in Reels üblich
+TEXT_B = ('Wenige Dinge machen ein Video stark: Licht, Ton und Tempo. Beim Licht reicht oft ein Fenster. Beim Ton hilft ein '
+          'kleines Mikrofon, das du an die Kleidung steckst. Und das Tempo? Das entsteht im Schnitt. Lass jede Pause weg, die '
+          'nichts erzählt. Sprich, als würdest du einer Freundin etwas zeigen. Dann bleiben die Leute dran, bis zum letzten Satz.')
+TEXT_C = ('Wenn du morgens mit dem Rad zur Arbeit fährst, merkst du schnell, wie viel man unterwegs entdecken kann. Gestern stand '
+          'am Fluss ein Reiher im flachen Wasser und hat sich kein bisschen bewegt. Ich habe angehalten, die Kamera ausgepackt '
+          'und einfach gewartet. Nach ein paar Minuten ist er losgeflogen, direkt über meinen Kopf hinweg. Genau für solche '
+          'Momente lohnt sich Geduld.')
+# Aufnahme: Text, Stimme, Wörter je Minute, Dateiname
+TAKES = {'a': (TEXT, 'de', 175, 'sprache'), 'b': (TEXT_B, 'de+f3', 195, 'sprache-b'), 'c': (TEXT_C, 'de+m3', 150, 'sprache-c')}
 LEAD, TAIL = 0.6, 0.8            # Stille vor und nach der Rede (Sekunden)
 PAUSE_MIN = 0.12                 # so lange Stille vor einem Wort gilt als Pause
 ONSET_DB = -40                   # hörbar: lauter als 40 dB unter dem lautesten Abschnitt
@@ -185,25 +198,30 @@ def shift_in_mp4(mp4, x, rate):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    take = 'a'
+    if len(args) == 3 and args[1] == '--aufnahme' and args[2] in TAKES:
+        take = args[2]
+    elif len(args) != 1:
         sys.exit(__doc__)
-    out = pathlib.Path(sys.argv[1])
+    text, voice, wpm, stem = TAKES[take]
+    out = pathlib.Path(args[0])
     out.mkdir(parents=True, exist_ok=True)
-    rate, speech, events, version = synthesize(TEXT, VOICE, RATE)
-    words = words_of(TEXT, events)
+    rate, speech, events, version = synthesize(text, voice, wpm)
+    words = words_of(text, events)
     pad0, pad1 = np.zeros(int(LEAD * rate), np.int16), np.zeros(int(TAIL * rate), np.int16)
     x = np.concatenate([pad0, speech, pad1])
     lead = len(pad0) / rate
     words, checked = onsets(x, rate, [(w, s + lead) for w, s in words])
 
-    wav = out / 'sprache.wav'
+    wav = out / f'{stem}.wav'
     with wave.open(str(wav), 'wb') as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(rate)
         f.writeframes(x.tobytes())
     dur = len(x) / rate
-    mp4 = out / 'sprache.mp4'
+    mp4 = out / f'{stem}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=0x2b3530:s=720x1280:r=30:d={dur:.3f}', '-i', str(wav),
          '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-g', '30',
          '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-ac', '2', '-movflags', '+faststart', str(mp4)])
@@ -212,16 +230,16 @@ def main():
         sys.exit(f'Ton im MP4 liegt {1000 * shift:+.1f} ms neben der Ausgabe des Synthesizers (höchstens ±{1000 * MP4_SHIFT_MAX:.0f} ms)')
 
     speech_s = words[-1]['s'] - words[0]['s']
-    ref = {'text': TEXT, 'lang': 'de', 'stimme': VOICE, 'tempo': RATE, 'espeak': version, 'dauer': round(dur, 3),
-           'woerter': words, 'quelle': 'tools/quality/make_speech.py'}
-    (out / 'sprache-woerter.json').write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding='utf-8')
+    ref = {'aufnahme': take.upper(), 'text': text, 'lang': 'de', 'stimme': voice, 'tempo': wpm, 'espeak': version,
+           'dauer': round(dur, 3), 'woerter': words, 'quelle': 'tools/quality/make_speech.py'}
+    (out / f'{stem}-woerter.json').write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding='utf-8')
     ms = sorted(1000 * d for _, d in checked)
-    print(f'Vergleichsaufnahme: {len(words)} Wörter, {dur:.1f} s, espeak-ng {version}, {RATE} Wörter je Minute '
+    print(f'Vergleichsaufnahme {take.upper()}: {len(words)} Wörter, {dur:.1f} s, Stimme {voice}, espeak-ng {version}, {wpm} Wörter je Minute '
           f'({60 * len(words) / speech_s:.0f} gemessen)')
     print(f'  Gegenprobe Wortzeiten: {len(checked)} Wörter nach einer Pause, Ton setzt {ms[0]:.0f} bis {ms[-1]:.0f} ms nach dem '
           f'gemeldeten Beginn ein')
     print(f'  Gegenprobe MP4: Ton liegt {1000 * shift:+.2f} ms neben der Ausgabe des Synthesizers')
-    print(f'  {mp4}  {out / "sprache-woerter.json"}')
+    print(f'  {mp4}  {out / (stem + "-woerter.json")}')
 
 
 if __name__ == '__main__':
