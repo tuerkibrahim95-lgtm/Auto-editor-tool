@@ -74,27 +74,36 @@ jobs:
       - name: Export und Untertitel messen (Abnahmekriterien)
         run: |
           python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
-            --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
+            --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           python3 tools/quality/measure.py tools/smoke/out/muster-export.mp4 --muster --quelle web/app/muster.mp4 \
-            --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log
+            --ohne-ton --opus-erlaubt --name "Messlauf (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           # Bekannte Lücken (docs/ABNAHME.md): U1 und U2 (Einsatz der Wörter und Zeilen) sind das Ziel der nächsten Arbeit,
           # U3 und U4 (Standzeit, Lesetempo nach Netflix) verfehlt der Stil „pop“ mit 3 Wörtern je Zeile bauartbedingt.
           # Sie stehen im Protokoll, machen den Lauf aber nicht rot. Alles andere gilt streng.
           python3 tools/quality/measure_captions.py tools/smoke/out/sprache-woerter.json tools/smoke/out/sprache-erkannt.json \
             tools/smoke/out/sprache.srt --bekannt U1,U2,U3,U4 --json tools/smoke/out/untertitel-messung.json \
-            --name "Untertitel (Vergleichsaufnahme, Chrome)" 2>&1 | tee -a ci.log
+            --name "Untertitel (Vergleichsaufnahme, Chrome)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
-      # Was gemessen wurde, zum Nachsehen: Vergleichsaufnahme, erkannte Wörter, .srt, jede einzelne Abweichung
-      - name: Messdateien als Ergebnis des Laufs
+      # Was gemessen wurde, zum Nachsehen (auch im Browser): Vergleichsaufnahme, erkannte Wörter, .srt, jede einzelne
+      # Abweichung, Ergebnis des Messlaufs. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
+      - name: Messdateien in den Zweig messdateien
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: Messdateien
-          path: |
-            tools/smoke/out/sprache*
-            tools/smoke/out/untertitel-messung.json
-          if-no-files-found: ignore
-          retention-days: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/mess
+          for f in sprache.mp4 sprache-woerter.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 messung.txt; do
+            [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
+          done
+          [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
+          echo "Lauf $GITHUB_RUN_NUMBER, Commit $GITHUB_SHA, Zweig $GITHUB_REF_NAME" > /tmp/mess/LAUF.txt
+          cd /tmp/mess
+          git init -q -b messdateien
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Messdateien von Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" messdateien
 
       - uses: gradle/actions/setup-gradle@v6
         with:
