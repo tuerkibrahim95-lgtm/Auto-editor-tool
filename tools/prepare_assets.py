@@ -286,8 +286,8 @@ PATCHES = [
     ('Schriften aus der App statt von Google',
      re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">'),
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
-    ('App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
-     '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
+    ('Hintergrund, App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
+     '<script>window.SP_DEMO=', '<script src="app/hintergrund.js"></script>\n<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
      '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
@@ -339,7 +339,9 @@ PATCHES = [
      'Diese App kann keine Dateien sichern. Öffne die Seite im Browser oder am Computer.',
      'Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?', 1),
     ('Meldung: Start statt Neuladen', 'Nach dem Neuladen musst du', 'Nach dem nächsten Start musst du', 1),
-    ('Meldung: App statt Seite im Vordergrund', 'Lass die Seite im Vordergrund', 'Lass die App im Vordergrund', 2),
+    # Die App arbeitet im Hintergrund weiter (docs/ABNAHME.md, G1): Der Hinweis sagt das, statt ums Offenlassen zu bitten
+    ('Meldung: Die App arbeitet im Hintergrund weiter', 'Lass die Seite im Vordergrund, dann geht es am schnellsten.',
+     'Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.', 2),
     ('Meldung: Modell liegt in der App, nicht im Netz',
      'Das Sprachmodell ließ sich nicht laden. Prüf die Internetverbindung.',
      'Das Sprachmodell ließ sich nicht laden. Schließe andere Apps und versuch es noch einmal.', 1),
@@ -572,6 +574,46 @@ PATCHES = [
      "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.music) res.music = SP.autoMusic(P, st.duck);\n    });\n  }\n",
      "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.music) res.music = SP.autoMusic(P, st.duck);\n    });\n"
      "    if (RG) { if (X.run) X.run.text = 'Deine Ansagen umsetzen'; RG.umsetzen(); }   // Regie per Ansage (app/regie.js)\n  }\n", 1),
+    # Arbeiten im Hintergrund (docs/ABNAHME.md, G1 bis G5): web/app/hintergrund.js. Eine verdeckte Seite bekommt ihre
+    # Zeitgeber höchstens einmal je Sekunde. Die kurzen Pausen der Seite laufen dann über einen Arbeiter (SP_HG.spaeter).
+    ('Hintergrund: Pausen der Seite laufen auch bei verdeckter Seite pünktlich',
+     '  SP.sleep = ms => new Promise(r => setTimeout(r, ms));',
+     '  SP.sleep = ms => new Promise(r => (window.SP_HG ? window.SP_HG.spaeter(r, ms) : setTimeout(r, ms)));   // app/hintergrund.js', 1),
+    # Wird die Seite mitten in der Automatik verdeckt, schloss das Sichern den offenen Schritt im Verlauf: „Rückgängig“
+    # nahm danach nur noch den letzten Teil der Automatik zurück.
+    ('Hintergrund: Verdecken beendet den offenen Schritt der Automatik nicht',
+     '  const leave = () => { SP.end(); if (pending',
+     '  const leave = () => { if (!(SP.auto && SP.auto.run)) SP.end(); if (pending', 1),
+    # Laden (docs/ABNAHME.md, L1 bis L3). Gemessen mit tools/smoke/ladezeit.mjs: Um 4 MB Ton zu lesen, las die Seite
+    # 47 MB (Aufnahme wie vom Handy) bis 335 MB (Ton nach jedem Bild) aus einer 389-MB-Datei, weil sie je Tonstück
+    # mindestens 256 KB holte. Und sie wartete mit Zeitgebern auf den Decoder: bei verdeckter Seite eine Sekunde je 60 Tonstücke.
+    ('Laden: nur den Ton lesen, gebündelt und im Voraus; auf den Decoder über sein Ereignis warten',
+     "    let cache = null;\n    for (let i = 0; i < T.n && !err; i++) {\n      const a = T.off[i], n = T.size[i];\n      if (!cache || a < cache.a || a + n > cache.a + cache.buf.byteLength) cache = { a, buf: await file.slice(a, Math.min(file.size, a + Math.max(n, 262144))).arrayBuffer() };\n      if (i && T.pts[i] - T.pts[i - 1] > T.step + 0.03 && dec.state === 'configured') await dec.flush().catch(e => { err = err || e; });      // Lücke: Decoder setzt neu an\n      if (err || dec.state !== 'configured') break;\n      dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(T.pts[i] * 1e6), data: new Uint8Array(cache.buf, a - cache.a, n) }));\n      if (dec.decodeQueueSize > 60) { while (dec.decodeQueueSize > 30 && !err) await SP.sleep(1); }\n      if (onProgress && i % 400 === 0) onProgress(i / T.n);\n    }\n",
+     "    // Nur lesen, was Ton ist: Im Video liegen Bild und Ton abwechselnd. Tonstücke, die (fast) aneinander liegen, werden\n"
+     "    // gebündelt (höchstens 2 MB), die nächsten fünf Bündel sind schon unterwegs, während dieses dekodiert wird.\n"
+     "    const runs = [];\n"
+     "    for (let i = 0; i < T.n; ) {\n"
+     "      let j = i, e = T.off[i] + T.size[i]; const a = T.off[i];\n"
+     "      while (j + 1 < T.n && T.off[j + 1] >= e && T.off[j + 1] - e <= 32768 && T.off[j + 1] + T.size[j + 1] - a <= 2097152) { j++; e = T.off[j] + T.size[j]; }\n"
+     "      runs.push({ i, j, a, e, p: null }); i = j + 1;\n"
+     "    }\n"
+     "    const hole = r => r.p || (r.p = file.slice(r.a, Math.min(file.size, r.e)).arrayBuffer());\n"
+     "    // Warten, bis der Decoder Luft hat: über sein Ereignis. Zeitgeber bremst der Browser bei verdeckter Seite auf einen je Sekunde.\n"
+     "    const luft = () => Promise.race([new Promise(r => (dec.addEventListener ? dec.addEventListener('dequeue', r, { once: true }) : setTimeout(r, 2))), SP.sleep(50)]);\n"
+     "    for (let q = 0; q < runs.length && !err; q++) {\n"
+     "      for (let k = q + 1; k < Math.min(runs.length, q + 6); k++) hole(runs[k]).catch(() => {});\n"
+     "      const r = runs[q]; let buf; try { buf = await hole(r); } catch (e) { err = err || e; break; } r.p = null;\n"
+     "      for (let i = r.i; i <= r.j && !err; i++) {\n"
+     "        const a = T.off[i], n = T.size[i];\n"
+     "        if (a - r.a + n > buf.byteLength) { err = err || new Error('Die Datei endet mitten im Ton.'); break; }\n"
+     "        if (i && T.pts[i] - T.pts[i - 1] > T.step + 0.03 && dec.state === 'configured') await dec.flush().catch(e => { err = err || e; });      // Lücke: Decoder setzt neu an\n"
+     "        if (err || dec.state !== 'configured') break;\n"
+     "        dec.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(T.pts[i] * 1e6), data: new Uint8Array(buf, a - r.a, n) }));\n"
+     "        if (dec.decodeQueueSize > 96) { while (dec.decodeQueueSize > 32 && !err && dec.state === 'configured') await luft(); }\n"
+     "        if (onProgress && i % 400 === 0) onProgress(i / T.n);\n"
+     "      }\n"
+     "      if (dec.state !== 'configured') break;\n"
+     "    }\n", 1),
     ('Automatik-Reiter: „Deine Ansagen“; die Ansagen selbst stehen nicht unter „Herausgeschnitten“',
      "    const list = (r.runs || []).filter(x => x.kind !== 'fuell' || r.fill <= 12);",
      "    if (window.SP_REGIE && window.SP_REGIE.panel) out.push(...window.SP_REGIE.panel(SP, U, h, r));\n"

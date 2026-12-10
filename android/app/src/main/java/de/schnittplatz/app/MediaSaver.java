@@ -115,8 +115,8 @@ final class MediaSaver {
         } catch (IOException e) {
             closed = false;
         }
-        try {
-            if (ok && closed) {
+        if (ok && closed) {
+            try {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.IS_PENDING, 0);
                 resolver.update(j.uri, v, null, null);
@@ -125,10 +125,15 @@ final class MediaSaver {
                     lastVideo = j.uri;
                 }
                 return j.where;
+            } catch (Exception e) {
+                Log.w(MainActivity.TAG, "Sichern: abschließen", e);
             }
+        }
+        // Nicht gesichert (abgebrochen, Speicher voll, Abschließen gescheitert): Die halbe Datei soll nicht liegen bleiben
+        try {
             resolver.delete(j.uri, null, null);
         } catch (Exception e) {
-            Log.w(MainActivity.TAG, "Sichern: abschließen", e);
+            Log.w(MainActivity.TAG, "Sichern: aufräumen", e);
         }
         return "";
     }

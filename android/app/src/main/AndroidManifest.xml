@@ -4,6 +4,15 @@
     <!-- Nur für die freiwilligen Vorschläge von Claude (api.anthropic.com). Videos und Ton bleiben auf dem Gerät. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Arbeiten im Hintergrund (WorkService): Die App rechnet weiter, wenn sie nicht vorn ist oder das Handy gesperrt wird.
+         Dafür verlangt Android einen Vordergrunddienst mit Benachrichtigung; die Sperre hält den Prozessor dabei wach.
+         Art des Dienstes: Medienverarbeitung (ab Android 15), auf Android 10 bis 14 gibt es dafür nur „dataSync“. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
@@ -30,5 +39,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".WorkService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProcessing|dataSync" />
     </application>
 </manifest>

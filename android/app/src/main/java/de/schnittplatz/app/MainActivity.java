@@ -1,12 +1,15 @@
 package de.schnittplatz.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -51,10 +54,19 @@ public final class MainActivity extends Activity {
     static final String START = "https://" + HOST + "/assets/www/index.html";
     static final int BG = 0xFF151617;
     private static final int PICK = 7301;
+    private static final int ASK_NOTIFY = 7302;
     private static final int MIN_WEBVIEW = 110;
+    private static final String PREFS = "app";
+    private static final String ASKED_NOTIFY = "nach_benachrichtigungen_gefragt";
 
     private FrameLayout root;
-    private WebView web;
+    private WorkWebView web;
+    /** Die App ist zu sehen (zwischen onStart und onStop). Nur dann braucht es keinen Hinweis, dass sie fertig ist. */
+    private boolean visible;
+    /** Die Seite arbeitet (Automatik, Mitschreiben, Video berechnen): siehe work(). */
+    private boolean working;
+    /** Android hat den Dienst abgelehnt (Start aus dem Hintergrund, Zeit für heute aufgebraucht): erst wieder versuchen, wenn die App vorn ist. */
+    private boolean serviceDenied;
     private AssetServer assets;
     private AppBridge bridge;
     private ValueCallback<Uri[]> pickCallback;
@@ -108,9 +120,37 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /**
+     * Ansicht, die für die Seite sichtbar bleibt, solange gearbeitet wird (docs/ABNAHME.md, G1).
+     * Verschwindet das Fenster (App gewechselt, Handy gesperrt), gilt eine Seite sonst als verdeckt: Ihre Zeitgeber
+     * laufen dann höchstens einmal je Sekunde, und Bildtakt gibt es keinen mehr. Während der Arbeit erfährt die Seite
+     * davon nichts; danach bekommt sie den wahren Stand nachgereicht.
+     */
+    static final class WorkWebView extends WebView {
+        private boolean hold;
+        private int real = View.VISIBLE;
+
+        WorkWebView(Context c) {
+            super(c);
+        }
+
+        void hold(boolean on) {
+            if (hold == on) return;
+            hold = on;
+            if (!on && real != View.VISIBLE) super.onWindowVisibilityChanged(real);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            real = visibility;
+            if (hold && visibility != View.VISIBLE) return;
+            super.onWindowVisibilityChanged(visibility);
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private void createWebView() {
-        web = new WebView(this);
+        web = new WorkWebView(this);
         web.setBackgroundColor(BG);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
@@ -128,8 +168,8 @@ public final class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false); // Farben nie verfälschen
         s.setUserAgentString(s.getUserAgentString() + " Schnittplatz/" + BuildConfig.VERSION_NAME);
-        // Export und Mitschreiben laufen weiter, wenn die App kurz im Hintergrund ist: Die Ansicht behält ihren Rang,
-        // sonst stuft Android sie herab und räumt sie bei knappem Speicher als Erstes ab.
+        // Export und Mitschreiben laufen weiter, wenn die App im Hintergrund ist: Die Ansicht behält ihren Rang,
+        // sonst stuft Android sie herab und räumt sie bei knappem Speicher als Erstes ab. Dazu work() und WorkService.
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         web.addJavascriptInterface(bridge, "SPAppNative");
         web.setWebViewClient(new Client());
@@ -192,6 +232,11 @@ public final class MainActivity extends Activity {
                 bridge.reset();
                 keepScreenOn(false);
                 immersive(false);
+                // Mit der Ansicht ist auch die Arbeit weg: Dienst und Benachrichtigung enden, sonst liefen sie ins Leere
+                boolean lost = working;
+                working = false;
+                WorkService.stop(MainActivity.this);
+                if (lost && !visible) WorkService.done(MainActivity.this, getString(R.string.work_lost_title), getString(R.string.work_lost_text));
                 long now = SystemClock.elapsedRealtime();
                 boolean loop = gone[0] != 0 && now - gone[0] < 60000;
                 gone[0] = gone[1];
@@ -362,6 +407,58 @@ public final class MainActivity extends Activity {
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
+    /* ---------- Arbeiten im Hintergrund (docs/ABNAHME.md, G1 bis G5) ---------- */
+
+    /**
+     * Die Seite meldet, dass sie arbeitet (on) oder fertig ist. Solange sie arbeitet, hält ein Vordergrunddienst die App
+     * am Leben und den Prozessor wach, und die Ansicht bleibt für die Seite sichtbar. Wird sie im Hintergrund fertig,
+     * sagt ein Hinweis Bescheid (doneTitle leer: kein Hinweis). ask: Jetzt darf nach der Erlaubnis für
+     * Benachrichtigungen gefragt werden (einmal je Installation).
+     */
+    void work(boolean on, String text, int percent, String doneTitle, String doneText, boolean ask) {
+        if (on) {
+            boolean first = !working;
+            working = true;
+            if (web != null) web.hold(true);
+            if (first) serviceDenied = false;
+            // Im Hintergrund lässt Android den Start nicht zu: Dann läuft die Seite wie bisher weiter, nur ohne Schutz
+            if (!serviceDenied) serviceDenied = !WorkService.show(this, text, percent);
+            if (first) WorkService.clearDone(this);
+            // Nach der Erlaubnis für Benachrichtigungen fragt die App erst bei „Los geht’s“, nicht schon beim Lesen des Videos
+            if (ask) askNotify();
+            return;
+        }
+        if (!working) return;
+        working = false;
+        WorkService.stop(this);
+        if (web != null) web.hold(false);
+        if (!visible && doneTitle != null && !doneTitle.isEmpty()) WorkService.done(this, doneTitle, doneText == null ? "" : doneText);
+    }
+
+    /** Ab Android 13 zeigt Android Benachrichtigungen nur mit Erlaubnis. Einmal fragen, wenn zum ersten Mal gearbeitet wird. */
+    private void askNotify() {
+        if (Build.VERSION.SDK_INT < 33 || !visible) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (prefs.getBoolean(ASKED_NOTIFY, false)) return;
+        prefs.edit().putBoolean(ASKED_NOTIFY, true).apply();
+        requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFY);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+        WorkService.clearDone(this);
+        if (working && serviceDenied) serviceDenied = !WorkService.show(this, "", -1);
+    }
+
+    @Override
+    protected void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
     /** Antwort auf einen Aufruf der Seite zustellen (Seite wartet auf __spApp.done). */
     void reply(String id, JSONObject result) {
         final String js = "window.__spApp&&window.__spApp.done(" + JSONObject.quote(id) + "," + result + ")";
@@ -396,6 +493,8 @@ public final class MainActivity extends Activity {
             web.destroy();
             web = null;
         }
+        working = false;
+        WorkService.stop(this);
         bridge.close();
         super.onDestroy();
     }

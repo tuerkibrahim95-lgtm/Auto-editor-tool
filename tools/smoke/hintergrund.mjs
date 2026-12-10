@@ -1,0 +1,244 @@
+// Misst das Arbeiten im Hintergrund und das Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3): die Seite der App in Chrome
+// mit Handy-Maßen. Ein echtes Handy lässt sich hier nicht sperren; nachgestellt wird, was eine verdeckte Seite erlebt:
+//   – kein Bildtakt mehr (requestAnimationFrame kommt nicht),
+//   – Zeitgeber frühestens zur nächsten vollen Sekunde (so bremst Chrome verdeckte Seiten),
+//   – document.visibilityState „hidden“ samt Ereignis.
+// Das ist der schlechteste Fall. In der App hält MainActivity die Ansicht während der Arbeit sichtbar (G1, am Handy: H8).
+//   G2  einfacher Weg, nach „Los geht’s“ verdeckt: läuft bis zum fertigen Video, gleiches Ergebnis wie sichtbar,
+//       höchstens 25 % langsamer (oder 20 s)
+//   G3  die App erfährt Beginn, Fortschritt und Ende; am Ende „Dein Video ist fertig“
+//   G4  zurück im Vordergrund: Bildschirm „fertig“, Video da, nichts neu geladen
+//   G5  Abbrechen und Fehler beenden die Meldung an die App
+//   L1  Laden liest höchstens das Doppelte des Tons aus der Datei
+//   L2  Laden bei verdeckter Seite dauert höchstens 50 % länger als sichtbar (oder 2 s)
+//   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
+// Aufruf: node tools/smoke/hintergrund.mjs   (vorher: python3 tools/prepare_assets.py)
+// Ergebnis: tools/smoke/out/hintergrund.json
+import { chromium } from 'playwright-core';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
+const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
+const OUT = path.join(ROOT, 'tools/smoke/out');
+fs.mkdirSync(OUT, { recursive: true });
+const CSP = (fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/de/schnittplatz/app/AssetServer.java'), 'utf8').match(/String CSP = "([^"]+)"/) || [])[1];
+if (!CSP) { console.error('CSP in AssetServer.java nicht gefunden.'); process.exit(1); }
+
+// Vergleichsaufnahme A mit einem Versprecher (wie tools/smoke/bedienung.mjs): Die Automatik hat etwas zu schneiden
+const VIDEO = path.join(OUT, 'versprecher.mp4');
+{
+  const A = path.join(ROOT, 'tools/quality/referenz/sprache.mp4'), teile = [[0, 4.77], [2.44, 2.74], [2.44, 2.74], [2.7, null]];
+  const f = teile.map(([a, b], i) => `[0:v]trim=start=${a}${b ? ':end=' + b : ''},setpts=PTS-STARTPTS[v${i}];[0:a]atrim=start=${a}${b ? ':end=' + b : ''},asetpts=PTS-STARTPTS[a${i}]`).join(';')
+    + ';' + teile.map((_, i) => `[v${i}][a${i}]`).join('') + `concat=n=${teile.length}:v=1:a=1[v][a]`;
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', A, '-filter_complex', f, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', VIDEO]);
+}
+// Zum Laden: zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme (-chunk_duration)
+const LANG = path.join(OUT, 'laden-2min.mp4');
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30,noise=alls=12:allf=t', '-f', 'lavfi', '-i', 'sine=f=220:r=48000,volume=0.3', '-f', 'lavfi', '-i', 'anoisesrc=r=48000:a=0.05',
+  '-filter_complex', '[1:a][2:a]amix=2,pan=stereo|c0=c0|c1=c0[a]', '-map', '0:v', '-map', '[a]', '-t', '120', '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '6M', '-minrate', '6M', '-maxrate', '6M', '-bufsize', '12M',
+  '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-chunk_duration', '1000000', LANG]);
+const tonBytes = (() => { const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'packet=size', '-of', 'csv=p=0', LANG], { encoding: 'utf8', maxBuffer: 1 << 26 }); return o.split('\n').reduce((n, l) => n + (parseInt(l, 10) || 0), 0); })();
+
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'), rel = decodeURIComponent(u.pathname).replace(/^\/assets\//, '');
+  if (!u.pathname.startsWith('/assets/www/') || rel.includes('..')) { res.writeHead(404).end(); return; }
+  const file = DIRS.map(d => path.join(d, rel)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
+  if (!file) { res.writeHead(404).end(); return; }
+  const head = { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' };
+  if (file.endsWith('.html')) head['content-security-policy'] = CSP;
+  res.writeHead(200, head); fs.createReadStream(file).pipe(res);
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const fails = [], rows = [];
+const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${what}${info ? ': ' + info : ''}`); rows.push({ ok: !!ok, what, info }); if (!ok) fails.push(what); };
+
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+console.log(`Chrome ${browser.version()}`);
+
+// Eine frische Seite wie beim ersten Öffnen der App, mit der App-Brücke als Attrappe und dem Schalter „verdeckt“
+const seite = async () => {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(String(e && e.message || e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
+  await page.addInitScript(() => {
+    const T = (window.__t = { saves: {}, work: [], screen: [], t0: performance.now() });
+    window.SPAppNative = {
+      info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }), hasKey: () => false, immersive() {}, openSettings() {},
+      keepScreenOn: on => { T.screen.push({ t: performance.now(), on: !!on }); },
+      work: s => { T.work.push({ t: performance.now(), ...JSON.parse(s) }); },
+      saveBegin: (name, mime) => { const id = 's' + Object.keys(T.saves).length; T.saves[id] = { name, mime, bytes: 0, done: null }; return id; },
+      saveChunk: (id, b64) => { T.saves[id].bytes += atob(b64).length; return true; },
+      saveEnd: (id, ok) => { T.saves[id].done = ok; return ok ? 'Filme/Schnittplatz' : ''; },
+      shareLast: () => false, claude: () => {}, claudeCancel: () => {}, askKey: () => {}
+    };
+    // Was liest die Seite aus großen Dateien? (für L1)
+    // bremse: so viele Millisekunden wartet jedes Lesen zusätzlich (für L3: ein Video, das spürbar lange lädt)
+    const M = (window.__lese = { n: 0, bytes: 0, bremse: 0 }), warte = window.setTimeout.bind(window);
+    const sl = Blob.prototype.slice, ab = Blob.prototype.arrayBuffer;
+    Blob.prototype.slice = function (...a) { const b = sl.apply(this, a); if (this.size > 5e6 || this.__teil) b.__teil = true; return b; };
+    Blob.prototype.arrayBuffer = function () { const gross = this.__teil || this.size > 5e6; if (gross) { M.n++; M.bytes += this.size; } const p = ab.call(this); return gross && M.bremse ? p.then(x => new Promise(r => warte(() => r(x), M.bremse))) : p; };
+    // Verdeckt wie am gesperrten Handy: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde
+    const H = { an: false, raf: 0, timer: 0 }, rAF = window.requestAnimationFrame.bind(window), cAF = window.cancelAnimationFrame.bind(window), sT = window.setTimeout.bind(window), sI = window.setInterval.bind(window);
+    let vis = 'visible', rid = 1e9; const wartend = new Map();
+    Object.defineProperty(document, 'visibilityState', { get: () => vis, configurable: true });
+    Object.defineProperty(document, 'hidden', { get: () => vis === 'hidden', configurable: true });
+    window.requestAnimationFrame = fn => { if (!H.an) return rAF(fn); const id = ++rid; wartend.set(id, fn); H.raf++; return id; };
+    window.cancelAnimationFrame = id => { if (!wartend.delete(id)) cAF(id); };
+    window.setTimeout = (fn, ms, ...a) => { if (!H.an) return sT(fn, ms, ...a); H.timer++; const now = performance.now(), due = Math.ceil((now + (+ms || 0)) / 1000) * 1000; return sT(fn, Math.max(1, due - now), ...a); };
+    window.setInterval = (fn, ms, ...a) => sI(fn, H.an ? Math.max(1000, +ms || 0) : ms, ...a);
+    window.__hg = { H, set(on) { H.an = !!on; vis = on ? 'hidden' : 'visible'; document.dispatchEvent(new Event('visibilitychange')); if (!on) { const l = [...wartend.values()]; wartend.clear(); for (const f of l) rAF(f); } } };
+  });
+  await page.goto(`${base}/assets/www/index.html`);
+  await page.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
+  await page.waitForFunction(() => !(window.SP.importing && window.SP.importing()), null, { timeout: 120000 });
+  return { ctx, page, errors };
+};
+const until = async (page, fn, ms, what) => { const t = Date.now(); for (;;) { if (await page.evaluate(fn)) return true; if (Date.now() - t > ms) { console.log(`     (Zeit abgelaufen: ${what})`); return false; } await new Promise(r => setTimeout(r, 250)); } };
+const waehlen = async (page, file) => { const chooser = page.waitForEvent('filechooser'); await page.locator('#ef-waehlen').first().tap(); await (await chooser).setFiles(file); };
+const stand = page => page.evaluate(() => {
+  const SP = window.SP, E = SP.exportState, R = E.res && E.res.report;
+  return { screen: SP.einfach.bildschirm(), kept: SP.P.takes.map(k => k.kept.map(r => [+r[0].toFixed(3), +r[1].toFixed(3)])), frames: SP.tl.frames, woerter: Object.values(SP.P.words || {}).reduce((n, w) => n + w.length, 0), karten: SP.cards().length,
+    video: R ? { w: R.w, h: R.h, frames: R.frames, dur: +R.dur.toFixed(3), size: E.res.blob.size, hw: R.hw || '' } : null, pruefung: E.res ? (E.res.check || []).filter(c => !c.ok).map(c => c.text) : ['kein Video'], work: window.__t.work, bildschirmAn: window.__t.screen, hg: { ...window.__hg.H }, url: E.url || '' };
+});
+
+/* ---------- L1, L2: Laden ---------- */
+const laden = async verdeckt => {
+  const { ctx, page, errors } = await seite();
+  await page.evaluate(n => { const T = (window.__lade = { id: '', t0: 0, t1: 0 }); window.SP.on('import', e => { if (e.name === n && !T.id) { T.id = e.id; T.t0 = performance.now(); } if (e.id === T.id && e.done) T.t1 = performance.now(); }); window.__lese.n = 0; window.__lese.bytes = 0; }, path.basename(LANG));
+  if (verdeckt) await page.evaluate(() => { window.__hgBald = () => window.__hg.set(true); window.SP.on('import', e => { if (window.__hgBald && !e.done) { const f = window.__hgBald; window.__hgBald = null; f(); } }); });   // mit dem ersten Schritt des Ladens
+  await waehlen(page, LANG);
+  const ok = await until(page, () => window.__lade.t1 > 0, 600000, 'Laden');
+  const r = await page.evaluate(() => { const A = window.SP.A.get(window.__lade.id); return { sek: (window.__lade.t1 - window.__lade.t0) / 1000, lese: window.__lese, ton: A && A.audio ? A.audio.duration : 0, env: !!(A && A.env) }; });
+  await ctx.close();
+  return { ok, ...r, errors };
+};
+const l1 = await laden(false), l2 = await laden(true);
+const lim = Math.max(l1.sek * 1.5, l1.sek + 2);
+check(l1.ok && l1.ton > 119 && l1.env, 'Laden sichtbar: zwei Minuten Video mit Ton gelesen und ausgewertet', `${l1.sek.toFixed(1)} s`);
+check(l1.lese.bytes <= tonBytes * 2 + 4e6, 'L1 Laden liest höchstens das Doppelte des Tons aus der Datei', `${(l1.lese.bytes / 1e6).toFixed(1)} MB gelesen, Ton ${(tonBytes / 1e6).toFixed(1)} MB, Datei ${(fs.statSync(LANG).size / 1e6).toFixed(0)} MB, ${l1.lese.n} Stücke`);
+check(l2.ok && l2.ton > 119 && l2.env && l2.sek <= lim, 'L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s)', `${l2.sek.toFixed(1)} s verdeckt, ${l1.sek.toFixed(1)} s sichtbar, Grenze ${lim.toFixed(1)} s`);
+check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [...l1.errors, ...l2.errors].slice(0, 3).join(' | '));
+
+const NUR = process.env.SP_NUR || '';
+if (NUR === 'laden') { await browser.close(); server.close(); console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden.` : '\nLaden: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0); }   // nur das Laden (zum Nachmessen)
+
+/* ---------- G2 bis G4, L3: einfacher Weg sichtbar und verdeckt ---------- */
+const lauf = async verdeckt => {
+  const { ctx, page, errors } = await seite();
+  await waehlen(page, VIDEO);
+  await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
+  // L3: sofort tippbar, auch während das Video gelesen wird
+  const sofort = await page.evaluate(() => { const b = document.getElementById('ef-los'); return { da: !!b, an: !!b && !b.disabled, laedt: !!window.SP.importing() }; });
+  const t0 = Date.now();
+  await page.locator('#ef-los').first().tap();
+  const arbeit = await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 10000, 'Arbeit');
+  if (verdeckt) await page.evaluate(() => window.__hg.set(true));
+  const fertig = await until(page, () => !window.SP.einfach.arbeit(), 1500000, 'fertig');
+  const sek = (Date.now() - t0) / 1000;
+  const blind = verdeckt ? await page.evaluate(() => ({ vis: document.visibilityState, screen: window.SP.einfach.bildschirm() })) : null;
+  await new Promise(r => setTimeout(r, 2500));                    // die Meldung „fertig“ an die App kommt gut eine Sekunde nach der Arbeit
+  if (verdeckt) await page.evaluate(() => window.__hg.set(false));
+  await new Promise(r => setTimeout(r, 600));
+  const s = await stand(page);
+  let spielt = null;
+  if (verdeckt && s.screen === 'fertig') spielt = await page.evaluate(async () => { const v = document.querySelector('#einfach video'); if (!v) return { da: false }; await new Promise(ok => { if (v.readyState >= 1) ok(); else { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 8000); } }); return { da: true, dur: v.duration, w: v.videoWidth, h: v.videoHeight }; });
+  await ctx.close();
+  return { sofort, arbeit, fertig, sek, blind, spielt, errors, ...s };
+};
+const LEER = { sofort: { da: true, an: true }, work: [], bildschirmAn: [], errors: [], pruefung: [], kept: [], hg: {} };
+const KURZ = NUR === 'speicher' || NUR === 'l3';
+const A = KURZ ? LEER : await lauf(false), B = KURZ ? LEER : await lauf(true);
+fs.writeFileSync(path.join(OUT, 'hintergrund.json'), JSON.stringify({ laden: { sichtbar: l1, verdeckt: l2, tonBytes }, sichtbar: { ...A, url: undefined }, verdeckt: { ...B, url: undefined } }, null, 1));
+
+if (!KURZ) {
+check(A.sofort.da && A.sofort.an && B.sofort.an, 'L3 „Los geht’s“ ist sofort da, ohne die Meldung „ließ sich nicht öffnen“ dazwischen', A.sofort.laedt || B.sofort.laedt ? 'während das Video noch gelesen wurde' : 'das Video war schon gelesen');
+check(A.arbeit && A.fertig && A.screen === 'fertig' && A.video && !A.pruefung.length, 'Sichtbar: einfacher Weg läuft bis zum fertigen Video', `${A.sek.toFixed(0)} s`);
+check(B.arbeit && B.fertig && B.blind && B.blind.vis === 'hidden', 'G2 verdeckt: einfacher Weg läuft bis zum Ende, ohne dass die Seite sichtbar wird', `${B.sek.toFixed(0)} s, ${B.hg.raf} Bildtakte und ${B.hg.timer} Zeitgeber wurden zurückgehalten`);
+const gleich = JSON.stringify(A.kept) === JSON.stringify(B.kept) && A.frames === B.frames && A.woerter === B.woerter && A.karten === B.karten && !!A.video && !!B.video && A.video.frames === B.video.frames && A.video.w === B.video.w && A.video.h === B.video.h && Math.abs(A.video.dur - B.video.dur) < 0.002;
+check(gleich, 'G2 verdeckt: gleiches Ergebnis wie sichtbar (Schnitte, Wörter, Untertitel, Bilder und Länge des Videos)', `Schnitte ${JSON.stringify(B.kept)}, ${B.woerter} Wörter, ${B.karten} Karten, ${B.video ? B.video.frames + ' Bilder' : 'kein Video'}`);
+check(!!B.video && !B.pruefung.length, 'G2 verdeckt: das Video besteht die Prüfung der Seite', B.pruefung.join('; '));
+const grenze = Math.max(A.sek * 1.25, A.sek + 20);
+check(B.sek <= grenze, 'G2 verdeckt: höchstens 25 % langsamer als sichtbar (oder 20 s)', `${B.sek.toFixed(0)} s verdeckt, ${A.sek.toFixed(0)} s sichtbar, Grenze ${grenze.toFixed(0)} s`);
+// G3: Meldungen an die App
+for (const [name, R] of [['sichtbar', A], ['verdeckt', B]]) {
+  const W = R.work, an = W.filter(x => x.on), aus = W.filter(x => !x.on), ps = an.map(x => x.p).filter(p => p >= 0);
+  const steigt = ps.every((p, i) => !i || p >= ps[i - 1]);
+  check(W.length >= 4 && W[0].on && aus.length === 1 && !W[W.length - 1].on, `G3 ${name}: die App erfährt Beginn und genau ein Ende`, `${an.length} Meldungen „arbeitet“, ${aus.length} „fertig“`);
+  check(ps.length >= 3 && steigt && ps[ps.length - 1] >= 90, `G3 ${name}: der Fortschritt steigt bis ans Ende`, `${ps[0]} % … ${ps[ps.length - 1]} %, ${new Set(an.map(x => x.text)).size} Schritte in Worten`);
+  check(aus.length === 1 && aus[0].title === 'Dein Video ist fertig', `G3 ${name}: am Ende „Dein Video ist fertig“`, aus[0] ? aus[0].title : '');
+  check(R.bildschirmAn.length >= 2 && !R.bildschirmAn[R.bildschirmAn.length - 1].on, `G3 ${name}: der Bildschirm darf danach wieder ausgehen`);
+}
+// G4: zurück im Vordergrund
+check(B.screen === 'fertig' && B.spielt && B.spielt.da && B.spielt.dur > 1 && B.spielt.w > 0, 'G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen', B.spielt ? `${B.spielt.w}×${B.spielt.h}, ${(B.spielt.dur || 0).toFixed(1)} s` : B.screen);
+check(!A.errors.length && !B.errors.length, 'Beide Läufe ohne Fehler der Seite', [...A.errors, ...B.errors].slice(0, 3).join(' | '));
+
+}
+
+/* ---------- L3: „Los geht’s“ während das Video noch gelesen wird ---------- */
+if (NUR !== 'speicher') {
+  const { ctx, page } = await seite();
+  // Das Lesen dauert so einige Sekunden. Ob danach die Automatik beginnt, zählt ihr Aufruf (ohne Sprache ist sie sofort wieder fertig)
+  await page.evaluate(() => { window.__lese.bremse = 60; window.__auto = 0; const st = window.SP.auto.start; window.SP.auto.start = function (...a) { window.__auto++; return st.apply(this, a); }; });
+  await waehlen(page, LANG);
+  await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
+  const vor = await page.evaluate(() => { const b = document.getElementById('ef-los'); return { an: !!b && !b.disabled, laedt: !!window.SP.importing(), fehler: /nicht öffnen/.test(document.getElementById('einfach').innerText), titel: (document.querySelector('.ef-mittel-t') || {}).textContent || '' }; });
+  await page.locator('#ef-los').first().tap();
+  const arbeit = await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 5000, 'Arbeit');
+  const beim = await page.evaluate(() => ({ laedt: !!window.SP.importing(), a: window.SP.einfach.arbeit(), text: (document.getElementById('ef-gehoert-t') || {}).textContent || '' }));
+  const frueh = await page.evaluate(() => window.__auto);                    // solange gelesen wird, darf die Automatik nicht laufen
+  const weiter = frueh === 0 && await until(page, () => !window.SP.importing() && window.__auto === 1, 120000, 'Automatik beginnt nach dem Lesen');
+  check(vor.an && /wird geladen/.test(vor.titel) && !vor.fehler && arbeit && beim.laedt && beim.a && /gelesen/.test(beim.a.text) && weiter, 'L3 „Los geht’s“ ist tippbar, während das Video noch gelesen wird; danach beginnt die Automatik von selbst', `Titel „${vor.titel}“, Schritt „${beim.a ? beim.a.text : ''}“` + (weiter && arbeit && vor.an && beim.laedt ? '' : ' · ' + JSON.stringify({ vor, arbeit, beim, weiter, jetzt: await page.evaluate(() => ({ imp: window.SP.importing(), auto: !!(window.SP.auto && window.SP.auto.run), screen: window.SP.einfach.bildschirm(), takes: window.SP.P.takes.length, a: window.SP.einfach.arbeit() })) })));
+  await page.evaluate(() => { const b = document.getElementById('ef-abbrechen'); if (b) b.click(); });
+  await until(page, () => window.SP.einfach.bildschirm() !== 'arbeit', 60000, 'beendet');
+  await ctx.close();
+}
+
+/* ---------- G5: Abbrechen beendet die Meldung ---------- */
+if (!KURZ) {
+  const { ctx, page } = await seite();
+  await waehlen(page, VIDEO);
+  await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
+  await page.locator('#ef-los').first().tap();
+  await until(page, () => window.__t.work.some(x => x.on), 20000, 'Meldung „arbeitet“');
+  await new Promise(r => setTimeout(r, 4000));
+  await page.locator('#ef-abbrechen').first().tap();
+  const aus = await until(page, () => window.__t.work.length > 0 && !window.__t.work[window.__t.work.length - 1].on, 60000, 'Meldung „fertig“ nach Abbrechen');
+  const r = await page.evaluate(() => ({ work: window.__t.work, screen: window.SP.einfach.bildschirm(), an: window.__t.screen }));
+  const last = r.work[r.work.length - 1] || {};
+  check(aus && r.screen === 'stil' && last.title !== 'Dein Video ist fertig', 'G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten', `Bildschirm „${r.screen}“, Hinweis „${last.title || ''}“`);
+  await ctx.close();
+}
+
+/* ---------- P1: Kopien der Videos nur für die letzten drei Projekte ---------- */
+if (NUR !== 'l3') {
+  const { ctx, page } = await seite();
+  const dateien = () => page.evaluate(() => new Promise(ok => { const r = indexedDB.open('schnittplatz', 1); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(null); r.onsuccess = () => { const d = r.result, q = d.transaction('dateien', 'readonly').objectStore('dateien').getAllKeys(); q.onsuccess = () => { d.close(); ok(q.result); }; q.onerror = () => { d.close(); ok(null); }; }; }));
+  // fünf kleine Videos nacheinander: Im einfachen Modus ist jedes ein neues Projekt
+  for (let i = 0; i < 5; i++) {
+    const f = path.join(OUT, `speicher-${i}.mp4`);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x568:r=30', '-f', 'lavfi', '-i', `sine=f=${200 + i * 60}:r=48000`, '-t', String(2 + i * 0.4), '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', f]);
+    if (i) await page.evaluate(() => window.SP.einfach.zurueck());
+    await until(page, () => window.SP.einfach.bildschirm() === 'start', 5000, 'Start');
+    await waehlen(page, f);
+    await until(page, () => window.SP.P.takes.length === 1 && !window.SP.importing() && window.SP.P.name !== 'Neues Projekt', 30000, 'Video ' + (i + 1));
+    const id = await page.evaluate(() => window.SP.P.takes[0].asset);
+    for (let q = 0; q < 40; q++) { const k = await dateien(); if (k && k.includes(id)) break; await new Promise(r => setTimeout(r, 150)); }   // die Kopie ist geschrieben
+    await page.evaluate(() => window.SP.store.flush()); await new Promise(r => setTimeout(r, 900));
+  }
+  const k = await dateien(), r = await page.evaluate(async () => ({ projekte: (await window.SP.store.all()).length, offen: window.SP.P.takes[0].asset }));
+  check(!!k && k.length <= 3 && k.includes(r.offen) && r.projekte >= 5, 'P1 nach fünf Videos: Kopien nur für die letzten drei Projekte, alle Projekte bleiben in der Liste', `${k ? k.length : '?'} Kopien, ${r.projekte} Projekte`);
+  await ctx.close();
+}
+
+await browser.close(); server.close();
+fs.writeFileSync(path.join(OUT, 'hintergrund.json'), JSON.stringify({ laden: { sichtbar: l1, verdeckt: l2, tonBytes }, sichtbar: { ...A, url: undefined }, verdeckt: { ...B, url: undefined }, pruefungen: rows }, null, 1));
+console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden.` : '\nAlle Prüfungen bestanden.');
+process.exit(fails.length ? 1 : 0);

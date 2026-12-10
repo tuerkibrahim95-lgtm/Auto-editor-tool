@@ -47,7 +47,7 @@
   // Die Endung entscheidet: Android hängt sonst eine zweite Endung an, wenn Typ und Name nicht zusammenpassen.
   // Zusätze wie „;codecs=…“ kennt der Medienspeicher nicht.
   const mimeOf = (name, blob) => MIME[String(name || '').split('.').pop().toLowerCase()] || String((blob && blob.type) || '').split(';')[0].trim().toLowerCase() || 'application/octet-stream';
-  let lastSave = null;
+  let lastSave = null, saving = 0;
 
   const downloads = {
     app: true,
@@ -55,9 +55,10 @@
       const blob = data instanceof Blob ? data : new Blob([data]);
       const name = String(filename || 'schnittplatz');
       const id = N.saveBegin(name, mimeOf(name, blob));
-      if (!id) throw err('host_unavailable');
+      if (!id) throw err('host_unavailable');      // in der App: „Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?“ (tools/prepare_assets.py)
       const STEP = 3 << 20, big = blob.size > (24 << 20);
-      let ok = false;
+      let ok = false, where = '';
+      saving++;
       try {
         for (let o = 0; o < blob.size; o += STEP) {
           if (big) busy(`Sichern … ${name}`, o / blob.size);
@@ -65,10 +66,14 @@
         }
         ok = true;
       } finally {
-        const where = N.saveEnd(id, ok);
+        saving--;
+        where = N.saveEnd(id, ok);
         if (big) busy(null);
-        if (ok) lastSave = { where, at: Date.now() };
+        if (ok && where) lastSave = { where, at: Date.now() };
       }
+      // Die App meldet den Ort nur, wenn die Datei wirklich abgeschlossen ist (MediaSaver.end). Sonst gilt sie nicht als
+      // gesichert: Vorher hieß es auch dann „Video gesichert“, wenn das Abschließen scheiterte.
+      if (!where) throw err('write_failed');
       return true;
     }
   };
@@ -292,6 +297,33 @@
     } finally { if (E && keep) Object.assign(E, keep); measuring = false; document.body.classList.remove('messlauf'); }
   };
 
+  /* ---------- Speicher: Kopien der Videos nur für die letzten Projekte (docs/ABNAHME.md, P1) ---------- */
+  // Die Seite merkt sich zu jedem Projekt eine Kopie des Materials, damit es nach einem Neustart weitergeht. Im einfachen
+  // Modus ist jedes gewählte Video ein neues Projekt: Ohne Grenze füllte sich der Speicher des Handys Video für Video,
+  // und niemand sähe, wodurch. Behalten werden die Kopien der zuletzt bearbeiteten Projekte (KOPIEN) und des offenen.
+  // Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus (die Seite erkennt es an Name
+  // und Größe). Die Originale in der Galerie rührt das nicht an.
+  const KOPIEN = 3;
+  let raeumt = null;
+  const aufraeumen = (behalten = KOPIEN) => raeumt || (raeumt = (async () => {
+    const SP = window.SP; if (!SP || !SP.store || !window.indexedDB) return 0;
+    const all = await SP.store.all();                                     // neueste zuerst; legt den Speicher der Seite an, falls es ihn noch nicht gibt
+    const keep = new Set(Object.keys((SP.P && SP.P.assets) || {})); for (const id of SP.A.keys()) keep.add(id);
+    for (const p of all.slice(0, Math.max(0, behalten))) for (const id of Object.keys(p.assets || {})) keep.add(id);
+    const db = await new Promise((ok, no) => {
+      const r = indexedDB.open('schnittplatz', 1);
+      r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) { /* dann scheitert das Öffnen eben */ } };   // nie selbst anlegen: Das tut die Seite
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error || new Error('Speicher')); r.onblocked = () => no(new Error('blockiert'));
+    });
+    try {
+      if (!db.objectStoreNames.contains('dateien')) return 0;
+      const keys = await new Promise((ok, no) => { const q = db.transaction('dateien', 'readonly').objectStore('dateien').getAllKeys(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); });
+      const weg = keys.filter(k => !keep.has(k)); if (!weg.length) return 0;
+      await new Promise((ok, no) => { const t = db.transaction('dateien', 'readwrite'), st = t.objectStore('dateien'); for (const k of weg) st.delete(k); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error || new Error('abgebrochen')); });
+      return weg.length;
+    } finally { db.close(); }
+  })().catch(() => 0).then(n => { raeumt = null; return n; }));
+
   /* ---------- Rückweg aus der App ---------- */
   let warned = 0;
   window.__spApp = {
@@ -305,8 +337,9 @@
       }
       // Einfacher Modus (app/einfach.js): einen Bildschirm zurück; aus den Profi-Werkzeugen zurück in den einfachen Modus
       if (SP && SP.einfach && SP.einfach.zurueck()) return true;
-      // Im Hintergrund bremst Android die Seite: Export und Mitschreiben bleiben dann stehen. Einmal warnen, beim zweiten Mal gehen.
-      if (working() && Date.now() - warned > 4000 && SP && typeof SP.toast === 'function') {
+      // Die App arbeitet im Hintergrund weiter (app/hintergrund.js, WorkService): Zurück verlässt sie ohne Warnung.
+      // Nur eine ältere App ohne diesen Dienst hält Android im Hintergrund an: einmal warnen, beim zweiten Mal gehen.
+      if (!(window.SP_HG && window.SP_HG.app) && working() && Date.now() - warned > 4000 && SP && typeof SP.toast === 'function') {
         warned = Date.now();
         SP.toast('Schnittplatz arbeitet noch. Lass die App offen, im Hintergrund hält Android sie an. Noch einmal Zurück verlässt sie trotzdem.', { ms: 4000 });
         return true;
@@ -314,6 +347,10 @@
       return false;
     },
     help() { const SP = window.SP; if (SP && SP.help) SP.help(); },
+    // Kopien alter Videos löschen (siehe oben). Vor einem neuen Video: Platz für dessen Kopie, die dann die dritte ist
+    aufraeumen,
+    // Läuft etwas, das die Seite selbst nicht als Vorgang führt (Messlauf, Bildschirm-an-Wunsch)? Für app/hintergrund.js
+    busy: () => measuring || locks > 0 || saving > 0,
     // Zahnrad → Messlauf: Prüfmuster rechnen und sichern
     measure,
     // Die App meldet, wenn in den Einstellungen ein Schlüssel dazukam oder gelöscht wurde
@@ -333,12 +370,16 @@
           const where = lastSave.where; lastSave = null;
           msg = msg.replace(/gesichert\.?/i, m => `${m.replace(/\.$/, '')} in ${where}.`);
         }
+        // Am Handy scheitert das Sichern fast immer am vollen Speicher: Das sagt die Meldung dann auch
+        if (msg === 'Sichern hat nicht geklappt. Versuch es noch einmal.') msg = 'Sichern hat nicht geklappt. Ist auf dem Handy noch genug Speicher frei?';
         return toast.call(this, msg, o);
       };
     }
     watchBig();
     watchAsr();
     watchKbd();
+    // Beim Start aufräumen, sobald das gemerkte Projekt zurück ist (sonst gälte dessen Material als verwaist)
+    if (SP.whenReady) SP.whenReady.then(() => setTimeout(() => { aufraeumen(); }, 4000));
     let hasKey = true;
     try { hasKey = !!N.hasKey(); } catch (e) { /* ältere App */ }
     if (!hasKey) autoClaude(false);

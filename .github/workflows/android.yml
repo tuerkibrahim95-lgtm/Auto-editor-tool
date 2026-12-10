@@ -30,7 +30,7 @@ jobs:
   build:
     name: APK und Bundle bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
 
@@ -53,10 +53,24 @@ jobs:
       - name: Seite und Sprachmodelle vorbereiten (Whisper, Vosk)
         run: python3 tools/prepare_assets.py 2>&1 | tee -a ci.log
 
+      # Früh übersetzen: Ein Fehler im App-Teil (Java) soll nach Minuten auffallen, nicht erst nach allen Messungen.
+      - name: App-Teil übersetzen (früher Test)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:compileReleaseJavaWithJavac 2>&1 | tee -a ../ci.log
+
+      # Die Paketquellen von GitHub antworten gelegentlich nicht (Lauf 30: „Unable to locate package ffmpeg“): bis zu
+      # dreimal versuchen und am Ende prüfen, dass beides wirklich da ist.
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
+          for versuch in 1 2 3; do
+            if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null; then break; fi
+            echo "Versuch $versuch hat nicht geklappt, gleich noch einmal."
+            sleep 20
+          done
+          ffmpeg -version > "$RUNNER_TEMP/ffmpeg.txt" && head -1 "$RUNNER_TEMP/ffmpeg.txt"
+          python3 -c "import numpy; print('numpy', numpy.__version__)"
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         run: |
@@ -98,6 +112,10 @@ jobs:
       - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Arbeiten im Hintergrund und Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3, P1): der einfache Weg bei verdeckter Seite
+      - name: Hintergrund und Laden messen (verdeckte Seite, Meldungen an die App, Kopien)
+        run: node tools/smoke/hintergrund.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
       - name: Messdateien in den Zweig messdateien
@@ -106,7 +124,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
@@ -163,7 +181,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]
@@ -172,6 +190,12 @@ jobs:
               sys.exit(1)
           print(f'APK vollständig: {len(want)} Teile der Seite und der Sprachmodelle')
           PY
+          # G1 (docs/ABNAHME.md): Der Dienst für die Arbeit im Hintergrund und seine Rechte stehen in der Paketbeschreibung
+          java -jar bundletool.jar dump manifest --bundle="$AAB" > "$RUNNER_TEMP/manifest.xml"
+          for teil in 'de.schnittplatz.app.WorkService' 'foregroundServiceType' 'android.permission.FOREGROUND_SERVICE"' 'android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING' 'android.permission.FOREGROUND_SERVICE_DATA_SYNC' 'android.permission.POST_NOTIFICATIONS' 'android.permission.WAKE_LOCK'; do
+            grep -q "$teil" "$RUNNER_TEMP/manifest.xml" || { echo "::error::In der Paketbeschreibung fehlt: $teil"; exit 1; }
+          done
+          echo "Paketbeschreibung: Dienst für den Hintergrund und seine Rechte sind da" | tee -a ci.log
           cp "$AAB" "out/Schnittplatz-$V.aab"
           rm out/universal.apks
           ls -la out | tee -a ci.log

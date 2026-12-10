@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zeichen für die Benachrichtigung (weiß auf durchsichtig): die zwei Filmstücke aus dem App-Symbol -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <group
+        android:translateX="2"
+        android:translateY="8">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M1,2h21l-6,24H1z M4,5h3v3H4z M4,12.5h3v3H4z M4,20h3v3H4z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M39,26H18l6,-24h15z M33,5h3v3h-3z M33,12.5h3v3h-3z M33,20h3v3h-3z" />
+    </group>
+</vector>

@@ -200,6 +200,30 @@ stoppen. Die App wertet erst danach aus und steuert keine Aufnahme.
 | R9 | Keine Rückschritte | alle bisherigen Kriterien wie vorher bestanden | E |
 | R10 | Lernbar: Regie-Karte einen Tipp vom Start; neue Bildschirme nach E2, E3, E5, E6; Abschnitt in den Profi-Werkzeugen mit „?“ (E4) | alle bestanden | E |
 
+### Im Hintergrund arbeiten, Laden, Platz
+
+Die App soll weiterrechnen, wenn sie nicht vorn ist oder das Handy gesperrt wird. Ein Video soll schnell geladen sein.
+Und der Speicher des Handys soll sich nicht unbemerkt füllen.
+
+Android hält eine App im Hintergrund an oder räumt sie ab, wenn sie nichts dagegen tut. Die App tut dreierlei
+(`WorkService`, `MainActivity.work`): ein Dienst im Vordergrund mit Benachrichtigung („Schnittplatz arbeitet … 42 %“),
+eine Sperre, die den Prozessor bei dunklem Bildschirm wach hält, und die Ansicht bleibt für die Seite sichtbar. Das
+lässt sich nur am Handy prüfen (H8). Für die Seite wird hier der schlechteste Fall gemessen, als hielte die App die
+Ansicht nicht sichtbar: verdeckt, ohne Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde. So behandelt Chrome
+verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| G1 | App-Teil: Solange die Seite arbeitet, laufen Dienst und Benachrichtigung, der Prozessor bleibt wach, die Ansicht bleibt für die Seite sichtbar. Danach endet alles | im Bau: App übersetzt, Dienst und Rechte stehen in der Paketbeschreibung. Wirkung: H8 | N: Android, Dienste im Vordergrund (Art „mediaProcessing“ ab Android 15, davor „dataSync“; ab Android 15 höchstens 6 Stunden am Tag) |
+| G2 | Seite verdeckt nach „Los geht’s“: Der einfache Weg läuft bis zum fertigen Video. Gleiche Schnitte, Wörter, Untertitel, Zahl der Bilder und Länge wie sichtbar; das Video besteht die Prüfung der Seite | höchstens 25 % langsamer als sichtbar (oder 20 s) | E |
+| G3 | Die App erfährt Beginn, Fortschritt und Ende: eine Meldung „arbeitet“ zu Beginn, der Fortschritt läuft nie zurück und erreicht mindestens 90 %, genau ein Ende; nach einem fertigen Video heißt der Hinweis „Dein Video ist fertig“ | alle geprüft, sichtbar und verdeckt | E |
+| G4 | Zurück im Vordergrund: Bildschirm „Fertig“, das Video lässt sich abspielen, nichts wird neu geladen | bestanden | E |
+| G5 | Abbrechen beendet die Meldung an die App, ohne „fertig“ zu behaupten | bestanden | E |
+| L1 | Laden liest nur den Ton: gelesene Menge im Verhältnis zum Ton der Datei (zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme) | höchstens das Doppelte | E |
+| L2 | Laden bei verdeckter Seite | höchstens 50 % länger als sichtbar (oder 2 s) | E |
+| L3 | „Los geht’s“ ist tippbar, während das Video noch gelesen wird; das Lesen läuft hinter dem Fortschritt zu Ende, dann beginnt die Automatik von selbst. Zwischen Auswahl und Lesen steht nie „ließ sich nicht öffnen“ | bestanden | E |
+| P1 | Platz: Die App behält die Kopie des Videos nur für die drei zuletzt bearbeiteten Projekte (und das offene). Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus | nach fünf Videos höchstens 3 Kopien, 5 Projekte | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -211,6 +235,9 @@ stoppen. Die App wertet erst danach aus und steuert keine Aufnahme.
 | H5 | Standfestigkeit | ein Reel von 60 s dreimal hintereinander ohne Absturz und ohne schwarze Bilder | E |
 | H6 | Praxistest: 3 Leute ohne Schnitterfahrung, je eine eigene Aufnahme mit Sprache, Aufgabe „Mach daraus einen Clip und speicher ihn“, ohne Hilfe | alle schaffen es, jede und jeder in höchstens 3 Minuten Bedienzeit (Rechenzeit zählt nicht) | E |
 | H7 | Regie an echter Sprache: eine eigene Aufnahme mit 10 Ansagen aus der Regie-Karte, frei gesprochen | mindestens 9 erkannt und richtig umgesetzt, kein Wort einer Ansage im fertigen Video (anhören), kein normaler Satz geschnitten | E |
+| H8 | Im Hintergrund: ein Video von mindestens 3 Minuten wählen, „Los geht’s“, dann das Handy sperren oder die App wechseln. Nach der üblichen Rechenzeit zurückkommen | das Video ist fertig; die Benachrichtigung zeigte unterwegs den Fortschritt und am Ende „Dein Video ist fertig“; Dauer höchstens 25 % über der bei offener App | E |
+| H9 | Laden: Zeit von der Auswahl bis „Los geht’s“ tippbar; dazu notieren, wie lange das Lesen eines Videos von 10 Minuten dauert (der Balken zeigt es als ersten Schritt) | tippbar nach höchstens 2 s | E |
+| H10 | Langes Video: 10 Minuten Aufnahme durch den einfachen Weg, App offen | fertiges Video ohne Neustart der Ansicht („Der Arbeitsspeicher war voll“) | E |
 
 ## Stand
 
@@ -355,6 +382,50 @@ Grenzen: Das Modell kann nur Deutsch. Andere Sprachen behalten die Schätzung, b
 Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungemessen, dafür gibt es keine Vergleichsaufnahme.
 
 ## Bekannte Abweichungen
+
+### Hintergrund: am Handy noch nicht gemessen (G1, H8)
+
+Dass die App im Hintergrund weiterrechnet, hängt an drei Dingen, die sich hier nicht prüfen lassen: am Dienst im
+Vordergrund, an der Sperre für den Prozessor und daran, dass die Ansicht für die Seite sichtbar bleibt. Gebaut ist es
+nach den Regeln von Android; ob es auf einem Gerät trägt, zeigt erst H8. Zwei Dinge sind dabei offen:
+
+- **Bild im Hintergrund.** Das Berechnen des Videos zeichnet jedes Bild und kodiert es über die Grafikeinheit. Ob
+  Android der Ansicht diese im Hintergrund lässt, ist je Gerät verschieden. Die Seite merkt einen gestörten Kodierer
+  und rechnet dann über den Prozessor weiter (langsamer, aber fertig).
+- **Strenges Akku-Sparen.** Manche Hersteller (Xiaomi, Huawei, ältere Samsung) beenden Apps im Hintergrund trotz
+  Dienst. Dann ist das Projekt gemerkt, der Vorgang beginnt von vorn.
+
+Gemessen ist der schlechteste Fall für die Seite (G2): Sie läuft auch dann durch, wenn sie verdeckt ist. Vor dieser
+Runde tat sie das nur zum Teil: Das Laden eines Videos von zwei Minuten dauerte verdeckt 79,4 s statt 1,1 s, weil die
+Seite zwischen den Tonstücken mit Zeitgebern wartete (L2).
+
+### Laden: am Handy noch nicht gemessen (H9)
+
+Gemessen ist, wie viel die Seite liest und wie sie wartet (L1, L2), in Chrome am Rechner. Wie schnell ein Handy den
+Ton dekodiert und wie schnell es aus der Galerie liest, zeigt erst das Gerät. `tools/smoke/ladezeit.mjs` misst die
+Schritte einzeln: Fast die ganze Zeit ist „Ton lesen“ (sechs von sieben Sekunden bei drei Minuten Video, mit
+vierfach gebremstem Prozessor). Bleibt das Laden am Handy zu lang, ist der nächste Schritt, den Ton nur in der Güte
+zu lesen, die das Zuhören braucht, und die volle Güte erst beim Berechnen.
+
+### Lange Videos: Arbeitsspeicher (H10)
+
+Das fertige Video entsteht im Arbeitsspeicher und wird erst am Ende zur Datei. Dazu kommen der Ton des Rohmaterials
+und das Sprachmodell. Wie viel ein Handy davon verträgt, ist nicht gemessen, weder für kurze noch für lange Videos;
+je länger das fertige Video, desto mehr. Reicht der Speicher nicht, lädt Android die Ansicht neu („Der Arbeitsspeicher war voll“), das Projekt
+ist gemerkt. Abhilfe, falls H10 scheitert: die kodierten Bilder laufend auf den Speicher des Handys schreiben statt
+sie im Arbeitsspeicher zu sammeln.
+
+### Hintergrund, Laden, Platz: beim ersten Messen
+
+Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie per Ansage):
+
+| Nr. | Erste Messung | Jetzt |
+| --- | --- | --- |
+| L1 | 31,2 MB gelesen für 2,9 MB Ton (Datei 93 MB): je Tonstück mindestens 256 KB, meist Bild. Liegt der Ton nach jedem Bild (so schreibt es ffmpeg), waren es 335 MB von 389 MB | 2,9 MB |
+| L2 | 79,4 s verdeckt, 1,1 s sichtbar | 0,9 s und 0,9 s |
+| L3 | „Los geht’s“ gesperrt, bis das Video gelesen war; davor stand rund eine Zehntelsekunde „Dieses Video ließ sich nicht öffnen“ | sofort tippbar, keine falsche Meldung |
+| P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
+| G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
 ### Regie: echte Sprache noch nicht gemessen
 
@@ -516,7 +587,28 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Regie per Ansage (Review vor dem Zusammenführen, 10. Dezember 2026)
+### In dieser Runde: Hintergrund, Laden und Prüfrunde über die ganze App (10. Dezember 2026)
+
+| Was | Ursache | Wirkung |
+| --- | --- | --- |
+| Im Hintergrund blieb die Arbeit stehen oder die App wurde abgeräumt | kein Dienst im Vordergrund, keine Sperre für den Prozessor; die Seite galt als verdeckt | `WorkService` mit Benachrichtigung und Fortschritt, Prozessor bleibt wach, die Ansicht bleibt während der Arbeit für die Seite sichtbar; am Ende „Dein Video ist fertig“ (G1 bis G5, am Handy H8) |
+| Laden bei verdeckter Seite 79 s statt 1 s | die Seite wartete zwischen den Tonstücken mit Zeitgebern, und die laufen verdeckt höchstens einmal je Sekunde | Warten über das Ereignis des Decoders; die kurzen Pausen der Seite laufen verdeckt über einen eigenen Arbeiter (`web/app/hintergrund.js`) |
+| Laden las bis zum Zehnfachen des Tons aus der Datei (bei manchen Dateien fast die ganze) | je Tonstück wurden mindestens 256 KB geholt, auch wenn es 20 KB sind | nur der Ton wird gelesen, gebündelt und fünf Bündel im Voraus (L1) |
+| „Los geht’s“ erst nach dem Laden | der Knopf war gesperrt, solange gelesen wurde | sofort tippbar; das Lesen ist der erste Schritt im Fortschritt (L3) |
+| Kurz „Dieses Video ließ sich nicht öffnen“ nach jeder Auswahl | zwischen Auswahl und Beginn des Lesens galt das Projekt als leer | die Auswahl selbst zählt schon als Laden |
+| Speicher des Handys füllte sich Video für Video | zu jedem Projekt blieb eine Kopie des Videos, bis jemand das Projekt in den Profi-Werkzeugen löschte | Kopien nur für die drei zuletzt bearbeiteten Projekte (P1) |
+| „Video gesichert“, obwohl das Abschließen der Datei scheiterte | die Seite wertete nur das Schreiben, nicht das Abschließen | gesichert heißt es erst, wenn die App den Ort meldet; die halbe Datei wird gelöscht |
+| „Rückgängig“ nahm nach der Automatik nur den letzten Teil zurück, wenn die Seite zwischendurch verdeckt war | das Sichern beim Verdecken schloss den offenen Schritt im Verlauf | während die Automatik läuft, bleibt der Schritt offen |
+| Hinweise „Lass die App offen“ und die Warnung bei Zurück | stammten aus der Zeit ohne Dienst | „Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.“ Zurück verlässt die App ohne Warnung |
+| Vorschaubild des fertigen Videos fehlte, wenn die Seite beim Berechnen verdeckt war | es wurde nur mit der Anzeige des Fortschritts gezogen | es entsteht beim Berechnen selbst |
+| Bau auf `main` scheiterte nach 25 s (Lauf 30) | die Paketquellen von GitHub antworteten nicht („Unable to locate package ffmpeg“) | bis zu drei Versuche; dazu wird der App-Teil gleich zu Beginn übersetzt, damit ein Fehler dort nach Minuten auffällt |
+
+Geprüft und in Ordnung gefunden (kein Eingriff): gedrehte Aufnahmen (0°, 90°, 180°, 270°: die App dreht wie Chrome
+selbst), Video ohne Tonspur und mit stummem Ton (laufen durch, ohne Untertitel), sehr kurzes Video (0,6 s), nur Ton
+statt Video und ein Format, das das Gerät nicht lesen kann (klare Meldung und „Anderes Video wählen“), Neustart der App
+(„Weiter mit …“ öffnet das gemerkte Projekt samt Video).
+
+### Runde davor: Regie per Ansage (Review vor dem Zusammenführen, 10. Dezember 2026)
 
 | Was | Ursache | Wirkung |
 | --- | --- | --- |

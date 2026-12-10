@@ -1,6 +1,6 @@
 # Schnittplatz in Google Play anbieten
 
-Die App ist dafür vorbereitet: Ziel-API 36 (Pflicht für neue Apps seit 31. August 2026), Android App Bundle, Sprachmodelle als Asset Pack (Play erlaubt im Basis-Modul 200 MB, ein Asset Pack bis 1,5 GB), keine Berechtigungen außer Internet für Claude. Was du selbst tun musst:
+Die App ist dafür vorbereitet: Ziel-API 36 (Pflicht für neue Apps seit 31. August 2026), Android App Bundle, Sprachmodelle als Asset Pack (Play erlaubt im Basis-Modul 200 MB, ein Asset Pack bis 1,5 GB), Berechtigungen nur für Internet (Claude) und für das Arbeiten im Hintergrund (Dienst im Vordergrund, Benachrichtigungen, Prozessor wach halten). Was du selbst tun musst:
 
 ## 1. Entwicklerkonto
 
@@ -38,6 +38,8 @@ Ab dem nächsten Bau auf `main` hängt am Release zusätzlich `Schnittplatz-….
 ## 4. Formulare in der Play Console (Richtschnur, keine Rechtsberatung)
 
 - **Datensicherheit**: Videos, Ton und Projekte verlassen das Gerät nicht. Nur wenn die Nutzerin Claude mit eigenem Schlüssel nutzt, gehen Text des Transkripts und verkleinerte Bilder verschlüsselt an Anthropic. Das ist freiwillig und wird von ihr ausgelöst. Typisch angegeben als „Nutzerinhalte: andere nutzergenerierte Inhalte“ und „Fotos“, optional, verschlüsselt übertragen, an einen Dritten (Anthropic) zur App-Funktion. Keine Werbung, keine Analyse, kein Konto.
+- **Dienste im Vordergrund** (App-Inhalte → Berechtigungen für Dienste im Vordergrund): Die App meldet die Arten „Medienverarbeitung“ (`mediaProcessing`, ab Android 15) und „Datensynchronisierung“ (`dataSync`, nur für Android 10 bis 14, wo es die erste Art noch nicht gibt). Begründung für beide: „Die App schneidet und berechnet ein Video auf dem Gerät. Das dauert Minuten und soll weiterlaufen, wenn die Nutzerin die App wechselt oder das Handy sperrt. Der Vorgang beginnt nur auf Tipp („Los geht’s“), zeigt den Fortschritt in der Benachrichtigung und endet von selbst.“ Play verlangt dazu ein kurzes Video, das genau das zeigt: Video wählen, „Los geht’s“, App verlassen, Benachrichtigung mit Fortschritt.
+- **Benachrichtigungen**: nur der Fortschritt und „Dein Video ist fertig“, keine Werbung.
 - **Werbung**: keine. **Zielgruppe**: Erwachsene (nicht für Kinder). **Inhaltsrating**: Fragebogen ausfüllen (Werkzeug-App ohne nutzergenerierte Inhalte für andere).
 - **App-Zugriff**: alle Funktionen ohne Anmeldung nutzbar (Claude braucht einen eigenen Schlüssel, ist aber optional).
 

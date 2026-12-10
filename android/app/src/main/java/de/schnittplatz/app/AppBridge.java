@@ -56,6 +56,36 @@ final class AppBridge {
         activity.runOnUiThread(() -> activity.immersive(on));
     }
 
+    /**
+     * Die Seite arbeitet oder ist fertig (web/app/hintergrund.js). state ist JSON:
+     * {"on":true,"text":"Zuhören und mitschreiben","p":42,"ask":true} (p in Prozent, -1 ohne Angabe; ask: jetzt darf nach
+     * der Erlaubnis für Benachrichtigungen gefragt werden) oder
+     * {"on":false,"title":"Dein Video ist fertig","text":"Tippen zum Ansehen"} (title leer: kein Hinweis).
+     */
+    @JavascriptInterface
+    public void work(String state) {
+        final boolean on, ask;
+        final String text, title;
+        final int p;
+        try {
+            JSONObject o = new JSONObject(state == null ? "{}" : state);
+            on = o.optBoolean("on", false);
+            ask = o.optBoolean("ask", false);
+            text = clip(o.optString("text", ""));
+            title = clip(o.optString("title", ""));
+            p = Math.max(-1, Math.min(100, o.optInt("p", -1)));
+        } catch (Exception e) {
+            return;
+        }
+        activity.runOnUiThread(() -> activity.work(on, text, p, title, text, ask));
+    }
+
+    /** Texte für die Benachrichtigung: eine Zeile, höchstens 120 Zeichen. */
+    private static String clip(String s) {
+        String t = s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        return t.length() > 120 ? t.substring(0, 119) + "…" : t;
+    }
+
     @JavascriptInterface
     public String saveBegin(String name, String mime) {
         return saver.begin(name, mime);
