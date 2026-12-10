@@ -1,0 +1,672 @@
+/* Schnittplatz als App: einfacher Modus, Werkzeuge in Gruppen, Erklärungen (docs/ABNAHME.md, E1 bis E8).
+   Für Leute, die noch nie geschnitten haben: Video wählen, Stil antippen, Video sichern. Gerechnet wird mit der
+   vorhandenen Automatik (SP.auto) und dem Export der Seite; hier wird nur eingestellt und gezeigt.
+   Die Profi-Werkzeuge bleiben hinter „Alle Werkzeuge für Profis“: sechs Gruppen statt 14 Reitern, jede Seite und
+   jeder benannte Bereich mit einem „?“ (Texte in app/erklaerungen.js).
+   Gegenstück in der Seite: die Stellen mit SPAppUI, SP.panelTop und SP.styleFor (tools/prepare_assets.py, PATCHES). */
+(function () {
+  'use strict';
+  const D = document, app = D.getElementById('app');
+  if (!app || window.SPAppUI) return;
+
+  /* ---------- Bausteine ---------- */
+  const el = (tag, a, ...kids) => {
+    const e = D.createElement(tag);
+    if (a) for (const [k, v] of Object.entries(a)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k === 'style') e.setAttribute('style', v);
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of kids.flat(3)) if (c != null && c !== false && c !== '') e.append(c.nodeType ? c : D.createTextNode(String(c)));
+    return e;
+  };
+  const ICON = {
+    kamera: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+    links: '<path d="M15 18l-6-6 6-6"/>', rechts: '<path d="M9 18l6-6-6-6"/>', haken: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    pfeil: '<path d="M5 12h14M13 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', weg: '<path d="M6 6l12 12M18 6L6 18"/>',
+    musik: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    sprache: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/>',
+    sichern: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+    teilen: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
+    regler: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    schere: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>',
+    frage: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/>',
+    zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/>',
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
+  };
+  const icon = (n, s = 22, w = 1.9) => { const t = el('span', { class: 'ef-i', 'aria-hidden': 'true' }); t.innerHTML = `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`; return t; };
+  const btn = (label, fn, o = {}) => el('button', { type: 'button', class: 'ef-btn' + (o.cls ? ' ' + o.cls : ''), disabled: o.disabled, id: o.id, onclick: fn }, o.icon && icon(o.icon), label, o.after && icon(o.after, 18, 2));
+  const ib = (name, label, fn, o = {}) => el('button', { type: 'button', class: 'ef-ib' + (o.cls ? ' ' + o.cls : ''), 'aria-label': label, title: label, onclick: fn }, icon(name, o.size || 24, o.w || 2));
+  const und = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]);
+  const zahl = (n, eins, viele) => (n === 1 ? 'ein' + (/^(Pause|Stelle)$/.test(eins) ? 'e' : '') + ' ' + eins : n + ' ' + viele);
+  const SPx = () => window.SP;
+  const zeit = t => { const s = Math.max(0, Math.round(t || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  /* ---------- Was der einfache Modus sich merkt ---------- */
+  const MEM = 'sp-einfach';
+  const merk = (() => { try { return JSON.parse(localStorage.getItem(MEM) || '{}') || {}; } catch (e) { return {}; } })();
+  const S = {
+    modus: merk.modus === 'profi' ? 'profi' : 'einfach',
+    stil: ['kino', 'tiktok', 'podcast', 'doku'].includes(merk.stil) ? merk.stil : 'kino',
+    menge: ['weniger', 'normal', 'mehr'].includes(merk.menge) ? merk.menge : 'normal',
+    schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
+    musik: ['leiser', 'normal', 'lauter'].includes(merk.musik) ? merk.musik : 'normal',
+    screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
+    zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: ''
+  };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik })); } catch (e) { /* nur für diese Sitzung */ } };
+
+  const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
+  // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
+  const P0 = 'position:absolute;display:block;';
+  const szene = (wand, boden, fenster, rahmen, person) => `<span style="${P0}left:7px;top:12px;width:20px;height:28px;box-sizing:border-box;background:${fenster};border:2px solid ${rahmen}"></span><span style="${P0}left:0;right:0;bottom:0;height:36px;background:${boden}"></span><span style="${P0}left:22px;top:36px;width:20px;height:21px;border-radius:50%;background:${person}"></span><span style="${P0}left:12px;top:56px;width:40px;height:64px;border-radius:20px 20px 0 0;background:${person}"></span>`;
+  const balken = (w, c, x = '') => `<span style="display:block;width:${w}px;height:3px;border-radius:1px;background:${c};${x}"></span>`;
+  const MINI = {
+    kino: ['#6e4b33', szene('#6e4b33', '#22393b', '#2f5d63', '#4a3424', '#162425') + `<span style="${P0}inset:0;box-shadow:inset 0 0 18px rgba(0,0,0,.6)"></span><span style="${P0}left:8px;right:8px;top:74px;height:12px;border-radius:3px;background:rgba(12,12,12,.85);display:flex;align-items:center;justify-content:center;gap:3px">${balken(12, '#fff') + balken(16, '#ffc94d') + balken(8, '#fff')}</span>`],
+    tiktok: ['#efe4c4', szene('#efe4c4', '#d8c9a0', '#7fb6c4', '#fff', '#1f6f66') + `<span style="${P0}left:0;top:0;width:40%;height:3px;background:#f0be3c"></span><span style="${P0}left:6px;right:6px;top:72px;height:14px;display:flex;align-items:center;justify-content:center;gap:3px">${['#fff', '#f0be3c', '#fff'].map((c, i) => `<span style="display:block;width:${[14, 18, 10][i]}px;height:7px;border-radius:2px;background:${c};box-shadow:0 0 0 1.5px #111"></span>`).join('')}</span>`],
+    podcast: ['#262d36', szene('#262d36', '#1b2027', '#34475a', '#1b2027', '#4e6070') + `<span style="${P0}inset:0;box-shadow:inset 0 0 22px rgba(0,0,0,.7)"></span><span style="${P0}left:5px;right:5px;top:70px;height:22px;box-sizing:border-box;padding:0 5px;border-radius:3px;background:#111413;display:flex;flex-direction:column;justify-content:center;gap:4px">${balken(44, '#c9d3da', 'width:100%') + balken(27, '#c9d3da')}</span>`],
+    doku: ['#b9b29c', szene('#b9b29c', '#8f8a76', '#8ea39a', '#d8d2bf', '#4a4f48') + `<span style="${P0}left:6px;right:6px;top:76px;height:9px;box-sizing:border-box;padding:0 4px;background:#101312;display:flex;align-items:center"><span style="display:block;width:100%;height:2px;background:#fff"></span></span>`]
+  };
+  const mini = k => { const s = el('span', { class: 'ef-mini', 'aria-hidden': 'true', style: 'background:' + MINI[k][0] }); s.innerHTML = MINI[k][1]; return s; };
+
+  // Schritte, wie sie im einfachen Modus heißen (die Automatik kennt mehr und feinere)
+  const SCHRITTE = {
+    sprache: ['Zuhören und mitschreiben', 'Versprecher, Ähms und Pausen raus', 'Untertitel, Titel und Bilder setzen', 'Farbe und Ton verbessern', 'Prüfen und Video fertig machen'],
+    musik: ['Stimmen erkennen', 'Aufnahmen übereinanderlegen', 'Gesang abmischen', 'Farbe und Schnitt', 'Prüfen und Video fertig machen']
+  };
+  const STUFE = { hoeren: 0, schneiden: 1, sync: 1, regie: 2, gesang: 2, bild: 3, ton: 3, pruefen: 4, export: 4 };
+  const ART = { fuell: 'Ähm', stotter: 'Gestockt', abbruch: 'Neu angesetzt', doppelt: 'Doppelt gesagt', marke: 'Zwischenruf', vorlauf: 'Vor dem Anfang', nachlauf: 'Nach dem Ende', claude: 'Von Claude gekürzt' };
+  const MENGE = { weniger: { min: 1.8, air: 1.6 }, mehr: { min: 0.7, air: 0.7 } };
+
+  /* ---------- Oberfläche (sofort, damit die Profi-Ansicht nicht aufblitzt) ---------- */
+  const root = el('div', { id: 'einfach', class: 'ef', hidden: S.modus !== 'einfach' });
+  D.body.append(root);
+  D.documentElement.classList.toggle('ef-an', S.modus === 'einfach');
+
+  const sicht = on => {
+    root.hidden = !on; D.documentElement.classList.toggle('ef-an', on); inertNow();
+  };
+  // Unter dem einfachen Modus ist die Profi-Ansicht nicht erreichbar (Tabulator, Vorlesen). Hinweise und Rückfragen bleiben.
+  const inertNow = () => {
+    const on = !root.hidden, SP = SPx(), ex = !!(SP && SP.exportState && SP.exportState.run);
+    for (const q of ['top', 'rail', 'panel', 'stage', 'insp', 'time']) { const e = D.getElementById(q); if (e) e.inert = on || (q !== 'panel' && ex); }
+  };
+
+  const go = (name, o = {}) => {
+    if (o.replace) S.screen = name; else if (name !== S.screen) { if (S.screen !== 'arbeit') S.stack.push(S.screen); S.screen = name; }
+    if (o.reset) S.stack = [];
+    render(true);
+  };
+  const back = () => {
+    if (S.screen === 'aendern') { verwerfen(); return true; }
+    if (!S.stack.length) return false;
+    S.screen = S.stack.pop(); render(true); return true;
+  };
+  let tickRaf = 0;
+  function render(top) {
+    // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
+    // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
+    const SP = SPx();
+    if (['fertig', 'aendern', 'raus'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
+    root.replaceChildren(make());
+    root.scrollTop = top ? 0 : y;
+    cancelAnimationFrame(tickRaf); if (S.screen === 'arbeit') tick();
+    const f = root.querySelector('[data-fokus]'); if (f && top) f.focus({ preventScroll: true });
+  }
+  const warte = async () => { while (!SPx() || !SPx().whenReady) await new Promise(r => setTimeout(r, 50)); await SPx().whenReady; return SPx(); };
+
+  /* ---------- Bildschirme ---------- */
+  const SCREENS = {};
+  const kopf = (titel, sub, o = {}) => el('div', { class: 'ef-kopf zurueck' }, ib('links', o.back || 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, sub && el('span', { class: 'ef-klein-t', text: sub }), titel && el('span', { class: 'ef-mittel-t', text: titel })), o.end || null);
+
+  const eigenes = () => {
+    const SP = SPx(); if (!SP || !SP.ready || !SP.P || SP.P.demo || !SP.P.takes.length) return null;
+    const P = SP.P, a = P.assets[P.takes[0].asset] || {};
+    return P.name && P.name !== 'Neues Projekt' ? P.name : a.name || 'deinem Video';
+  };
+  SCREENS.start = () => {
+    const own = eigenes(), gear = window.SPApp && window.SPApp.settings ? ib('zahnrad', 'Einstellungen', () => window.SPApp.settings(), { w: 1.6 }) : null;
+    return el('div', { class: 'ef-s start' },
+      el('div', { class: 'ef-kopf' }, el('p', { class: 'ef-marke', text: 'Schnittplatz' }), gear),
+      el('div', { class: 'ef-mitte' },
+        el('h1', { class: 'ef-h1 gross', tabindex: '-1', 'data-fokus': '' }, 'Aus deinem Video wird ein fertiger Clip.'),
+        el('p', { class: 'ef-lead' }, 'Versprecher, Ähms und lange Pausen fliegen raus, Untertitel kommen dazu. Dein Video bleibt dabei auf deinem Handy.'),
+        vorherNachher()),
+      el('div', { class: 'ef-fuss' },
+        btn('Video auswählen', waehlen, { cls: 'primary', icon: 'kamera', id: 'ef-waehlen' }),
+        own && btn(`Weiter mit „${own}“`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
+        btn('Erst ein Beispiel ansehen', beispiel, { id: 'ef-beispiel' }),
+        btn('Alle Werkzeuge für Profis', () => zuProfi(), { cls: 'link', after: 'rechts', id: 'ef-profi' })));
+  };
+  function vorherNachher() {
+    const clip = f => el('span', { class: 'ef-vn-clip', style: 'flex:' + f });
+    return el('div', { class: 'ef-vn', role: 'img', 'aria-label': 'Vorher 1:12 mit Ähm, Pause und Versprecher. Nachher 0:48, sauber geschnitten und mit Untertiteln.' },
+      el('div', { class: 'ef-vn-z' }, el('span', null, 'Vorher'), el('span', null, '1:12')),
+      el('div', { class: 'ef-vn-bar' }, clip(2), el('span', { class: 'ef-vn-weg', style: 'flex:1.6' }, 'Ähm'), clip(1.8), el('span', { class: 'ef-vn-weg', style: 'flex:2' }, 'Pause'), clip(2.6), el('span', { class: 'ef-vn-weg', style: 'flex:3.8' }, 'Versprecher'), clip(1.6)),
+      el('div', { class: 'ef-vn-z nach' }, el('span', null, 'Nachher, mit Untertiteln'), el('b', null, '0:48')),
+      el('div', { class: 'ef-vn-bar nach' }, [2, 1.8, 2.6, 1.6].map(f => el('span', { class: 'ef-vn-gut', style: 'flex:' + f }, el('i')))));
+  }
+
+  // Was gerade im Projekt liegt: Videos, Länge, Vorschaubild
+  const material = () => {
+    const SP = SPx(); if (!SP || !SP.P) return { n: 0, dur: 0, laedt: true };
+    const P = SP.P, ids = [...new Set(P.takes.map(k => k.asset))].filter(id => (P.assets[id] || {}).kind === 'video');
+    const laedt = !!(SP.importing && SP.importing()), A = ids.length ? SP.A.get(ids[0]) : null;
+    return { n: ids.length, dur: P.takes.reduce((a, k) => a + Math.max(0, k.b0 - k.a0), 0), laedt, thumb: A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, ids };
+  };
+  const daumen = (c, w, h, cls) => { const v = el('canvas', { class: cls, width: w * 2, height: h * 2, 'aria-hidden': 'true' }); if (c) try { const x = v.getContext('2d'), s = Math.max(v.width / c.width, v.height / c.height); x.drawImage(c, (v.width - c.width * s) / 2, (v.height - c.height * s) / 2, c.width * s, c.height * s); } catch (e) { /* ohne Bild */ } return v; };
+
+  SCREENS.stil = () => {
+    const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
+    const titel = m.laedt ? 'Dein Video wird geladen …' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
+    const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && mu.name, imgs && zahl(imgs, 'Bild', 'Bilder')].filter(Boolean); })() : [];
+    const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
+    const kaputt = !m.laedt && !m.n;
+    return el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wie soll es wirken?'),
+      el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark', 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
+      el('div', { class: 'ef-karte ef-zeilen' },
+        el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
+        el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
+      el('div', { class: 'ef-spacer' }),
+      kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null,
+      kaputt ? btn('Anderes Video wählen', waehlen, { cls: 'primary', icon: 'kamera' }) : btn(m.laedt ? 'Wird geladen …' : 'Los geht’s', () => rechnen({ auto: true }), { cls: 'primary', after: 'pfeil', disabled: m.laedt || !m.n, id: 'ef-los' }));
+  };
+
+  SCREENS.sprache = () => {
+    const SP = SPx(), L = SP && SP.asr ? SP.asr.LANG : { de: ['Deutsch'] }, cur = SP && SP.asr ? SP.asr.lang : 'de';
+    return el('div', { class: 'ef-s' }, kopf(null, null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Welche Sprache wird gesprochen?'),
+      el('p', { class: 'ef-lead klein' }, 'Danach richtet sich das Mitschreiben der Untertitel.'),
+      el('div', { class: 'ef-wahl', role: 'radiogroup', 'aria-label': 'Sprache' }, Object.entries(L).map(([k, v]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(k === cur), onclick: () => spracheSetzen(k) }, el('span', null, v[0]), k === cur ? icon('haken', 22, 2.4) : null))));
+  };
+
+  SCREENS.arbeit = () => {
+    const w = S.work || {}, m = material(), list = SCHRITTE[w.art || 'sprache'];
+    const box = el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-arbeit-kopf' }, el('canvas', { class: 'ef-daumen', id: 'ef-live', width: 144, height: 256, 'aria-hidden': 'true' }),
+        el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1 mittel', tabindex: '-1', 'data-fokus': '' }, 'Dein Video entsteht'), el('p', { class: 'ef-prozent', id: 'ef-prozent' }, '0 %'))),
+      el('div', { class: 'ef-balken', role: 'progressbar', 'aria-label': 'Fortschritt', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', id: 'ef-balken' }, el('i')),
+      el('ol', { class: 'ef-schritte', id: 'ef-schritte' }, list.map(t => el('li', null, el('span', { class: 'ef-punkt', role: 'img', 'aria-label': 'kommt noch' }), el('span', null, t)))),
+      el('div', { class: 'ef-karte ef-gehoert', id: 'ef-gehoert', hidden: true }, el('span', { class: 'ef-klein-t', id: 'ef-gehoert-k' }, 'Gerade gehört'), el('p', { id: 'ef-gehoert-t' })),
+      el('div', { class: 'ef-spacer' }),
+      el('p', { class: 'ef-hinweis', id: 'ef-rest' }, 'Lass die App offen, dann geht es am schnellsten.'),
+      btn('Abbrechen', abbrechen, { id: 'ef-abbrechen' }));
+    const c = box.querySelector('#ef-live'); if (m.thumb) daumenIn(c, m.thumb);
+    return box;
+  };
+  const daumenIn = (v, c) => { try { const x = v.getContext('2d'), s = Math.max(v.width / c.width, v.height / c.height); x.fillStyle = '#000'; x.fillRect(0, 0, v.width, v.height); x.drawImage(c, (v.width - c.width * s) / 2, (v.height - c.height * s) / 2, c.width * s, c.height * s); } catch (e) { /* ohne Bild */ } };
+
+  SCREENS.fertig = () => {
+    const SP = SPx(), E = SP.exportState, r = S.bericht, alt = !E.res || (E.stand && E.stand !== JSON.stringify(SP.P));
+    const f = SP.canvasSize ? SP.canvasSize() : { w: 9, h: 16 }, ww = Math.min(240, Math.round(391 * f.w / f.h)), hh = Math.round(ww * f.h / f.w);
+    const spieler = el('div', { class: 'ef-spieler', style: `width:${ww}px;height:${hh}px` });
+    if (E.url && !alt) {
+      const v = el('video', { src: E.url, playsinline: '', preload: 'metadata', 'aria-label': 'Dein fertiges Video' }), b = el('button', { type: 'button', class: 'ef-play', 'aria-label': 'Abspielen' }, icon('play', 30));
+      const knopf = () => { const an = !v.paused && !v.ended; b.replaceChildren(icon(an ? 'pause' : 'play', 30)); b.setAttribute('aria-label', an ? 'Anhalten' : 'Abspielen'); b.classList.toggle('leise', an); };
+      b.onclick = () => { if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); }; v.onclick = b.onclick;
+      v.addEventListener('play', knopf); v.addEventListener('pause', knopf); v.addEventListener('ended', knopf);
+      if (S.poster) v.poster = S.poster;
+      spieler.append(v, b);
+    } else if (S.poster) spieler.append(el('img', { src: S.poster, alt: 'Vorschau deines Videos' }));
+    const zeiten = r && r.before ? el('div', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 22, 2)), el('span', null, zeit(r.after || SP.tl.dur))) : null;
+    const share = teilenGeht(), saved = !!S.gespeichert && !alt;
+    const main = alt ? btn('Neu berechnen', () => rechnen({ auto: false }), { cls: 'primary', icon: 'pfeil', id: 'ef-neu' })
+      : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: 'primary', icon: 'sichern', id: 'ef-sichern' });
+    const hint = alt ? 'Seitdem hat sich etwas geändert.' : saved ? `Liegt in deiner Galerie${S.gespeichert.wo ? ' (' + S.gespeichert.wo + ')' : ''}.` : 'Landet in deiner Galerie im Ordner Schnittplatz.';
+    return el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-kopf' }, el('h1', { class: 'ef-h1 mittel ohne', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), el('button', { type: 'button', class: 'ef-klein ohne-rand', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video')),
+      spieler, zeiten,
+      el('p', { class: 'ef-summe' }, zusammenfassung(r)),
+      el('div', { class: 'ef-spacer' }),
+      main, el('p', { class: 'ef-hinweis' }, hint),
+      el('div', { class: share ? 'ef-zwei' : 'ef-eins' },
+        share ? btn('Teilen', teilen, { icon: 'teilen', cls: saved ? 'primary' : '', disabled: alt, id: 'ef-teilen' }) : null,
+        btn('Etwas ändern', aendern, { icon: 'regler', id: 'ef-aendern' })),
+      btn('Alle Werkzeuge für Profis', () => zuProfi(), { cls: 'link', after: 'rechts' }));
+  };
+  function zusammenfassung(r) {
+    if (!r) return '';
+    if (r.mode && r.mode !== 'sprache') { const SP = SPx(); return 'Als ' + ((SP.MODES || {})[r.mode] || 'Musik') + ' geschnitten, Ton abgemischt.'; }
+    const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
+    const s = l.length ? und(l) + ' raus' : 'Es musste nichts raus';
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+
+  SCREENS.aendern = () => {
+    const SP = SPx(), d = S.entwurf, P = SP.P, mu = P.music && P.assets[P.music.asset];
+    const seg = (label, key, opts) => el('div', { class: 'ef-seg', role: 'group', 'aria-label': label }, opts.map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(d[key] === k), onclick: () => { d[key] = k; render(); } }, l)));
+    const runs = S.bericht && S.bericht.runs ? S.bericht.runs.length : 0;
+    return el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück, nichts ändern', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Was soll anders sein?')),
+      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
+      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Untertitel'), el('p', null, 'Wort für Wort zum Mitlesen, auch ohne Ton.'), seg('Untertitel', 'schrift', [['aus', 'Aus'], ['normal', 'Normal'], ['gross', 'Groß']])),
+      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Musik'),
+        mu ? [el('p', { class: 'ef-name' }, mu.name), el('div', { class: 'ef-reihe' }, seg('Musik', 'musik', [['leiser', 'Leiser'], ['normal', 'Normal'], ['lauter', 'Lauter']]), ib('weg', 'Musik entfernen', musikWeg, { cls: 'ef-weg' }))]
+          : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
+      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
+      runs ? el('div', { class: 'ef-abschnitt ohne-linie' }, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null,
+      el('div', { class: 'ef-spacer' }),
+      btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-uebernehmen' }));
+  };
+
+  SCREENS.raus = () => {
+    const SP = SPx(), runs = (S.bericht && S.bericht.runs) || [];
+    return el('div', { class: 'ef-s' }, kopf(null, null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Herausgeschnitten'),
+      el('p', { class: 'ef-lead klein' }, 'Fehlt dir etwas? Hol es zurück.'),
+      el('ul', { class: 'ef-liste' }, runs.slice(0, 80).map(x => {
+        const k = SP.take(x.k), W = k ? SP.wordsOf(k).filter(w => x.ids.includes(w.i)) : [], drin = W.length > 0 && W.every(w => SP.isKept(k, w));
+        return el('li', null, el('div', { class: 'ef-liste-t' }, el('span', { class: 'ef-klein-t' }, ART[x.kind] || x.why || 'Herausgeschnitten'), el('q', null, (x.text.length > 90 ? x.text.slice(0, 90) + ' …' : x.text).replace(/[,;:]+$/, ''))),
+          el('button', { type: 'button', class: 'ef-klein', disabled: !k, onclick: () => zurueckholen(x, !drin) }, drin ? 'Wieder raus' : 'Zurückholen'));
+      })),
+      el('div', { class: 'ef-spacer' }),
+      btn('Fertig', () => back(), { cls: 'primary' }));
+  };
+
+  /* ---------- Abläufe ---------- */
+  async function waehlen() {
+    const SP = await warte();
+    SP.pick('video/*,.mp4,.mov,.m4v,.webm,.mkv', true, async files => {
+      if (S.work) return;
+      if (SP.P.demo || SP.P.takes.length) SP.startFresh();       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel: sonst nähme es dessen Titel mit
+      S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
+      go('stil', { reset: true }); S.stack = ['start'];
+      await SP.addFiles(files);
+      // Das Projekt heißt wie das Video: so findet man es unter „Projekte“ und in der Galerie („urlaub-clip.mp4“)
+      const v = files.find(f => /^video\//.test(f.type)) || files[0], name = v && String(v.name || '').replace(/\.[^.]+$/, '').trim().slice(0, 48);
+      if (name && SP.P.name === 'Neues Projekt' && SP.P.takes.length) SP.edit('Name', P => { P.name = name + ' – Clip'; });
+      if (S.screen === 'stil') render();
+    });
+  }
+  async function beispiel() {
+    const SP = await warte();
+    if (!SP.P.demo || SP.history.undo.length) await SP.loadDemo();
+    S.demo = true; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
+    go('stil', { reset: true }); S.stack = ['start'];
+  }
+  async function extrasDazu() {
+    const SP = await warte();
+    SP.pick('audio/*,image/*,.mp3,.wav,.m4a,.ogg,.aac', true, async files => { await SP.addFiles(files); render(); });
+  }
+  async function musikDazu() {
+    const SP = await warte();
+    SP.pick('audio/*,.mp3,.wav,.m4a,.ogg,.aac', false, async files => { await SP.addFiles(files); render(); });
+  }
+  function musikWeg() { const SP = SPx(); SP.edit('Musik entfernt', P => { P.music = null; }); render(); }
+
+  function spracheSetzen(k) {
+    const SP = SPx(); if (!SP || !SP.asr) return;
+    if (k !== SP.asr.lang) {
+      SP.asr.lang = k; SP.keep('lang', k);
+      // Schon Mitgeschriebenes passt nicht mehr zur Sprache: beim nächsten Durchlauf neu hören
+      const P = SP.P, ids = [...new Set(P.takes.map(t => t.asset))].filter(id => (P.words[id] || []).length && (P.wordSrc || {})[id] !== 'beispiel');
+      if (ids.length) SP.edit('Sprache geändert', Q => { for (const id of ids) { delete Q.words[id]; if (Q.wordSrc) delete Q.wordSrc[id]; } });
+    }
+    back();
+  }
+
+  // Nach der Automatik: was im einfachen Modus eingestellt ist und die Automatik nicht kennt
+  function nachher() {
+    const SP = SPx(), P = SP.P, c = SP.CAPS && SP.CAPS[P.captions.style];
+    SP.edit('Einfach: Einstellungen', Q => {
+      if (S.schrift === 'aus') Q.captions.on = false;
+      else if (c && c.size) Q.captions.size = Math.round(c.size * (S.schrift === 'gross' ? 1.2 : 1));
+      if (Q.music && S.musikBasis != null) Q.music.vol = +(S.musikBasis * ({ leiser: 0.55, lauter: 1.6 }[S.musik] || 1)).toFixed(3);
+    });
+    for (const z of S.zurueck) { const k = SP.P.takes.find(t => t.asset === z.asset && SP.wordsOf(t).some(w => z.ids.includes(w.i))); if (k) SP.cutWords(k, z.ids, true); }
+  }
+
+  async function rechnen(o = {}) {
+    const SP = await warte(); if (S.work) return;
+    if (SP.importing && SP.importing()) { SP.toast('Dein Video wird noch geladen.'); return; }
+    if (!SP.P.takes.length) return;
+    if (SP.locked && SP.locked()) { SP.toast('Gerade läuft noch etwas. Versuch es gleich noch einmal.'); return; }
+    const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' ? 'fertig' : S.screen;
+    const w = S.work = { ctl: new AbortController(), phase: o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
+    S.fehler = ''; go('arbeit', { replace: true });
+    let fertig = false;
+    try {
+      if (o.auto) {
+        // Das Beispiel ist gezeichnet und spricht mit Pieptönen: ohne feste Art hielte die Automatik es für Gesang
+        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto' });
+        if (!res) { if (X.err) S.fehler = X.err; return; }
+        S.bericht = res; S.projekt = SP.P.id; S.musikBasis = SP.P.music ? SP.P.music.vol : null;
+        nachher();
+      } else nachher();
+      if (w.ctl.signal.aborted) return;
+      w.phase = 'export'; w.p0 = o.auto ? 0.75 : 0;
+      const ok = await SP.startExport({ auto: true, signal: w.ctl.signal, onStep: x => { w.p = x.p || 0; w.rest = x.rest || 0; if (x.canvas) w.canvas = x.canvas; } });
+      if (!ok) return;
+      S.gespeichert = null; S.stand = SP.exportState.stand;
+      try { if (w.poster) S.poster = w.poster; } catch (e) { /* ohne Vorschaubild */ }
+      fertig = true;
+    } finally {
+      S.work = null; inertNow();
+      if (!fertig && o.vorher) { Object.assign(S, o.vorher); merken(); }   // abgebrochen: die Wahl gilt wieder wie vorher
+      if (fertig) go('fertig', { replace: true });
+      else { go(zurueckZu, { replace: true }); if (S.fehler) SPx().toast(S.fehler, { kind: 'fehler' }); }
+    }
+  }
+  function abbrechen() {
+    const SP = SPx(), w = S.work; if (!w) return;
+    w.ctl.abort(); if (SP.auto && SP.auto.run) SP.auto.run.ctl.abort();
+    if (SP.exportState.run) SP.exportState.run.ctl.aborted = true;
+  }
+  // Fortschritt: Automatik bis drei Viertel, dann das Berechnen des Videos
+  function tick() {
+    const SP = SPx(), w = S.work; if (!w || S.screen !== 'arbeit') return;
+    const R = SP && SP.auto && SP.auto.run, $ = id => root.querySelector('#' + id);
+    let p = 0, at = w.phase === 'export' ? 'export' : 'hoeren', said = '', text = '';
+    if (w.phase === 'auto' && R) { p = Math.min(0.75, R.p || 0); at = R.at || 'hoeren'; said = R.said || ''; text = R.text || ''; if (R.steps && R.steps[1] && R.steps[1][0] === 'sync') w.art = 'musik'; }
+    else if (w.phase === 'export') { p = w.p0 + (1 - w.p0) * w.p; at = 'export'; }
+    const pc = Math.max(0, Math.min(100, Math.floor(p * 100))), bar = $('ef-balken');
+    if (bar) { bar.firstChild.style.width = pc + '%'; bar.setAttribute('aria-valuenow', String(pc)); }
+    const pr = $('ef-prozent'); if (pr) pr.textContent = pc + ' %';
+    const ol = $('ef-schritte'), st = STUFE[at] ?? 0;
+    if (ol) {
+      const list = SCHRITTE[w.art];
+      [...ol.children].forEach((li, i) => {
+        const cls = i < st ? 'fertig' : i === st ? 'jetzt' : '';
+        if (li.className !== cls) { li.className = cls; const d = li.firstChild; d.setAttribute('aria-label', cls === 'fertig' ? 'erledigt' : cls === 'jetzt' ? 'läuft gerade' : 'kommt noch'); d.replaceChildren(cls === 'fertig' ? icon('haken', 16, 3) : ''); }
+        if (li.lastChild.textContent !== list[i]) li.lastChild.textContent = list[i];
+      });
+    }
+    const g = $('ef-gehoert'), gt = $('ef-gehoert-t'), gk = $('ef-gehoert-k');
+    if (g) {
+      const zeigen = at === 'hoeren' && said ? '„' + (said.length > 110 ? '… ' + said.slice(-110).replace(/^\S*\s/, '') : said) + '“' : text && w.phase === 'auto' ? text : '';
+      g.hidden = !zeigen; if (zeigen && gt.textContent !== zeigen) gt.textContent = zeigen; gk.textContent = at === 'hoeren' && said ? 'Gerade gehört' : 'Gerade';
+    }
+    const rest = $('ef-rest');
+    if (rest) rest.textContent = w.phase === 'export' && w.rest > 2 ? 'Noch etwa ' + (w.rest > 90 ? Math.round(w.rest / 60) + ' Minuten' : Math.max(5, Math.round(w.rest / 5) * 5) + ' Sekunden') + '. Lass die App so lange offen.' : 'Lass die App offen, dann geht es am schnellsten.';
+    const now = performance.now();
+    if (w.canvas && (!w.drawn || now - w.drawn > 250)) { w.drawn = now; const c = $('ef-live'); if (c) daumenIn(c, w.canvas); if (!w.poster && w.p > 0.3) try { const t = D.createElement('canvas'), s = 360 / Math.max(w.canvas.width, w.canvas.height); t.width = Math.round(w.canvas.width * s); t.height = Math.round(w.canvas.height * s); t.getContext('2d').drawImage(w.canvas, 0, 0, t.width, t.height); w.poster = t.toDataURL('image/jpeg', 0.82); } catch (e) { w.poster = ''; } }
+    tickRaf = requestAnimationFrame(tick);
+  }
+
+  async function sichern() {
+    const SP = SPx(), E = SP.exportState; if (!E.res) return false;
+    const b = root.querySelector('#ef-sichern'); if (b) b.disabled = true;
+    const ok = await SP.saveFile(E.name, E.res.blob);
+    if (ok) { S.gespeichert = { at: Date.now(), wo: window.SPAppNative ? 'Filme/Schnittplatz' : '' }; SP.toast('Video gesichert.'); }
+    if (S.screen === 'fertig') render();
+    return ok;
+  }
+  const teilenGeht = () => {
+    if (window.SPApp && typeof window.SPApp.share === 'function') return true;
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'probe.mp4', { type: 'video/mp4' })] })); } catch (e) { return false; }
+  };
+  async function teilen() {
+    const SP = SPx(), E = SP.exportState; if (!E.res) return;
+    if (window.SPApp && typeof window.SPApp.share === 'function') {
+      if (!S.gespeichert && !(await sichern())) return;
+      if (!window.SPApp.share('Video teilen')) SP.toast('Teilen hat nicht geklappt. Das Video liegt in deiner Galerie.', { kind: 'fehler' });
+      return;
+    }
+    try { await navigator.share({ files: [new File([E.res.blob], E.name, { type: E.res.blob.type || 'video/mp4' })] }); }
+    catch (e) { if (!e || e.name !== 'AbortError') SP.toast('Teilen hat nicht geklappt.', { kind: 'fehler' }); }
+  }
+  function neuesVideo() { S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.demo = false; go('start', { reset: true }); }
+
+  function aendern() {
+    const SP = SPx();
+    S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
+    S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null;
+    go('aendern');
+  }
+  function verwerfen() {
+    const SP = SPx();
+    if (S.schnapp && JSON.stringify(SP.P) !== S.schnapp) { const j = JSON.parse(S.schnapp); SP.edit('Änderungen verworfen', P => { for (const k of Object.keys(P)) delete P[k]; Object.assign(P, j); }); }
+    if (S.schnappZ) S.zurueck = S.schnappZ;
+    S.entwurf = null; S.schnapp = null; S.screen = S.stack.pop() || 'fertig'; render(true);
+  }
+  function uebernehmen() {
+    const SP = SPx(), d = S.entwurf; if (!d) return;
+    const musik = (SP.P.music ? SP.P.music.asset : null) !== S.schnappMusik;
+    const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik;
+    const sonst = d.schrift !== S.schrift || d.musik !== S.musik || JSON.stringify(SP.P) !== S.schnapp;
+    const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
+    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik }); merken();
+    S.entwurf = null; S.schnapp = null; S.stack.pop();
+    if (!auto && !sonst) { S.screen = 'fertig'; render(true); return; }
+    rechnen({ auto, vorher });
+  }
+  function zurueckholen(x, rein) {
+    const SP = SPx(), k = SP.take(x.k); if (!k) return;
+    SP.cutWords(k, x.ids, rein);
+    S.zurueck = S.zurueck.filter(z => !(z.asset === k.asset && z.ids.join() === x.ids.join()));
+    if (rein) S.zurueck.push({ asset: k.asset, ids: x.ids.slice() });
+    render();
+  }
+
+  function zuProfi() {
+    S.vonEinfach = true; S.modus = 'profi'; merken(); sicht(false);
+    const SP = SPx(); if (SP && SP.renderPanel) { SP.showTab(SP.tab || 'auto'); requestAnimationFrame(() => { if (SP.player && SP.player.resize) SP.player.resize(); if (SP.timeline && SP.timeline.resize) SP.timeline.resize(); }); }
+  }
+  function zuEinfach() {
+    S.modus = 'einfach'; merken();
+    const SP = SPx();
+    if (SP && SP.player) SP.player.pause();
+    const E = SP && SP.exportState, own = SP && SP.P && SP.P.takes.length && !SP.P.demo;
+    S.screen = E && E.res && S.bericht && S.projekt === SP.P.id ? 'fertig' : own ? 'stil' : 'start'; S.stack = S.screen === 'start' ? [] : S.screen === 'fertig' ? ['start'] : ['start'];
+    sicht(true); render(true);
+  }
+
+  /* ---------- Profi-Werkzeuge: Gruppen, Unterreiter, Erklärungen ---------- */
+  const GRUPPEN = [
+    { id: 'auto', label: 'Automatik', icon: 'auto', tabs: ['auto'] },
+    { id: 'schneiden', label: 'Schneiden', icon: 'schnitt', tabs: ['material', 'schnitt', 'transkript'] },
+    { id: 'text', label: 'Text', icon: 'text', tabs: ['text', 'marke'] },
+    { id: 'bild', label: 'Bild', icon: 'bild', tabs: ['bilder', 'farbe', 'bild'] },
+    { id: 'ton', label: 'Ton', icon: 'ton', tabs: ['ton', 'stimmen'] },
+    { id: 'pruefen', label: 'Prüfen', icon: 'kontrolle', tabs: ['kontrolle', 'export'] }
+  ];
+  const UNTER = { bild: 'Bewegung', transkript: 'Mitschrift' };
+  const zuletzt = {};
+  const gruppeVon = t => GRUPPEN.find(g => g.tabs.includes(t));
+  const offen = new Set();
+  const erkl = () => window.SP_ERKL || { seite: {}, bereich: {} };
+  const textFuer = (tab, title) => { const E = erkl(); return E.bereich[tab + '|' + title] || E.bereich[title] || ''; };
+  // Seltenes beginnt zugeklappt (nur solange nichts gemerkt ist)
+  const SELTEN = new Set(['Messbilder', 'LUT', 'Quelle in Sekunden', 'Wörterbuch', 'Eigene Vorlagen', 'Kontaktbogen', 'Untertitel-Datei', 'Platz auf der Zeit', 'Bildaufteilung', 'In Ordnung', 'Anregungen', 'Projekte auf diesem Gerät']);
+
+  window.SPAppUI = Object.freeze({
+    // Aufgerufen von der Seite beim Bauen der Leiste: sechs Gruppen statt 14 Reitern
+    rail(nav, SP, h) {
+      for (const g of GRUPPEN) nav.append(h('button', { type: 'button', data: { tab: g.tabs[0], tabs: g.tabs.join(' '), gruppe: g.id }, title: g.label, onclick: () => SP.showTab(zuletzt[g.id] && g.tabs.includes(zuletzt[g.id]) ? zuletzt[g.id] : g.tabs[0]) }, SP.icon(g.icon, 20), g.label));
+    }
+  });
+
+  function hilfeKnopf(SP, id, name) {
+    const an = offen.has(id);
+    return SP.h('button', { type: 'button', class: 'ib ef-frage', 'aria-label': `Was ist „${name}“?`, title: 'Erklärung', 'aria-expanded': String(an), 'aria-pressed': String(an), onclick: e => { e.stopPropagation(); if (an) offen.delete(id); else offen.add(id); SP.renderPanel(); } }, icon('frage', 20, 1.8));
+  }
+  const hilfeBox = (SP, text) => SP.h('div', { class: 'ef-erkl', role: 'note' }, text);
+
+  function profiHaken(SP) {
+    const U = SP.ui, h = SP.h;
+    // Kopf der Werkzeug-Seite: Unterreiter der Gruppe, Titel mit „?“
+    SP.panelTop = p => {
+      const g = gruppeVon(SP.tab), out = [], text = erkl().seite[SP.tab], id = 'seite:' + SP.tab;
+      if (g && g.tabs.length > 1) out.push(h('div', { class: 'ef-unter', role: 'tablist', 'aria-label': g.label }, g.tabs.filter(t => SP.panels[t]).map(t => h('button', { type: 'button', role: 'tab', 'aria-selected': String(t === SP.tab), onclick: () => SP.showTab(t) }, UNTER[t] || SP.panels[t].label))));
+      out.push(h('div', { class: 'ph' }, h('div', { class: 'ef-ph-t' }, h('h2', null, p.title || p.label), text ? hilfeKnopf(SP, id, p.title || p.label) : null), p.head ? p.head() : null));
+      if (text && offen.has(id)) out.push(hilfeBox(SP, text));
+      return out;
+    };
+    // Benannte Bereiche: „?“ im Kopf, Erklärung darunter
+    const sec0 = U.sec;
+    U.sec = (title, ...kids) => {
+      if (title && SELTEN.has(title)) { const key = 'sec-' + SP.plain(title); if (SP.mem(key) === null) SP.keep(key, '1'); }
+      const s = sec0(title, ...kids); if (!title) return s;
+      const text = textFuer(SP.tab, title), h3 = s.firstChild; if (!text || !h3) return s;
+      const id = 'bereich:' + SP.tab + ':' + title;
+      h3.classList.add('ef-mitfrage'); h3.append(hilfeKnopf(SP, id, title));
+      if (offen.has(id)) h3.after(hilfeBox(SP, text));
+      return s;
+    };
+    SP.on('tab', t => { const g = gruppeVon(t); if (g) zuletzt[g.id] = t; });
+    // Zurück in den einfachen Modus: oben links
+    const top = D.getElementById('top');
+    if (top && !D.getElementById('b-einfach')) top.insertBefore(h('button', { type: 'button', class: 'btn', id: 'b-einfach', title: 'Zurück zum einfachen Modus', onclick: () => zuEinfach() }, icon('links', 18, 2.2), 'Einfach'), top.firstChild);
+  }
+
+  /* ---------- Anschluss an die Seite ---------- */
+  const hook = () => {
+    const SP = window.SP; if (!SP || hook.done) return; hook.done = true;
+    // Wie viel rausschneiden: die Automatik schneidet mit den Werten des Stils, hier gestreckt oder gestaucht
+    SP.styleFor = opt => { const X = SP.auto, st = X.STYLES[opt.style] || X.STYLES.kino, m = MENGE[opt.menge]; return m ? { ...st, cut: { min: +(st.cut.min * m.min).toFixed(3), air: +(st.cut.air * m.air).toFixed(3) } } : st; };
+    profiHaken(SP);
+    // Meldungen der Seite im einfachen Modus ohne Fachwörter
+    const t0 = SP.toast, TOAST = [[/^Export abgebrochen\.$/, 'Abgebrochen.'], [/^Automatik abgebrochen\.$/, 'Abgebrochen.'], [/^Der Export hat nicht geklappt\.$/, 'Das Video ließ sich nicht fertig machen. Versuch es noch einmal.']];
+    let last = '', lastAt = 0;
+    SP.toast = function (msg, o) {
+      if (!root.hidden && typeof msg === 'string') { for (const [re, to] of TOAST) if (re.test(msg)) { msg = to; break; } if (msg === last && Date.now() - lastAt < 2000) return; last = msg; lastAt = Date.now(); }
+      return t0.call(this, msg, o);
+    };
+    SP.einfach = Object.freeze({
+      // Zurück-Taste des Handys: einen Bildschirm zurück, aus den Profi-Werkzeugen in den einfachen Modus
+      // Wer die Profi-Werkzeuge direkt geöffnet hat (gemerkt), verlässt mit Zurück die App wie bisher
+      zurueck() { if (root.hidden) { if (!S.vonEinfach) return false; zuEinfach(); return true; } if (S.screen === 'arbeit') return false; return back(); },
+      an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi, bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, stack: S.stack.slice(), zurueck: S.zurueck.length })
+    });
+    const neu = () => { if (S.screen === 'stil' && !root.hidden) render(); };
+    let tm = 0; const bald = () => { clearTimeout(tm); tm = setTimeout(neu, 120); };
+    SP.on('import', bald); SP.on('asset', bald); SP.on('thumb', bald);
+    SP.on('exported', () => setTimeout(inertNow, 0));
+    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus'].includes(S.screen)) render(true); }, 0));
+    if (SP.renderPanel) SP.renderPanel();
+    inertNow();
+    SP.whenReady.then(() => { if (!root.hidden && S.screen === 'start') render(); });
+  };
+  // Tastenkürzel der Profi-Ansicht (Leertaste spielt ab, Strg+Z …) gelten nicht, solange der einfache Modus offen ist
+  addEventListener('keydown', e => { if (!root.hidden && e.key !== 'Escape' && !(e.target && e.target.closest && e.target.closest('.ask, .menu'))) e.stopPropagation(); }, true);
+  render(true);
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', hook); else hook();
+
+  /* ---------- Aussehen ---------- */
+  // Nach dem Stil der Seite (der steht im body), damit gleich starke Regeln hier gewinnen
+  D.body.append(el('style', { id: 'ef-css' }, `
+#einfach { position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; background: var(--b0); color: var(--t1); font: 400 16px/1.4 var(--f); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); -webkit-tap-highlight-color: transparent; }
+#einfach button { cursor: pointer; }
+.ef-s { box-sizing: border-box; min-height: 100%; width: 100%; max-width: 480px; margin: 0 auto; padding: 12px 20px 24px; display: flex; flex-direction: column; }
+.ef-s.start { justify-content: space-between; padding-top: 16px; gap: 24px; }
+.ef-kopf { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.ef-kopf.zurueck { margin-left: -8px; }
+.ef-kopf-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ef-klein-t { font-size: 13px; line-height: 18px; color: var(--t3); }
+.ef-mittel-t { font-size: 16px; line-height: 22px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-marke { margin: 0; flex: 1; font: 600 21px/1 var(--fc); letter-spacing: .01em; }
+.ef-h1 { margin: 16px 0 0; font: 600 28px/1.2 var(--f); letter-spacing: -.01em; text-wrap: balance; outline: none; }
+.ef-h1.gross { margin: 0; font-size: 30px; line-height: 1.16; }
+.ef-h1.mittel { margin: 0; font-size: 24px; } .ef-h1.klein { margin: 0; font-size: 22px; } .ef-h1.ohne { flex: 1; min-width: 0; }
+.ef-lead { margin: 12px 0 0; font-size: 17px; line-height: 1.5; color: var(--t2); text-wrap: pretty; } .ef-lead.klein { font-size: 16px; margin-top: 8px; }
+.ef-mitte { display: flex; flex-direction: column; }
+.ef-fuss { display: flex; flex-direction: column; gap: 10px; }
+.ef-spacer { flex: 1; min-height: 20px; }
+.ef-btn { box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--b5); border-radius: 12px; background: transparent; display: flex; align-items: center; justify-content: center; gap: 10px; font: 500 16px/1.2 var(--f); text-align: center; }
+.ef-btn.primary { min-height: 56px; background: var(--gelb); border-color: var(--gelb); color: #0d0d0e; font: 600 18px/1.2 var(--f); }
+.ef-btn.link { min-height: 48px; border: 0; color: var(--t2); font: 400 15px/1.2 var(--f); gap: 4px; }
+.ef-btn.ef-lang { overflow: hidden; } .ef-btn.ef-lang { white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 50px; }
+.ef-btn:disabled { opacity: .5; cursor: default; }
+.ef-btn .ef-i, .ef-ib .ef-i { display: inline-grid; }
+.ef-ib { width: 48px; height: 48px; flex: none; border: 0; border-radius: 12px; background: transparent; display: grid; place-items: center; }
+.ef-ib:active, .ef-btn:active:not(:disabled), .ef-klein:active { filter: brightness(1.15); }
+.ef-klein { box-sizing: border-box; min-height: 48px; min-width: 48px; padding: 0 16px; flex: none; border: 1px solid var(--b5); border-radius: 10px; background: transparent; font: 500 15px/1.1 var(--f); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ef-klein.ohne-rand { border-color: transparent; color: var(--t2); padding: 0 8px; }
+.ef-klein.links { align-self: flex-start; margin-top: 10px; } .ef-klein.links .ef-i { color: var(--gelb); }
+.ef-klein:disabled { opacity: .5; }
+.ef-karte { background: var(--b1); border: 1px solid var(--b3); border-radius: 14px; }
+.ef-hinweis { margin: 8px 0 12px; text-align: center; font-size: 14px; line-height: 20px; color: var(--t2); } .ef-hinweis.fehler { color: #f6b9ab; }
+/* Vorher und nachher */
+.ef-vn { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--b1); border: 1px solid var(--b3); display: flex; flex-direction: column; gap: 10px; }
+.ef-vn-z { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; color: var(--t2); } .ef-vn-z.nach { margin-top: 6px; } .ef-vn-z b { color: var(--t1); font-weight: 500; }
+.ef-vn-bar { display: flex; gap: 3px; height: 34px; } .ef-vn-bar.nach { gap: 2px; width: 67%; }
+.ef-vn-clip { border-radius: 4px; background: var(--li2); }
+.ef-vn-weg { display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #3b2420; border: 1px dashed #8c4a3e; color: #f6b9ab; font-size: 11px; white-space: nowrap; overflow: hidden; }
+.ef-vn-gut { position: relative; border-radius: 4px; background: var(--gelb); } .ef-vn-gut i { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 3px; border-radius: 2px; background: #6b5418; }
+/* Stile */
+.ef-stile { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ef-stil { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 14px; border: 2px solid var(--b4); background: var(--b1); text-align: left; }
+.ef-stil[aria-checked="true"] { border-color: var(--gelb); background: var(--b2); }
+.ef-stil-t { display: flex; flex-direction: column; gap: 2px; } .ef-stil-t b { font: 600 17px/20px var(--f); } .ef-stil-t small { font-size: 14px; line-height: 19px; color: var(--t2); }
+.ef-mini { position: relative; display: block; width: 64px; height: 114px; border-radius: 6px; overflow: hidden; }
+.ef-mark { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 2px solid #6b7078; display: grid; place-items: center; }
+.ef-stil[aria-checked="true"] .ef-mark { border: 0; background: var(--gelb); color: #0d0d0e; }
+.ef-daumen { flex: none; width: 72px; height: 128px; border-radius: 8px; background: var(--b2); } .ef-daumen.klein { width: 32px; height: 56px; border-radius: 5px; }
+/* Zeilen */
+.ef-zeilen { margin-top: 16px; display: flex; flex-direction: column; }
+.ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
+.ef-zeile + .ef-zeile { border-top: 1px solid var(--b3); }
+.ef-zeile > .ef-i { color: var(--gelb); display: inline-grid; }
+.ef-zeile-t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.ef-zeile-t > span:first-child { font-size: 16px; line-height: 21px; } .ef-zeile-t > span + span { font-size: 14px; line-height: 19px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Sprache */
+.ef-wahl { margin-top: 16px; display: flex; flex-direction: column; }
+.ef-wahl button { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 4px; border: 0; border-bottom: 1px solid var(--b3); background: transparent; font: 400 17px/1.2 var(--f); text-align: left; }
+.ef-wahl button[aria-checked="true"] { font-weight: 600; } .ef-wahl button .ef-i { color: var(--gelb); }
+/* Arbeit */
+.ef-arbeit-kopf { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.ef-arbeit-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ef-prozent { margin: 0; font: 600 44px/1.1 var(--fc); font-variant-numeric: tabular-nums; }
+.ef-balken { margin-top: 20px; height: 8px; border-radius: 4px; background: var(--b3); overflow: hidden; } .ef-balken i { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--gelb); transition: width .25s linear; }
+.ef-schritte { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ef-schritte li { display: flex; align-items: center; gap: 14px; min-height: 48px; color: var(--t3); }
+.ef-schritte li.fertig { color: var(--t2); } .ef-schritte li.jetzt { color: var(--t1); font-weight: 600; }
+.ef-punkt { flex: none; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid #6b7078; display: grid; place-items: center; }
+li.fertig .ef-punkt { border: 0; background: var(--gruen); color: #0d0d0e; }
+li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradient(circle, var(--gelb) 0 5px, transparent 5.5px); }
+.ef-gehoert { margin-top: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; } .ef-gehoert[hidden] { display: none; } .ef-gehoert p { margin: 0; font-size: 16px; line-height: 1.45; } .ef-gehoert .ef-klein-t { color: var(--t2); }
+/* Fertig */
+.ef-spieler { position: relative; flex: none; align-self: center; margin-top: 8px; border-radius: 14px; overflow: hidden; background: #000; }
+.ef-spieler video, .ef-spieler img { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.ef-play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 0; border-radius: 50%; background: rgba(13,13,14,.72); color: #fff; display: grid; place-items: center; transition: opacity .2s; } .ef-play.leise { opacity: .35; }
+.ef-zeiten { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 30px/36px var(--fc); font-variant-numeric: tabular-nums; } .ef-zeiten .vorher, .ef-zeiten .ef-i { color: var(--t3); }
+.ef-summe { margin: 4px 0 0; text-align: center; font-size: 16px; line-height: 22px; color: var(--t2); }
+.ef-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ef-eins { display: grid; }
+/* Ändern */
+.ef-abschnitt { display: flex; flex-direction: column; padding: 14px 0; border-bottom: 1px solid var(--b3); } .ef-abschnitt.ohne-linie { border-bottom: 0; }
+.ef-abschnitt h2 { margin: 0; font: 600 17px/22px var(--f); } .ef-abschnitt p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--t2); } .ef-abschnitt p.ef-name { color: var(--t1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-seg { margin-top: 10px; padding: 4px; border-radius: 12px; background: var(--b1); border: 1px solid var(--b3); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.ef-seg button { min-height: 48px; border: 0; border-radius: 9px; background: transparent; color: var(--t2); font: 400 15px/1.1 var(--f); }
+.ef-seg button[aria-pressed="true"] { background: var(--li2); color: var(--t1); font-weight: 600; }
+.ef-reihe { display: flex; align-items: flex-end; gap: 8px; } .ef-reihe .ef-seg { flex: 1; } .ef-weg { margin-bottom: 4px; color: var(--t2); }
+.ef-chips { margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ef-chips button { min-height: 48px; padding: 0 2px; border: 2px solid var(--b4); border-radius: 10px; background: transparent; color: var(--t2); font: 400 14px/1.1 var(--f); }
+.ef-chips button[aria-checked="true"] { border-color: var(--gelb); background: var(--b2); color: var(--t1); font-weight: 600; }
+.ef-mehr { width: 100%; min-height: 64px; padding: 8px 12px 8px 14px; border: 1px solid var(--b3); border-radius: 12px; background: var(--b1); display: flex; align-items: center; gap: 12px; text-align: left; } .ef-mehr > .ef-i:first-child { color: var(--gelb); } .ef-mehr > .ef-i:last-child { color: var(--t2); }
+/* Herausgeschnitten */
+.ef-liste { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.ef-liste li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b3); }
+.ef-liste-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ef-liste q { font-size: 15px; line-height: 1.35; quotes: "„" "“"; overflow-wrap: anywhere; }
+/* Profi-Werkzeuge */
+body.messlauf #busy { z-index: 66; }
+/* Hinweise oben, damit sie im einfachen Modus keinen Knopf unten verdecken */
+html.ef-an #toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
+#b-einfach { flex: none; gap: 2px; padding: 4px 12px 4px 6px; min-height: 44px; }
+@media (max-width: 899px) { #top .brand { display: none; } #top { gap: 6px; } }
+.ef-unter { display: flex; gap: 6px; padding: 8px var(--gr, 16px) 0 var(--g, 16px); overflow-x: auto; scrollbar-width: none; background: var(--b2); } .ef-unter::-webkit-scrollbar { display: none; }
+.ef-unter button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--li2); border-radius: 22px; background: transparent; color: var(--t2); font-weight: 500; white-space: nowrap; }
+.ef-unter button[aria-selected="true"] { background: var(--b4); border-color: var(--b5); color: var(--t1); }
+.ef-ph-t { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ef-frage.ib { width: 44px; height: 44px; border-radius: 50%; color: var(--t3); } .ef-frage[aria-expanded="true"] { color: var(--gelb); background: var(--b3); }
+.sec > h3.ef-mitfrage { display: flex; align-items: center; padding-right: calc(var(--gr, 16px) - 12px); } .sec > h3.ef-mitfrage .sec-kopf { flex: 1; min-width: 0; }
+.ef-erkl { margin: 0 var(--gr, 16px) 10px var(--g, 16px); padding: 10px 14px; border-radius: 10px; background: var(--b3); color: var(--t1); font-size: var(--s); line-height: 1.45; }
+.ph + .ef-erkl { margin-top: 10px; }
+/* Tippflächen am Handy mindestens 44 × 44 (E6, WCAG 2.5.5) */
+@media (pointer: coarse), (max-width: 899px) {
+  :root { --k: 44px; }
+  .ib, .ib.sm, .ib.mini { width: 44px; height: 44px; } .ib.play { width: 56px; height: 44px; }
+  #projname { height: 44px; } .sec-kopf { min-height: 44px; } .segc button { min-height: 44px; } .sw { min-height: 44px; }
+  .reg > .val, input.val { height: 44px; } .reg > input[type="range"] { height: 44px; }
+  .ph .btn, #tl-tools .btn, #ctx .btn { min-height: 44px; }
+  .farbe input[type="color"] { width: 44px; height: 44px; } .minis button { width: 44px; height: 44px; }
+  .cb, #time .cb { min-height: 44px; } .take .thumb { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+}
+@media (max-width: 480px) { #b-export { width: 48px; padding: 0; gap: 0; font-size: 0; } #b-export svg { width: 20px; height: 20px; } }
+`));
+})();

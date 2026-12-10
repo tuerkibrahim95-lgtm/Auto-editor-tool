@@ -24,11 +24,15 @@ final class MediaSaver {
         Uri uri;
         OutputStream out;
         String where;
+        String mime;
     }
 
     private final ContentResolver resolver;
     private final Map<String, Job> jobs = new ConcurrentHashMap<>();
     private final AtomicInteger seq = new AtomicInteger();
+    /** Das zuletzt gesicherte Video, zum Teilen (AppBridge.shareLast). */
+    private volatile Uri lastVideo;
+    private volatile String lastVideoMime;
 
     MediaSaver(ContentResolver resolver) {
         this.resolver = resolver;
@@ -72,6 +76,7 @@ final class MediaSaver {
             j.uri = uri;
             j.out = out;
             j.where = label + "/Schnittplatz";
+            j.mime = type;
             String id = "s" + seq.incrementAndGet();
             jobs.put(id, j);
             return id;
@@ -115,6 +120,10 @@ final class MediaSaver {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.IS_PENDING, 0);
                 resolver.update(j.uri, v, null, null);
+                if (j.mime.startsWith("video/")) {
+                    lastVideoMime = j.mime;
+                    lastVideo = j.uri;
+                }
                 return j.where;
             }
             resolver.delete(j.uri, null, null);
@@ -122,6 +131,14 @@ final class MediaSaver {
             Log.w(MainActivity.TAG, "Sichern: abschließen", e);
         }
         return "";
+    }
+
+    Uri lastVideo() {
+        return lastVideo;
+    }
+
+    String lastVideoMime() {
+        return lastVideoMime;
     }
 
     void closeAll() {

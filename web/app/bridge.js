@@ -246,7 +246,7 @@
     const go = await SP.ask('Messlauf', 'Die App rechnet zwei Prüfmuster und sichert sie als Videos: eins für Bild, Farbe und Ton (8 Sekunden), eins für Übergänge an Schnitten (16 Sekunden). An diesen Dateien lässt sich messen, wie genau alles auf diesem Gerät herauskommt.' + what, 'Starten');
     if (!go) return { ok: false, why: 'abgelehnt' };
     if (busyNow()) { SP.toast('Schnittplatz arbeitet noch. Danach geht der Messlauf.'); return { ok: false, why: 'beschäftigt' }; }   // während der Rückfrage gestartet
-    measuring = true;
+    measuring = true; document.body.classList.add('messlauf');
     // Immer in voller Größe und höchster Qualität messen; die Wahl im Export-Bereich gilt danach wieder
     const E = SP.exportState, keep = E ? { small: E.small, quality: E.quality } : null;
     let one = null;
@@ -289,7 +289,7 @@
     } catch (e) {
       SP.toast((e && e.message && e.message.length < 160 ? e.message : 'Der Messlauf hat nicht geklappt.') + (one && one.saved ? ' Das erste Prüfmuster ist gesichert.' : ''), { kind: 'fehler' });
       return { ok: false, why: String(e && e.message || e) };
-    } finally { if (E && keep) Object.assign(E, keep); measuring = false; }
+    } finally { if (E && keep) Object.assign(E, keep); measuring = false; document.body.classList.remove('messlauf'); }
   };
 
   /* ---------- Rückweg aus der App ---------- */
@@ -303,6 +303,8 @@
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         return true;
       }
+      // Einfacher Modus (app/einfach.js): einen Bildschirm zurück; aus den Profi-Werkzeugen zurück in den einfachen Modus
+      if (SP && SP.einfach && SP.einfach.zurueck()) return true;
       // Im Hintergrund bremst Android die Seite: Export und Mitschreiben bleiben dann stehen. Einmal warnen, beim zweiten Mal gehen.
       if (working() && Date.now() - warned > 4000 && SP && typeof SP.toast === 'function') {
         warned = Date.now();
@@ -317,7 +319,7 @@
     // Die App meldet, wenn in den Einstellungen ein Schlüssel dazukam oder gelöscht wurde
     key(on) { autoClaude(!!on); }
   };
-  window.SPApp = Object.freeze({ info, settings: () => N.openSettings() });
+  window.SPApp = Object.freeze({ info, settings: () => N.openSettings(), share: typeof N.shareLast === 'function' ? title => { try { return !!N.shareLast(String(title || '')); } catch (e) { return false; } } : null });
 
   /* ---------- Nach dem Laden: Zahnrad oben, Ort beim Sichern ---------- */
   const hook = () => {
