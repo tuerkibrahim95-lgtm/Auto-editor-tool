@@ -181,7 +181,7 @@ jedem Protokoll.
 
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
-| E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s in Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
+| E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
 | E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 4 (5 mit „Weiter mit …“), Stil 5, Arbeit 1, Fertig 6, Ändern 7, Herausgeschnitten 3, Sprache 2 | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
