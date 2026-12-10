@@ -41,7 +41,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true, 
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
-await page.addInitScript(() => { window.SPAppNative = { info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {} }; });
+await page.addInitScript(() => { try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ } window.SPAppNative = { info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {} }; });
 await page.goto(`${base}/assets/www/index.html`);
 await page.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
 if (variant) await page.evaluate(variant);

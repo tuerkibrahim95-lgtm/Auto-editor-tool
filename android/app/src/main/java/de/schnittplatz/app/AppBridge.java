@@ -1,6 +1,10 @@
 package de.schnittplatz.app;
 
+import android.content.ClipData;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -65,6 +69,34 @@ final class AppBridge {
     @JavascriptInterface
     public String saveEnd(String id, boolean ok) {
         return saver.end(id, ok);
+    }
+
+    /**
+     * Teilt das zuletzt gesicherte Video über den Teilen-Dialog von Android (WhatsApp, Instagram, TikTok …).
+     * Nur ein Video, das diese App selbst in Filme/Schnittplatz gesichert hat; die Leseberechtigung gilt nur für
+     * diese eine Datei. Gibt false zurück, wenn noch keins gesichert ist.
+     */
+    @JavascriptInterface
+    public boolean shareLast(String title) {
+        Uri uri = saver.lastVideo();
+        if (uri == null) return false;
+        String mime = saver.lastVideoMime();
+        String label = title == null || title.isEmpty() ? "Video teilen" : title;
+        activity.runOnUiThread(() -> {
+            try {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mime == null ? "video/mp4" : mime);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.setClipData(ClipData.newRawUri("", uri));
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(send, label);
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                activity.startActivity(chooser);
+            } catch (Exception e) {
+                Log.w(MainActivity.TAG, "Teilen", e);
+            }
+        });
+        return true;
     }
 
     @JavascriptInterface

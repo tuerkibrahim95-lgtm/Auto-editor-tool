@@ -50,7 +50,9 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // Attrappe der App-Brücke (MainActivity → AppBridge). Wird vor allen Skripten der Seite gesetzt.
+// Diese Prüfungen gehen durch die Profi-Werkzeuge; den einfachen Modus prüft tools/smoke/bedienung.mjs
 const fake = () => {
+  try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
   window.__t = window.__t || {};
   Object.assign(window.__t, { key: window.__t.key !== false, grant: true, asks: 0, ids: [], saves: {}, wake: [], claude: [], settings: 0, imm: [] });
   const T = window.__t;
@@ -129,7 +131,8 @@ const mimes = await page.evaluate(async () => {
 });
 check(mimes === 'application/x-subrip video/webm text/plain foo/bar application/octet-stream', 'Dateityp richtet sich nach der Endung, ohne Zusätze', mimes);
 // Untertitel: Die App sichert gleich als .srt (in Claude geht nur .txt), der Knopf steht im Bereich Export
-await page.click('#rail button[data-tab="export"]');
+await page.click('#rail button[data-tabs~="export"]');          // Gruppe „Prüfen“ (app/einfach.js), darin der Reiter Export
+await page.click('#panel .ef-unter button:has-text("Export")');
 const srt = await page.evaluate(async () => {
   const b = [...document.querySelectorAll('#panel button')].find(x => /SRT sichern/.test(x.textContent));
   if (!b || b.disabled) return { found: !!b, disabled: !!(b && b.disabled) };

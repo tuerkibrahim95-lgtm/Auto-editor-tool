@@ -10,6 +10,16 @@ Kleines Instagram-Studio fürs Handy: Rohvideo rein, fertiges Hochkant-Video rau
 
 Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kommt über den Play Store).
 
+### So geht's
+
+Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
+
+1. **Video auswählen.**
+2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die App hört zu, nimmt Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
+3. **Video sichern.** Es landet in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
+
+**Etwas ändern** fragt in Alltagssprache: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+
 ### Claude (freiwillig)
 
 Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://console.anthropic.com/settings/keys) eintragen, Modell wählen. Der Schlüssel liegt verschlüsselt im Android-Keystore. An Claude gehen nur der Text des Transkripts und ausgewählte Bilder, nie Video oder Ton. Ohne Schlüssel läuft alles andere genauso; der Schalter „Claude führt Regie“ in der Automatik ist dann aus. Sobald ein Schlüssel gespeichert ist, schaltet er sich ein.
@@ -21,10 +31,13 @@ web/schnittplatz.html      Der Schnittplatz selbst (eine Datei, genau wie das Ar
 web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, Claude über eigenen Schlüssel,
                            Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
+web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
+web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)
 tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
+tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz)
 android/model/             Asset Pack für Google Play: die Sprachmodelle, Whisper und Vosk (Play erlaubt im Basis-Modul nur 200 MB)
 .github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release

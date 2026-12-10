@@ -284,8 +284,9 @@ PATCHES = [
     ('Schriften aus der App statt von Google',
      re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">'),
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
-    ('App-Brücke und Wortgrenzen vor allen Skripten laden',
-     '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n<script>window.SP_DEMO=', 1),
+    ('App-Brücke, Wortgrenzen und einfacher Modus vor allen Skripten laden',
+     '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
+     '<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "
@@ -502,6 +503,22 @@ PATCHES = [
     ('Vorschau: Griff endet, wenn die Quelle geht',
      "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; last = null;",
      "if (nxt.el && p.els.includes(nxt.el)) nxt = { el: null, key: '' }; if (hnd && p.els.includes(hnd.el)) hnd = null; last = null;", 1),
+
+    # Einfacher Modus (docs/ABNAHME.md, E1 bis E8): web/app/einfach.js stellt ein und zeigt, die Seite rechnet wie bisher.
+    ('Automatik: wie viel rausgeschnitten wird, stellt der einfache Modus ein (Weniger, Normal, Mehr)',
+     'const opt = { ...X.opt, ...o }, st = X.STYLES[opt.style] || X.STYLES.kino, pid = SP.P.id;',
+     'const opt = { ...X.opt, ...o }, st = (SP.styleFor && SP.styleFor(opt)) || X.STYLES[opt.style] || X.STYLES.kino, pid = SP.P.id;', 1),
+    ('Leiste: sechs Gruppen statt 14 Reitern (die Reiter einer Gruppe stehen oben auf der Seite)',
+     "  for (const id of ORDER) $('#rail').append(",
+     "  if (window.SPAppUI) window.SPAppUI.rail($('#rail'), SP, h); else for (const id of ORDER) $('#rail').append(", 1),
+    ('Leiste: markiert ist die Gruppe des offenen Reiters',
+     "    SP.$$('#rail button').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === id)));\n"
+     "    const cur = SP.$(`#rail button[data-tab=\"${id}\"]`);",
+     "    SP.$$('#rail button').forEach(b => b.setAttribute('aria-current', String((b.dataset.tabs || b.dataset.tab).split(' ').includes(id))));\n"
+     "    const cur = SP.$(`#rail button[data-tabs~=\"${id}\"]`) || SP.$(`#rail button[data-tab=\"${id}\"]`);", 1),
+    ('Kopf der Werkzeug-Seite: Reiter der Gruppe und „?“ mit Erklärung',
+     "swap(box, () => [h('div', { class: 'ph' }, h('h2', null, p.title || p.label), p.head ? p.head() : null), ...(sel ? [sel] : []),",
+     "swap(box, () => [...(SP.panelTop ? SP.panelTop(p) : [h('div', { class: 'ph' }, h('h2', null, p.title || p.label), p.head ? p.head() : null)]), ...(sel ? [sel] : []),", 1),
 ]
 
 
