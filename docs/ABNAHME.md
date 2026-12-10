@@ -298,7 +298,10 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 
 ### Hintergrund, Laden, Platz (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
 
-Gemessen am zweiten Rechner (siehe unten); die Zahlen von GitHub stehen im Lauf unter „Hintergrund und Laden messen“.
+Gemessen am zweiten Rechner (siehe unten). Auf GitHub (Lauf 32, Commit bbda097) sind alle Prüfungen ebenfalls
+bestanden: G2 verdeckt 351 s, sichtbar 353 s (Grenze 441 s), gleiches Ergebnis (85 Wörter, 25 Karten, 807 Bilder);
+L1 2,9 MB für 2,9 MB Ton; L2 0,4 s verdeckt und sichtbar; L4 Abweichung 0, einer 0,25 s, vier 0,16 s; P1 3 Kopien bei
+5 Projekten. Die App wurde dort übersetzt und gebaut, Dienst und Rechte stehen in der Paketbeschreibung (G1 im Bau).
 
 | Nr. | Ergebnis |
 | --- | --- |
