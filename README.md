@@ -20,6 +20,10 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 
 **Etwas ändern** fragt in Alltagssprache: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
+### Regie per Ansage
+
+Beim Filmen sagst du einfach, was du willst: **„Regie: näher ran“**, **„Regie: ab hier mehr Kontrast“**, **„Regie: das eben raus“**, **„Regie: Text: Drei Tipps“** – oder „Jetzt für die Kamera: …“, „Jetzt für den Schnitt: …“. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still. Was die App noch nicht kann (Zeitlupe, Kapitel …), sagt sie. Mit eigenem Claude-Schlüssel und „Claude führt Regie“ versteht sie auch frei formulierte Ansagen.
+
 ### Claude (freiwillig)
 
 Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://console.anthropic.com/settings/keys) eintragen, Modell wählen. Der Schlüssel liegt verschlüsselt im Android-Keystore. An Claude gehen nur der Text des Transkripts und ausgewählte Bilder, nie Video oder Ton. Ohne Schlüssel läuft alles andere genauso; der Schalter „Claude führt Regie“ in der Automatik ist dann aus. Sobald ein Schlüssel gespeichert ist, schaltet er sich ein.
@@ -33,6 +37,7 @@ web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, C
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
+web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)

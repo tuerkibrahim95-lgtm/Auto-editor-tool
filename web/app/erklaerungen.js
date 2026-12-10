@@ -28,6 +28,7 @@ window.SP_ERKL = {
     'Was die Automatik tut': 'Hier schaltest du einzelne Schritte an oder aus. Sendelautheit heißt: so laut wie andere Videos im Netz.',
     'Gesang': 'Hier wählst du, wie der Gesang klingen soll. Auf Wunsch läuft der Text des Lieds unten mit.',
     'auto|Fertig': 'Dein Video ist fertig. Sichere es, dann liegt es in der Galerie auf deinem Handy.',
+    'auto|Deine Ansagen': 'Was du beim Filmen nach „Regie“ gesagt hast. Die Ansage ist aus dem Video geschnitten, die Wirkung setzt genau dort ein.',
     'auto|Stimmen': 'Bei Gesang ist jede Stimme eine Spur. Hier siehst du, ob die Spuren gut übereinander liegen.',
     'Spuren': 'Eine Spur ist eine Aufnahme in deinem Projekt. Hier siehst du alle und kannst jede für sich öffnen.',
     'Herausgeschnitten': 'Das hat die Automatik aus dem Video genommen. Mit „Zurück“ holst du eine Stelle wieder rein.',

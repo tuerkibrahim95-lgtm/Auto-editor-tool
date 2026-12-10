@@ -141,13 +141,15 @@ TRANS_OF = """  // Art des Übergangs in den Abschnitt g, einmal je Zeitleiste b
   SP.transOf = g => {
     if (!g || g.i === 0 || g.cont) return null;
     const segs = SP.tl.segs; if (segs[g.i] !== g) return null;
-    const m = SP.P.motion, plan = SP.transPlan || null, key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}`;
+    const m = SP.P.motion, plan = SP.transPlan || null, RC = (SP.P.regie && SP.P.regie.cuts) || [], key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}|${RC.map(c => c.asset + c.s + c.art).join(',')}`;
     let c = transMemo.get(segs);
     if (!c || c.key !== key) {
       const out = new Array(segs.length).fill(null); let cut = 0, last = -Infinity;
       for (const s of segs) {
         if (s.i === 0 || s.cont) continue;
-        const t = plan ? plan[cut] : s.first || m.transAll ? m.trans : null; cut++;
+        // Regie per Ansage (app/regie.js): „hier eine Blende“ gilt genau für diesen Schnitt
+        const own = !plan && RC.length && window.SP_REGIE ? window.SP_REGIE.uebergang(SP, s) : undefined;
+        const t = plan ? plan[cut] : own !== undefined ? own : s.first || m.transAll ? m.trans : null; cut++;
         if (!t || t === 'keiner' || !SP.TRANS[t]) continue;
         if (SP.TRANS_FLASH.includes(t)) { if (s.t0 - last < 1 - 1e-6) continue; last = s.t0; }
         out[s.i] = t;
@@ -284,9 +286,9 @@ PATCHES = [
     ('Schriften aus der App statt von Google',
      re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">'),
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
-    ('App-Brücke, Wortgrenzen und einfacher Modus vor allen Skripten laden',
+    ('App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
      '<script>window.SP_DEMO=', '<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
-     '<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
+     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "
@@ -519,6 +521,61 @@ PATCHES = [
     ('Kopf der Werkzeug-Seite: Reiter der Gruppe und „?“ mit Erklärung',
      "swap(box, () => [h('div', { class: 'ph' }, h('h2', null, p.title || p.label), p.head ? p.head() : null), ...(sel ? [sel] : []),",
      "swap(box, () => [...(SP.panelTop ? SP.panelTop(p) : [h('div', { class: 'ph' }, h('h2', null, p.title || p.label), p.head ? p.head() : null)]), ...(sel ? [sel] : []),", 1),
+    # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): web/app/regie.js findet „Regie: …“ in der Mitschrift, die Automatik
+    # schneidet die Ansage heraus und setzt sie ganz am Ende um. Wirkung beim Zeichnen: Zonen in Quellzeit.
+    ('Farbe: ab einer Stelle anderer Look oder mehr Kontrast, Wärme … (Regie per Ansage)',
+     "  SP.gradeFor = (assetId, P = SP.P, look = P.look) => {\n"
+     "    if (SP.gradeOff) return null;\n"
+     "    const c = (P.corr || {})[assetId] || {}, L = SP.LOOKS[look.name] || SP.LOOKS.natur, a = look.amount ?? 1, l = L.p, g = {};\n"
+     "    for (const k in SP.CORR0) g[k] = (c[k] || 0) + (c.auto && c.a && c.a[k] ? c.a[k] : 0) + (l[k] || 0) * a;",
+     "  SP.gradeFor = (assetId, P = SP.P, look = P.look, src) => {\n"
+     "    if (SP.gradeOff) return null;\n"
+     "    // Regie per Ansage (app/regie.js): src ist die Stelle im Video; Look und Regler gelten ab der Ansage\n"
+     "    const Z = src !== undefined && P === SP.P && window.SP_REGIE && window.SP_REGIE.an ? window.SP_REGIE.an(SP, assetId, src) : null;\n"
+     "    if (Z && Z.look) look = { ...look, name: Z.look, amount: 1 };\n"
+     "    const c = (P.corr || {})[assetId] || {}, L = SP.LOOKS[look.name] || SP.LOOKS.natur, a = look.amount ?? 1, l = L.p, g = {};\n"
+     "    for (const k in SP.CORR0) g[k] = (c[k] || 0) + (c.auto && c.a && c.a[k] ? c.a[k] : 0) + (l[k] || 0) * a + ((Z && Z.d && Z.d[k]) || 0);", 1),
+    ('Zeichnen: Farbe an der Stelle im Video (Regie per Ansage)',
+     'const grade = opt.grade === undefined ? SP.gradeFor(g.asset) : opt.grade',
+     'const grade = opt.grade === undefined ? SP.gradeFor(g.asset, P, P.look, s) : opt.grade', 1),
+    ('Bildausschnitt: näher ran ab einer Stelle (Regie per Ansage)',
+     '    const M = SP.P.motion; let z = 1 + SP.emphZoom(t);',
+     '    const M = SP.P.motion; let z = (1 + SP.emphZoom(t)) * (window.SP_REGIE && window.SP_REGIE.zoom && g ? window.SP_REGIE.zoom(SP, g.asset, g.a + (t - g.t0)) : 1);   // Regie per Ansage', 1),
+    ('Projekt-Datei: Regie per Ansage (Schalter, Zonen, Liste) geprüft übernehmen',
+     '    return R;\n  };\n\n  /* ---------- Selbsttest: läuft alles',
+     '    if (window.SP_REGIE && window.SP_REGIE.clean) { const q = window.SP_REGIE.clean(P.regie, R); if (q) R.regie = q; }   // app/regie.js\n'
+     '    return R;\n  };\n\n  /* ---------- Selbsttest: läuft alles', 1),
+    ('Automatik: was die Ansagen beim letzten Lauf gesetzt haben, zuerst wieder weg',
+     'SP.live(P => { for (const k of P.takes) k.kept = [[k.a0, k.b0]]; P.texts = P.texts.filter(t => !t.auto);',
+     'SP.live(P => { if (window.SP_REGIE && window.SP_REGIE.vorbereiten) window.SP_REGIE.vorbereiten(P); for (const k of P.takes) k.kept = [[k.a0, k.b0]]; P.texts = P.texts.filter(t => !t.auto);', 1),
+    ('Automatik: Ansagen finden, bevor Versprecher gesucht werden (sonst hält die alte Marke „Schnitt“ sie für einen Neuanfang)',
+     'res.before = SP.tl.dur; const W = SP.slipWords(), dead = opt.slips || opt.fill ? SP.findSlips(W, { fillers: opt.fill ? SP.P.cut.fillers : [] }) : W.map(() => null);',
+     'res.before = SP.tl.dur; const W = SP.slipWords(), RG = window.SP_REGIE && window.SP_REGIE.automatik ? await window.SP_REGIE.automatik(SP, W, opt, res, X) : null; halt(); gone();\n'
+     '    if (RG && RG.st) { st = RG.st; SP.live(P => { Object.assign(P.cut, st.cut, { ends: true }); }); }   // „Regie: Stil TikTok“ gilt fürs ganze Video\n'
+     '    const dead = opt.slips || opt.fill ? SP.findSlips(W, { fillers: opt.fill ? SP.P.cut.fillers : [], pre: RG && RG.pre }) : W.map((_, i) => (RG && RG.pre[i]) || null); if (RG) RG.schuetzen(dead);', 1),
+    ('Automatik: Ansagen fliegen immer raus, auch wenn Versprecher bleiben sollen',
+     'for (let i = 0; i < dead.length; i++) if (dead[i] && (dead[i].kind === \'fuell\' ? !opt.fill : !opt.slips)) dead[i] = null;',
+     'for (let i = 0; i < dead.length; i++) if (dead[i] && dead[i].kind !== \'ansage\' && dead[i].kind !== \'auftrag\' && (dead[i].kind === \'fuell\' ? !opt.fill : !opt.slips)) dead[i] = null;', 1),
+    ('Automatik: Ansagen zählen nicht als Versprecher',
+     "res.slips = runs.filter(r => r.kind !== 'fuell').length;",
+     "res.slips = runs.filter(r => !['fuell', 'ansage', 'auftrag'].includes(r.kind)).length;", 1),
+    ('Versprecher-Suche: Ansagen sind schon vergeben',
+     'const n = W.length, dead = new Array(n).fill(null), mark = ',
+     'const n = W.length, dead = opt.pre ? Array.from({ length: n }, (_, i) => opt.pre[i] || null) : new Array(n).fill(null), mark = ', 1),
+    ('Versprecher-Suche: Ansagen auch bei zusammengezogenen Wörtern',
+     'const d = findSlips(U, opt), out = new Array(W.length).fill(null);',
+     'const d = findSlips(U, opt.pre ? { ...opt, pre: U.map(u => opt.pre[u.i0] || opt.pre[u.i1] || null) } : opt), out = new Array(W.length).fill(null);', 1),
+    ('Herausgeschnittenes: eine Ansage ist ein eigenes Stück, nicht mit dem Versprecher davor zusammengefasst',
+     "let j = i; while (j + 1 < W.length && dead[j + 1] && W[j + 1].k === W[i].k) j++; const kinds = dead.slice(i, j + 1).map(d => d.kind), top = ['doppelt', 'abbruch', 'marke', 'vorlauf', 'nachlauf'",
+     "let j = i; while (j + 1 < W.length && dead[j + 1] && W[j + 1].k === W[i].k && (dead[j + 1].kind === 'ansage') === (dead[i].kind === 'ansage')) j++; const kinds = dead.slice(i, j + 1).map(d => d.kind), top = ['ansage', 'auftrag', 'doppelt', 'abbruch', 'marke', 'vorlauf', 'nachlauf'", 1),
+    ('Automatik: Ansagen ganz am Ende umsetzen (sonst überschriebe der Stil sie)',
+     "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.music) res.music = SP.autoMusic(P, st.duck);\n    });\n  }\n",
+     "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.music) res.music = SP.autoMusic(P, st.duck);\n    });\n"
+     "    if (RG) { if (X.run) X.run.text = 'Deine Ansagen umsetzen'; RG.umsetzen(); }   // Regie per Ansage (app/regie.js)\n  }\n", 1),
+    ('Automatik-Reiter: „Deine Ansagen“; die Ansagen selbst stehen nicht unter „Herausgeschnitten“',
+     "    const list = (r.runs || []).filter(x => x.kind !== 'fuell' || r.fill <= 12);",
+     "    if (window.SP_REGIE && window.SP_REGIE.panel) out.push(...window.SP_REGIE.panel(SP, U, h, r));\n"
+     "    const list = (r.runs || []).filter(x => x.kind !== 'ansage' && (x.kind !== 'fuell' || r.fill <= 12));", 1),
 ]
 
 

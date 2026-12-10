@@ -22,6 +22,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden. `SP_TEXT=1`: der richtige Text, eingefügt wie in der App (statt Erkennung). `SP_OHNE_VOSK=1`: nur die Schätzung, zum Vergleich |
 | Echte Sprache | Du liest den Text unten am Handy ein, lässt mitschreiben und sicherst die Untertitel (.srt). `python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json - aufnahme.srt` misst daraus Trefferquote, Standzeit und Lesetempo. Wann genau jedes Wort beginnt, weiß bei einer echten Aufnahme niemand, darum hier keine Zeiten |
 | Bedienung | `node tools/smoke/bedienung.mjs`: die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch), frisch wie beim ersten Öffnen. Spielt den einfachen Weg mit Vergleichsaufnahme A durch und zählt die Taps (E1), zählt je Bildschirm Bedienelemente und gelbe Knöpfe (E2), sucht Fachwörter (E3), öffnet jeden Bereich der Profi-Werkzeuge und prüft die Erklärungen (E4, E5), misst jede Tippfläche (E6) und geht die Rückwege (E7). Was als Fachwort zählt, steht im Skript und unten bei E3 |
+| Regie per Ansage (Text) | `node tools/smoke/regie-korpus.mjs`: Finden und Verstehen in Node, ohne Browser. 122 Ansagen aus `tools/smoke/regie-korpus.json`, jede mit zwei von zwölf Auslösern („Regie:“, „Regie.“, „Regie“ mit Pause, „Jetzt für die Kamera:“, „Notiz für den Schnitt:“, die Whisper-Schreibweise „Reggie:“ …), zwischen zwei normalen Sätzen mit Pausen. 100 Fallen, jede mit einem Auslöserwort („Das entsteht im Schnitt.“, „Die Kamera war teuer.“, „Regie führte …“). Dazu eine Kontrolle: 55 anders gesagte Ansagen mit acht weiteren Auslösern und 40 Fallen. Prüft auch, dass eine Antwort von Claude nur Aktionen aus der festen Liste durchlässt |
+| Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen |
 | Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -148,6 +150,45 @@ sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
 | E7 | Nichts ist endgültig: Zurück verwirft die Änderungen, jede herausgeschnittene Stelle lässt sich einzeln zurückholen, das Original bleibt unberührt, aus den Profi-Werkzeugen führt ein Tipp zurück, und die Zurück-Taste des Handys geht einen Bildschirm zurück | alle fünf geprüft | N: ISO 9241-110 (Steuerbarkeit, Robustheit gegen Benutzungsfehler) |
 | E8 | Gleiche Qualität: Der einfache Modus rechnet mit derselben Automatik | alle bisherigen Kriterien (D, T, S, B, U, W, Ü) wie vorher bestanden | E |
 
+### Regie per Ansage
+
+Beim Filmen sagst du „Regie: …“ (oder „Jetzt für die Kamera: …“, „Jetzt für den Schnitt: …“). Die Automatik findet die
+Ansage in der Mitschrift, schneidet sie aus Bild, Ton und Untertiteln und setzt sie an genau der Stelle um. Dort ist
+ohnehin ein Schnitt, also wirkt ein Zoom oder ein Look-Wechsel wie ein gewollter Kamerawechsel.
+
+Was als Ansage gilt: „Regie“ mit Absetzen (Doppelpunkt, Punkt oder Pause danach) oder mit einer verstandenen
+Anweisung. „Jetzt für die Kamera“ und „Jetzt für den Schnitt“ nur mit verstandener Anweisung. „Kamera:“ oder „Schnitt:“
+allein nur ganz sicher; „Schnitt. Nochmal …“ bleibt die Marke für einen Neuanfang wie bisher. Was dazwischen liegt,
+bleibt im Video und steht als „Vielleicht?“ in der Liste. Was die App versteht, steht auf der Regie-Karte
+(`web/app/regie.js`, `KARTE`): Kamera (näher ran, ganz nah, weiter weg, Zoom hier), Farbe (Kontrast, heller, wärmer,
+kräftiger, Schwarzweiß, Looks), Schnitt (das eben raus, das bleibt drin, Übergang hier, als Einstieg), Text (Text,
+Titel, Schlusstext, Untertitel), Ton und Stil (Musik, Stil, knapper oder lockerer schneiden). Stärke: „etwas“, ohne
+Angabe, „viel“. Umfang: „ab hier“ (ohne Angabe), „überall“, „nur kurz“ (der nächste Satz); ganz am Anfang gesagt gilt fürs
+ganze Video. Zeitlupe, Zeitraffer, Kapitel und „Musik ab hier“ kann die App noch nicht und sagt das.
+
+Woher die Regeln kommen: Apps wie Snap Commands und CutWord hören beim Filmen auf Sprachbefehle, aber nur für Takes.
+Der Rat aus der Praxis (Vizard): ein Codewort, das man sonst nie sagt, und lieber eine Liste als raten, denn das
+Codewort im deutschen Transkript war dort unzuverlässig. PixelTone (Adobe, CHI 2013) setzt Adverbien als Stärke um und
+sucht bei unbekannten Sätzen nach Stichwörtern; dort lag die Erkennung bei Nicht-Muttersprachlern bei 70 % statt 90 %.
+Einen Prompt mit Wortlisten verträgt Whisper schlecht (er erwartet den Text davor), darum hier keiner. Von Claude kommt nur
+JSON nach festem Schema, und die App prüft jede Aktion selbst: Ein Schema erzwingt die Form, nicht die Richtigkeit.
+Farbe per Sprache wie MonetGPT und JarvisArt: Sprache wird zu den vorhandenen Reglern, kein neu erzeugtes Bild.
+Ein Patent von Lemon Inc. (US 12,243,563 B2) beschreibt Sprachbefehle, die in einer Kamera-App die Aufnahme starten und
+stoppen. Die App wertet erst danach aus und steuert keine Aufnahme.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| R1 | Erkennung: Ansagen im Korpus, jede mit zwei Auslösern, erkannt, richtig verstanden und genau ausgeschnitten (vom Auslöser bis zum Ende der Anweisung, nichts davor oder danach) | mindestens 95 % | E |
+| R2 | Fehlalarm: Fallen-Sätze mit einem Auslöserwort | 0 geschnitten oder umgesetzt. „Vielleicht?“ (bleibt im Video, steht nur in der Liste) höchstens 10 % | E, nach dem Rat aus der Praxis (oben) |
+| R3 | Spurlos: kein Wort einer umgesetzten oder unverstandenen Ansage im Video und in den Untertiteln; ein normaler Satz mit „Schnitt“ bleibt | 0 Wörter | E |
+| R4 | Wirkung am Bild an der richtigen Stelle: je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor der Stelle gleich, 0,2 s danach anders | Kontrast „etwas“ mindestens +3,5 % (Streuung der Helligkeit), dabei höchstens 1 Prozentpunkt mehr ganz helle oder ganz dunkle Stellen; Wärme „etwas“ mindestens +3 von 255 (Rot minus Blau); Zoom 1,3 ± 0,06; Schwarzweiß höchstens 3 von 255 Farbe, auch im fertigen Video; Text sichtbar; Übergang an genau diesem Schnitt | E. Stufen an der Farbe der App eingemessen: Kontrast +5, +10, +18 %, Helligkeit +5, +10, +16 von 255, Wärme auf Grau +5, +11, +16, Farbe +10, +20, +33 % |
+| R5 | Ehrlich: jede gefundene Ansage in „Deine Ansagen“, mit Status (umgesetzt, teilweise, nicht verstanden, vielleicht, kann ich noch nicht); Umgesetztes beschrieben, Unverstandenes wörtlich | 100 % | E |
+| R6 | Einzeln abschaltbar: „Ausschalten“ nimmt nur die Wirkung dieser Ansage, sie bleibt geschnitten; „War keine Ansage“ holt die Wörter zurück; wieder an ergibt denselben Stand | alle drei, sonst kein Wort anders geschnitten | N: ISO 9241-110 (Steuerbarkeit) |
+| R7 | Ohne Internet: Anteil der Ansagen, die die App selbst versteht (Claude nur mit eigenem Schlüssel und „Claude führt Regie“) | mindestens 90 % | E |
+| R8 | Tempo: Finden und Verstehen in einer Mitschrift von 10 Minuten | höchstens 200 ms in Chrome (am Handy etwa fünfmal langsamer: unter 1 s) | E |
+| R9 | Keine Rückschritte | alle bisherigen Kriterien wie vorher bestanden | E |
+| R10 | Lernbar: Regie-Karte einen Tipp vom Start; neue Bildschirme nach E2, E3, E5, E6; Abschnitt in den Profi-Werkzeugen mit „?“ (E4) | alle bestanden | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -158,6 +199,7 @@ sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
 | H4 | Tempo des Exports | Messlauf (8 s Video) in höchstens 16 s | E |
 | H5 | Standfestigkeit | ein Reel von 60 s dreimal hintereinander ohne Absturz und ohne schwarze Bilder | E |
 | H6 | Praxistest: 3 Leute ohne Schnitterfahrung, je eine eigene Aufnahme mit Sprache, Aufgabe „Mach daraus einen Clip und speicher ihn“, ohne Hilfe | alle schaffen es, jede und jeder in höchstens 3 Minuten Bedienzeit (Rechenzeit zählt nicht) | E |
+| H7 | Regie an echter Sprache: eine eigene Aufnahme mit 10 Ansagen aus der Regie-Karte, frei gesprochen | mindestens 9 erkannt und richtig umgesetzt, kein Wort einer Ansage im fertigen Video (anhören), kein normaler Satz geschnitten | E |
 
 ## Stand
 
