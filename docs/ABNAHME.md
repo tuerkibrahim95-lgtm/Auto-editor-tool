@@ -240,6 +240,7 @@ Wartezeit im Test, kein Kriterium: `bedienung.mjs` wartete beim neuen Berechnen 
 beim ersten Durchlauf 900 s. Auf GitHub dauert beides gleich lang, je nach Rechner 490 s (Lauf 24), 532 s (Lauf 26, `main`),
 560 s (Lauf 25) und über 600 s (Lauf 27: erster Durchlauf 612 s, das neue Berechnen lief in die Wartezeit, der Lauf schlug
 nur deshalb fehl). Seit dem 10. Dezember 2026 wartet der Test an beiden Stellen 900 s. An der App und an E7 ändert das nichts.
+Lauf 28 danach: erster Durchlauf 613 s, bestanden.
 
 ### Regie per Ansage (`tools/smoke/regie-korpus.mjs`, `tools/smoke/regie.mjs`, Chrome mit Handy-Maßen)
 
@@ -250,13 +251,13 @@ nur deshalb fehl). Seit dem 10. Dezember 2026 wartet der Test an beiden Stellen 
 | R3 | 0 von 44 Wörtern der neun Ansagen im Video und in den Untertiteln; „Das entsteht im Schnitt.“ (echter Satz aus Aufnahme B) bleibt |
 | R4 | „überall etwas wärmer“ +4,4 Rot minus Blau, auch vor der Stelle; „näher ran“ Faktor 1,27 ab der Stelle, davor keiner; „ab hier etwas mehr Kontrast“ +6,3 %, dabei 0 statt 0 % ganz helle oder dunkle Stellen; „hier eine Blende“ Überblendung an genau diesem Schnitt; „Text: Drei Tipps für dich.“ wörtlich im Bild ab der Stelle; „ab hier Schwarzweiß“ Farbe 79 → 0. Im fertigen Video: Farbe am Anfang 269, 0,5 s vor der Stelle 289, am Ende 0. „das eben raus“: der Satz davor ist weg. Jede Wirkung 0,2 s vor der Stelle noch nicht da |
 | R5 | 9 von 9 in der Liste, jede mit dem richtigen Status (7 umgesetzt, „Zeitlupe“ kann ich noch nicht, „mach das irgendwie lila“ nicht verstanden und wörtlich gelistet) |
-| R6 | „Ausschalten“ nimmt nur den Kontrast weg, die Ansage bleibt geschnitten; „War keine Ansage“ holt „Regie: mach das irgendwie lila.“ zurück; sonst kein Wort anders; wieder an: derselbe Stand wie beim ersten Lauf |
+| R6 | „Ausschalten“ nimmt nur den Kontrast weg, die Ansage bleibt geschnitten; „War keine Ansage“ holt „Regie: mach das irgendwie lila.“ zurück; sonst kein Wort anders; wieder an: derselbe Stand wie beim ersten Lauf. Am Text: „Ist eine Ansage“, „War keine Ansage“ und „Ausschalten“ ändern je nur diese eine Ansage; bei ausgeschaltetem „das eben raus“ kommt nur der Satz davor zurück. Der nächste Lauf stellt wieder her, was Ansagen geändert haben (eigener Titel, Schlusstext, Untertitel an und Größe, Musik und ihre Lautstärke); von Hand Geändertes bleibt |
 | R7 | 240 von 240 ohne Internet verstanden |
-| R8 | 1473 Wörter mit 18 Ansagen in 0,8 ms |
+| R8 | 1473 Wörter mit 18 Ansagen in 1,0 ms (auf GitHub 3,1 ms) |
 | R9 | Smoke-Test, Export des Beispiels, Übergänge samt Gegenprobe, Untertitel A, Wortgrenzen B und C (gehört und mit Text), Bedienung E1 bis E8: wie vorher bestanden. Messlauf: wie vorher bis auf B2 auf diesem Rechner (siehe „Zweiter Rechner“) |
 | R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ |
 
-Gerechnet (Automatik ohne Mitschreiben, dann das Video): 271 bis 285 s hier, 437 s auf GitHub (Lauf 25, alle 38 Prüfungen bestanden), für 47,6 s Aufnahme, danach 21,4 s. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
+Stand nach der Revisionsrunde vom 10. Dezember 2026 (Commit 3e7c67f). Gerechnet (Automatik ohne Mitschreiben, dann das Video): 289 bis 294 s hier, 474 s auf GitHub (Lauf 28, grün: Korpus-Lauf mit beiden Kontrollen und alle 40 Prüfungen in der App bestanden; vor der Revisionsrunde Lauf 25 mit 38 Prüfungen, 437 s), für 47,6 s Aufnahme, danach 21,4 s. Auf GitHub misst die App dieselbe Wirkung leicht anders: wärmer +4,7, Kontrast +7,5 %, Zoom 1,27, Schwarzweiß 79 → 0. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
@@ -528,7 +529,7 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Zusammenführen in `main` (deine Freigabe): erst der einfache Modus, dann Regie per Ansage. Dann baut GitHub die APK.
+1. Zusammenführen in `main` (deine Freigabe): Der einfache Modus ist drin, jetzt Regie per Ansage. Dann baut GitHub die APK.
 2. Tests am Handy: Regie an deiner Stimme (H7: eine Aufnahme mit 10 Ansagen von der Regie-Karte, dazu ein paar normale
    Sätze mit „Kamera“ und „im Schnitt“), der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder
    Instagram das Video?), Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten
