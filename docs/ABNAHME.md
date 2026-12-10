@@ -247,7 +247,7 @@ jedem Protokoll.
 | R9 | Smoke-Test, Export des Beispiels, Übergänge samt Gegenprobe, Untertitel A, Wortgrenzen B und C (gehört und mit Text), Bedienung E1 bis E8: wie vorher bestanden. Messlauf: wie vorher bis auf B2 auf diesem Rechner (siehe „Zweiter Rechner“) |
 | R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ |
 
-Gerechnet (Automatik ohne Mitschreiben, dann das Video): 271 bis 285 s für 47,6 s Aufnahme, danach 21,4 s. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
+Gerechnet (Automatik ohne Mitschreiben, dann das Video): 271 bis 285 s hier, 437 s auf GitHub (Lauf 25, alle 38 Prüfungen bestanden), für 47,6 s Aufnahme, danach 21,4 s. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
