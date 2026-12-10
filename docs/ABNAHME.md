@@ -236,6 +236,11 @@ jedem Protokoll.
 | E7 | alle fünf bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
 
+Wartezeit im Test, kein Kriterium: `bedienung.mjs` wartete beim neuen Berechnen nach „Zurückholen“ (E7) höchstens 600 s,
+beim ersten Durchlauf 900 s. Auf GitHub dauert beides gleich lang, je nach Rechner 490 s (Lauf 24), 532 s (Lauf 26, `main`),
+560 s (Lauf 25) und über 600 s (Lauf 27: erster Durchlauf 612 s, das neue Berechnen lief in die Wartezeit, der Lauf schlug
+nur deshalb fehl). Seit dem 10. Dezember 2026 wartet der Test an beiden Stellen 900 s. An der App und an E7 ändert das nichts.
+
 ### Regie per Ansage (`tools/smoke/regie-korpus.mjs`, `tools/smoke/regie.mjs`, Chrome mit Handy-Maßen)
 
 | Nr. | Ergebnis |
