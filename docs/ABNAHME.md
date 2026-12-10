@@ -21,6 +21,7 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Werkbank Messlauf | `node tools/smoke/messlauf.mjs`: der Messlauf der App in Chrome, ohne den ganzen Smoke-Test, danach die Übergänge gemessen. `SP_VARIANTE=datei.js` lässt eigenen Code vorher in der Seite laufen (so entstanden die Gegenproben der App unten) |
 | Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden. `SP_TEXT=1`: der richtige Text, eingefügt wie in der App (statt Erkennung). `SP_OHNE_VOSK=1`: nur die Schätzung, zum Vergleich |
 | Echte Sprache | Du liest den Text unten am Handy ein, lässt mitschreiben und sicherst die Untertitel (.srt). `python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json - aufnahme.srt` misst daraus Trefferquote, Standzeit und Lesetempo. Wann genau jedes Wort beginnt, weiß bei einer echten Aufnahme niemand, darum hier keine Zeiten |
+| Bedienung | `node tools/smoke/bedienung.mjs`: die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch), frisch wie beim ersten Öffnen. Spielt den einfachen Weg mit Vergleichsaufnahme A durch und zählt die Taps (E1), zählt je Bildschirm Bedienelemente und gelbe Knöpfe (E2), sucht Fachwörter (E3), öffnet jeden Bereich der Profi-Werkzeuge und prüft die Erklärungen (E4, E5), misst jede Tippfläche (E6) und geht die Rückwege (E7). Was als Fachwort zählt, steht im Skript und unten bei E3 |
 | Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -130,6 +131,23 @@ Ein Fenster endet früher, wenn vorher der nächste Schnitt kommt.
 | Ü6 | Lichtempfindlichkeit: Blitze sind Paare gegenläufiger Änderungen der Leuchtdichte um mindestens 20 cd/m², das dunklere Bild unter 160 cd/m² (Spitzenweiß 200 cd/m²), dazu Wechsel zu und von gesättigtem Rot. Es zählt, was auf mindestens 25 % der Fläche gleichzeitig blitzt | höchstens 3 Blitze in jeder Sekunde, allgemein und rot | N: ITU-R BT.1702-3 (2023) und WCAG 2.3.1. Die App selbst lässt blitzende Übergänge (Blitz, Schwarzblende, Lichtleck) höchstens einmal je Sekunde zu und schneidet dazwischen hart (E) |
 | Ü7 | Ton am Schnitt: kein Knacken | Anteil über 4 kHz in jedem 5-ms-Fenster bis 15 ms um den Schnitt höchstens −70 dBFS | N: Netflix zählt Knacken (Audio Artifacts) als Fehler. Grenze E: Ein harter Schnitt im Dauerton liegt bei rund −32 dBFS, eine Blende von 6 ms bei −80 dBFS; −70 dBFS sind 56 dB unter der Lautheit des Programms (T1) |
 
+### Bedienung: einfach zuerst
+
+Für Leute, die noch nie geschnitten haben. Die App startet im einfachen Modus: Video wählen, Stil antippen, Video
+sichern. Darunter rechnet die vorhandene Automatik. Die Profi-Werkzeuge liegen hinter „Alle Werkzeuge für Profis“, in
+sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| E1 | Schnellster Weg: vom ersten Öffnen bis zum gesicherten Video, die Auswahl im Dateidialog des Systems mitgezählt | höchstens 4 Taps | E |
+| E2 | Übersicht im einfachen Modus: gelbe Hauptknöpfe und Bedienelemente je Bildschirm. Eine Auswahlreihe zählt als eins, eine Liste auch | höchstens 1 gelber Knopf und höchstens 8 Bedienelemente. Vorher: Automatik 28, Text 63 | E, nach ISO 9241-110 (Aufgabenangemessenheit) |
+| E3 | Klartext im einfachen Modus | kein Wort aus der Liste: LUFS, LKFS, dB, dBFS, dBTP, Codec, H.264, H.265, HEVC, AAC, Opus, Bitrate, kbit, Mbit, fps, B/s, Bildrate, LUT, Keyframe, Export, exportieren, rendern, Timeline, Zeitleiste, Spur, Ducking, Gain, Pegel, Sättigung, Gamma, Transkript, Sendelautheit, Encoder, Overlay, Take, Marker, Inspektor | E |
+| E4 | Erklärt: Jede Werkzeug-Seite und jeder benannte Bereich der Profi-Werkzeuge hat ein „?“ mit Erklärung. Steht ein Wort aus der Liste von E3 in einem Bereich, erklärt dessen „?“ (oder das der Seite) dieses Wort | 0 fehlen | E, nach ISO 9241-110 (Selbstbeschreibungsfähigkeit) |
+| E5 | Verständlich: jede Erklärung | höchstens 2 Sätze, Wiener Sachtextformel (1. WSTF) höchstens 7 | N: Bamberger und Vanecek, Lesbarkeit deutscher Sachtexte (Skala 4 bis 15, etwa Schulstufen). Grenze E |
+| E6 | Daumengerecht: jede Tippfläche | im einfachen Modus mindestens 48 × 48 px, sonst mindestens 44 × 44 px. Ausgenommen: Vorschau und Zeitleiste (Zeichenflächen), Wörter und Pausen im Fließtext des Transkripts | N: Material Design (48 dp), WCAG 2.2 Kriterium 2.5.5 (44 × 44 CSS-Pixel; Ziele in einem Satz sind dort ausgenommen) |
+| E7 | Nichts ist endgültig: Zurück verwirft die Änderungen, jede herausgeschnittene Stelle lässt sich einzeln zurückholen, das Original bleibt unberührt, aus den Profi-Werkzeugen führt ein Tipp zurück, und die Zurück-Taste des Handys geht einen Bildschirm zurück | alle fünf geprüft | N: ISO 9241-110 (Steuerbarkeit, Robustheit gegen Benutzungsfehler) |
+| E8 | Gleiche Qualität: Der einfache Modus rechnet mit derselben Automatik | alle bisherigen Kriterien (D, T, S, B, U, W, Ü) wie vorher bestanden | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -139,6 +157,7 @@ Ein Fenster endet früher, wenn vorher der nächste Schnitt kommt.
 | H3 | Lautheit an einer echten Aufnahme mit Sprache | T1, T2 bestanden | E |
 | H4 | Tempo des Exports | Messlauf (8 s Video) in höchstens 16 s | E |
 | H5 | Standfestigkeit | ein Reel von 60 s dreimal hintereinander ohne Absturz und ohne schwarze Bilder | E |
+| H6 | Praxistest: 3 Leute ohne Schnitterfahrung, je eine eigene Aufnahme mit Sprache, Aufgabe „Mach daraus einen Clip und speicher ihn“, ohne Hilfe | alle schaffen es, jede und jeder in höchstens 3 Minuten Bedienzeit (Rechenzeit zählt nicht) | E |
 
 ## Stand
 
@@ -157,6 +176,19 @@ jedem Protokoll.
 | B1 | bestanden | 240 Bilder, keins doppelt, keins fehlt |
 | B2 | bestanden | 1 von 255 |
 | B3 | bestanden | SSIM 0,9999 |
+
+### Bedienung (Chrome mit Handy-Maßen, `tools/smoke/bedienung.mjs`)
+
+| Nr. | Ergebnis | Vorher |
+| --- | --- | --- |
+| E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s in Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 4 (5 mit „Weiter mit …“), Stil 5, Arbeit 1, Fertig 6, Ändern 7, Herausgeschnitten 3, Sprache 2 | Automatik 28, Text 63 |
+| E3 | 0 Fachwörter auf allen neun Ansichten | |
+| E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
+| E5 | 86 Erklärungen, alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
+| E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
+| E7 | alle fünf bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück | |
+| E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
@@ -345,6 +377,7 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 ## Reihenfolge
 
 1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK.
-2. Tests am Handy: Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“ samt
-   Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
+2. Tests am Handy: der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder Instagram das Video?),
+   Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum
+   Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
 3. Lücken aus den Tests, die größte zuerst.

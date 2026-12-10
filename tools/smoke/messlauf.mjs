@@ -41,6 +41,7 @@ page.on('pageerror', e => errors.push(String(e && e.message || e)));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
 // Brücke der App wie im Smoke-Test: Sichern stückweise, Ort wie MediaSaver
 await page.addInitScript(() => {
+  try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
   const T = (window.__t = { saves: {} });
   window.SPAppNative = {
     info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {},
