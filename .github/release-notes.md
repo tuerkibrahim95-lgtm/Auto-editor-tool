@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Regie per Ansage.** Beim Filmen „Regie: näher ran“, „Regie: ab hier Schwarzweiß“ oder „Regie: das eben raus“ sagen: Die App schneidet die Ansage heraus und setzt sie genau dort um – Zoom, Kontrast, Wärme, Looks, Text, Titel, Übergänge, Musik, Stil. Die Regie-Karte auf dem Startbildschirm zeigt, was geht; „Deine Ansagen“ unter „Fertig“ zeigt, was umgesetzt wurde, mit Schalter für jede Ansage.
+
 **Neu: einfacher Modus.** Die App startet mit drei Schritten: Video auswählen, Stil antippen, Video sichern. Teilen geht direkt aus der App. „Etwas ändern“ fragt in Alltagssprache, jede herausgeschnittene Stelle lässt sich einzeln zurückholen. Die Profi-Werkzeuge liegen hinter „Alle Werkzeuge für Profis“, in sechs Gruppen und mit einem „?“ an jedem Bereich.
 
 Alles läuft auf dem Handy, auch die Spracherkennung und das Erkennen der Wortgrenzen, ohne Internet. Nur die freiwilligen Vorschläge von Claude brauchen einen eigenen API-Schlüssel (Zahnrad oben rechts in der App).

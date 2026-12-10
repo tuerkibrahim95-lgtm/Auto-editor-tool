@@ -35,6 +35,7 @@
     schere: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>',
     frage: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/>',
     zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/>',
+    regie: '<path d="M4 11h16v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="m4 11-.6-2.9a1.4 1.4 0 0 1 1.1-1.7l13.3-2.8a1.4 1.4 0 0 1 1.7 1.1l.5 2.4L4 11z"/><path d="m8.6 6 2 4.2M13.4 5l2 4.2"/>',
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
   };
   const icon = (n, s = 22, w = 1.9) => { const t = el('span', { class: 'ef-i', 'aria-hidden': 'true' }); t.innerHTML = `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`; return t; };
@@ -78,7 +79,9 @@
     musik: ['Stimmen erkennen', 'Aufnahmen übereinanderlegen', 'Gesang abmischen', 'Farbe und Schnitt', 'Prüfen und Video fertig machen']
   };
   const STUFE = { hoeren: 0, schneiden: 1, sync: 1, regie: 2, gesang: 2, bild: 3, ton: 3, pruefen: 4, export: 4 };
-  const ART = { fuell: 'Ähm', stotter: 'Gestockt', abbruch: 'Neu angesetzt', doppelt: 'Doppelt gesagt', marke: 'Zwischenruf', vorlauf: 'Vor dem Anfang', nachlauf: 'Nach dem Ende', claude: 'Von Claude gekürzt' };
+  const ART = { fuell: 'Ähm', stotter: 'Gestockt', abbruch: 'Neu angesetzt', doppelt: 'Doppelt gesagt', marke: 'Zwischenruf', vorlauf: 'Vor dem Anfang', nachlauf: 'Nach dem Ende', claude: 'Von Claude gekürzt', auftrag: 'Auf deine Ansage' };
+  const RG = () => window.SP_REGIE;     // Regie per Ansage (app/regie.js)
+  const runsOhneAnsage = () => ((S.bericht && S.bericht.runs) || []).filter(x => x.kind !== 'ansage');
   const MENGE = { weniger: { min: 1.8, air: 1.6 }, mehr: { min: 0.7, air: 0.7 } };
 
   /* ---------- Oberfläche (sofort, damit die Profi-Ansicht nicht aufblitzt) ---------- */
@@ -101,7 +104,7 @@
     render(true);
   };
   const back = () => {
-    if (S.screen === 'aendern') { verwerfen(); return true; }
+    if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
     if (!S.stack.length) return false;
     S.screen = S.stack.pop(); render(true); return true;
   };
@@ -110,7 +113,7 @@
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
     const SP = SPx();
-    if (['fertig', 'aendern', 'raus'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    if (['fertig', 'aendern', 'raus', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
     root.replaceChildren(make());
     root.scrollTop = top ? 0 : y;
@@ -140,7 +143,52 @@
         btn('Video auswählen', waehlen, { cls: 'primary', icon: 'kamera', id: 'ef-waehlen' }),
         own && btn(`Weiter mit „${own}“`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
         btn('Erst ein Beispiel ansehen', beispiel, { id: 'ef-beispiel' }),
+        btn('Beim Filmen Regie führen', () => go('karte'), { cls: 'link', icon: 'regie', id: 'ef-karte' }),
         btn('Alle Werkzeuge für Profis', () => zuProfi(), { cls: 'link', after: 'rechts', id: 'ef-profi' })));
+  };
+
+  // Regie-Karte: was man beim Filmen sagen kann
+  SCREENS.karte = () => {
+    const K = (RG() && RG().KARTE) || [];
+    return el('div', { class: 'ef-s' }, kopf(null, null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Beim Filmen Regie führen'),
+      el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
+      el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
+        el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
+        el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b))))))),
+      el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
+      el('div', { class: 'ef-spacer' }),
+      btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));
+  };
+
+  // Deine Ansagen: jede mit eigenem Schalter. Geändert wird erst mit „Übernehmen“ (dann rechnet die Automatik neu)
+  SCREENS.ansagen = () => {
+    const SP = SPx(), R = RG(), L = R ? R.liste(SP.P) : [];
+    return el('div', { class: 'ef-s' }, kopf(null, null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Deine Ansagen'),
+      el('p', { class: 'ef-lead klein' }, 'Die Ansagen selbst sind aus dem Video geschnitten. Was nicht passt, schaltest du hier aus.'),
+      el('ul', { class: 'ef-liste ef-ansagen' }, L.map(e => {
+        const w = R.wahl(SP.P, e), t = e.t ? ' · bei ' + zeit(e.t) : '';
+        return el('li', { class: w.anders ? 'anders' : e.status },
+          el('div', { class: 'ef-liste-t' },
+            el('span', { class: 'ef-klein-t' }, (R.STATUS[e.status] || 'Ansage') + (e.claude ? ' · von Claude gedeutet' : '') + t),
+            el('q', null, e.said.length > 90 ? e.said.slice(0, 88) + ' …' : e.said),
+            ...(e.was || []).map(x => el('span', { class: 'ef-was' }, x)),
+            ...(e.status === 'teil' ? e.offen || [] : []).map(x => el('span', { class: 'ef-was offen' }, 'Nicht verstanden: „' + x + '“')),
+            e.status === 'unklar' ? el('span', { class: 'ef-was' }, 'Tipp: Wörter von der Regie-Karte nehmen.') : null,
+            w.hinweis ? el('span', { class: 'ef-was neu' }, w.hinweis) : null),
+          el('button', { type: 'button', class: 'ef-klein', onclick: () => { R.schalten(SP, e.key, w.knopf.wie); render(); } }, w.knopf.label));
+      })),
+      el('div', { class: 'ef-spacer' }),
+      btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-ansagen-ok' }));
+  };
+  const ansagenZeile = () => {
+    const SP = SPx(), R = RG(); if (!R || !SP || !SP.P) return null;
+    const z = R.zahlen(SP.P); if (!z.n) return null;
+    const teile = [z.ok ? (z.ok === 1 ? 'eine umgesetzt' : z.ok + ' umgesetzt') : '', z.offen ? (z.offen === 1 ? 'eine offen' : z.offen + ' offen') : ''].filter(Boolean);
+    // Wie „Etwas ändern“: erst mit „Übernehmen“ wird neu gerechnet, Zurück verwirft und führt wieder zu „Fertig“
+    return el('button', { type: 'button', class: 'ef-mehr', onclick: () => { aendern(); go('ansagen', { replace: true }); }, id: 'ef-ansagen' }, icon('regie'),
+      el('span', { class: 'ef-zeile-t' }, el('span', null, z.n === 1 ? 'Deine Ansage' : 'Deine ' + z.n + ' Ansagen'), el('span', null, und(teile) || 'nichts umgesetzt')), icon('rechts', 20, 2));
   };
   function vorherNachher() {
     const clip = f => el('span', { class: 'ef-vn-clip', style: 'flex:' + f });
@@ -223,6 +271,7 @@
       el('div', { class: 'ef-kopf' }, el('h1', { class: 'ef-h1 mittel ohne', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), el('button', { type: 'button', class: 'ef-klein ohne-rand', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video')),
       spieler, zeiten,
       el('p', { class: 'ef-summe' }, zusammenfassung(r)),
+      ansagenZeile(),
       el('div', { class: 'ef-spacer' }),
       main, el('p', { class: 'ef-hinweis' }, hint),
       el('div', { class: share ? 'ef-zwei' : 'ef-eins' },
@@ -235,13 +284,14 @@
     if (r.mode && r.mode !== 'sprache') { const SP = SPx(); return 'Als ' + ((SP.MODES || {})[r.mode] || 'Musik') + ' geschnitten, Ton abgemischt.'; }
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
     const s = l.length ? und(l) + ' raus' : 'Es musste nichts raus';
-    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+    const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + r.ansagenOk + ' Ansagen umgesetzt.') : '';
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a;
   }
 
   SCREENS.aendern = () => {
     const SP = SPx(), d = S.entwurf, P = SP.P, mu = P.music && P.assets[P.music.asset];
     const seg = (label, key, opts) => el('div', { class: 'ef-seg', role: 'group', 'aria-label': label }, opts.map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(d[key] === k), onclick: () => { d[key] = k; render(); } }, l)));
-    const runs = S.bericht && S.bericht.runs ? S.bericht.runs.length : 0;
+    const runs = runsOhneAnsage().length;
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück, nichts ändern', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Was soll anders sein?')),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
@@ -256,7 +306,7 @@
   };
 
   SCREENS.raus = () => {
-    const SP = SPx(), runs = (S.bericht && S.bericht.runs) || [];
+    const SP = SPx(), runs = runsOhneAnsage();
     return el('div', { class: 'ef-s' }, kopf(null, null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Herausgeschnitten'),
       el('p', { class: 'ef-lead klein' }, 'Fehlt dir etwas? Hol es zurück.'),
@@ -316,7 +366,7 @@
     const SP = SPx(), P = SP.P, c = SP.CAPS && SP.CAPS[P.captions.style];
     SP.edit('Einfach: Einstellungen', Q => {
       if (S.schrift === 'aus') Q.captions.on = false;
-      else if (c && c.size) Q.captions.size = Math.round(c.size * (S.schrift === 'gross' ? 1.2 : 1));
+      else if (c && c.size) Q.captions.size = Math.round(c.size * (S.schrift === 'gross' ? 1.2 : 1) * ((Q.regie && Q.regie.caps) || 1));
       if (Q.music && S.musikBasis != null) Q.music.vol = +(S.musikBasis * ({ leiser: 0.55, lauter: 1.6 }[S.musik] || 1)).toFixed(3);
     });
     for (const z of S.zurueck) { const k = SP.P.takes.find(t => t.asset === z.asset && SP.wordsOf(t).some(w => z.ids.includes(w.i))); if (k) SP.cutWords(k, z.ids, true); }
@@ -416,7 +466,7 @@
   function aendern() {
     const SP = SPx();
     S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
-    S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null;
+    S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null; S.schnappRegie = RG() ? RG().stand(SP.P) : '';
     go('aendern');
   }
   function verwerfen() {
@@ -428,11 +478,14 @@
   function uebernehmen() {
     const SP = SPx(), d = S.entwurf; if (!d) return;
     const musik = (SP.P.music ? SP.P.music.asset : null) !== S.schnappMusik;
-    const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik;
+    const regie = !!(RG() && RG().geaendert(SP.P, S.schnappRegie));   // eine Ansage an- oder ausgeschaltet
+    const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik || regie;
     const sonst = d.schrift !== S.schrift || d.musik !== S.musik || JSON.stringify(SP.P) !== S.schnapp;
     const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
     Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik }); merken();
-    S.entwurf = null; S.schnapp = null; S.stack.pop();
+    S.entwurf = null; S.schnapp = null;
+    while (S.stack.length && ['aendern', 'ansagen', 'raus'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
+    S.stack.pop();
     if (!auto && !sonst) { S.screen = 'fertig'; render(true); return; }
     rechnen({ auto, vorher });
   }
@@ -643,6 +696,15 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 .ef-liste { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
 .ef-liste li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--b3); }
 .ef-liste-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ef-liste q { font-size: 15px; line-height: 1.35; quotes: "„" "“"; overflow-wrap: anywhere; }
+/* Regie per Ansage: Karte und Liste */
+.ef-regie { margin-top: 14px; padding: 4px 14px; display: flex; flex-direction: column; }
+.ef-regie section { padding: 10px 0; } .ef-regie section + section { border-top: 1px solid var(--b3); }
+.ef-regie h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font: 600 16px/21px var(--f); } .ef-regie h2 .ef-i { color: var(--gelb); display: inline-grid; }
+.ef-regie ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ef-regie li { padding: 6px 10px; border-radius: 8px; background: var(--b2); font-size: 15px; line-height: 20px; } .ef-regie q { quotes: "„" "“"; }
+.ef-was { font-size: 14px; line-height: 19px; color: var(--t2); } .ef-was.offen { color: #f6b9ab; } .ef-was.neu { color: var(--gelb); }
+.ef-ansagen li.vielleicht q, .ef-ansagen li.keine q, .ef-ansagen li.aus q { color: var(--t2); }
+#ef-ansagen { margin-top: 14px; }
 /* Profi-Werkzeuge */
 body.messlauf #busy { z-index: 66; }
 /* Hinweise oben, damit sie im einfachen Modus keinen Knopf unten verdecken */

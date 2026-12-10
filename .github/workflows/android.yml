@@ -30,7 +30,7 @@ jobs:
   build:
     name: APK und Bundle bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -91,6 +91,13 @@ jobs:
       - name: Bedienung messen (einfacher Modus, Erklärungen, Tippflächen)
         run: node tools/smoke/bedienung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): erst Finden und Verstehen am Text (Korpus mit Fallen und Kontrolle),
+      # dann in der App: Ansagen in der Mitschrift, schneiden, Wirkung am Bild, Schalter, fertiges Video
+      - name: Regie verstehen (Korpus, Fallen, Tempo)
+        run: node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+      - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
+        run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
       - name: Messdateien in den Zweig messdateien
@@ -99,7 +106,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json; do
+          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
@@ -156,7 +163,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]

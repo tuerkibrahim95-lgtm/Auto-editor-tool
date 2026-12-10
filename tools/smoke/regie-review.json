@@ -1,0 +1,590 @@
+{
+ "zweck": "Review-Runde vor dem Zusammenführen (10. Dezember 2026): Sätze, bei denen ein falscher Griff schadet. Vor jeder Regeländerung geschrieben und einmal gemessen (docs/ABNAHME.md). „soll“: die Aktionen, die herauskommen dürfen (leer: keine; die Ansage darf dann unverstanden in der Liste stehen). Nie darf ein Satz außerhalb der Ansage geschnitten werden, außer „soll“ nennt raus. Die ersten 52 Ansagen und 20 Fallen sind vor jeder Änderung gemessen; die letzten 11 Ansagen und 3 Fallen kamen beim weiteren Probieren in derselben Runde dazu.",
+ "ausloeser": [
+  "Regie:",
+  "Regie.",
+  "Okay, Regie:"
+ ],
+ "befehle": [
+  {
+   "sag": "nochmal näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "noch mal etwas heller.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "nochmal.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "das nochmal.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "nochmal von vorne.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "alles klar, näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "klar.",
+   "soll": []
+  },
+  {
+   "sag": "alles klar.",
+   "soll": []
+  },
+  {
+   "sag": "ja natürlich.",
+   "soll": []
+  },
+  {
+   "sag": "natürlich näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "frisch ans Werk.",
+   "soll": []
+  },
+  {
+   "sag": "gold wert.",
+   "soll": []
+  },
+  {
+   "sag": "Film ab.",
+   "soll": []
+  },
+  {
+   "sag": "Look klar.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "klar"
+    }
+   ]
+  },
+  {
+   "sag": "klarer Look.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "klar"
+    }
+   ]
+  },
+  {
+   "sag": "Kino.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "kino"
+    }
+   ]
+  },
+  {
+   "sag": "ab hier Nacht.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "nacht",
+     "umfang": "ab"
+    }
+   ]
+  },
+  {
+   "sag": "wieder natürlich.",
+   "soll": [
+    {
+     "typ": "look",
+     "reset": true
+    }
+   ]
+  },
+  {
+   "sag": "Farben wieder natürlich.",
+   "soll": [
+    {
+     "typ": "look",
+     "reset": true
+    }
+   ]
+  },
+  {
+   "sag": "Hintergrund weg.",
+   "soll": []
+  },
+  {
+   "sag": "Brille weg.",
+   "soll": []
+  },
+  {
+   "sag": "Handy weg, näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "raus aus dem Bild.",
+   "soll": []
+  },
+  {
+   "sag": "weg vom Gesicht.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "das letzte Stück weg.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "den Satz eben bitte streichen.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "das nicht vergessen.",
+   "soll": []
+  },
+  {
+   "sag": "vergiss es.",
+   "soll": []
+  },
+  {
+   "sag": "geh mal nach vorne.",
+   "soll": []
+  },
+  {
+   "sag": "weg mit dem Zoom.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "weniger Zoom.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "Zoom auf mich.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "nicht so nah, bitte.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "Musik nicht leiser.",
+   "soll": []
+  },
+  {
+   "sag": "Musik nicht mehr.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0
+    }
+   ]
+  },
+  {
+   "sag": "keine Musik.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0
+    }
+   ]
+  },
+  {
+   "sag": "die Musik ist zu laut.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0.55
+    }
+   ]
+  },
+  {
+   "sag": "Untertitel nicht größer.",
+   "soll": []
+  },
+  {
+   "sag": "Untertitel nicht mehr.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "an": false
+    }
+   ]
+  },
+  {
+   "sag": "Untertitel nicht ausblenden.",
+   "soll": []
+  },
+  {
+   "sag": "heller, aber nicht zu hell.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "wärmer, aber nicht zu warm.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "nicht zu warm.",
+   "soll": []
+  },
+  {
+   "sag": "bitte nicht so viel Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "ich finde das zu dunkel.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "Farbe raus.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ]
+  },
+  {
+   "sag": "Licht aus.",
+   "soll": []
+  },
+  {
+   "sag": "Titel weg.",
+   "soll": []
+  },
+  {
+   "sag": "kein Text.",
+   "soll": []
+  },
+  {
+   "sag": "das bleibt nicht drin.",
+   "soll": []
+  },
+  {
+   "sag": "nicht behalten.",
+   "soll": []
+  },
+  {
+   "sag": "matt.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "matt"
+    }
+   ]
+  },
+  {
+   "sag": "ab hier alles in Schwarzweiß bitte.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw",
+     "umfang": "ab"
+    }
+   ]
+  },
+  {
+   "sag": "Zoom rein, aber nur kurz.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "umfang": "satz"
+    }
+   ]
+  },
+  {
+   "sag": "wärmer, aber nur ein bisschen.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "Blende weg.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "keiner"
+    }
+   ]
+  },
+  {
+   "sag": "Kontrast wie vorher.",
+   "soll": []
+  },
+  {
+   "sag": "weder wärmer noch kälter.",
+   "soll": []
+  },
+  {
+   "sag": "den Anfang weg.",
+   "soll": []
+  },
+  {
+   "sag": "bitte wieder normal schneiden.",
+   "soll": []
+  },
+  {
+   "sag": "Zoom wieder normal.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "Nachtaufnahme.",
+   "soll": []
+  },
+  {
+   "sag": "Kontrast ordentlich hochdrehen.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "staerke": 3
+    }
+   ]
+  }
+ ],
+ "fallen": [
+  "Regie klar, Kamera klar, Ton läuft.",
+  "Regie, natürlich mache ich das selbst.",
+  "Regie, Film ab!",
+  "Regie: Schnitt. / Jetzt wird es draußen heller.",
+  "Regie, Kamera. Mehr Licht brauche ich hier.",
+  "Kamera. Mehr Licht brauche ich hier nicht.",
+  "Schnitt. Ich war zu dunkel angezogen.",
+  "Kamera: ich bin näher ran gegangen.",
+  "Kamera. Näher ran ging es leider nicht.",
+  "Schnitt. Das war mir zu warm.",
+  "Regie? Klar, mach ich.",
+  "Regie, alles klar bei euch?",
+  "Kamera. Gold wert, so ein Stativ.",
+  "Schnitt. Musik aus, Licht an, weiter.",
+  "Regie, Nacht war es schon.",
+  "Jetzt für die Kamera: alles klar soweit?",
+  "Kamera klar, Ton klar.",
+  "Regie, frisch gestrichen ist die Wand.",
+  "Schnitt. Kino ist heute Abend dran.",
+  "Regie, Film und Fernsehen sind zwei Welten.",
+  "Und jetzt für den Schritt danach brauchst du mehr Licht.",
+  "Jetzt für den Schritt zwei: näher ran an die Schraube.",
+  "Kamerad, mehr Licht bitte!"
+ ],
+ "ohnePause": {
+  "zweck": "Nach der Ansage ohne Pause weitergeredet: Die Ansage endet nach dem letzten verstandenen Teil, was danach erzählt wird, bleibt im Video. „bleibt“: was vom Satz im Video bleiben muss.",
+  "saetze": [
+   {
+    "text": "Regie näher ran und dann zeige ich euch den nächsten Schritt.",
+    "bleibt": "und dann zeige ich euch den nächsten Schritt.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1.3
+     }
+    ]
+   },
+   {
+    "text": "Regie: mehr Kontrast, so sieht man das Material besser.",
+    "bleibt": "so sieht man das Material besser.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      }
+     }
+    ]
+   },
+   {
+    "text": "Regie, ab hier Schwarzweiß, das ist jetzt die Rückblende.",
+    "bleibt": "das ist jetzt die Rückblende.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "sw"
+     }
+    ]
+   },
+   {
+    "text": "Regie: das eben raus und jetzt erkläre ich es noch einmal richtig.",
+    "bleibt": "und jetzt erkläre ich es noch einmal richtig.",
+    "soll": [
+     {
+      "typ": "raus",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "text": "Regie: etwas wärmer und heller, weil die Sonne gerade weg ist.",
+    "bleibt": "weil die Sonne gerade weg ist.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "temp": 1
+      }
+     },
+     {
+      "typ": "look",
+      "d": {
+       "exp": 1
+      }
+     }
+    ]
+   },
+   {
+    "text": "Regie: mehr Kontrast und Glitzer.",
+    "bleibt": "",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      }
+     }
+    ]
+   },
+   {
+    "text": "Regie: näher ran, bitte.",
+    "bleibt": "",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1.3
+     }
+    ]
+   },
+   {
+    "text": "Regie: Text: Drei Tipps, die ich jeden Tag nutze.",
+    "bleibt": "",
+    "soll": [
+     {
+      "typ": "text",
+      "text": "Drei Tipps, die ich jeden Tag nutze."
+     }
+    ]
+   }
+  ]
+ }
+}

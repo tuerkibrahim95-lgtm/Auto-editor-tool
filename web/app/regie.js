@@ -1,0 +1,918 @@
+/* Schnittplatz – Regie per Ansage.
+   Beim Filmen sagst du „Regie: ab hier mehr Kontrast“ oder „Jetzt für die Kamera: näher ran“. Die Automatik findet die
+   Ansage im Mitgeschriebenen, schneidet sie heraus und setzt sie an genau dieser Stelle um. Dort ist ohnehin ein Schnitt,
+   also wirkt ein Zoom oder ein Look-Wechsel wie ein gewollter Kamerawechsel.
+
+   finden(W)     Ansagen in den Wörtern der Zeitleiste (Form wie SP.slipWords): Auslöser, Ende, wie sicher
+   verstehen(…)  feste Sätze, dann Stichwörter; was dann noch offen ist, kann Claude deuten (festes Schema, geprüft)
+   Seite         Zonen für Farbe und Zoom (in Quellzeit), Übergang an einem Schnitt, Text, Titel, Untertitel, Musik …
+
+   finden und verstehen sind reine Funktionen und werden in Node gemessen (tools/smoke/regie-korpus.mjs, docs/ABNAHME.md R1,
+   R2, R7, R8). Raten gibt es nicht: Was nicht sicher verstanden ist, steht wörtlich in der Liste „Deine Ansagen“. */
+(function (root) {
+  'use strict';
+
+  /* ---------- Wörter ---------- */
+  // klein, ß → ss, Akzente weg (Umlaute bleiben), nur Buchstaben und Ziffern
+  const AKZ = { á: 'a', à: 'a', â: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', í: 'i', ì: 'i', î: 'i', ï: 'i', ó: 'o', ò: 'o', ô: 'o', ú: 'u', ù: 'u', û: 'u', ç: 'c', ñ: 'n' };
+  const tok = raw => String(raw).toLowerCase().replace(/ß/g, 'ss').replace(/[áàâéèêëíìîïóòôúùûçñ]/g, c => AKZ[c]).replace(/[^\p{L}\p{N}]+/gu, '');
+  const satzEnde = raw => /[.!?…]["“”»)]*$/.test(String(raw));
+  const trenner = raw => /[:,;.!?…–—-]["“”»)]*$/.test(String(raw));
+  const lev = (a, b) => {
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { let d = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, d + (a[i - 1] === b[j - 1] ? 0 : 1)); d = t; } }
+    return p[b.length];
+  };
+  // Gleich genug: kurze Wörter genau, ab 6 Buchstaben ein Fehler, ab 10 zwei (Whisper schreibt „Kontrasst“, „Schwarzweis“)
+  const gleich = (a, b) => a === b || (a.length >= 6 && b.length >= 6 && lev(a, b) <= (Math.min(a.length, b.length) >= 10 ? 2 : 1));
+
+  /* ---------- Auslöser ---------- */
+  const ZIEL = { kamera: 'kamera', camera: 'kamera', kammera: 'kamera', schnitt: 'schnitt', cut: 'schnitt', cutter: 'schnitt', schnittmeister: 'schnitt', editor: 'schnitt', regie: 'regie', ton: 'ton', bild: 'bild' };
+  const REGIE = ['regie', 'regieanweisung', 'regieanweisungen', 'regieansage', 'regieansagen'];
+  const REGIE_UNSCHARF = ['regi', 'rege', 'reggie', 'regy', 'reschi', 'regieh'];
+  // „Regie führte …“, „Regie von …“: ein normaler Satz, keine Ansage
+  const KEIN_REGIE = new Set(['führen', 'führte', 'führt', 'geführt', 'führe', 'führst', 'fuehren', 'fuehrte', 'von', 'der', 'des', 'bei', 'hat', 'hatte', 'war', 'ist', 'macht', 'machte', 'übernimmt', 'übernahm', 'und', 'oder', 'im', 'in']);
+  const FUER = new Set(['für', 'fuer', 'fürs', 'fuers', 'an', 'ans', 'zur', 'zum']);
+  const ART = new Set(['die', 'den', 'das', 'dem', 'der']);
+  const NOTIZ = new Set(['notiz', 'hinweis', 'anweisung', 'info', 'ansage', 'nachricht']);
+  const LOS = new Set(['jetzt', 'so', 'also', 'okay', 'ok', 'nun']);
+  // „Und Regie: …“, „So, Regie: …“, „Kurze Regieanweisung: …“: höchstens zwei solche Wörter davor gehören zum Auslöser
+  const VORWORT = new Set(['und', 'so', 'also', 'okay', 'ok', 'jetzt', 'nun', 'dann', 'ach', 'äh', 'ähm', 'noch', 'eine', 'kurze', 'kleine', 'kurz', 'moment']);
+
+  const istRegie = t => REGIE.includes(t) || REGIE_UNSCHARF.includes(t) || (t.length >= 12 && REGIE.some(r => r.length >= 12 && gleich(t, r)));
+  // Nur genau: „Schritt“ ist nicht „Schnitt“, „Kamerad“ nicht „Kamera“ (die üblichen Schreibweisen stehen in ZIEL)
+  const zielVon = t => ZIEL[t] || null;
+
+  // Passt an Stelle i ein Auslöser? → { len, art: 'regie' | 'satz' | 'kurz', ziel, jetzt }
+  function ausloeser(W, T, i) {
+    const t = T[i];
+    let r = i; while (r - i < 2 && VORWORT.has(T[r]) && T[r + 1] !== undefined && !/[.!?…:]["“”»)]*$/.test(W[r].raw) && W[r + 1].gap < 0.7 && W[r + 1].k === W[i].k) r++;
+    if (istRegie(T[r])) {
+      const nx = T[r + 1], v = r - i;
+      if (nx && KEIN_REGIE.has(nx) && !trenner(W[r].raw)) return null;
+      // „Regie, Kamera: näher ran“: das Ziel gehört zum Auslöser
+      const z = nx && ZIEL[nx];
+      // Nach einem Satzende nicht: „Regie: Schnitt. Jetzt wird es heller.“ ist keine Ansage an den Schnitt
+      if (z && z !== 'regie' && !satzEnde(W[r + 1].raw) && (/[:,;–—-]["“”»)]*$/.test(W[r + 1].raw) || (W[r + 2] && W[r + 2].gap >= 0.25))) return { len: v + 2, art: 'regie', ziel: z };
+      return { len: v + 1, art: 'regie', ziel: 'regie' };
+    }
+    // [und] [jetzt|so] (für|an) [die|den] Ziel   ·   (Notiz|Hinweis) (für|an) [die|den] Ziel
+    let j = i, jetzt = false, notiz = false;
+    if (T[j] === 'und' && (LOS.has(T[j + 1]) || FUER.has(T[j + 1]))) j++;
+    if (LOS.has(T[j])) { jetzt = T[j] === 'jetzt' || T[j] === 'nun'; j++; }
+    else if (NOTIZ.has(T[j])) { notiz = true; j++; }
+    if (FUER.has(T[j])) {
+      j++; if (ART.has(T[j])) j++;
+      const z = T[j] && zielVon(T[j]);
+      if (z && (jetzt || notiz || trenner(W[j].raw) || (W[j + 1] && W[j + 1].gap >= 0.25))) return { len: j - i + 1, art: 'satz', ziel: z, jetzt: jetzt || notiz };
+      return null;
+    }
+    // „Kamera: näher ran“, „Schnitt: Blende“ – nur mit Absetzen und einer sicher verstandenen Anweisung (prüft finden)
+    if ((t === 'kamera' || t === 'schnitt') && i === j) return { len: 1, art: 'kurz', ziel: ZIEL[t] };
+    return null;
+  }
+
+  /* ---------- Verstehen ---------- */
+  // \b in JavaScript kennt nur a–z: Vor „überall“ oder nach „schön“ fände es keine Wortgrenze. U baut jede Regel einmal mit
+  // Wortgrenzen für alle Buchstaben um (auch \w), gemerkt nach Quelltext
+  const UB = '(?:(?<![\\p{L}\\p{N}])(?=[\\p{L}\\p{N}])|(?<=[\\p{L}\\p{N}])(?![\\p{L}\\p{N}]))', UC = new Map();
+  const U = re => { let r = UC.get(re.source); if (!r) { r = new RegExp(re.source.replace(/\\b/g, UB).replace(/\\w/g, '[\\p{L}\\p{N}]'), re.flags.replace('u', '') + 'u'); UC.set(re.source, r); } return r; };
+  // Wörter, die Whisper oft leicht anders schreibt: auf die bekannte Schreibweise ziehen
+  const VOKAB = ['kontrast', 'kontrastreicher', 'kontrastärmer', 'schwarzweiss', 'schwarzweis', 'überblendung', 'überblenden', 'übergang', 'schwarzblende',
+    'untertitel', 'nahaufnahme', 'großaufnahme', 'reinzoomen', 'rauszoomen', 'ranzoomen', 'totale', 'halbtotale', 'heller', 'dunkler', 'wärmer', 'kälter', 'kühler',
+    'kräftiger', 'kräftigere', 'blasser', 'entsättigt', 'einblenden', 'einblendung', 'texteinblendung', 'überschrift', 'abspann', 'schlusstext', 'musik', 'lauter',
+    'leiser', 'zeitlupe', 'zeitraffer', 'einstieg', 'streichen', 'löschen', 'rausschneiden', 'wegschneiden', 'betonen', 'hervorheben', 'wischer', 'lichtleck',
+    'kinolook', 'filmlook', 'nachtlook', 'retrolook', 'pastell', 'tiktok', 'podcast', 'dokumentation', 'lockerer', 'knapper', 'schneller', 'langsamer', 'knackiger',
+    'satter', 'bunter', 'farbiger', 'gedeckter', 'abdunkeln', 'aufhellen', 'helligkeit', 'detailaufnahme', 'schwarzweiß', 'graustufen', 'monochrom', 'vintage'];
+  const kanon = t => {
+    if (t.length < 6) return t;
+    let best = t, d0 = 9;
+    // Ein Fehler ab 6 Buchstaben, zwei erst ab 12: „Nachtaufnahme“ ist keine „Nahaufnahme“
+    for (const v of VOKAB) { if (v === t) return t; const d = lev(t, v); if (d < d0 && d <= (Math.min(t.length, v.length) >= 12 ? 2 : 1)) { d0 = d; best = v; } }
+    return best;
+  };
+  const GLEICH = { schwarzweis: 'schwarzweiss', schwarzweiß: 'schwarzweiss', kinolook: 'kinolook', totalen: 'totale', übergangs: 'übergang', closeup: 'closeup' };
+  // Bekannte Wörter bleiben, wie sie sind: sonst würde „runter“ zu „bunter“
+  const kanon2 = t => { if (GLEICH[t]) return GLEICH[t]; if (kenne().has(t)) return t; const k = kanon(t); return GLEICH[k] || k; };
+
+  const ZAHL = { ein: 1, eins: 1, einen: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5 };
+  // Stärke: „etwas“ 1, ohne Angabe 2, „viel“ 3
+  const LEISE = U(/\b(ein (bisschen|bisserl|wenig|tick|klein wenig|stück)|bisschen|bissel|etwas|leicht|minimal|dezent|sanft|klein bisschen|nur leicht|ein wenig)\b/);
+  const LAUT = U(/\b(viel|deutlich|stark|richtig|sehr|extrem|maximal|ordentlich|krass|massiv|kräftig mehr|ganz viel|noch mehr|übertrieben)\b/);
+  // Umfang: ab hier (Standard), überall, nur diesen Satz
+  const AB = U(/\b(ab (hier|jetzt|sofort|da|dieser stelle|dem moment|hier an)|von (hier|jetzt|da) an|ab hier bis zum (ende|schluss)|bis zum (ende|schluss))\b/);
+  const ALLES = U(/\b(überall|im ganzen video|das ganze video|ganzes video|ganze video|insgesamt|generell|durchgehend|komplett|für alles|von anfang an|alles)\b/);
+  const SATZ = U(/\b(nur (kurz|hier|jetzt|diesen satz|den nächsten satz|für diesen satz|für den nächsten satz|einen moment|für einen moment)|für (diesen|den nächsten|den folgenden) satz|nur für den satz|kurz)\b/);
+
+  const STIL = { kino: 'kino', tiktok: 'tiktok', reel: 'tiktok', reels: 'tiktok', shorts: 'tiktok', podcast: 'podcast', doku: 'doku', dokumentation: 'doku' };
+  // Eindeutige Look-Wörter gelten überall im Satz
+  const LOOKS = [
+    [U(/\b(schwarzweiss weich|weiches schwarzweiss|schwarzweiss soft)\b/), 'swweich'],
+    [U(/\b(schwarzweiss|schwarz weiss|s w|graustufen|ohne farbe|farblos|monochrom|grau in grau|farbe (ganz |komplett )?(raus|weg|aus))\b/), 'sw'],
+    [U(/\b(kinolook|kino look|wie im kino|cinematic|hollywood|hollywoodlook)\b/), 'kino'],
+    [U(/\b(filmlook|film look|analogfilm|analoglook)\b/), 'film'],
+    [U(/\b(nachtlook|nacht look|nachtstimmung)\b/), 'nacht'],
+    [U(/\b(retrolook|retro|vintage|vintagelook|vintage look|siebziger|70er)\b/), 'retro'],
+    [U(/\b(goldene stunde|golden hour|goldlook)\b/), 'gold'],
+    [U(/\b(nordisch|skandinavisch|nordlook)\b/), 'nord'],
+    [U(/\b(pastell|pastellig)\b/), 'pastell'],
+    [U(/\b(matter look|mattlook)\b/), 'matt'],
+    [U(/\b(klarer look)\b/), 'klar'],
+    [U(/\b(knalliger look|kräftiger look|look kräftig)\b/), 'kraft']
+  ];
+  // Alltagswörter („Kino“, „Nacht“, „klar“): nur mit „Look“ oder „Filter“ im selben Teil oder wenn sonst nichts dasteht.
+  // „alles klar“, „Film ab“, „Gold wert“ und „frisch ans Werk“ sind kein Look. „klar“ und „frisch“ allein auch nicht
+  const LOOKWORT = { kino: 'kino', film: 'film', analog: 'film', nacht: 'nacht', gold: 'gold', golden: 'gold', nord: 'nord', matt: 'matt', klar: 'klar', frisch: 'klar', knallig: 'kraft' };
+  const NIE_ALLEIN = new Set(['klar', 'frisch']);
+  const LOOKNAH = U(/\b(\w*look|filter|stimmung|optik|bildstil|farbstil)\b/);
+  const LEERWORT = new Set('bitte mal jetzt so den die das ein einen eine im in auf mit mach mache machen es wieder hier dann noch und also ja ok okay nun äh ähm ganze ganzen video bild gern gerne'.split(' '));
+  // Bleibt ohne Umfang („ab hier“, „überall“) und Füllwörter genau ein Wort aus der Liste übrig?
+  const allein = (s, darf) => {
+    const rest = s.replace(new RegExp(AB.source, 'gu'), ' ').replace(new RegExp(ALLES.source, 'gu'), ' ').replace(new RegExp(SATZ.source, 'gu'), ' ').split(' ').filter(x => x && !LEERWORT.has(x));
+    return rest.length === 1 && darf(rest[0]) ? rest[0] : null;
+  };
+  // → { name, schwach }: schwach heißt, nur ein Alltagswort allein („Kino“, „Film“) hat den Look genannt
+  const lookVon = s => {
+    for (const [re, name] of LOOKS) if (re.test(s)) return { name };
+    const w = s.split(' ').find(x => LOOKWORT[x]);
+    if (!w) return null;
+    if (LOOKNAH.test(s)) return { name: LOOKWORT[w] };
+    const a = allein(s, x => LOOKWORT[x] && !NIE_ALLEIN.has(x));
+    return a ? { name: LOOKWORT[a], schwach: true } : null;
+  };
+  // Schneiden („das eben raus“): nur, wenn sonst nichts im Teil steht. „Brille weg“, „nochmal näher ran“ und „raus aus dem
+  // Bild“ sind kein Schnitt. Ein falscher Schnitt nimmt einen ganzen Satz weg, darum hier die enge Liste
+  const RAUS = U(/\b(raus|weg|streichen|streich|löschen|lösch|rausschneiden|wegschneiden|herausschneiden|entfernen|rausnehmen|rauslassen|weglassen|vergiss|vergessen|war nichts|war mist|war murks|nochmal|noch mal)\b/);
+  const RAUS_OK = new Set(('das dies dieses diesen diese den die der dem es eben gerade vorhin davor letzte letzten letzter letztes satz sätze stelle teil stück versprecher ' +
+    'abschnitt take aufnahme ganzen ganze bitte mal einfach komplett damit nimm nehmen mach mache schneid schneide schneiden kannst kann man wir war nichts mist murks ' +
+    'nochmal noch und also ja ok okay äh ähm eins zwei drei vier fünf auch gleich hier jetzt ' +
+    'raus weg streichen streich löschen lösch rausschneiden wegschneiden herausschneiden entfernen rausnehmen rauslassen weglassen vergiss vergessen').split(' '));
+  // Neuanfang als fester Satz („nochmal von vorne“). „Anfang raus“ meint nicht den Satz davor und bleibt unverstanden
+  const RAUS_FEST = U(/^((das|bitte|also|ok|okay|und|ja|so) )*(nochmal von vorne?|noch mal von vorne?|nochmal neu|noch mal neu|neuer versuch|neu anfangen|zurück auf anfang)( bitte)?$/);
+  const NOCHNICHT = [
+    [U(/\b(zeitlupe|slow ?motion|slowmo|langsamer abspielen|verlangsam\w*)\b/), 'Zeitlupe'],
+    [U(/\b(zeitraffer|timelapse|schneller abspielen|vorspulen|doppelte geschwindigkeit)\b/), 'Zeitraffer'],
+    [U(/\b(rückwärts)\b/), 'Rückwärts abspielen'],
+    [U(/\b(spiegeln|gespiegelt|spiegelverkehrt)\b/), 'Spiegeln'],
+    [U(/\b(kapitel|chapter)\b/), 'Kapitel'],
+    [U(/\b(soundeffekt|sound effekt|geräusch|whoosh|wusch)\b/), 'Soundeffekt an einer Stelle'],
+    [U(/\b(musik ab hier|ab hier musik|musik startet|musik beginnt)\b/), 'Musik ab einer Stelle'],
+    [U(/\b(split ?screen|bild im bild|geteilter bildschirm)\b/), 'Geteiltes Bild']
+  ];
+  const TEXTWORT = new Set(['text', 'texteinblendung', 'einblendung', 'schrift', 'schriftzug', 'titel', 'überschrift', 'abspann', 'schlusstext', 'einblenden', 'schreib', 'schreibe', 'bauchbinde']);
+  const TEXTFUELL = new Set(['einblenden', 'ein', 'rein', 'dazu', 'oben', 'unten', 'mittig', 'zeigen', 'anzeigen', 'bitte', 'mit', 'dem', 'inhalt', 'lautet', 'sagt', 'zeig', 'hier', 'jetzt', 'groß', 'klein']);
+  // Verneint („kein Schwarzweiß“, „nicht näher“): nur umsetzen, wenn die Regel selbst die Verneinung meint
+  const NEG = U(/\b(nicht|kein|keine|keinen|keiner|ohne|nie|niemals|weder)\b/);
+  // Worum es geht: Steht so ein Wort im Teil, ist „raus“ kein Schnitt („Kontrast raus“ schneidet keinen Satz weg)
+  const THEMA = U(/\b(musik|untertitel|text|titel|ton|kontrast\w*|farbe|farben|sättigung|helligkeit|wärme|licht|\w*look|filter|effekt|zoom\w*|lautstärke)\b/);
+  const RUNTER = U(/\b(runter|raus|weniger|niedriger|schwächer|geringer|absenken|senken|rausnehmen|zurücknehmen|runterdrehen|zurückdrehen|rausdrehen|reduzieren|verringern|runternehmen)\b/);
+  const HOCH = U(/\b(hoch|rauf|mehr|höher|stärker|kräftiger|rein|hochdrehen|aufdrehen|raufdrehen|anheben|erhöhen|verstärken|reindrehen)\b/);
+  // Beschwerden: „zu dunkel“, „nicht so bunt“ → die Gegenrichtung
+  // „nicht zu hell“ ist eine Grenze, keine Beschwerde (siehe verstehen)
+  const ZU = '(?:(?<!nicht )(?<!nicht all)zu|nicht so|nicht ganz so|nicht mehr so|weniger)';
+  const KLAGE = [
+    [U(new RegExp('\\b' + ZU + ' (dunkel|düster|finster)\\b')), 'exp', 1], [U(new RegExp('\\b' + ZU + ' (hell|grell)\\b')), 'exp', -1],
+    [U(new RegExp('\\b' + ZU + ' (warm|gelb|gelblich|orange|rot|rötlich)\\b')), 'temp', -1], [U(new RegExp('\\b' + ZU + ' (kalt|kühl|blau|bläulich)\\b')), 'temp', 1],
+    [U(new RegExp('\\b' + ZU + ' (blass|grau|fahl)\\b')), 'sat', 1], [U(new RegExp('\\b' + ZU + ' (bunt|knallig|farbig|kräftig|satt)\\b')), 'sat', -1],
+    [U(new RegExp('\\b' + ZU + ' (flau|flach|weich|matt)\\b')), 'con', 1], [U(new RegExp('\\b' + ZU + ' (hart|kontrastreich)\\b')), 'con', -1],
+    [U(/\bzu wenig kontrast\b/), 'con', 1], [U(/\bzu viel kontrast\b/), 'con', -1], [U(/\bzu wenig (farbe|farben|sättigung)\b/), 'sat', 1], [U(/\bzu viel (farbe|farben|sättigung)\b/), 'sat', -1],
+    [U(/\bzu wenig licht\b/), 'exp', 1], [U(/\bzu viel licht\b/), 'exp', -1],
+    [U(/\bnicht (mehr |ganz )?so viel kontrast\b/), 'con', -1], [U(/\bnicht (mehr |ganz )?so viel (farbe|farben|sättigung)\b/), 'sat', -1], [U(/\bnicht (mehr |ganz )?so viel licht\b/), 'exp', -1]
+  ];
+  const KEINTEXT = new Set(['raus', 'weg', 'aus', 'löschen', 'entfernen', 'ausblenden', 'ausmachen', 'ausschalten', 'größer', 'kleiner', 'bitte', 'wieder', 'an', 'nicht', 'mehr', 'ab', 'hier']);
+  const sig = x => JSON.stringify([x.typ, x.d, x.look, x.reset, x.farbe, x.z, x.art, x.text, x.n, x.an, x.groesse, x.mal, x.stil, x.menge, x.betonen, x.was]);
+  const ENDE = [['und', 'bitte'], ['und', 'action'], ['bitte'], ['danke'], ['ende'], ['action'], ['ende', 'regie'], ['regie', 'ende']];
+
+  // Eine Teilanweisung („etwas wärmer“) → Aktion oder null
+  function regel(s0, ctx) {
+    const neg = { ok: false }, a = regel0(s0, ctx, neg);
+    if (!a || !NEG.test(s0) || neg.ok) return a;
+    // Verneint und die Regel meint die Verneinung nicht („Musik nicht leiser“, „das nicht vergessen“): nicht verstanden
+    return a.typ === 'nochnicht' ? a : null;
+  }
+  function regel0(s0, ctx, neg) {
+    const klage = KLAGE.filter(([re]) => re.test(s0));
+    // „zu viel Kontrast“, „nicht so stark“: das ist keine Stärke
+    const st = klage.length ? ctx.staerke || 2 : LAUT.test(s0) ? 3 : LEISE.test(s0) ? 1 : ctx.staerke || 2;
+    // Stärke ist gemerkt, die Regeln sehen den Satz ohne sie: „Kontrast etwas runter“ wie „Kontrast runter“
+    const s = s0.replace(new RegExp(LAUT.source, 'gu'), ' ').replace(new RegExp(LEISE.source, 'gu'), ' ').replace(/\s+/g, ' ').trim() || s0;
+    // „ab hier alles in Schwarzweiß“: „ab hier“ gilt, „alles“ ist dort nur ein Füllwort
+    const um = SATZ.test(s0) ? 'satz' : AB.test(s0) ? 'ab' : ALLES.test(s0) ? 'alles' : ctx.umfang || null;
+    const mit = a => Object.assign(a, { staerke: st, umfang: a.umfang === undefined ? um : a.umfang });
+    for (const [re, was] of NOCHNICHT) if (re.test(s)) return mit({ typ: 'nochnicht', was, umfang: null });
+
+    /* Schnitt */
+    if (!THEMA.test(s) && !klage.length) {
+      // „nicht raus“, „bitte nicht schneiden“: bleibt drin
+      if (U(/\b(nicht|nie) (raus|weg|schneiden|streichen|löschen|rausschneiden|wegschneiden|rausnehmen|entfernen|kürzen)\b/).test(s)) { neg.ok = true; return mit({ typ: 'bleibt', umfang: null }); }
+      const n = (s.match(U(/\b(?:die )?letzten (\w+) sätze\b/)) || [])[1];
+      if (RAUS_FEST.test(s) || (RAUS.test(s) && !U(/^vergiss es\b/).test(s) && s.split(' ').every(w => RAUS_OK.has(w) || /^\d$/.test(w))))
+        return mit({ typ: 'raus', n: Math.min(5, ZAHL[n] || (U(/\bsätze\b/).test(s) ? 2 : 1)), umfang: null });
+      if (U(/\b(bleibt( drin)?|drin ?lassen|drinlassen|behalten|stehen lassen|lass das drin|soll drin bleiben)\b/).test(s)) return mit({ typ: 'bleibt', umfang: null });
+      // Mit einem fremden Wort im Teil lieber nicht: „geh mal nach vorne“ setzt keinen Satz an den Anfang
+      if (!ctx.fremd && U(/\b(als (einstieg|hook|intro|anfang|aufhänger)|(ist|wird) (mein|der|unser) (einstieg|hook|intro|aufhänger)|an den anfang|nach vorne|damit anfangen|zum einstieg|ganz vorne hin|vor(ne)? hin)\b/).test(s)) return mit({ typ: 'einstieg', umfang: null });
+    }
+    /* Übergang an diesem Schnitt */
+    if (U(/\b(schwarzblende|ins schwarze|abblende|schwarz abblenden)\b/).test(s)) return mit({ typ: 'uebergang', art: 'blende', umfang: null });
+    if (U(/\b(lichtleck|light ?leak|lichtblitz)\b/).test(s)) return mit({ typ: 'uebergang', art: 'licht', umfang: null });
+    if (U(/\b(zoomübergang|zoom übergang|übergang mit zoom|zoom blende|mit zoom (überblenden|übergang|blende|blenden)|zoom überblenden)\b/).test(s)) return mit({ typ: 'uebergang', art: 'zoom', umfang: null });
+    if (U(/\b(wischer|wisch|wischen|wischblende)\b/).test(s)) return mit({ typ: 'uebergang', art: 'wisch', umfang: null });
+    if (U(/\b(blitz|flash)\b/).test(s)) return mit({ typ: 'uebergang', art: 'blitz', umfang: null });
+    if (U(/\b(schieben|reinschieben|schiebeblende)\b/).test(s)) return mit({ typ: 'uebergang', art: 'schieben', umfang: null });
+    if (U(/\b(harter schnitt|harten schnitt|hart schneiden|(ohne|kein|keine|keinen) (übergang|blende|überblendung|effekt am schnitt)|(übergang|blende|überblendung|wischer|blitz) (wieder |bitte |hier )?(weg|raus|aus))\b/).test(s)) { neg.ok = true; return mit({ typ: 'uebergang', art: 'keiner', umfang: null }); }
+    if (U(/\b(überblendung|überblenden|blende|übergang|crossfade|weich überblenden|weicher übergang)\b/).test(s)) return mit({ typ: 'uebergang', art: 'ueber', umfang: null });
+
+    /* Untertitel und Musik */
+    if (U(/\buntertitel\b/).test(s)) {
+      // „keine Untertitel“, „Untertitel nicht mehr“: aus. „Untertitel nicht ausblenden“ meint das Gegenteil und bleibt unverstanden
+      if (U(/\b(ohne|keine|kein)\b/).test(s) || U(/\bnicht mehr( (zeigen|anzeigen|einblenden|sehen))?$/).test(s0)) { neg.ok = true; return mit({ typ: 'untertitel', an: false, umfang: 'alles' }); }
+      if (U(/\b(aus|weg|ausblenden|ausmachen|abschalten|ausschalten|raus)\b/).test(s)) return mit({ typ: 'untertitel', an: false, umfang: 'alles' });
+      // Beschwerde zuerst: „zu klein“ heißt größer
+      if (U(/\b((?<!nicht )zu|nicht (ganz |mehr )?so) klein\b/).test(s0)) { neg.ok = true; return mit({ typ: 'untertitel', groesse: 1, umfang: 'alles' }); }
+      if (U(/\b((?<!nicht )zu|nicht (ganz |mehr )?so) (groß|gross)\b/).test(s0)) { neg.ok = true; return mit({ typ: 'untertitel', groesse: -1, umfang: 'alles' }); }
+      if (U(/\b(größer|groß|grösser)\b/).test(s)) return mit({ typ: 'untertitel', groesse: 1, umfang: 'alles' });
+      if (U(/\b(kleiner|klein)\b/).test(s)) return mit({ typ: 'untertitel', groesse: -1, umfang: 'alles' });
+      if (U(/\b(an|ein|einblenden|wieder|einschalten)\b/).test(s)) return mit({ typ: 'untertitel', an: true, umfang: 'alles' });
+    }
+    if (U(/\bmusik\b/).test(s)) {
+      if (U(/\b(ohne|keine|kein)\b/).test(s) || U(/\bnicht mehr( (spielen|abspielen|laufen lassen))?$/).test(s0)) { neg.ok = true; return mit({ typ: 'musik', mal: 0, umfang: 'alles' }); }
+      if (U(/\b(aus|weg|stopp|stop|raus|ausmachen|ausschalten|abschalten)\b/).test(s)) return mit({ typ: 'musik', mal: 0, umfang: 'alles' });
+      if (U(/\b((?<!nicht )zu laut|nicht (ganz |mehr )?so laut|weniger laut)\b/).test(s0)) { neg.ok = true; return mit({ typ: 'musik', mal: [0.75, 0.55, 0.35][st - 1], umfang: 'alles' }); }
+      if (U(/\b((?<!nicht )zu leise|nicht (ganz |mehr )?so leise)\b/).test(s0)) { neg.ok = true; return mit({ typ: 'musik', mal: [1.3, 1.6, 2][st - 1], umfang: 'alles' }); }
+      if (U(/\b(lauter|mehr|hoch|rauf)\b/).test(s)) return mit({ typ: 'musik', mal: [1.3, 1.6, 2][st - 1], umfang: 'alles' });
+      if (U(/\b(leiser|weniger|runter|zurück|dezenter)\b/).test(s)) return mit({ typ: 'musik', mal: [0.75, 0.55, 0.35][st - 1], umfang: 'alles' });
+      if (U(/\b(an|rein|dazu|ein|unterlegen|drunter)\b/).test(s)) return mit({ typ: 'musik', an: true, umfang: 'alles' });
+    }
+    // „die Musik ist zu laut, leiser bitte“: der zweite Teil meint noch die Musik
+    if (ctx.musik && U(/^(bitte |mach |mal |etwas |ein bisschen )*(leiser|lauter)( bitte| machen)*$/).test(s0)) return mit({ typ: 'musik', mal: /leiser/.test(s0) ? [0.75, 0.55, 0.35][st - 1] : [1.3, 1.6, 2][st - 1], umfang: 'alles' });
+    /* Stil und Tempo der ganzen Automatik */
+    const sm = s.match(U(/\b(kino|tiktok|reel|reels|shorts|podcast|doku|dokumentation) ?stil\b/)) || s.match(U(/\b(?:stil|stil wie(?: bei| eine| ein| im)?|wie(?: bei| auf| ein| eine)?|im stil von|als) (kino|tiktok|reel|reels|shorts|podcast|doku|dokumentation)\b/));
+    if (sm) return mit({ typ: 'stil', stil: STIL[sm[1]], umfang: 'alles' });
+    if (U(/\b((schneller|knapper|enger|straffer|zackiger|härter|mehr) (schneiden|geschnitten|kürzen|gekürzt)|schneid(e)? (enger|knapper|schneller|straffer)|mehr tempo|tempo (hoch|rauf)|mehr rausschneiden|schnellerer schnitt)\b/).test(s)) return mit({ typ: 'menge', menge: 'mehr', umfang: 'alles' });
+    if (U(/\b((lockerer|ruhiger|langsamer|weniger|sanfter) (schneiden|geschnitten|kürzen|gekürzt)|schneid(e)? (lockerer|ruhiger|langsamer)|mehr luft|mehr pausen|weniger tempo|weniger rausschneiden|ruhigerer schnitt)\b/).test(s)) return mit({ typ: 'menge', menge: 'weniger', umfang: 'alles' });
+
+    /* Kamera: Bildausschnitt */
+    if (U(/\b(zoom hier|punch( in)?|ruckzoom|ruck zoom|kurz ran|reinzucken|zoom kurz)\b/).test(s)) return mit({ typ: 'zoom', z: [1.1, 1.16, 1.24][st - 1], umfang: 'satz' });
+    if (U(/\b(ganz nah|sehr nah|extrem nah|ganz dicht|detail|detailaufnahme|großaufnahme|ganz groß|super nah)\b/).test(s)) return mit({ typ: 'zoom', z: 1.5 });
+    if (U(/\b(nicht (mehr |ganz )?so (nah|dicht|eng)|weniger (nah|dicht|eng)|(ohne|kein|keinen) zoom|zoom (aus|weg))\b/).test(s0)) { neg.ok = true; return mit({ typ: 'zoom', z: 1 }); }
+    if (U(/\b(weniger zoom|zoom (weniger|runter|zurücknehmen|rausnehmen)|zoom (wieder |bitte )?normal|weg mit (dem )?zoom|weg (vom|von dem|von meinem) gesicht|weg von mir)\b/).test(s)) return mit({ typ: 'zoom', z: 1 });
+    if (U(/\b(weiter weg|weiter raus|rauszoomen|raus zoomen|zoom (wieder |bitte |jetzt )?(raus|out|zurück|weg)|(wieder|bitte) (raus|zurück) ?zoomen|totale|halbtotale|wieder weit|zurück zoomen|zurückzoomen|normale größe|normaler ausschnitt|ganzes bild)\b/).test(s)) return mit({ typ: 'zoom', z: 1 });
+    if (U(/\b(näher( ran| dran)?|ran ?zoomen|reinzoomen|rein zoomen|zoom (rein|ran|in)|nahaufnahme|nah ran|close ?up|enger|dichter( ran)?|ran (an|ans) (mich|das gesicht|gesicht)|ran ans gesicht|(gesicht|kopf|mich) (bitte |etwas |viel )?(größer|grösser|näher)|größer ins bild|ran|zoom)\b/).test(s)) return mit({ typ: 'zoom', z: [1.15, 1.3, 1.5][st - 1] });
+    if (U(/\b(betonen|betont|hervorheben|hervorgehoben)\b/).test(s)) return mit({ typ: 'zoom', z: [1.1, 1.16, 1.24][st - 1], umfang: 'satz', betonen: true });
+
+    /* Look und Farbe */
+    if (U(/\b((kein|nicht mehr|nicht|ohne) (schwarzweiss|schwarz weiss)|schwarzweiss (aus|weg|beenden|ende))\b/).test(s)) { neg.ok = true; return mit({ typ: 'look', farbe: true }); }
+    if (U(/\b(wieder (in )?farbe|in farbe|farbe zurück|farben zurück|wieder farbig|farbig|zurück zu(r)? farbe|wieder bunt|zurück in farbe)\b/).test(s)) return mit({ typ: 'look', farbe: true });
+    // „natürlich“, „normal“, „neutral“, „original“ nur mit Zusammenhang („wieder natürlich“, „Farben normal“) oder allein
+    // („normal“, „neutral“, „original“). „ja natürlich“ und „natürlich näher ran“ setzen nichts zurück
+    if (U(/\b(alles normal|(wieder|zurück zu|zurück auf|zurück zum) (natürlich\w*|normal\w*|neutral\w*|original\w*)|(farbe|farben|look|bild|video) (wieder |bitte |ganz )?(natürlich|normal|neutral|original)|(natürlich|normal|neutral|original)(e|er|en|es)? (farbe|farben|look|bild)|(\w*look|filter|effekt)( \w+)? (zurück|aus|weg|normal|raus)|(ohne|kein|keinen) (look|filter|effekt)|zurücksetzen)\b/).test(s)
+      || allein(s, x => ['normal', 'neutral', 'original', 'natur'].includes(x))) {
+      // „wieder normal schneiden“, „Musik wieder normal“: das meint nicht die Farbe
+      if (U(/\b(schneiden|schneid|schnitt|geschnitten|tempo|sprechen|reden|musik|untertitel|ton|lautstärke|text|titel)\b/).test(s)) return null;
+      neg.ok = true; return mit({ typ: 'look', reset: true });
+    }
+    if (U(/\b(ohne farbe|farblos)\b/).test(s)) neg.ok = true;
+    // „Schwarzweiß wieder aus“, „Kinolook bitte weg“: ein Look mit „aus“ endet hier, er beginnt nicht
+    const lookAus = U(/\b(aus|weg|raus|beenden|ende|ausschalten|ausmachen|abschalten|rausnehmen|wegnehmen)\b/).test(s);
+    const lk = klage.length ? null : lookVon(s), name = lk && lk.name;
+    if (name) return mit(lookAus && !U(/\bfarbe (ganz |komplett )?(raus|weg|aus)\b/).test(s) ? (name === 'sw' || name === 'swweich' ? { typ: 'look', farbe: true } : { typ: 'look', reset: true }) : { typ: 'look', look: name, ...(lk.schwach ? { schwach: true } : {}) });
+    const d = {};
+    // Beschwerde zuerst: „zu warm“ heißt kühler, nicht wärmer
+    for (const [, k, v] of klage) if (d[k] === undefined) d[k] = v;
+    if (klage.length) { neg.ok = true; return mit({ typ: 'look', d }); }
+    // Richtung auch mit Abstand: „Kontrast bitte runter“, „den Kontrast ein wenig rausnehmen“
+    if (U(/\bkontrast\b/).test(s) && (RUNTER.test(s) || HOCH.test(s))) d.con = RUNTER.test(s) ? -1 : 1;
+    else if (U(/\bhelligkeit\b/).test(s) && (RUNTER.test(s) || HOCH.test(s))) d.exp = RUNTER.test(s) ? -1 : 1;
+    else if (U(/\b(farben|sättigung)\b/).test(s) && (RUNTER.test(s) || HOCH.test(s))) d.sat = RUNTER.test(s) ? -1 : 1;
+    else if (U(/\bwärme\b/).test(s) && RUNTER.test(s)) d.temp = -1;
+    if (Object.keys(d).length) return mit({ typ: 'look', d });
+    if (U(/\b(mehr kontrast|kontrast (hoch|rauf|höher|mehr|stärker|verstärken|anheben|rein)|kontrastreicher|knackiger|mehr punch|mehr tiefe|härter)\b/).test(s)) d.con = 1;
+    else if (U(/\b(weniger kontrast|kontrast (runter|raus|weniger|niedriger|schwächer|absenken)|flacher|kontrastärmer|softer|weicher)\b/).test(s)) d.con = -1;
+    else if (allein(s, x => x === 'kontrast')) d.con = 1;
+    if (U(/\b(heller|mehr licht|aufhellen|helligkeit (hoch|rauf|mehr)|lichter|freundlicher)\b/).test(s)) d.exp = 1;
+    else if (U(/\b(dunkler|weniger licht|abdunkeln|helligkeit (runter|weniger)|düsterer|düster)\b/).test(s)) d.exp = -1;
+    if (U(/\b(wärmer|warm|warmes|warme|warmen|wärme|gelblicher|sonniger|sommerlicher)\b/).test(s)) d.temp = 1;
+    else if (U(/\b(kälter|kühler|kalt|kaltes|kalte|kühl|kühles|kühle|bläulicher|blauer|winterlicher)\b/).test(s)) d.temp = -1;
+    if (U(/\b(kräftiger|kräftigere farben|mehr farbe|mehr farben|bunter|satter|satte farben|farbiger|knalliger|leuchtender|lebendiger|farbintensiver|farben? (hoch|rauf|mehr|kräftiger|stärker)|mehr sättigung|sättigung (hoch|rauf|mehr|rein))\b/).test(s)) d.sat = 1;
+    else if (U(/\b(blasser|weniger farbe|weniger farben|entsättigt|entsättigen|gedeckter|gedeckte farben|fahler|ausgewaschen|farben? (runter|raus|weniger|zurück|reduzieren|schwächer)|weniger sättigung|sättigung (runter|raus|weniger))\b/).test(s)) d.sat = -1;
+    if (Object.keys(d).length) return mit({ typ: 'look', d });
+    return null;
+  }
+
+  // Wörter, die in einer Ansage vorkommen dürfen: alles aus den Regeln oben und kleine Wörter. Ein Teil mit zwei fremden
+  // Wörtern ist ein normaler Satz („Licht war heller als gedacht“), keine Ansage
+  const KLEIN = 'bitte jetzt mal einmal noch doch ganz ganze ganzen gesamte so also hier da dort das die der den dem des ein eine einen einem einer es mich mir uns wir ' +
+    'ich du ihr man mach mache machen macht gib gebt mit von vom zum zur in im ins an am ans auf aus für fürs fuer bei bis ab nach vor über unter und oder aber dann ' +
+    'sowie plus auch nur kurz etwas bisschen wenig viel sehr stark deutlich richtig leicht wieder mehr weniger bild bilder video videos szene stelle stellen satz ' +
+    'sätze teil gesicht person sprecher ok okay ja nein nicht kein keine danke gerne schön eben gerade vorhin davor danach sofort dieser diesen diese dieses dies ' +
+    'nun alles insgesamt look farbe farben licht ton kamera schnitt regie einstellung ausschnitt bitteschön lass lasst lassen soll sollte setz setzen bisserl ' +
+    'tick ran rein raus hoch runter mal zwei drei vier fünf eins ersten letzten letzte nächsten nächste folgenden kinostil tiktokstil reelstil podcaststil dokustil';
+  let KENNE = null;
+  // Bekannt ist, was in den Regeln steht: die Muster in regel0 (ohne Kommentare und Namen im Code) und die Listen
+  const muster = f => [...f.toString().replace(/\/\/[^\n]*/g, ' ').matchAll(/U\(\/(.*?)\/\)/g)].map(m => m[1]).join(' ');
+  const kenne = () => KENNE || (KENNE = new Set([muster(regel0)].concat([KLEIN, Object.keys(LOOKWORT).join(' '), LOOKNAH.source, RAUS.source, [...RAUS_OK].join(' '), RAUS_FEST.source, [...LEERWORT].join(' '), LEISE.source, LAUT.source, AB.source, ALLES.source, SATZ.source, NEG.source, THEMA.source, RUNTER.source, HOCH.source, ...KLAGE.map(([r]) => r.source),
+    ...LOOKS.map(([r]) => r.source), ...NOCHNICHT.map(([r]) => r.source), Object.keys(STIL).join(' '), [...TEXTWORT, ...TEXTFUELL].join(' '), VOKAB.join(' ')])
+    .join(' ').toLowerCase().match(/\p{L}{2,}/gu)));
+  const fremd = teil => teil.filter(t => !kenne().has(t) && !/^\d+$/.test(t) && t.length > 1).length;
+
+  // Die Anweisung nach dem Auslöser verstehen. raw: geschriebene Wörter (für Text). o.stark: deutlich abgesetzt
+  // Ergebnis: { aktionen, offen (nicht verstandene Teile), unbekannt (fremde Wörter außerhalb eines Texts) }
+  function verstehen(raw, o = {}) {
+    raw = raw.filter(r => tok(r));
+    let T = raw.map(r => kanon2(tok(r)));
+    // Endwort („und bitte“, „danke“) gehört zur Ansage, ist aber keine Anweisung
+    for (const e of ENDE) if (T.length > e.length && e.every((w, q) => T[T.length - e.length + q] === w)) { T = T.slice(0, -e.length); raw = raw.slice(0, -e.length); break; }
+    const aktionen = [], offen = [];
+    if (!T.length) return { aktionen, offen, unbekannt: 0 };
+    // Text: alles nach dem Textwort ist der Inhalt, auch „und“ und Kommas. Nur mit deutlichem Zeichen („Text:“,
+    // „Text einblenden …“ oder abgesetzter Ansage), sonst ist „Text und Bild passen“ ein normaler Satz
+    const p = T.findIndex((t, q) => TEXTWORT.has(t) && q <= 6 && !(t === 'titel' && T[q - 1] === 'den'));
+    let inhalt = null, art = null, vorne = T;
+    if (p >= 0 && !T.includes('untertitel') && (o.stark || /[:,–—-]$/.test(raw[p]) || TEXTFUELL.has(T[p + 1]) || T[p] === 'einblenden')) {
+      let q = p + 1; while (q < T.length && TEXTFUELL.has(T[q]) && q - p <= 3) q++;
+      // „schreib hier hin: Das ist wichtig“: nach einem Doppelpunkt kurz hinter dem Textwort beginnt der Inhalt
+      const dp = raw.findIndex((r, x) => x >= p && x <= p + 4 && x < raw.length - 1 && /:$/.test(r)); if (dp >= 0) q = dp + 1;
+      // „Titel raus“, „Text weg“: kein Text mit dem Inhalt „Raus“ (bleibt unverstanden und steht in der Liste)
+      const keinText = dp < 0 && T.slice(q).length > 0 && T.slice(q).every(t => KEINTEXT.has(t));
+      const txt = keinText ? '' : raw.slice(q).join(' ').replace(/^[\s:–—-]+/, '').replace(/\s+/g, ' ').trim();
+      if (txt && /\p{L}/u.test(txt)) {
+        art = ['titel', 'überschrift'].includes(T[p]) ? 'titel' : ['abspann', 'schlusstext'].includes(T[p]) ? 'abspann' : 'text';
+        inhalt = txt.charAt(0).toLocaleUpperCase('de-DE') + txt.slice(1);
+        vorne = T.slice(0, p);
+        const v = vorne.join(' ');
+        if (art === 'text' && /(^| )(am|zum|ganz am) (ende|schluss)( |$)/.test(v)) { art = 'abspann'; vorne = []; }
+        // „blende den Text ein“, „zeig mal den Text“: das Verb gehört zum Text, kein Übergang
+        else if (/^((blende|blend|zeig|zeige|mach|bitte|mal|jetzt|hier|den|die|das|einen|eine|noch|dann)( |$))+$/.test(v + ' ')) vorne = [];
+      }
+    }
+    // Teile: „etwas wärmer und heller, ab hier Schwarzweiß“
+    // Je Teil die Stellen seiner Wörter (für das Ende der Ansage, siehe unten)
+    const teile = []; let cur = [];
+    vorne.forEach((t, q) => {
+      const schnitt = ['und', 'dann', 'sowie', 'plus', 'außerdem', 'ausserdem', 'danach'].includes(t) && cur.length;
+      if (schnitt) { teile.push(cur); cur = []; return; }
+      cur.push(q); if (/,$/.test(raw[q] || '') && q < vorne.length - 1) { teile.push(cur); cur = []; }
+    });
+    if (cur.length) teile.push(cur);
+    const ctx = {}, art0 = [];   // je Teil: 'ja' (verstanden), 'erzählt' (klingt nach normalem Satz), 'offen', 'leer'
+    let unbekannt = 0;
+    for (const stellen of teile) {
+      const teil = stellen.map(q => vorne[q]), s = teil.join(' '), u = fremd(teil); unbekannt += u;
+      // „heller, aber nicht zu hell“: eine Grenze für die Anweisung davor (nur etwas), allein nicht verstanden
+      if (/^((aber|und|bitte|nur|doch) )*nicht (all)?zu \p{L}+( bitte)?$/u.test(s)) {
+        const last = aktionen[aktionen.length - 1];
+        if (last && last.typ === 'look' && last.d) { last.staerke = 1; ctx.staerke = 1; art0.push('ja'); } else { offen.push(s); art0.push('offen'); }
+        continue;
+      }
+      // Nachgeschoben: „Zoom rein, aber nur kurz“, „wärmer, aber nur ein bisschen“ ändern die Anweisung davor
+      const nach = s.replace(/^((aber|und|bitte|doch|nur|dafür) )+/, ''), last = aktionen[aktionen.length - 1];
+      if (last && ['look', 'zoom'].includes(last.typ) && !last.betonen && nach) {
+        const ganz = re => { const m = nach.match(re); return !!m && m[0].length === nach.length; };
+        const nurKurz = ganz(SATZ) || ganz(U(/\b(kurz|für (diesen|den nächsten|den folgenden) satz|für einen moment|einen moment)\b/));
+        const um = nurKurz ? 'satz' : ganz(AB) ? 'ab' : ganz(ALLES) ? 'alles' : null, st = ganz(LEISE) ? 1 : ganz(LAUT) ? 3 : 0;
+        if (um) { last.umfang = um; art0.push('ja'); continue; }
+        if (st && (last.d || [1.15, 1.3, 1.5].includes(last.z))) { last.staerke = st; if (last.z) last.z = [1.15, 1.3, 1.5][st - 1]; art0.push('ja'); continue; }
+      }
+      ctx.fremd = u;
+      const a = u >= 2 ? null : regel(s, ctx);
+      if (a) {
+        // „freundlicher und heller“: zweimal dasselbe zählt einmal (sonst doppelte Wirkung)
+        if (!aktionen.some(x => sig(x) === sig(a))) aktionen.push(a);
+        if (a.typ === 'musik') ctx.musik = true;
+        // „etwas wärmer und heller“: Stärke und Umfang gelten für die folgenden Teile mit
+        if (LAUT.test(s) || LEISE.test(s)) ctx.staerke = a.staerke;
+        if (SATZ.test(s) || ALLES.test(s) || AB.test(s)) ctx.umfang = a.umfang;
+        art0.push('ja');
+      } else if (!/^(ab hier|ab jetzt|bitte|ok|okay|so|also|und|jetzt|hier|mal|noch|doch|ja|äh|ähm)( (ab hier|ab jetzt|bitte|ok|okay|so|also|und|jetzt|hier|mal|noch|doch|ja|äh|ähm))*$/.test(s)) {
+        offen.push(s); art0.push(teil.some(t => AUSSAGE.has(t) || WEITER.has(t)) ? 'erzählt' : 'offen');   // fremde Wörter allein reichen nicht: „und zeige die Hände“ ist eine Anweisung
+      } else { if (U(/\b(ab hier|ab jetzt)\b/).test(s)) ctx.umfang = 'ab'; art0.push('leer'); }
+    }
+    // Ohne Pause weitergeredet („Regie näher ran und dann zeige ich euch den nächsten Schritt“): Die Ansage endet nach dem
+    // letzten verstandenen Teil. Was danach nur erzählt wird, gehört nicht dazu und bleibt im Video
+    let bis = null;
+    const letzter = art0.lastIndexOf('ja');
+    if (!inhalt && letzter >= 0 && letzter < teile.length - 1 && art0.slice(letzter + 1).every(x => x === 'erzählt')) {
+      const weg = teile.slice(letzter + 1);
+      bis = teile[letzter][teile[letzter].length - 1] + 1;
+      for (const st of weg) { const t = st.map(q => vorne[q]); unbekannt -= fremd(t); const i = offen.lastIndexOf(t.join(' ')); if (i >= 0) offen.splice(i, 1); }
+    }
+    if (inhalt) aktionen.push({ typ: art, text: inhalt.slice(0, 200), umfang: null, staerke: 2 });
+    return { aktionen, offen, unbekannt, bis };
+  }
+
+  /* ---------- Finden ---------- */
+  // W: [{raw, gap, k, asset, s, e, w: {i}}]. o.aus / o.keine / o.ja: Sets von Schlüsseln (asset|Wort), o.claude: Deutungen
+  // Ergebnis: Liste der Ansagen mit Wortbereich, Aktionen, Status; tot[i]: Wort i fliegt raus ({kind, why}); schutz: bleibt drin
+  function finden(W, o = {}) {
+    const n = W.length, T = W.map(w => tok(w.raw)), tot = new Array(n).fill(null), schutz = new Set(), liste = [];
+    const aus = o.aus || new Set(), keine = o.keine || new Set(), ja = o.ja || new Set(), gedeutet = o.claude || {};
+    const blockAnfang = i => i === 0 || W[i].k !== W[i - 1].k || W[i].gap >= 0.25 || /[.!?…:;,]["“”»)]*$/.test(W[i - 1].raw);
+    let i = 0;
+    while (i < n) {
+      const m = blockAnfang(i) ? ausloeser(W, T, i) : null;
+      if (!m) { i++; continue; }
+      const a = i, z0 = i + m.len; let b = z0;
+      // Die Anweisung reicht bis zur nächsten Pause, zum Satzende oder bis zum nächsten Auslöser (höchstens 18 Wörter)
+      while (b < n && b - z0 < 18 && W[b].k === W[a].k) {
+        if (b > z0 && W[b].gap >= 0.7) break;
+        if (b === z0 && W[b].gap >= 3) break;
+        if (b > z0 && blockAnfang(b) && ausloeser(W, T, b)) break;
+        b++;
+        if (satzEnde(W[b - 1].raw)) {
+          // „Text: Drei Tipps. Für dich.“ endet am ersten Satzende. Ein angehängtes „Und bitte.“ / „Danke.“ gehört noch dazu
+          for (const e of ENDE) {
+            const l = e.length, c = b + l;
+            if (c > n || W[b].k !== W[a].k || W[b].gap >= 1 || !e.every((w, q) => T[b + q] === w)) continue;
+            if (c === n || satzEnde(W[c - 1].raw) || W[c].gap >= 0.5) { b = c; break; }
+          }
+          break;
+        }
+      }
+      let raw = W.slice(z0, b).map(w => w.raw); const key = W[a].asset + '|' + W[a].w.i;
+      // Abgesetzt: Doppelpunkt, Punkt oder Pause nach dem Auslöser (stark), Komma (schwach)
+      // Ein Fragezeichen setzt nicht ab: „Regie? Brauche ich nicht.“
+      const doppel = /:["“”»)]*$/.test(W[z0 - 1].raw) || (b > z0 && W[z0].gap >= 0.25), punkt = /[.!…]["“”»)]*$/.test(W[z0 - 1].raw), stark = doppel || punkt, komma = /[,;–—-]["“”»)]*$/.test(W[z0 - 1].raw);
+      let v = verstehen(raw, { stark });
+      const vonClaude = gedeutet[key];
+      // Nur ein Alltagswort („Film“) verstanden, nicht deutlich abgesetzt und der Satz geht weiter („Regie, Film und Fernsehen
+      // sind zwei Welten.“): keine Ansage
+      const duenn = !stark && v.aktionen.length > 0 && v.aktionen.every(x => x.schwach) && (v.bis != null || v.offen.length > 0);
+      if (duenn) v = { aktionen: [], offen: [raw.map(tok).filter(Boolean).join(' ')], unbekannt: v.unbekannt + 2, bis: null };
+      // Ohne Pause weitergeredet: die Ansage endet nach dem letzten verstandenen Teil (nicht, wenn Claude den ganzen Satz gedeutet hat)
+      if (v.bis != null && !(vonClaude && Array.isArray(vonClaude.aktionen) && vonClaude.aktionen.length)) {
+        const stellen = []; for (let q = z0; q < b; q++) if (tok(W[q].raw)) stellen.push(q);
+        if (v.bis > 0 && v.bis < stellen.length) { b = stellen[v.bis - 1] + 1; raw = W.slice(z0, b).map(w => w.raw); }
+      }
+      // Claude hat die ganze Ansage gelesen: seine Aktionen zählen, dazu, was die App selbst verstanden hat (ohne Doppelte)
+      if (vonClaude && Array.isArray(vonClaude.aktionen) && vonClaude.aktionen.length && (v.offen.length || !v.aktionen.length)) {
+        const seen = new Set(), all = [], gesagt = new Set(raw.map(tok));
+        // Text von Claude nur wörtlich aus der Ansage: jedes Wort muss gesagt worden sein
+        const woertlich = x => !['text', 'titel', 'abspann'].includes(x.typ) || (typeof x.text === 'string' && x.text.split(/\s+/).map(tok).filter(Boolean).every(t => gesagt.has(t)));
+        for (const x of [...v.aktionen, ...vonClaude.aktionen.filter(woertlich)]) { const k = sig(x); if (!seen.has(k)) { seen.add(k); all.push(x); } }
+        if (all.length > v.aktionen.length) v = { aktionen: all, offen: [], unbekannt: 0, claude: true };
+      }
+      const sicher = v.aktionen.length > 0, fremdWoerter = v.unbekannt;
+      // Wie sicher ist es eine Ansage? „ja“: herausschneiden und (wenn verstanden) umsetzen. „vielleicht“: bleibt im Video,
+      // steht aber in der Liste. „nein“: normaler Satz. Nur „Regie“ mit deutlichem Absetzen wird auch unverstanden geschnitten
+      let stufe;
+      // Unverstanden: Wer von sich erzählt („ich“, „ist“, „war“), gibt keine Anweisung. Nach Punkt oder Komma braucht es
+      // dazu ein Befehlswort, sonst ist es ein normaler Satz („Regie, das klingt immer so groß.“)
+      const erzaehlt = raw.some(r => AUSSAGE.has(tok(r))), bef = befehl(raw) && !erzaehlt;
+      if (b === z0) stufe = 'nein';
+      // Schwach abgesetzt („Regie, Film und Fernsehen sind zwei Welten.“): Wer erzählt und nicht ganz verstanden wird, bleibt im Video
+      else if (m.art === 'regie' && sicher && !stark && erzaehlt && (v.offen.length || fremdWoerter > 0)) stufe = komma ? 'vielleicht' : 'nein';
+      else if (m.art === 'regie') stufe = sicher && fremdWoerter <= 4 ? 'ja' : stark && fremdWoerter <= 3 && bef ? 'ja' : doppel && fremdWoerter <= 4 ? 'vielleicht' : (punkt || komma) && fremdWoerter <= 4 && bef ? 'vielleicht' : 'nein';
+      else if (m.art === 'satz') stufe = sicher && fremdWoerter <= 2 ? 'ja' : stark && fremdWoerter <= 3 && !erzaehlt ? 'vielleicht' : 'nein';
+      // „Kamera: näher ran“: nur ganz sicher. „Schnitt. Nochmal …“ bleibt die alte Marke für einen Neuanfang (Versprecher-Suche)
+      // Wer dabei von sich erzählt („Schnitt. Ich war zu dunkel angezogen.“), gibt keine Anweisung
+      else stufe = sicher && stark && !erzaehlt && !v.offen.length && fremdWoerter <= 1 && v.aktionen.every(x => x.typ !== 'nochnicht' && !(m.ziel === 'schnitt' && x.typ === 'raus')) ? 'ja' : 'nein';
+      if (stufe === 'nein') { i = a + 1; continue; }
+      const said = W.slice(a, b).map(w => w.raw).join(' ');
+      let status = stufe === 'vielleicht' ? 'vielleicht' : !v.aktionen.length ? 'unklar' : v.aktionen.every(x => x.typ === 'nochnicht') ? 'nochnicht' : v.offen.length ? 'teil' : 'ok';
+      if (keine.has(key)) status = 'keine';
+      else if (status === 'vielleicht' && ja.has(key)) status = v.aktionen.length ? 'ok' : 'unklar';
+      else if (aus.has(key) && status !== 'vielleicht') status = 'aus';
+      const e = { key, k: W[a].k, asset: W[a].asset, a, b: b - 1, ids: W.slice(a, b).map(w => w.w.i), said, ziel: m.ziel, art: m.art, aktionen: v.aktionen, offen: v.offen, claude: !!v.claude, status, stufe, nr: liste.length };
+      liste.push(e);
+      if (status !== 'vielleicht' && status !== 'keine') for (let q = a; q < b; q++) tot[q] = { kind: 'ansage', why: 'Regieansage', key };
+      i = b;
+    }
+    // Wirkung auf Nachbarsätze: „das eben raus“, „das bleibt drin“, Einstieg, „nur diesen Satz“
+    const belegt = q => tot[q] && tot[q].kind === 'ansage';
+    const davor = (a, anzahl) => {
+      let y = a - 1; while (y >= 0 && belegt(y)) y--;
+      if (y < 0 || W[y].k !== W[a].k) return null;
+      // Satzgrenze: Satzzeichen oder eine lange Pause
+      let x = y, saetze = 1;
+      while (x - 1 >= 0 && W[x - 1].k === W[y].k && !belegt(x - 1) && y - x < 60 * anzahl) {
+        if (satzEnde(W[x - 1].raw) || W[x].gap >= 0.7) { if (saetze >= anzahl) break; saetze++; }
+        x--;
+      }
+      return [x, y];
+    };
+    const danach = b => {
+      let x = b + 1; while (x < n && belegt(x)) x++;
+      if (x >= n || W[x].k !== W[b].k) return null;
+      let y = x; while (y + 1 < n && W[y + 1].k === W[x].k && !belegt(y + 1) && !satzEnde(W[y].raw) && W[y + 1].gap < 0.7 && y - x < 40) y++;
+      return [x, y];
+    };
+    for (const e of liste) {
+      if (!['ok', 'teil'].includes(e.status)) continue;
+      // Am Anfang gesagt (davor höchstens drei Wörter, etwa „Okay, läuft“): gilt für das ganze Video
+      let vorher = 0; for (let q = 0; q < e.a; q++) if (!belegt(q)) vorher++;
+      e.amAnfang = vorher <= 3;
+      for (const x of e.aktionen) {
+        if (x.typ === 'raus') { const r = davor(e.a, x.n || 1); if (r) { x.bereich = r; for (let q = r[0]; q <= r[1]; q++) if (!tot[q]) tot[q] = { kind: 'auftrag', why: 'Auf deine Ansage: „' + kurz(e.said) + '“', key: e.key }; } }
+        if (x.typ === 'bleibt' || x.typ === 'einstieg') { const r = davor(e.a, 1); if (r) { x.bereich = r; if (x.typ === 'bleibt') for (let q = r[0]; q <= r[1]; q++) schutz.add(q); } }
+        if (x.umfang === 'satz' || x.betonen) { const r = danach(e.b); if (r) x.satz = r; }
+      }
+    }
+    return { liste, tot, schutz };
+  }
+  // Klingt wie eine Anweisung: Befehlsform oder typische Wörter einer Ansage
+  // (ohne „hier“, „ab“, „noch“, „dazu“, „etwas“: die stehen in jedem zweiten normalen Satz)
+  const BEFEHL = new Set(['mach', 'mache', 'machen', 'bitte', 'gib', 'setz', 'setze', 'lass', 'zeig', 'zeige', 'nimm', 'mehr', 'weniger', 'rein', 'raus', 'weg', 'einfügen', 'füge', 'bau', 'baue', 'leg', 'lege', 'schneid', 'schneide', 'dreh', 'drehe', 'stell', 'stelle', 'blende', 'schreib', 'schreibe']);
+  // So geht ein normaler Satz weiter („…, weil die Sonne weg ist“, „…, so sieht man es besser“)
+  const WEITER = new Set(['weil', 'denn', 'damit', 'dass', 'sodass', 'obwohl', 'wenn', 'während', 'nachdem', 'bevor', 'man', 'ihr', 'euch', 'du', 'dir', 'dich', 'er', 'sie', 'sieht', 'zeigt', 'erklärt', 'kommt', 'geht', 'gehts']);
+  const AUSSAGE = new Set(['ich', 'wir', 'mein', 'meine', 'meinen', 'meiner', 'unser', 'unsere', 'ist', 'sind', 'bin', 'war', 'waren', 'hat', 'habe', 'haben', 'hatte', 'hatten', 'wird', 'werden', 'wurde', 'heißt', 'heisst', 'gibt']);
+  const befehl = raw => raw.some(r => BEFEHL.has(tok(r)));
+  const kurz = s => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > 60 ? s.slice(0, 58).replace(/\s\S*$/, '') + ' …' : s; };
+
+  /* ---------- Beschreiben (für die Liste „Deine Ansagen“) ---------- */
+  const STUFE = ['etwas ', '', 'viel '];
+  const LOOKNAME = { kino: 'Kino', film: 'Film', nacht: 'Nacht', retro: 'Retro', gold: 'Gold', nord: 'Nord', pastell: 'Pastell', matt: 'Matt', klar: 'Klar', kraft: 'Kräftig', sw: 'Schwarzweiß', swweich: 'Schwarzweiß weich' };
+  const TRANSNAME = { ueber: 'Überblendung', blende: 'Schwarzblende', wisch: 'Wischer', zoom: 'Zoom-Übergang', blitz: 'Blitz', licht: 'Lichtleck', schieben: 'Schieben', keiner: 'Harter Schnitt' };
+  function beschreiben(x) {
+    const st = STUFE[(x.staerke || 2) - 1];
+    switch (x.typ) {
+      case 'look':
+        if (x.farbe) return 'Wieder in Farbe';
+        if (x.reset) return 'Farbe wieder normal';
+        if (x.look) return x.look === 'sw' || x.look === 'swweich' ? LOOKNAME[x.look] : 'Look ' + (LOOKNAME[x.look] || x.look);
+        return Object.entries(x.d || {}).map(([k, v]) => ({ con: v > 0 ? st + 'mehr Kontrast' : st + 'weniger Kontrast', exp: v > 0 ? st + 'heller' : st + 'dunkler', temp: v > 0 ? st + 'wärmer' : st + 'kälter', sat: v > 0 ? st + 'kräftigere Farben' : st + 'blassere Farben' }[k])).join(', ').replace(/^./, c => c.toUpperCase());
+      case 'zoom': return x.betonen ? 'Betont: kurz näher ran' : x.z <= 1 ? 'Wieder weiter weg' : x.umfang === 'satz' ? 'Kurz näher ran' : x.z >= 1.45 ? 'Ganz nah ran' : (x.z < 1.2 ? 'Etwas näher ran' : 'Näher ran');
+      case 'raus': return x.n > 1 ? `Die ${x.n} Sätze davor herausgeschnitten` : 'Den Satz davor herausgeschnitten';
+      case 'bleibt': return 'Den Satz davor drin gelassen';
+      case 'einstieg': return 'Den Satz davor als Einstieg nach vorne';
+      case 'uebergang': return (TRANSNAME[x.art] || 'Übergang') + ' an diesem Schnitt';
+      case 'text': return `Text „${kurz(x.text)}“`;
+      case 'titel': return `Titel „${kurz(x.text)}“`;
+      case 'abspann': return `Schlusstext „${kurz(x.text)}“`;
+      case 'untertitel': return x.an === false ? 'Untertitel aus' : x.an ? 'Untertitel an' : x.groesse > 0 ? 'Untertitel größer' : 'Untertitel kleiner';
+      case 'musik': return x.an ? 'Musik dazu' : x.mal === 0 ? 'Musik aus' : x.mal > 1 ? 'Musik lauter' : 'Musik leiser';
+      case 'stil': return 'Stil ' + ({ kino: 'Kino', tiktok: 'TikTok', podcast: 'Podcast', doku: 'Doku' }[x.stil] || x.stil);
+      case 'menge': return x.menge === 'mehr' ? 'Knapper geschnitten' : 'Lockerer geschnitten';
+      case 'bild': return `Bild „${x.name}“`;
+      case 'nochnicht': return x.was + ' (kommt noch)';
+      default: return 'Anweisung';
+    }
+  }
+  const UMFANG = { ab: 'ab hier', alles: 'im ganzen Video', satz: 'für den nächsten Satz' };
+
+  /* ---------- Claude: freie Sätze deuten (festes Schema, jede Antwort wird geprüft) ---------- */
+  const TYPEN = ['look', 'zoom', 'raus', 'bleibt', 'einstieg', 'uebergang', 'text', 'titel', 'abspann', 'untertitel', 'musik', 'stil', 'menge', 'nochnicht'];
+  function claudeFrage(offen) {
+    return [
+      'Beim Filmen hat jemand Regieanweisungen gesprochen. Die Schnitt-App hat sie mitgeschrieben, aber nicht sicher verstanden.',
+      'Übersetze jede Anweisung in Aktionen aus dieser festen Liste. Erfinde nichts. Passt nichts, gib eine leere Liste zurück.',
+      'Aktionen (JSON):',
+      '{"typ":"look","d":{"con":1|-1,"exp":1|-1,"temp":1|-1,"sat":1|-1}}  Kontrast, Helligkeit, Wärme, Farbstärke (nur die genannten Schlüssel)',
+      '{"typ":"look","look":"kino|film|nacht|retro|gold|nord|pastell|matt|klar|kraft|sw|swweich"}  {"typ":"look","reset":true}  {"typ":"look","farbe":true} (Schwarzweiß beenden)',
+      '{"typ":"zoom","z":1|1.15|1.3|1.5}  Bildausschnitt: 1 = normal, größer = näher ran',
+      '{"typ":"raus","n":1..5}  die n Sätze vor der Ansage herausschneiden   {"typ":"bleibt"}  den Satz davor nicht kürzen   {"typ":"einstieg"}  den Satz davor als Einstieg nach vorne',
+      '{"typ":"uebergang","art":"ueber|blende|wisch|zoom|blitz|licht|schieben|keiner"}  an genau dieser Stelle',
+      '{"typ":"text","text":"…"}  {"typ":"titel","text":"…"}  {"typ":"abspann","text":"…"}  Text im Bild, wörtlich aus der Anweisung',
+      '{"typ":"untertitel","an":true|false} oder {"typ":"untertitel","groesse":1|-1}   {"typ":"musik","mal":0|0.55|1.6} oder {"typ":"musik","an":true}',
+      '{"typ":"stil","stil":"kino|tiktok|podcast|doku"}   {"typ":"menge","menge":"mehr|weniger"} (wie stark gekürzt wird)',
+      '{"typ":"nochnicht","was":"…"}  verstanden, aber die App kann es nicht (zum Beispiel Zeitlupe)',
+      'Zu jeder Aktion außer raus, bleibt, einstieg, uebergang, text, titel, abspann darfst du "umfang":"ab"|"alles"|"satz" und "staerke":1|2|3 angeben.',
+      'Antworte nur mit JSON: {"ansagen":[{"nr":0,"aktionen":[…]}]}',
+      '',
+      'Anweisungen:',
+      ...offen.map(x => `${x.nr}: „${x.text}“`)
+    ].join('\n');
+  }
+  const z01 = v => v === 1 || v === -1;
+  function pruefen(a) {
+    if (!a || typeof a !== 'object' || !TYPEN.includes(a.typ)) return null;
+    const out = { typ: a.typ, staerke: [1, 2, 3].includes(a.staerke) ? a.staerke : 2, umfang: ['ab', 'alles', 'satz'].includes(a.umfang) ? a.umfang : null };
+    const txt = v => typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null;
+    switch (a.typ) {
+      case 'look':
+        if (a.reset === true) out.reset = true; else if (a.farbe === true) out.farbe = true;
+        else if (typeof a.look === 'string' && LOOKNAME[a.look]) out.look = a.look;
+        else if (a.d && typeof a.d === 'object') { const d = {}; for (const k of ['con', 'exp', 'temp', 'sat']) if (z01(a.d[k])) d[k] = a.d[k]; if (!Object.keys(d).length) return null; out.d = d; }
+        else return null;
+        return out;
+      case 'zoom': if (![1, 1.15, 1.3, 1.5].includes(a.z)) return null; out.z = a.z; return out;
+      case 'raus': out.n = Number.isInteger(a.n) && a.n >= 1 && a.n <= 5 ? a.n : 1; out.umfang = null; return out;
+      case 'bleibt': case 'einstieg': out.umfang = null; return out;
+      case 'uebergang': if (!TRANSNAME[a.art]) return null; out.art = a.art; out.umfang = null; return out;
+      case 'text': case 'titel': case 'abspann': if (!txt(a.text)) return null; out.text = txt(a.text); out.umfang = null; return out;
+      case 'untertitel': if (typeof a.an === 'boolean') out.an = a.an; else if (z01(a.groesse)) out.groesse = a.groesse; else return null; out.umfang = 'alles'; return out;
+      case 'musik': if (a.an === true) out.an = true; else if ([0, 0.55, 1.6].includes(a.mal)) out.mal = a.mal; else return null; out.umfang = 'alles'; return out;
+      case 'stil': if (!['kino', 'tiktok', 'podcast', 'doku'].includes(a.stil)) return null; out.stil = a.stil; out.umfang = 'alles'; return out;
+      case 'menge': if (!['mehr', 'weniger'].includes(a.menge)) return null; out.menge = a.menge; out.umfang = 'alles'; return out;
+      case 'nochnicht': out.was = txt(a.was) || 'diese Anweisung'; out.umfang = null; return out;
+      default: return null;
+    }
+  }
+  function claudeAntwort(j, nrs) {
+    const out = {}; if (!j || !Array.isArray(j.ansagen)) return out;
+    for (const x of j.ansagen) { if (!x || !nrs.includes(x.nr) || !Array.isArray(x.aktionen)) continue; out[x.nr] = x.aktionen.slice(0, 6).map(pruefen).filter(Boolean); }
+    return out;
+  }
+
+  /* ---------- Regie-Karte: was man beim Filmen sagen kann ---------- */
+  const KARTE = [
+    { gruppe: 'Kamera', icon: 'kamera', bsp: ['Regie: näher ran', 'Regie: ganz nah', 'Regie: weiter weg', 'Regie: Zoom hier'] },
+    { gruppe: 'Farbe', icon: 'farbe', bsp: ['Regie: mehr Kontrast', 'Regie: etwas wärmer', 'Regie: ab hier Schwarzweiß', 'Regie: Look Kino'] },
+    { gruppe: 'Schnitt', icon: 'schere', bsp: ['Regie: das eben raus', 'Regie: das bleibt drin', 'Regie: hier eine Blende', 'Regie: das eben als Einstieg'] },
+    { gruppe: 'Text', icon: 'text', bsp: ['Regie: Text: Drei Tipps', 'Regie: Titel: Mein Morgen', 'Regie: Untertitel größer'] },
+    { gruppe: 'Ton und Stil', icon: 'musik', bsp: ['Regie: Musik leiser', 'Regie: Stil TikTok', 'Regie: knapper schneiden'] }
+  ];
+
+  const R = { tok, gleich, lev, ausloeser, verstehen, finden, beschreiben, UMFANG, claudeFrage, claudeAntwort, pruefen, KARTE, LOOKNAME, TRANSNAME };
+
+  /* =====================================================================================================
+     Auf der Seite: Umsetzen am Ende der Automatik, Zonen beim Zeichnen
+     ===================================================================================================== */
+  if (typeof window !== 'undefined' && root === window) {
+    // Stufen „etwas“, normal, „viel“, an der Farbe der App gemessen (tools/smoke/regie.mjs): Kontrast (Streuung der Helligkeit)
+    // +5 %, +10 %, +18 %; Helligkeit +5, +10, +16 von 255; Wärme auf Grau (Rot minus Blau) +5, +11, +16; Farbe +10 %, +20 %, +33 %
+    const DELTA = { con: [0.32, 0.52, 0.78], exp: [0.17, 0.33, 0.5], temp: [0.15, 0.3, 0.45] };
+    // aus/keine/ja: Schalter je Ansage · claude: Deutungen · zonen, cuts: Wirkung beim Zeichnen · liste: für „Deine Ansagen“
+    // texte, einstieg, titel, abspann, caps: was der letzte Lauf gesetzt hat (der nächste Lauf nimmt es zuerst wieder weg)
+    // vor: was vor den Ansagen galt (Titel, Schlusstext, Untertitel an und Größe, Musik), damit der nächste Lauf genau das zurückholt
+    const leer = () => ({ aus: [], keine: [], ja: [], claude: {}, zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null });
+    R.leer = leer;
+    R.von = P => Object.assign(leer(), P && P.regie && typeof P.regie === 'object' ? P.regie : {});
+    // Vor jedem Lauf der Automatik: was die Ansagen beim letzten Mal gesetzt haben, wieder weg (sonst doppelt)
+    R.vorbereiten = P => {
+      const q = R.von(P);
+      if (q.einstieg.length) P.takes = P.takes.filter(k => !q.einstieg.includes(k.id));
+      if (q.texte.length) P.texts = P.texts.filter(t => !q.texte.includes(t.id));
+      // Nur zurück, wenn seither niemand von Hand etwas anderes eingestellt hat
+      const v = q.vor || {};
+      if (q.titel && P.title.text === q.titel) P.title = { ...P.title, ...(v.titel || { on: false, text: '' }) };
+      if (q.abspann && P.cta.text === q.abspann) P.cta = { ...P.cta, ...(v.abspann || { on: false, text: '' }) };
+      if (v.capsAn && P.captions.on === v.capsAn.nach) P.captions.on = v.capsAn.vor;
+      if (v.capsGr && P.captions.size === v.capsGr.nach) P.captions.size = v.capsGr.vor;
+      if (v.musikWeg && !P.music && P.assets[v.musikWeg.asset]) P.music = v.musikWeg;
+      else if (v.musikVol && P.music && P.music.vol === v.musikVol.nach) P.music.vol = v.musikVol.vor;
+      P.regie = Object.assign(q, { zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null });
+      cache = null;
+    };
+
+    // Zonen je Video, nach Reihenfolge der Ansagen; neu gebaut, sobald sich das Projekt ändert
+    let cache = null, hooked = false;
+    const zonenVon = (SP, asset) => {
+      if (!hooked && SP.on) { hooked = true; SP.on('change', () => { cache = null; }); }
+      if (!cache) { cache = new Map(); for (const z of (SP.P.regie && SP.P.regie.zonen) || []) { if (!cache.has(z.asset)) cache.set(z.asset, []); cache.get(z.asset).push(z); } for (const l of cache.values()) l.sort((x, y) => x.ord - y.ord); }
+      return cache.get(asset) || null;
+    };
+    R.zurueck = () => { cache = null; };
+    // Was an dieser Stelle gilt: { d: {con, exp, temp, sat, vib}, look: undefined | '' (Grundlook) | Name, zoom }
+    R.an = (SP, asset, s) => {
+      const L = zonenVon(SP, asset); if (!L) return null;
+      let d = null, look, zoom, any = false;
+      for (const z of L) {
+        if (s < z.a || s >= z.b) continue; any = true;
+        if (z.reset) { d = null; look = undefined; }
+        if (z.d) { d = d || {}; for (const k in z.d) d[k] = (d[k] || 0) + z.d[k]; }
+        if (z.look !== undefined) look = z.look;
+        if (z.zoom !== undefined) zoom = z.zoom;
+      }
+      // Mehrere Ansagen addieren sich („mehr Kontrast“, später „noch mehr“), aber nie über den Bereich der Regler hinaus
+      if (d) for (const k in d) d[k] = Math.min(1, Math.max(-1, d[k]));
+      return any ? { d, look, zoom } : null;
+    };
+    R.zoom = (SP, asset, s) => { const z = R.an(SP, asset, s); return z && z.zoom ? z.zoom : 1; };
+    R.uebergang = (SP, g) => {
+      const C = SP.P.regie && SP.P.regie.cuts; if (!C || !C.length || !g) return undefined;
+      for (const c of C) if (c.asset === g.asset && amSchnitt(g, c)) return c.art;
+      return undefined;
+    };
+    // Der Abschnitt, der nach der Ansage beginnt: ab der Mitte der Ansage (dort ist sicher geschnitten) bis kurz nach ihrem Ende.
+    // So trifft es auch, wenn die Endkontrolle den Schnitt noch um ein paar Bilder verschiebt
+    const amSchnitt = (g, c) => g.a >= (typeof c.von === 'number' ? c.von : c.s - 0.08) - 1e-6 && g.a <= c.s + (typeof c.von === 'number' ? 0.25 : 0.08);
+
+    // Projekt-Datei prüfen (aus SP.cleanProject heraus): nur bekannte Felder, Zahlen in Grenzen
+    R.clean = (q, Rp) => {
+      if (!q || typeof q !== 'object') return undefined;
+      const keys = l => (Array.isArray(l) ? l : []).filter(k => typeof k === 'string' && k.length < 120).slice(0, 400);
+      const num = (v, a, b, d) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);
+      const out = leer(); out.aus = keys(q.aus); out.keine = keys(q.keine); out.ja = keys(q.ja);
+      if (q.claude && typeof q.claude === 'object') for (const [k, v] of Object.entries(q.claude).slice(0, 200)) if (v && Array.isArray(v.aktionen)) out.claude[k] = { aktionen: v.aktionen.slice(0, 6).map(pruefen).filter(Boolean) };
+      for (const z of (Array.isArray(q.zonen) ? q.zonen : []).slice(0, 2000)) {
+        if (!z || !Rp.assets[z.asset]) continue;
+        const o = { asset: z.asset, a: num(z.a, 0, 86400, 0), b: num(z.b, 0, 86400, 0), ord: num(z.ord, -1e6, 1e6, 0), key: typeof z.key === 'string' ? z.key.slice(0, 120) : '' };
+        if (o.b <= o.a) continue;
+        if (z.reset === true) o.reset = true;
+        if (z.d && typeof z.d === 'object') { const d = {}; for (const k of ['con', 'exp', 'temp', 'sat', 'vib']) if (typeof z.d[k] === 'number' && isFinite(z.d[k])) d[k] = num(z.d[k], -1, 1, 0); if (Object.keys(d).length) o.d = d; }
+        if (z.look === '' || (typeof z.look === 'string' && LOOKNAME[z.look])) o.look = z.look;
+        if (typeof z.zoom === 'number') o.zoom = num(z.zoom, 1, 2, 1);
+        out.zonen.push(o);
+      }
+      for (const c of (Array.isArray(q.cuts) ? q.cuts : []).slice(0, 500)) if (c && Rp.assets[c.asset] && TRANSNAME[c.art]) out.cuts.push({ asset: c.asset, s: num(c.s, 0, 86400, 0), ...(typeof c.von === 'number' && isFinite(c.von) ? { von: num(c.von, 0, 86400, 0) } : {}), art: c.art, key: typeof c.key === 'string' ? c.key.slice(0, 120) : '' });
+      const ids = (l, have) => keys(l).filter(id => have.some(o => o.id === id));
+      out.texte = ids(q.texte, Rp.texts || []); out.einstieg = ids(q.einstieg, Rp.takes || []);
+      out.titel = typeof q.titel === 'string' ? q.titel.slice(0, 200) : ''; out.abspann = typeof q.abspann === 'string' ? q.abspann.slice(0, 200) : '';
+      out.caps = num(q.caps, 0.5, 2, 1);
+      if (q.vor && typeof q.vor === 'object') {
+        const v = q.vor, o = {}, str = x => (typeof x === 'string' ? x.slice(0, 200) : ''), paar = (x, f) => (x && typeof x === 'object' && f(x.vor) && f(x.nach) ? { vor: x.vor, nach: x.nach } : null);
+        const zahl = x => typeof x === 'number' && isFinite(x) && x >= 0 && x <= 400, bool = x => typeof x === 'boolean';
+        if (v.titel && typeof v.titel === 'object') o.titel = { on: v.titel.on === true, text: str(v.titel.text) };
+        if (v.abspann && typeof v.abspann === 'object') o.abspann = { on: v.abspann.on === true, text: str(v.abspann.text) };
+        if (paar(v.capsAn, bool)) o.capsAn = paar(v.capsAn, bool);
+        if (paar(v.capsGr, zahl)) o.capsGr = paar(v.capsGr, zahl);
+        if (paar(v.musikVol, zahl)) o.musikVol = paar(v.musikVol, zahl);
+        // Die weggenommene Musik: nur einfache Werte, und nur wenn es die Datei noch gibt
+        if (v.musikWeg && typeof v.musikWeg === 'object' && typeof v.musikWeg.asset === 'string' && Rp.assets[v.musikWeg.asset]) { const m = {}; for (const [k, x] of Object.entries(v.musikWeg).slice(0, 24)) if (typeof x === 'boolean' || (typeof x === 'number' && isFinite(x)) || (typeof x === 'string' && x.length < 120)) m[k] = x; o.musikWeg = m; }
+        if (Object.keys(o).length) out.vor = o;
+      }
+      for (const e of (Array.isArray(q.liste) ? q.liste : []).slice(0, 200)) {
+        if (!e || typeof e.key !== 'string') continue;
+        out.liste.push({ key: e.key.slice(0, 120), said: String(e.said || '').slice(0, 400), status: ['ok', 'teil', 'unklar', 'vielleicht', 'nochnicht', 'aus', 'keine'].includes(e.status) ? e.status : 'unklar', stufe: e.stufe === 'vielleicht' ? 'vielleicht' : 'ja', t: num(e.t, 0, 86400, 0), was: (Array.isArray(e.was) ? e.was : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), offen: (Array.isArray(e.offen) ? e.offen : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), claude: !!e.claude });
+      }
+      return out;
+    };
+
+    /* ---------- In der Automatik: vor dem Schneiden ---------- */
+    // Aufruf aus speech() der Automatik, Schritt 2. W wie SP.slipWords(). Liefert, was die Automatik braucht.
+    R.automatik = async (SP, W, opt, res, X) => {
+      if (SP.P.multi) return null;
+      const P = SP.P, q = R.von(P), sets = { aus: new Set(q.aus), keine: new Set(q.keine), ja: new Set(q.ja), claude: q.claude };
+      let F = finden(W, sets);
+      // Was die Grammatik nicht verstanden hat, deutet Claude (nur mit eingeschaltetem „Claude führt Regie“); gemerkt im Projekt
+      const offen = F.liste.filter(e => ['unklar', 'teil'].includes(e.status) && !q.claude[e.key] && (e.offen.length || !e.aktionen.length));
+      if (offen.length && opt.claude && SP.suggest && SP.suggest.fn && !SP.suggest.off) {
+        try {
+          const list = offen.slice(0, 20).map((e, nr) => ({ nr, text: W.slice(e.a, e.b + 1).map(w => w.raw).join(' ') }));
+          const j = await Promise.race([SP.suggest.fn.json(claudeFrage(list), { signal: X && X.run && X.run.ctl.signal, cache: false }), new Promise(ok => setTimeout(() => ok(null), 60000))]);
+          // Keine brauchbare Antwort (Zeit abgelaufen, kein JSON): nicht merken, der nächste Lauf fragt wieder
+          if (!j || !Array.isArray(j.ansagen)) throw new Error('keine Antwort');
+          const got = claudeAntwort(j, list.map(x => x.nr));
+          const neu = {}; for (const x of list) neu[offen[x.nr].key] = { aktionen: got[x.nr] || [] };
+          SP.live(Q => { Q.regie = Object.assign(R.von(Q), { claude: { ...q.claude, ...neu } }); });
+          F = finden(W, { ...sets, claude: { ...q.claude, ...neu } });
+        } catch (e) { res.notes.push('Claude konnte die Ansagen gerade nicht deuten. Sie stehen wörtlich in der Liste.'); }
+      }
+      // Stil und Tempo gelten für die ganze Automatik: vor dem Schneiden
+      let stil = null, menge = null, musikAn = false;
+      for (const e of F.liste) if (['ok', 'teil'].includes(e.status)) for (const x of e.aktionen) { if (x.typ === 'stil') stil = x.stil; if (x.typ === 'menge') menge = x.menge; if (x.typ === 'musik' && x.an) musikAn = true; }
+      if (musikAn) opt.music = true;
+      const st = stil || menge ? (SP.styleFor ? SP.styleFor({ ...opt, style: stil || opt.style, menge: menge || opt.menge }) : null) || X.STYLES[stil || opt.style] : null;
+      if (st) res.style = st.label;
+      res.ansagen = F.liste.length; res.regieStand = R.stand(SP.P);
+      if (X && X.run && F.liste.length) X.run.text = F.liste.length === 1 ? 'Eine Ansage gefunden' : F.liste.length + ' Ansagen gefunden';
+      return {
+        F, st,
+        pre: F.tot,
+        // „das bleibt drin“: die Versprecher-Suche darf den Satz davor nicht kürzen
+        schuetzen: dead => { for (const i of F.schutz) if (dead[i] && dead[i].kind !== 'ansage') dead[i] = null; },
+        umsetzen: () => umsetzen(SP, W, F, res)
+      };
+    };
+
+    /* ---------- Am Ende der Automatik: umsetzen ---------- */
+    function umsetzen(SP, W, F, res) {
+      const P = SP.P, liste = F.liste;
+      // Wo geht es nach der Ansage weiter? Beginn des ersten behaltenen Stücks danach (Quellzeit), sonst die nächste Aufnahme
+      const nachAnsage = e => {
+        const k = SP.take(e.k); if (!k) return null;
+        const ende = W[e.b].e - 0.05, r = k.kept.find(([x, y]) => y > ende + 0.02);
+        return r ? { k, s: Math.max(r[0], Math.min(r[1], ende)) } : null;
+      };
+      const tlZeit = (k, s) => { for (const g of SP.tl.segs) if (g.take === k && s >= g.a - 0.01 && s < g.b) return g.t0 + Math.max(0, s - g.a); return null; };
+      const takes = P.takes, zonen = [], cuts = [], texte = [];
+      let titel = null, abspann = null, capsAn = null, capsGr = 0, musik = 1, musikAus = false, einstieg = null;
+      liste.forEach((e, ord) => {
+        e.was = []; e.t = null;
+        if (!['ok', 'teil'].includes(e.status)) return;
+        const hier = nachAnsage(e), k = hier ? hier.k : SP.take(e.k), ki = takes.indexOf(k);
+        // Nach der letzten Ansage einer Aufnahme geht es am Anfang der nächsten weiter (Zoom, Text und Übergang genauso wie Farbe)
+        const nk = !hier && ki >= 0 ? takes[ki + 1] : null, pos = hier || (nk ? { k: nk, s: nk.kept.length ? nk.kept[0][0] : nk.a0 } : null);
+        e.pos = pos;
+        if (pos) e.t = tlZeit(pos.k, pos.s);
+        const bisEnde = (k0, s0, extra) => { const out = []; if (k0) out.push({ asset: k0.asset, a: s0, b: k0.b0 + 0.001, ...extra }); for (let i = takes.indexOf(k0) + 1; i < takes.length; i++) out.push({ asset: takes[i].asset, a: takes[i].a0, b: takes[i].b0 + 0.001, ...extra }); return out; };
+        const ueberall = extra => takes.map(t => ({ asset: t.asset, a: t.a0, b: t.b0 + 0.001, ...extra }));
+        const satzBis = x => (x.satz ? W[x.satz[1]].e + 0.15 : pos ? pos.s + 2.5 : 0);
+        // Die Wirkung beginnt in der Mitte der Ansage: Die ist herausgeschnitten, also gilt sie sicher ab dem ersten Bild danach
+        const mitte = +((W[e.a].s + W[e.b].e) / 2).toFixed(3), ab = pos && pos.k.id === e.k ? Math.min(pos.s, Math.max(mitte, pos.k.a0)) : pos ? pos.k.a0 : 0;
+        for (const x of e.aktionen) {
+          const um = x.umfang || (e.amAnfang ? 'alles' : 'ab');
+          // Liefert, ob es eine Stelle dafür gab (nach der letzten Ansage am Ende des Videos kommt nichts mehr)
+          const zone = extra => {
+            const z = { key: e.key, ord, ...extra }, n0 = zonen.length;
+            if (um === 'alles') zonen.push(...ueberall(z));
+            else if (um === 'satz') { if (pos) zonen.push({ asset: pos.k.asset, a: ab, b: satzBis(x), ...z }); }
+            else if (pos) zonen.push(...bisEnde(pos.k, ab, z));
+            return zonen.length > n0;
+          };
+          let ok = true;
+          switch (x.typ) {
+            case 'look': {
+              if (x.reset) ok = zone({ reset: true, look: undefined });
+              else if (x.farbe) ok = zone({ look: '' });
+              else if (x.look) ok = zone({ look: x.look });
+              else { const d = {}, i = (x.staerke || 2) - 1; for (const [kk, v] of Object.entries(x.d || {})) { if (kk === 'sat') { if (v > 0) { d.vib = [0.16, 0.3, 0.45][i]; d.sat = [0.05, 0.1, 0.18][i]; } else d.sat = -[0.15, 0.3, 0.5][i]; } else d[kk] = v * DELTA[kk][i]; } ok = zone({ d }); }
+              break;
+            }
+            case 'zoom': ok = zone({ zoom: x.z }); break;
+            case 'uebergang': if (pos && e.t > 0.05) cuts.push({ asset: pos.k.asset, s: pos.s, von: ab, art: x.art, key: e.key, e, i: e.was.length }); else ok = false; break;
+            case 'text': case 'titel': case 'abspann': {
+              if (x.typ === 'titel') titel = x.text;
+              else if (x.typ === 'abspann') abspann = x.text;
+              else if (pos) texte.push({ take: pos.k.id, s: +pos.s.toFixed(3), text: x.text, key: e.key });
+              else ok = false;
+              break;
+            }
+            case 'untertitel': if (x.an !== undefined) capsAn = x.an; else capsGr += x.groesse; break;
+            // Ohne Musik im Projekt gibt es nichts lauter, leiser oder aus zu machen: ehrlich „ging hier nicht“
+            case 'musik': if (!P.music) ok = false; else if (x.an) { /* läuft schon */ } else if (x.mal === 0) musikAus = true; else musik *= x.mal; break;
+            case 'einstieg': if (x.bereich) einstieg = { e, x }; else ok = false; break;
+            case 'raus': if (!x.bereich) ok = false; break;
+            case 'bleibt': if (!x.bereich) ok = false; break;
+            case 'stil': case 'menge': break;
+            case 'nochnicht': ok = false; break;
+            default: ok = false;
+          }
+          const txt = beschreiben(x) + (ok && ['look', 'zoom'].includes(x.typ) && !x.betonen && x.umfang !== 'satz' ? ' ' + UMFANG[um] : '');
+          e.was.push(ok || x.typ === 'nochnicht' ? txt : txt + ' (ging hier nicht)');
+        }
+      });
+      const cuts0 = cuts.map(({ e, i, ...c }) => c);
+      SP.live(Q => {
+        const q = Object.assign(R.von(Q), { zonen, cuts: cuts0, texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null }), vor = {};
+        for (const t of texte) {
+          const len = t.text.length, dur = Math.min(5, Math.max(2.2, 1.6 + len * 0.06)), id = SP.uid('x');
+          Q.texts.push({ id, take: t.take, s: t.s, dur: +dur.toFixed(2), text: t.text, style: 'tafel', y: 0.24, size: len > 28 ? 56 : 70, auto: true });
+          q.texte.push(id);
+        }
+        if (titel) { vor.titel = { on: !!Q.title.on, text: String(Q.title.text || '') }; Q.title = { ...Q.title, on: true, text: titel.slice(0, 200), dur: Math.min(3.6, Math.max(1.8, 1.4 + titel.length * 0.05)) }; q.titel = Q.title.text; }
+        if (abspann) { vor.abspann = { on: !!Q.cta.on, text: String(Q.cta.text || '') }; Q.cta = { ...Q.cta, on: true, text: abspann.slice(0, 200) }; q.abspann = Q.cta.text; }
+        if (capsAn !== null && Q.captions.on !== capsAn) { vor.capsAn = { vor: !!Q.captions.on, nach: capsAn }; Q.captions.on = capsAn; }
+        if (capsGr) { q.caps = +(1 + 0.2 * Math.sign(capsGr) * Math.min(2, Math.abs(capsGr))).toFixed(2); const g0 = Q.captions.size; Q.captions.size = Math.round(Math.min(160, Math.max(30, g0 * q.caps))); vor.capsGr = { vor: g0, nach: Q.captions.size }; }
+        if (Q.music) { if (musikAus) { vor.musikWeg = JSON.parse(JSON.stringify(Q.music)); Q.music = null; } else if (musik !== 1) { const v0 = Q.music.vol; Q.music.vol = +Math.min(2, Math.max(0, v0 * musik)).toFixed(3); vor.musikVol = { vor: v0, nach: Q.music.vol }; } }
+        if (Object.keys(vor).length) q.vor = vor;
+        if (einstieg) {
+          const { e, x } = einstieg, k = Q.takes.find(t => t.id === e.k), a = W[x.bereich[0]], b = W[x.bereich[1]];
+          if (k) { const s = Math.max(k.a0, a.s - 0.07), en = Math.min(k.b0, b.e + 0.12), kept = SP.iv.clip(k.kept, s, en); if (kept.length) { const id = SP.uid('t'); Q.takes.unshift({ ...JSON.parse(JSON.stringify(k)), id, a0: kept[0][0], b0: kept[kept.length - 1][1], kept }); q.einstieg.push(id); res.hook = W.slice(x.bereich[0], x.bereich[1] + 1).map(w => w.raw).join(' '); } }
+        }
+        Q.regie = q;
+      });
+      R.zurueck();
+      // Ehrlich bleiben: Kommt der Übergang an diesem Schnitt nicht an (zwei Blitze in einer Sekunde lässt die App nicht zu,
+      // oder dort ist gar kein Schnitt), steht das in der Liste
+      if (!SP.transPlan) for (const c of cuts) {
+        const g = SP.tl.segs.find(g => g.asset === c.asset && amSchnitt(g, c)), ist = g ? SP.transOf(g) : undefined;
+        if (!g || (c.art === 'keiner' ? ist && ist !== 'keiner' : ist !== c.art)) c.e.was[c.i] += ' (ging hier nicht)';
+      }
+      // Zeitpunkte nach dem Einstieg neu bestimmen (der Einstieg schiebt alles nach hinten)
+      if (einstieg) for (const e of liste) { const k = e.t !== null && e.pos ? SP.take(e.pos.k.id) : null; if (k) e.t = tlZeit(k, e.pos.s); }
+      const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude }));
+      SP.live(Q => { Q.regie = Object.assign(R.von(Q), { liste: out }); });
+      res.ansagenListe = out;
+      res.ansagenOk = out.filter(e => e.status === 'ok' || e.status === 'teil').length;
+      return out;
+    }
+
+    // Eine Ansage umschalten: 'aus' (nicht umsetzen), 'keine' (war keine Ansage: Wörter zurück), 'ja' (doch umsetzen), 'an'
+    R.schalten = (SP, key, wie) => SP.edit('Ansage ' + (wie === 'an' ? 'an' : wie === 'aus' ? 'aus' : wie === 'keine' ? 'zurückgeholt' : 'umgesetzt'), P => {
+      const q = R.von(P), weg = l => l.filter(k => k !== key);
+      q.aus = weg(q.aus); q.keine = weg(q.keine); q.ja = weg(q.ja);
+      if (wie === 'aus') q.aus.push(key); else if (wie === 'keine') q.keine.push(key); else if (wie === 'ja') q.ja.push(key);
+      P.regie = q;
+    });
+    // Schalter: was gerade eingestellt ist (gilt ab dem nächsten Lauf) und welcher Knopf dazu passt
+    R.STATUS = { ok: 'Umgesetzt', teil: 'Teilweise umgesetzt', unklar: 'Nicht verstanden', vielleicht: 'Vielleicht eine Ansage?', nochnicht: 'Kann ich noch nicht', aus: 'Ausgeschaltet', keine: 'War keine Ansage' };
+    R.wahl = (P, e) => {
+      const q = R.von(P), jetzt = q.aus.includes(e.key) ? 'aus' : q.keine.includes(e.key) ? 'keine' : q.ja.includes(e.key) ? 'ja' : null;
+      const vielleicht = e.stufe === 'vielleicht';
+      const anders = jetzt === 'aus' ? e.status !== 'aus' : jetzt === 'keine' ? e.status !== 'keine' : jetzt === 'ja' ? e.status === 'vielleicht'
+        : e.status === 'aus' || e.status === 'keine' || (vielleicht && e.status !== 'vielleicht');
+      let knopf;
+      if (jetzt === 'aus') knopf = { label: 'Wieder an', wie: 'an' };
+      else if (jetzt === 'keine') knopf = { label: 'Doch eine Ansage', wie: 'an' };
+      else if (jetzt === 'ja') knopf = { label: 'Doch nicht', wie: 'an' };
+      else if (vielleicht) knopf = { label: 'Ist eine Ansage', wie: 'ja' };   // nicht verstanden: wird herausgeschnitten und wörtlich gelistet
+      else if (['ok', 'teil', 'aus'].includes(e.status)) knopf = { label: 'Ausschalten', wie: 'aus' };
+      else knopf = { label: 'War keine Ansage', wie: 'keine' };
+      const hinweis = !anders ? '' : jetzt === 'aus' ? 'Wird beim nächsten Rechnen ausgeschaltet.' : jetzt === 'keine' ? 'Die Wörter kommen beim nächsten Rechnen zurück ins Video.'
+        : jetzt === 'ja' ? 'Wird beim nächsten Rechnen herausgeschnitten.' : e.status === 'keine' ? 'Wird beim nächsten Rechnen wieder herausgeschnitten.'
+          : vielleicht ? 'Bleibt beim nächsten Rechnen im Video.' : 'Wird beim nächsten Rechnen wieder umgesetzt.';
+      return { jetzt, anders, knopf, hinweis };
+    };
+    R.liste = P => (R.von(P).liste || []);
+    R.zahlen = P => { const L = R.liste(P); return { n: L.length, ok: L.filter(e => e.status === 'ok' || e.status === 'teil').length, offen: L.filter(e => ['unklar', 'vielleicht', 'nochnicht'].includes(e.status)).length }; };
+    R.geaendert = (P, stand) => JSON.stringify((({ aus, keine, ja }) => ({ aus, keine, ja }))(R.von(P))) !== stand;
+    R.stand = P => JSON.stringify((({ aus, keine, ja }) => ({ aus, keine, ja }))(R.von(P)));
+
+    // Profi-Werkzeuge, Reiter Automatik: Abschnitt „Deine Ansagen“
+    R.panel = (SP, U, h, r) => {
+      const L = R.liste(SP.P); if (!L.length) return [];
+      const X = SP.auto, neu = r && r.regieStand !== undefined && R.geaendert(SP.P, r.regieStand);
+      const rows = L.map(e => {
+        const w = R.wahl(SP.P, e), cls = w.anders ? 'info' : e.status === 'ok' ? 'ok' : ['unklar', 'nochnicht'].includes(e.status) ? 'warn' : 'info';
+        return h('div', { class: 'bef ' + cls },
+          h('div', null,
+            h('span', { class: 'gr' }, R.STATUS[e.status] || 'Ansage', e.claude ? ' · von Claude gedeutet' : '', e.t ? ' · ' + SP.time(e.t, 1) : ''),
+            h('div', null, '„' + kurz(e.said) + '“'),
+            ...(e.was || []).map(t => h('div', { class: 'hint' }, t)),
+            ...(e.status === 'teil' ? e.offen || [] : []).map(t => h('div', { class: 'hint' }, 'Nicht verstanden: „' + kurz(t) + '“')),
+            e.status === 'unklar' ? h('div', { class: 'hint' }, 'Tipp: Wörter von der Regie-Karte nehmen.') : null,
+            w.hinweis ? h('div', { class: 'hint' }, w.hinweis) : null),
+          U.btn(w.knopf.label, () => { R.schalten(SP, e.key, w.knopf.wie); SP.renderPanel(); }, { cls: 'leicht' }));
+      });
+      const z = R.zahlen(SP.P);
+      return [U.sec('Deine Ansagen',
+        h('p', { class: 'hint' }, `${z.ok} von ${z.n} umgesetzt. Die Ansagen selbst sind aus Bild, Ton und Untertiteln herausgeschnitten.`),
+        h('div', { class: 'list' }, rows),
+        neu ? U.btn('Neu rechnen mit deinen Änderungen', () => X.start({}), { cls: 'primary voll', icon: 'auto' }) : null)];
+    };
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = R; else root.SP_REGIE = R;
+})(typeof window !== 'undefined' ? window : globalThis);

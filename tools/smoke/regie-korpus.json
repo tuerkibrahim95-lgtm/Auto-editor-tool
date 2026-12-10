@@ -1,0 +1,1964 @@
+{
+ "zweck": "Regie per Ansage, docs/ABNAHME.md R1, R2, R7, R8. Gemessen mit tools/smoke/regie-korpus.mjs. „/“ ist eine Pause (0,8 s). Jede Anweisung bekommt reihum einen der Auslöser; „kamera“: nur mit Kamera-Auslöser. „soll“: die Aktionen, die herauskommen müssen (Teilvergleich). „status“: unklar = sicher eine Ansage, aber nicht verstanden (wird geschnitten und steht wörtlich in der Liste).",
+ "ausloeser": [
+  "Regie:",
+  "Regie,",
+  "Regie.",
+  "Regie /",
+  "Jetzt für die Kamera:",
+  "Jetzt für den Schnitt:",
+  "Und jetzt für die Kamera,",
+  "Notiz für den Schnitt:",
+  "Regie, Kamera:",
+  "Regieanweisung:",
+  "Reggie:",
+  "Jetzt für den Schnitt,"
+ ],
+ "kurz": [
+  "Kamera:",
+  "Kamera."
+ ],
+ "befehle": [
+  {
+   "sag": "ab hier mehr Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "umfang": "ab"
+    }
+   ]
+  },
+  {
+   "sag": "etwas mehr Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "viel mehr Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "staerke": 3
+    }
+   ]
+  },
+  {
+   "sag": "Kontrast hoch.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "Kontrast etwas runter.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "weniger Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "mach es knackiger.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "ein bisschen weicher.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "das Bild heller.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "etwas dunkler bitte.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "mehr Licht.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "ab hier etwas wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1,
+     "umfang": "ab"
+    }
+   ]
+  },
+  {
+   "sag": "kälter.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "ein bisschen kühler.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "kräftigere Farben.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "sat": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "die Farben satter.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "sat": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "blasser.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "sat": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "etwas weniger Farbe.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "sat": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "ab hier Schwarzweiß.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw",
+     "umfang": "ab"
+    }
+   ]
+  },
+  {
+   "sag": "schwarz-weiß.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ]
+  },
+  {
+   "sag": "jetzt in Schwarz-Weiß.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ]
+  },
+  {
+   "sag": "wieder in Farbe.",
+   "soll": [
+    {
+     "typ": "look",
+     "farbe": true
+    }
+   ]
+  },
+  {
+   "sag": "Look Kino.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "kino"
+    }
+   ]
+  },
+  {
+   "sag": "Kinolook.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "kino"
+    }
+   ]
+  },
+  {
+   "sag": "wie im Kino.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "kino"
+    }
+   ]
+  },
+  {
+   "sag": "Filmlook.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "film"
+    }
+   ]
+  },
+  {
+   "sag": "Retro.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "retro"
+    }
+   ]
+  },
+  {
+   "sag": "Nachtlook.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "nacht"
+    }
+   ]
+  },
+  {
+   "sag": "goldene Stunde.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "gold"
+    }
+   ]
+  },
+  {
+   "sag": "Look zurück.",
+   "soll": [
+    {
+     "typ": "look",
+     "reset": true
+    }
+   ]
+  },
+  {
+   "sag": "wieder normal.",
+   "soll": [
+    {
+     "typ": "look",
+     "reset": true
+    }
+   ]
+  },
+  {
+   "sag": "überall etwas wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1,
+     "umfang": "alles"
+    }
+   ]
+  },
+  {
+   "sag": "für das ganze Video mehr Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "umfang": "alles"
+    }
+   ]
+  },
+  {
+   "sag": "nur kurz Schwarzweiß.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw",
+     "umfang": "satz"
+    }
+   ]
+  },
+  {
+   "sag": "etwas wärmer und heller.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1
+    },
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "mehr Kontrast und kräftigere Farben.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    },
+    {
+     "typ": "look",
+     "d": {
+      "sat": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "Kontrast rauf.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "heller und wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    },
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "Pastell.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "pastell"
+    }
+   ]
+  },
+  {
+   "sag": "mach es kühler und blasser.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": -1
+     }
+    },
+    {
+     "typ": "look",
+     "d": {
+      "sat": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "mehr Kontrasst.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    }
+   ],
+   "anm": "Whisper-Schreibweise"
+  },
+  {
+   "sag": "Schwarzweis.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ],
+   "anm": "Whisper-Schreibweise"
+  },
+  {
+   "sag": "ab jetzt alles ein bisschen düsterer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "etwas näher.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.15
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "ganz nah.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.5
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "Nahaufnahme.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "Zoom rein.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "reinzoomen bitte.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "weiter weg.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "rauszoomen.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "Totale.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "zurück zur Totalen.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "Zoom hier.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "umfang": "satz"
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "Close-up.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "näher dran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "viel näher ran.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.5
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "ran ans Gesicht.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ],
+   "kamera": true
+  },
+  {
+   "sag": "den nächsten Satz betonen.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "betonen": true
+    }
+   ]
+  },
+  {
+   "sag": "das eben raus.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "das raus.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "den letzten Satz streichen.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "die letzten zwei Sätze raus.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "sag": "das war nichts.",
+   "soll": [
+    {
+     "typ": "raus"
+    }
+   ]
+  },
+  {
+   "sag": "vergiss das.",
+   "soll": [
+    {
+     "typ": "raus"
+    }
+   ]
+  },
+  {
+   "sag": "noch mal.",
+   "soll": [
+    {
+     "typ": "raus"
+    }
+   ]
+  },
+  {
+   "sag": "das löschen.",
+   "soll": [
+    {
+     "typ": "raus"
+    }
+   ]
+  },
+  {
+   "sag": "das bleibt drin.",
+   "soll": [
+    {
+     "typ": "bleibt"
+    }
+   ]
+  },
+  {
+   "sag": "nicht rausschneiden.",
+   "soll": [
+    {
+     "typ": "bleibt"
+    }
+   ]
+  },
+  {
+   "sag": "das behalten.",
+   "soll": [
+    {
+     "typ": "bleibt"
+    }
+   ]
+  },
+  {
+   "sag": "das eben als Einstieg.",
+   "soll": [
+    {
+     "typ": "einstieg"
+    }
+   ]
+  },
+  {
+   "sag": "das an den Anfang.",
+   "soll": [
+    {
+     "typ": "einstieg"
+    }
+   ]
+  },
+  {
+   "sag": "das als Hook.",
+   "soll": [
+    {
+     "typ": "einstieg"
+    }
+   ]
+  },
+  {
+   "sag": "hier eine Blende.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "ueber"
+    }
+   ]
+  },
+  {
+   "sag": "Überblendung.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "ueber"
+    }
+   ]
+  },
+  {
+   "sag": "hier ein Übergang.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "ueber"
+    }
+   ]
+  },
+  {
+   "sag": "Schwarzblende.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "blende"
+    }
+   ]
+  },
+  {
+   "sag": "ein Wischer.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "wisch"
+    }
+   ]
+  },
+  {
+   "sag": "Zoom-Übergang.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "zoom"
+    }
+   ]
+  },
+  {
+   "sag": "harter Schnitt.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "keiner"
+    }
+   ]
+  },
+  {
+   "sag": "Lichtleck.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "licht"
+    }
+   ]
+  },
+  {
+   "sag": "hier ein Blitz.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "blitz"
+    }
+   ]
+  },
+  {
+   "sag": "Text: Drei Tipps für dich.",
+   "soll": [
+    {
+     "typ": "text",
+     "text": "Drei Tipps für dich."
+    }
+   ]
+  },
+  {
+   "sag": "Text einblenden: Teil zwei.",
+   "soll": [
+    {
+     "typ": "text",
+     "text": "Teil zwei."
+    }
+   ]
+  },
+  {
+   "sag": "Titel: Mein Morgen.",
+   "soll": [
+    {
+     "typ": "titel",
+     "text": "Mein Morgen."
+    }
+   ]
+  },
+  {
+   "sag": "Überschrift: So geht's.",
+   "soll": [
+    {
+     "typ": "titel",
+     "text": "So geht's."
+    }
+   ]
+  },
+  {
+   "sag": "Abspann: Folg mir für mehr.",
+   "soll": [
+    {
+     "typ": "abspann",
+     "text": "Folg mir für mehr."
+    }
+   ]
+  },
+  {
+   "sag": "Schrift einblenden, Licht und Ton.",
+   "soll": [
+    {
+     "typ": "text",
+     "text": "Licht und Ton."
+    }
+   ]
+  },
+  {
+   "sag": "Untertitel aus.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "an": false
+    }
+   ]
+  },
+  {
+   "sag": "Untertitel größer.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "groesse": 1
+    }
+   ]
+  },
+  {
+   "sag": "Untertitel kleiner.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "groesse": -1
+    }
+   ]
+  },
+  {
+   "sag": "keine Untertitel.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "an": false
+    }
+   ]
+  },
+  {
+   "sag": "Musik leiser.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0.55
+    }
+   ]
+  },
+  {
+   "sag": "Musik lauter.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 1.6
+    }
+   ]
+  },
+  {
+   "sag": "Musik aus.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0
+    }
+   ]
+  },
+  {
+   "sag": "die Musik etwas leiser.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0.75
+    }
+   ]
+  },
+  {
+   "sag": "Musik dazu.",
+   "soll": [
+    {
+     "typ": "musik",
+     "an": true
+    }
+   ]
+  },
+  {
+   "sag": "Stil TikTok.",
+   "soll": [
+    {
+     "typ": "stil",
+     "stil": "tiktok"
+    }
+   ]
+  },
+  {
+   "sag": "wie bei TikTok.",
+   "soll": [
+    {
+     "typ": "stil",
+     "stil": "tiktok"
+    }
+   ]
+  },
+  {
+   "sag": "Stil Podcast.",
+   "soll": [
+    {
+     "typ": "stil",
+     "stil": "podcast"
+    }
+   ]
+  },
+  {
+   "sag": "Stil Doku.",
+   "soll": [
+    {
+     "typ": "stil",
+     "stil": "doku"
+    }
+   ]
+  },
+  {
+   "sag": "knapper schneiden.",
+   "soll": [
+    {
+     "typ": "menge",
+     "menge": "mehr"
+    }
+   ]
+  },
+  {
+   "sag": "lockerer schneiden.",
+   "soll": [
+    {
+     "typ": "menge",
+     "menge": "weniger"
+    }
+   ]
+  },
+  {
+   "sag": "mehr Tempo.",
+   "soll": [
+    {
+     "typ": "menge",
+     "menge": "mehr"
+    }
+   ]
+  },
+  {
+   "sag": "mehr Luft.",
+   "soll": [
+    {
+     "typ": "menge",
+     "menge": "weniger"
+    }
+   ]
+  },
+  {
+   "sag": "Zeitlupe.",
+   "soll": [
+    {
+     "typ": "nochnicht",
+     "was": "Zeitlupe"
+    }
+   ],
+   "status": "nochnicht"
+  },
+  {
+   "sag": "hier in Slow Motion.",
+   "soll": [
+    {
+     "typ": "nochnicht",
+     "was": "Zeitlupe"
+    }
+   ],
+   "status": "nochnicht"
+  },
+  {
+   "sag": "Zeitraffer.",
+   "soll": [
+    {
+     "typ": "nochnicht",
+     "was": "Zeitraffer"
+    }
+   ],
+   "status": "nochnicht"
+  },
+  {
+   "sag": "Kapitel zwei.",
+   "soll": [
+    {
+     "typ": "nochnicht",
+     "was": "Kapitel"
+    }
+   ],
+   "status": "nochnicht"
+  },
+  {
+   "sag": "mehr Kontrast und Glitzer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    }
+   ],
+   "status": "teil"
+  },
+  {
+   "sag": "mach das irgendwie lila mit Glitzer.",
+   "soll": [],
+   "status": "unklar",
+   "nurRegie": true
+  },
+  {
+   "sag": "hier bitte eine Drohnenaufnahme von oben.",
+   "soll": [],
+   "status": "unklar",
+   "nurRegie": true
+  },
+  {
+   "sag": "ab hier etwas mehr Kontrast und Text: Kapitel eins.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "staerke": 1
+    },
+    {
+     "typ": "text",
+     "text": "Kapitel eins."
+    }
+   ]
+  },
+  {
+   "sag": "ab hier Schwarzweiß und etwas näher ran.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    },
+    {
+     "typ": "zoom",
+     "z": 1.15
+    }
+   ]
+  },
+  {
+   "sag": "bitte ab hier ganz leicht wärmer machen.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "das Ganze ein bisschen heller.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "mehr Kontrast und dann näher ran.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    },
+    {
+     "typ": "zoom",
+     "z": 1.3
+    }
+   ]
+  },
+  {
+   "sag": "Musik leiser und Untertitel größer.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0.55
+    },
+    {
+     "typ": "untertitel",
+     "groesse": 1
+    }
+   ]
+  },
+  {
+   "sag": "Schwarzweiß, und bitte.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ]
+  },
+  {
+   "sag": "etwas wärmer. Danke.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "Kontrast hoch, Farben runter.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     }
+    },
+    {
+     "typ": "look",
+     "d": {
+      "sat": -1
+     }
+    }
+   ]
+  }
+ ],
+ "fallen": [
+  "Im Schnitt kostet so ein Mikrofon fünfzig Euro.",
+  "Das entsteht im Schnitt.",
+  "Ich habe die Kamera ausgepackt und einfach gewartet.",
+  "Die Kamera war ziemlich teuer.",
+  "Lächeln für die Kamera!",
+  "Schaut mal in die Kamera.",
+  "Die Regie führte damals ein guter Freund.",
+  "Regie führen ist gar nicht so einfach.",
+  "Wir sind jetzt für die Kamera bereit.",
+  "Jetzt für die Kamera einmal winken.",
+  "Mehr Kontrast bekommt ihr mit einem Polfilter.",
+  "Näher ran geht mit dem Objektiv nicht.",
+  "Dann blende ich den Text ein.",
+  "Den Titel zeige ich euch gleich.",
+  "Die Musik ist mir zu laut.",
+  "Schnitt, Ton und Licht sind die drei Säulen.",
+  "Kamera an, Ton läuft.",
+  "Schnitt. Und jetzt der zweite Teil.",
+  "Regie war gestern, heute machen wir alles selbst.",
+  "Die Regie hat gesagt, wir sollen lauter sprechen.",
+  "Für die Kamera habe ich ein Stativ benutzt.",
+  "Und jetzt für den Schnitt brauche ich noch ein paar Aufnahmen.",
+  "Und jetzt für die Kamera noch ein Lächeln.",
+  "Jetzt für den Schnitt ist wichtig, dass ihr ruhig sprecht.",
+  "Mit mehr Kontrast sieht das Bild besser aus.",
+  "Ein bisschen wärmer wäre schön gewesen.",
+  "Schwarzweiß-Fotos mag ich sehr.",
+  "Die Blende stelle ich auf zwei Komma acht.",
+  "Wenn ihr näher ran wollt, nehmt ein Tele.",
+  "Der Text kommt später.",
+  "Titel und Beschreibung schreibe ich am Ende.",
+  "Die Musik habe ich selbst gemacht.",
+  "Untertitel helfen beim Verstehen.",
+  "Im Schnitt sind es drei Stunden Arbeit.",
+  "Mein Schnittprogramm stürzt ständig ab.",
+  "Die Kamera hat einen tollen Autofokus.",
+  "Kamera und Mikrofon liegen auf dem Tisch.",
+  "Kamera, Licht und Ton, alles muss passen.",
+  "Schnitt ist das halbe Video.",
+  "Jetzt für die Kamera ist alles bereit.",
+  "Regieanweisungen gab es keine.",
+  "Regisseur war mein Bruder.",
+  "Regiestuhl habe ich auch.",
+  "In der Regie sitzen fünf Leute.",
+  "Wir drehen heute mit zwei Kameras.",
+  "Zoom-Meetings nerven mich.",
+  "Ab hier wird es spannend.",
+  "Text und Bild müssen zusammenpassen.",
+  "Kontrast ist wichtig für gute Bilder.",
+  "Licht, Kamera, Action!",
+  "Kamera läuft.",
+  "Schnitt!",
+  "Und Schnitt.",
+  "Schnitt. Nochmal von vorne.",
+  "Ich bin heute für die Kamera extra früh aufgestanden.",
+  "Jetzt für die Kamera nochmal ganz kurz Hallo sagen.",
+  "Regie, Kamera und Licht waren heller als gedacht.",
+  "Die Farben waren heller als im Sommer.",
+  "Raus aus der Komfortzone!",
+  "Das bleibt unter uns.",
+  "Weiter weg ist der Strand leider.",
+  "Zeitlupe finde ich bei Sport super.",
+  "Lass uns das Ganze einmal durchspielen.",
+  "Mehr Licht ist immer gut.",
+  "Ab hier ist Privatgelände.",
+  "Wärmer wird es heute nicht mehr.",
+  "Das eben war der wichtigste Teil.",
+  "Untertitel sind Pflicht.",
+  "Musik an, Licht aus, los geht's.",
+  "Im Kino war es zu kalt.",
+  "Kino ist einfach etwas anderes.",
+  "Der Film war in Schwarzweiß.",
+  "Retro-Möbel liegen gerade im Trend.",
+  "Die goldene Stunde ist die beste Zeit zum Filmen.",
+  "Jetzt kommt der Übergang zum nächsten Thema.",
+  "Ein Wischer reicht für die Scheibe.",
+  "Blitz und Donner waren gestern Nacht laut.",
+  "Kapitel zwei des Buches war spannend.",
+  "Die letzten zwei Sätze waren mir wichtig.",
+  "Vergiss das Ladekabel nicht.",
+  "Nochmal danke an alle.",
+  "Das als Tipp von mir.",
+  "Ganz nah am Wasser gebaut.",
+  "Totale Stille im Wald.",
+  "Musik ist mein Leben.",
+  "Stil ist eine Frage der Haltung.",
+  "Knapper geht es nicht.",
+  "Mehr Tempo beim Laufen hilft.",
+  "Mehr Luft im Reifen.",
+  "Für die Regie ist das kein Problem.",
+  "Jetzt für den Schnitt: hier bitte was Cooles.",
+  "Und jetzt, für die Kamera, zeige ich das Ergebnis.",
+  "Regie, Drehbuch und Schnitt kamen von einer Person.",
+  "Regie, Text und Bild passen hier nicht zusammen.",
+  "Kamera aus der Tasche, Objektiv drauf.",
+  "Schnitt gut, alles gut.",
+  "Kamera. Licht. Los.",
+  "Jetzt für die Kamera lauter sprechen.",
+  "Die Kamera näher ran zu stellen bringt nichts.",
+  "Mein Bruder ist Kameramann, er macht den Schnitt."
+ ],
+ "kontrolle": {
+  "zweck": "Nur zur Kontrolle, nicht zum Einstellen: andere Wörter, andere Satzbau, umgangssprachlich. Gilt als verstanden, wenn die Aktionen stimmen und die Ansage umgesetzt wird (ok oder teilweise).",
+  "befehle": [
+   {
+    "sag": "mach mal mehr Kontrast rein.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "Kontrast bitte etwas anheben.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      },
+      "staerke": 1
+     }
+    ]
+   },
+   {
+    "sag": "das Bild ist zu flau, mehr Kontrast.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "äh, ein bisschen wärmer bitte.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "temp": 1
+      },
+      "staerke": 1
+     }
+    ]
+   },
+   {
+    "sag": "Farben etwas kräftiger.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "sat": 1
+      },
+      "staerke": 1
+     }
+    ]
+   },
+   {
+    "sag": "ab jetzt schwarz weiß bitte.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "sw"
+     }
+    ]
+   },
+   {
+    "sag": "zurück zu Farbe.",
+    "soll": [
+     {
+      "typ": "look",
+      "farbe": true
+     }
+    ]
+   },
+   {
+    "sag": "Bild etwas aufhellen.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "exp": 1
+      },
+      "staerke": 1
+     }
+    ]
+   },
+   {
+    "sag": "mach es dunkler und kälter, so nachtmäßig.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "exp": -1
+      }
+     },
+     {
+      "typ": "look",
+      "d": {
+       "temp": -1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "ich will hier einen Kinolook.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "kino"
+     }
+    ]
+   },
+   {
+    "sag": "jetzt im Stil von TikTok.",
+    "soll": [
+     {
+      "typ": "stil",
+      "stil": "tiktok"
+     }
+    ]
+   },
+   {
+    "sag": "ein bisschen schneller geschnitten bitte.",
+    "soll": [
+     {
+      "typ": "menge",
+      "menge": "mehr"
+     }
+    ]
+   },
+   {
+    "sag": "zoom mal ran.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1.3
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "jetzt eine Großaufnahme.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1.5
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "wieder in die Totale.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "geh näher an mich ran.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "z": 1.3
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "nimm das letzte nochmal raus.",
+    "soll": [
+     {
+      "typ": "raus"
+     }
+    ]
+   },
+   {
+    "sag": "den Versprecher eben raus.",
+    "soll": [
+     {
+      "typ": "raus"
+     }
+    ]
+   },
+   {
+    "sag": "das gerade war Mist, raus damit.",
+    "soll": [
+     {
+      "typ": "raus"
+     }
+    ]
+   },
+   {
+    "sag": "den Satz eben drinlassen.",
+    "soll": [
+     {
+      "typ": "bleibt"
+     }
+    ]
+   },
+   {
+    "sag": "das nehmen wir als Intro.",
+    "soll": [
+     {
+      "typ": "einstieg"
+     }
+    ]
+   },
+   {
+    "sag": "weiche Überblendung hier.",
+    "soll": [
+     {
+      "typ": "uebergang",
+      "art": "ueber"
+     }
+    ]
+   },
+   {
+    "sag": "hier ins Schwarze abblenden.",
+    "soll": [
+     {
+      "typ": "uebergang",
+      "art": "blende"
+     }
+    ]
+   },
+   {
+    "sag": "ein schneller Wischer zum nächsten Teil.",
+    "soll": [
+     {
+      "typ": "uebergang",
+      "art": "wisch"
+     }
+    ]
+   },
+   {
+    "sag": "Text oben: Drei Fehler, die alle machen.",
+    "soll": [
+     {
+      "typ": "text",
+      "text": "Drei Fehler, die alle machen."
+     }
+    ]
+   },
+   {
+    "sag": "blende den Text ein: Schritt eins.",
+    "soll": [
+     {
+      "typ": "text",
+      "text": "Schritt eins."
+     }
+    ]
+   },
+   {
+    "sag": "Titel einblenden: Mein erster Marathon.",
+    "soll": [
+     {
+      "typ": "titel",
+      "text": "Mein erster Marathon."
+     }
+    ]
+   },
+   {
+    "sag": "am Ende einblenden: Danke fürs Zuschauen.",
+    "soll": [
+     {
+      "typ": "abspann",
+      "text": "Danke fürs Zuschauen."
+     }
+    ]
+   },
+   {
+    "sag": "Untertitel bitte ausschalten.",
+    "soll": [
+     {
+      "typ": "untertitel",
+      "an": false
+     }
+    ]
+   },
+   {
+    "sag": "Schrift der Untertitel größer.",
+    "soll": [
+     {
+      "typ": "untertitel",
+      "groesse": 1
+     }
+    ]
+   },
+   {
+    "sag": "Musik bitte etwas runter.",
+    "soll": [
+     {
+      "typ": "musik",
+      "mal": 0.75
+     }
+    ]
+   },
+   {
+    "sag": "die Musik ganz weg.",
+    "soll": [
+     {
+      "typ": "musik",
+      "mal": 0
+     }
+    ]
+   },
+   {
+    "sag": "keine Musik mehr.",
+    "soll": [
+     {
+      "typ": "musik",
+      "mal": 0
+     }
+    ]
+   },
+   {
+    "sag": "Musik etwas lauter machen.",
+    "soll": [
+     {
+      "typ": "musik",
+      "mal": 1.3
+     }
+    ]
+   },
+   {
+    "sag": "das in Zeitlupe.",
+    "soll": [
+     {
+      "typ": "nochnicht",
+      "was": "Zeitlupe"
+     }
+    ],
+    "status": "nochnicht"
+   },
+   {
+    "sag": "Bild spiegeln.",
+    "soll": [
+     {
+      "typ": "nochnicht",
+      "was": "Spiegeln"
+     }
+    ],
+    "status": "nochnicht"
+   },
+   {
+    "sag": "mehr Sättigung.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "sat": 1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "Helligkeit etwas hoch.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "exp": 1
+      },
+      "staerke": 1
+     }
+    ]
+   },
+   {
+    "sag": "ab hier warmes Licht.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "temp": 1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "Hauttöne wärmer.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "temp": 1
+      }
+     }
+    ]
+   },
+   {
+    "sag": "Look wie Film.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "film"
+     }
+    ]
+   },
+   {
+    "sag": "Vintage-Look.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "retro"
+     }
+    ]
+   },
+   {
+    "sag": "kurz reinzoomen.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "umfang": "satz"
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "für den nächsten Satz näher ran.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "umfang": "satz"
+     }
+    ],
+    "kamera": true
+   },
+   {
+    "sag": "im ganzen Video kräftigere Farben.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "sat": 1
+      },
+      "umfang": "alles"
+     }
+    ]
+   },
+   {
+    "sag": "überall Schwarzweiß.",
+    "soll": [
+     {
+      "typ": "look",
+      "look": "sw",
+      "umfang": "alles"
+     }
+    ]
+   },
+   {
+    "sag": "etwas weniger Kontrast im ganzen Video.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": -1
+      },
+      "staerke": 1,
+      "umfang": "alles"
+     }
+    ]
+   },
+   {
+    "sag": "hier bitte einen harten Schnitt.",
+    "soll": [
+     {
+      "typ": "uebergang",
+      "art": "keiner"
+     }
+    ]
+   },
+   {
+    "sag": "mit Zoom überblenden.",
+    "soll": [
+     {
+      "typ": "uebergang",
+      "art": "zoom"
+     }
+    ]
+   },
+   {
+    "sag": "jetzt Musik drunter.",
+    "soll": [
+     {
+      "typ": "musik",
+      "an": true
+     }
+    ]
+   },
+   {
+    "sag": "Stil wie eine Doku.",
+    "soll": [
+     {
+      "typ": "stil",
+      "stil": "doku"
+     }
+    ]
+   },
+   {
+    "sag": "schneid enger.",
+    "soll": [
+     {
+      "typ": "menge",
+      "menge": "mehr"
+     }
+    ]
+   },
+   {
+    "sag": "das ist mein Hook, nach vorne damit.",
+    "soll": [
+     {
+      "typ": "einstieg"
+     }
+    ]
+   },
+   {
+    "sag": "Achtung, wichtig: betonen.",
+    "soll": [
+     {
+      "typ": "zoom",
+      "betonen": true
+     }
+    ]
+   },
+   {
+    "sag": "Kontrast plus.",
+    "soll": [
+     {
+      "typ": "look",
+      "d": {
+       "con": 1
+      }
+     }
+    ]
+   }
+  ],
+  "ausloeser": [
+   "Regie:",
+   "Regie,",
+   "Jetzt für die Kamera:",
+   "Jetzt zur Kamera:",
+   "Hinweis an den Schnitt:",
+   "Regie bitte:",
+   "Regie, ähm,",
+   "Jetzt für den Schnitt:"
+  ],
+  "fallen": [
+   "Die Kamera hat leider Staub abbekommen.",
+   "Im Schnitt habe ich zwei Stunden gebraucht.",
+   "Für die Kamera musste ich mich schminken.",
+   "Jetzt für die Kamera nochmal: Hallo zusammen!",
+   "Regie hat bei uns meine Schwester gemacht.",
+   "Ein bisschen mehr Kontrast hätte dem Film gutgetan.",
+   "Näher ran an die Natur, das ist mein Motto.",
+   "Schwarzweiß war früher Standard.",
+   "Musik lauter drehen kann jeder.",
+   "Die Blende war offen.",
+   "Kamera: Sony, Objektiv: Sigma.",
+   "Schnitt: Davinci Resolve.",
+   "Regie: Christopher Nolan.",
+   "Titel des Videos ist noch offen.",
+   "Untertitel gibt es auf Englisch.",
+   "Ab hier wird es technisch.",
+   "Wärmer als gestern ist es trotzdem nicht.",
+   "Das eben raus zu finden, war schwer.",
+   "Kamera und Schnitt: alles von mir.",
+   "Jetzt für den Schnitt wichtig: ruhig bleiben.",
+   "Zoom ist ein tolles Programm.",
+   "Retro ist wieder in.",
+   "Look, da hinten ist ein Reh!",
+   "Nacht war es schon, als wir ankamen.",
+   "Pastell steht dir gut.",
+   "Licht aus, Kamera läuft, und Action.",
+   "Kamera! Und los.",
+   "Wir schneiden das später.",
+   "Regie und Kamera: beides mache ich selbst.",
+   "Für den Schnitt nutze ich mein Handy.",
+   "Und jetzt für die Kamera ein Lächeln, bitte!",
+   "Jetzt für die Kamera: Daumen hoch!",
+   "Mehr Farbe im Leben schadet nie.",
+   "Blasser als sonst sah sie aus.",
+   "Die letzten zwei Sätze waren gelogen.",
+   "Totale Begeisterung bei allen.",
+   "Musik aus den Achtzigern ist die beste.",
+   "Stil hat man oder nicht.",
+   "Schnitt. Kamera. Ton. Das sind die drei Gewerke.",
+   "Regie: der Film ist von zwanzig zwölf."
+  ]
+ }
+}

@@ -22,6 +22,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Werkbank | `node tools/smoke/wortzeiten.mjs a b c`: dieselbe Messung ohne den ganzen Smoke-Test, die Erkennung je Aufnahme nur einmal (Ergebnis zwischengespeichert), danach in Sekunden. `SP_TEXT=1`: der richtige Text, eingefügt wie in der App (statt Erkennung). `SP_OHNE_VOSK=1`: nur die Schätzung, zum Vergleich |
 | Echte Sprache | Du liest den Text unten am Handy ein, lässt mitschreiben und sicherst die Untertitel (.srt). `python3 tools/quality/measure_captions.py tools/quality/referenz/sprache-woerter.json - aufnahme.srt` misst daraus Trefferquote, Standzeit und Lesetempo. Wann genau jedes Wort beginnt, weiß bei einer echten Aufnahme niemand, darum hier keine Zeiten |
 | Bedienung | `node tools/smoke/bedienung.mjs`: die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch), frisch wie beim ersten Öffnen. Spielt den einfachen Weg mit Vergleichsaufnahme A durch und zählt die Taps (E1), zählt je Bildschirm Bedienelemente und gelbe Knöpfe (E2), sucht Fachwörter (E3), öffnet jeden Bereich der Profi-Werkzeuge und prüft die Erklärungen (E4, E5), misst jede Tippfläche (E6) und geht die Rückwege (E7). Was als Fachwort zählt, steht im Skript und unten bei E3 |
+| Regie per Ansage (Text) | `node tools/smoke/regie-korpus.mjs`: Finden und Verstehen in Node, ohne Browser. 122 Ansagen aus `tools/smoke/regie-korpus.json`, jede mit zwei von zwölf Auslösern („Regie:“, „Regie.“, „Regie“ mit Pause, „Jetzt für die Kamera:“, „Notiz für den Schnitt:“, die Whisper-Schreibweise „Reggie:“ …), zwischen zwei normalen Sätzen mit Pausen. 100 Fallen, jede mit einem Auslöserwort („Das entsteht im Schnitt.“, „Die Kamera war teuer.“, „Regie führte …“). Dazu zwei Kontrollen mit anders gesagten Ansagen und neuen Fallen (die erste: 55 Ansagen, acht weitere Auslöser, 40 Fallen; die zweite in `tools/smoke/regie-kontrolle2.json`: 62 Ansagen, zwölf Auslöser, 40 Fallen, geschrieben vor der Revisionsrunde vom 10. Dezember 2026) und eine Stichprobe, an der nie eingestellt wird (`tools/smoke/regie-stichprobe.json`, 31 Ansagen, 20 Fallen, nur Angabe). Fest geprüft: 23 Sätze zu Richtung und Verneinung („zu warm“, „Kontrast raus“, „kein Schwarzweiß“), die Schalter am Text (nur die geschaltete Ansage ändert sich), und dass von einer Antwort von Claude nur Aktionen aus der festen Liste durchkommen, Text nur wörtlich aus der Ansage. Dazu die Sätze der Review-Runde (`tools/smoke/regie-review.json`): 63 Ansagen, bei denen ein falscher Griff schadet (erlaubt sind genau die genannten Aktionen, außerhalb der Ansage wird nichts geschnitten), 23 Fallen und 8 Sätze, in denen nach der Ansage ohne Pause weitergeredet wird |
+| Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen. Danach zwei Aufnahmen (A und C) ohne Mitschreiben und ohne Video: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf |
 | Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -148,6 +150,56 @@ sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
 | E7 | Nichts ist endgültig: Zurück verwirft die Änderungen, jede herausgeschnittene Stelle lässt sich einzeln zurückholen, das Original bleibt unberührt, aus den Profi-Werkzeugen führt ein Tipp zurück, und die Zurück-Taste des Handys geht einen Bildschirm zurück | alle fünf geprüft | N: ISO 9241-110 (Steuerbarkeit, Robustheit gegen Benutzungsfehler) |
 | E8 | Gleiche Qualität: Der einfache Modus rechnet mit derselben Automatik | alle bisherigen Kriterien (D, T, S, B, U, W, Ü) wie vorher bestanden | E |
 
+### Regie per Ansage
+
+Beim Filmen sagst du „Regie: …“ (oder „Jetzt für die Kamera: …“, „Jetzt für den Schnitt: …“). Die Automatik findet die
+Ansage in der Mitschrift, schneidet sie aus Bild, Ton und Untertiteln und setzt sie an genau der Stelle um. Dort ist
+ohnehin ein Schnitt, also wirkt ein Zoom oder ein Look-Wechsel wie ein gewollter Kamerawechsel.
+
+Was als Ansage gilt: „Regie“ mit einer verstandenen Anweisung, oder mit Absetzen (Doppelpunkt, Punkt oder Pause danach)
+und einem Befehlswort („mach“, „bitte“, „mehr“ …). Ein oder zwei kleine Wörter davor gehören dazu („Und Regie: …“,
+„Okay, Regie: …“, „Kurze Regieanweisung: …“). „Jetzt für die Kamera“ und „Jetzt für den Schnitt“ nur mit verstandener
+Anweisung. „Kamera:“ oder „Schnitt:“ allein nur ganz sicher; „Schnitt. Nochmal …“ bleibt die Marke für einen Neuanfang
+wie bisher. Was dazwischen liegt, bleibt im Video und steht als „Vielleicht?“ in der Liste. Nie geschnitten wird, was
+nicht verstanden ist und wie eine Erzählung klingt („ich“, „wir“, „ist“, „war“ …); ein Fragezeichen nach „Regie“ setzt
+nicht ab. Verneintes („nicht näher“, „kein TikTok-Stil“) setzt die App nur um, wenn sie die Verneinung selbst versteht
+(„kein Schwarzweiß“ → wieder Farbe, „keine Blende“ → harter Schnitt, „zu warm“ → kälter); sonst steht es in der Liste. Was die App versteht, steht auf der Regie-Karte
+(`web/app/regie.js`, `KARTE`): Kamera (näher ran, ganz nah, weiter weg, Zoom hier), Farbe (Kontrast, heller, wärmer,
+kräftiger, Schwarzweiß, Looks), Schnitt (das eben raus, das bleibt drin, Übergang hier, als Einstieg), Text (Text,
+Titel, Schlusstext, Untertitel), Ton und Stil (Musik, Stil, knapper oder lockerer schneiden). Stärke: „etwas“, ohne
+Angabe, „viel“. Umfang: „ab hier“ (ohne Angabe), „überall“, „nur kurz“ (der nächste Satz); ganz am Anfang gesagt gilt fürs
+ganze Video. Zeitlupe, Zeitraffer, Kapitel und „Musik ab hier“ kann die App noch nicht und sagt das.
+
+Seit der Review-Runde gilt außerdem: Redest du nach der Ansage ohne Pause weiter („Regie näher ran und dann zeige ich
+euch den nächsten Schritt“), endet die Ansage nach dem letzten verstandenen Teil; der Rest bleibt im Video. Geschnitten
+(„das eben raus“) wird nur, wenn sonst nichts im Teil steht: „Brille weg“, „nochmal näher ran“ oder „Anfang raus“
+schneiden keinen Satz weg. Alltagswörter wie „Kino“, „Film“, „Nacht“ sind nur allein oder mit „Look“ ein Look, „klar“
+und „frisch“ nur mit „Look“ („alles klar“ ist keiner). „Kamera“ und „Schnitt“ als Ziel gelten nur genau so geschrieben
+(„Schritt“ ist nicht „Schnitt“). Steht die Ansage als Letztes in einer Aufnahme, wirkt sie ab der nächsten.
+
+Woher die Regeln kommen: Apps wie Snap Commands und CutWord hören beim Filmen auf Sprachbefehle, aber nur für Takes.
+Der Rat aus der Praxis (Vizard): ein Codewort, das man sonst nie sagt, und lieber eine Liste als raten, denn das
+Codewort im deutschen Transkript war dort unzuverlässig. PixelTone (Adobe, CHI 2013) setzt Adverbien als Stärke um und
+sucht bei unbekannten Sätzen nach Stichwörtern; dort lag die Erkennung bei Nicht-Muttersprachlern bei 70 % statt 90 %.
+Einen Prompt mit Wortlisten verträgt Whisper schlecht (er erwartet den Text davor), darum hier keiner. Von Claude kommt nur
+JSON nach festem Schema, und die App prüft jede Aktion selbst: Ein Schema erzwingt die Form, nicht die Richtigkeit.
+Farbe per Sprache wie MonetGPT und JarvisArt: Sprache wird zu den vorhandenen Reglern, kein neu erzeugtes Bild.
+Ein Patent von Lemon Inc. (US 12,243,563 B2) beschreibt Sprachbefehle, die in einer Kamera-App die Aufnahme starten und
+stoppen. Die App wertet erst danach aus und steuert keine Aufnahme.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| R1 | Erkennung: Ansagen im Korpus, jede mit zwei Auslösern, erkannt, richtig verstanden und genau ausgeschnitten (vom Auslöser bis zum Ende der Anweisung, nichts davor oder danach) | mindestens 95 % | E |
+| R2 | Fehlalarm: Fallen-Sätze mit einem Auslöserwort | 0 geschnitten oder umgesetzt. „Vielleicht?“ (bleibt im Video, steht nur in der Liste) höchstens 10 % | E, nach dem Rat aus der Praxis (oben) |
+| R3 | Spurlos: kein Wort einer umgesetzten oder unverstandenen Ansage im Video und in den Untertiteln; ein normaler Satz mit „Schnitt“ bleibt | 0 Wörter | E |
+| R4 | Wirkung am Bild an der richtigen Stelle: je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor der Stelle gleich, 0,2 s danach anders | Kontrast „etwas“ mindestens +3,5 % (Streuung der Helligkeit), dabei höchstens 1 Prozentpunkt mehr ganz helle oder ganz dunkle Stellen; Wärme „etwas“ mindestens +3 von 255 (Rot minus Blau); Zoom 1,3 ± 0,06; Schwarzweiß höchstens 3 von 255 Farbe, auch im fertigen Video; Text sichtbar; Übergang an genau diesem Schnitt | E. Stufen an der Farbe der App eingemessen: Kontrast +5, +10, +18 %, Helligkeit +5, +10, +16 von 255, Wärme auf Grau +5, +11, +16, Farbe +10, +20, +33 % |
+| R5 | Ehrlich: jede gefundene Ansage in „Deine Ansagen“, mit Status (umgesetzt, teilweise, nicht verstanden, vielleicht, kann ich noch nicht); Umgesetztes beschrieben, Unverstandenes wörtlich | 100 % | E |
+| R6 | Einzeln abschaltbar: „Ausschalten“ nimmt nur die Wirkung dieser Ansage, sie bleibt geschnitten; „War keine Ansage“ holt die Wörter zurück; wieder an ergibt denselben Stand | alle drei, sonst kein Wort anders geschnitten | N: ISO 9241-110 (Steuerbarkeit) |
+| R7 | Ohne Internet: Anteil der Ansagen, die die App selbst versteht (Claude nur mit eigenem Schlüssel und „Claude führt Regie“) | mindestens 90 % | E |
+| R8 | Tempo: Finden und Verstehen in einer Mitschrift von 10 Minuten | höchstens 200 ms in Chrome (am Handy etwa fünfmal langsamer: unter 1 s) | E |
+| R9 | Keine Rückschritte | alle bisherigen Kriterien wie vorher bestanden | E |
+| R10 | Lernbar: Regie-Karte einen Tipp vom Start; neue Bildschirme nach E2, E3, E5, E6; Abschnitt in den Profi-Werkzeugen mit „?“ (E4) | alle bestanden | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -158,6 +210,7 @@ sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
 | H4 | Tempo des Exports | Messlauf (8 s Video) in höchstens 16 s | E |
 | H5 | Standfestigkeit | ein Reel von 60 s dreimal hintereinander ohne Absturz und ohne schwarze Bilder | E |
 | H6 | Praxistest: 3 Leute ohne Schnitterfahrung, je eine eigene Aufnahme mit Sprache, Aufgabe „Mach daraus einen Clip und speicher ihn“, ohne Hilfe | alle schaffen es, jede und jeder in höchstens 3 Minuten Bedienzeit (Rechenzeit zählt nicht) | E |
+| H7 | Regie an echter Sprache: eine eigene Aufnahme mit 10 Ansagen aus der Regie-Karte, frei gesprochen | mindestens 9 erkannt und richtig umgesetzt, kein Wort einer Ansage im fertigen Video (anhören), kein normaler Satz geschnitten | E |
 
 ## Stand
 
@@ -182,13 +235,36 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 4 (5 mit „Weiter mit …“), Stil 5, Arbeit 1, Fertig 6, Ändern 7, Herausgeschnitten 3, Sprache 2 | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2, Deine Ansagen 3 | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
-| E5 | 86 Erklärungen, alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
+| E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
 | E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
 | E7 | alle fünf bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
+
+Wartezeit im Test, kein Kriterium: `bedienung.mjs` wartete beim neuen Berechnen nach „Zurückholen“ (E7) höchstens 600 s,
+beim ersten Durchlauf 900 s. Auf GitHub dauert beides gleich lang, je nach Rechner 490 s (Lauf 24), 532 s (Lauf 26, `main`),
+560 s (Lauf 25) und über 600 s (Lauf 27: erster Durchlauf 612 s, das neue Berechnen lief in die Wartezeit, der Lauf schlug
+nur deshalb fehl). Seit dem 10. Dezember 2026 wartet der Test an beiden Stellen 900 s. An der App und an E7 ändert das nichts.
+Lauf 28 danach: erster Durchlauf 613 s, bestanden.
+
+### Regie per Ansage (`tools/smoke/regie-korpus.mjs`, `tools/smoke/regie.mjs`, Chrome mit Handy-Maßen)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| R1 | 244 von 244 (100 %): 122 Ansagen mit je zwei von zwölf Auslösern, richtig verstanden und genau ausgeschnitten. Erste Kontrolle: 110 von 110 (beim ersten Messen 69 %). Zweite Kontrolle: 124 von 124 (beim ersten Messen 73 von 124, 59 %). Stichprobe, nie eingestellt: 52 von 62 (84 %) beim ersten Messen, 56 von 62 (90 %) nach zwei Korrekturen der Richtung. Siehe „Bekannte Abweichungen“ . Review-Runde: 189 von 189 Sätzen ohne falschen Griff (beim ersten Messen 63 von 156, 40 %), ohne Pause weitergeredet 8 von 8 (vorher 3 von 8). Die Stichprobe blieb dabei bei 56 von 62 |
+| R2 | 0 von 100 Fallen geschnitten, 1 als „Vielleicht?“ gelistet (1 %; vor der Revisionsrunde 4). Erste Kontrolle: 0 von 40 geschnitten, 3 „Vielleicht?“ (7,5 %). Zweite Kontrolle: 0 von 40 geschnitten, 2 „Vielleicht?“ (5 %); beim ersten Messen 1 geschnitten („Regie? Brauche ich nicht, ich mach das allein.“) und 4 „Vielleicht?“. Stichprobe: 0 von 20 geschnitten, 3 „Vielleicht?“ (15 %, über der Grenze von 10 %; nur Angabe) . Review-Runde: 0 von 23 Fallen geschnitten (beim ersten Messen 11 von 20), 3 „Vielleicht?“ |
+| R3 | 0 von 44 Wörtern der neun Ansagen im Video und in den Untertiteln; „Das entsteht im Schnitt.“ (echter Satz aus Aufnahme B) bleibt |
+| R4 | „überall etwas wärmer“ +4,4 Rot minus Blau, auch vor der Stelle; „näher ran“ Faktor 1,27 ab der Stelle, davor keiner; „ab hier etwas mehr Kontrast“ +6,3 %, dabei 0 statt 0 % ganz helle oder dunkle Stellen; „hier eine Blende“ Überblendung an genau diesem Schnitt; „Text: Drei Tipps für dich.“ wörtlich im Bild ab der Stelle; „ab hier Schwarzweiß“ Farbe 79 → 0. Im fertigen Video: Farbe am Anfang 269, 0,5 s vor der Stelle 289, am Ende 0. „das eben raus“: der Satz davor ist weg. Jede Wirkung 0,2 s vor der Stelle noch nicht da |
+| R5 | 9 von 9 in der Liste, jede mit dem richtigen Status (7 umgesetzt, „Zeitlupe“ kann ich noch nicht, „mach das irgendwie lila“ nicht verstanden und wörtlich gelistet) |
+| R6 | „Ausschalten“ nimmt nur den Kontrast weg, die Ansage bleibt geschnitten; „War keine Ansage“ holt „Regie: mach das irgendwie lila.“ zurück; sonst kein Wort anders; wieder an: derselbe Stand wie beim ersten Lauf. Am Text: „Ist eine Ansage“, „War keine Ansage“ und „Ausschalten“ ändern je nur diese eine Ansage; bei ausgeschaltetem „das eben raus“ kommt nur der Satz davor zurück. Der nächste Lauf stellt wieder her, was Ansagen geändert haben (eigener Titel, Schlusstext, Untertitel an und Größe, Musik und ihre Lautstärke); von Hand Geändertes bleibt . Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“ |
+| R7 | 240 von 240 ohne Internet verstanden |
+| R8 | 1473 Wörter mit 18 Ansagen in 1,0 ms (auf GitHub 3,1 ms) |
+| R9 | Smoke-Test, Export des Beispiels, Übergänge samt Gegenprobe, Untertitel A, Wortgrenzen B und C (gehört und mit Text), Bedienung E1 bis E8: wie vorher bestanden. Messlauf: wie vorher bis auf B2 auf diesem Rechner (siehe „Zweiter Rechner“) |
+| R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ . Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite und endet bei „wieder in Farbe“; „näher ran und hier eine Blende“ am Ende der ersten wirkt ab der zweiten; der Einstieg steht einmal vorn; ein zweiter Lauf ändert nichts |
+
+Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prüfungen in der App bestanden, hier und auf GitHub (Lauf 29, grün, samt Korpus-Lauf mit beiden Kontrollen, Stichprobe und Review-Sätzen). Gerechnet (Automatik ohne Mitschreiben, dann das Video) 291 s hier, 486 s auf GitHub, für 47,6 s Aufnahme, danach 21,4 s. Nach der Revisionsrunde davor (Commit 3e7c67f): 289 bis 294 s hier, 474 s auf GitHub (Lauf 28, grün: Korpus-Lauf mit beiden Kontrollen und alle 40 Prüfungen in der App bestanden; davor Lauf 25 mit 38 Prüfungen, 437 s). Auf GitHub misst die App dieselbe Wirkung leicht anders: wärmer +4,7, Kontrast +7,5 %, Zoom 1,27, Schwarzweiß 79 → 0. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
@@ -280,6 +356,105 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
 
 ## Bekannte Abweichungen
 
+### Regie: echte Sprache noch nicht gemessen
+
+Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „Regie“ an deiner Stimme hört, zeigt erst H7. Neue
+Vergleichsaufnahmen mit gesprochenen Ansagen (wie A, B und C mit espeak-ng) gab es in dieser Runde nicht: espeak-ng ließ
+sich in der Umgebung, in der gebaut wurde, nicht installieren. In `tools/smoke/regie.mjs` sagt der Ton an den Stellen der
+Ansagen deshalb weiter den alten Satz.
+
+### Regie: Review-Runde beim ersten Messen 40 %
+
+Review vor dem Zusammenführen (10. Dezember 2026), wieder mit neuen Sätzen, diesmal nur solchen, bei denen ein falscher
+Griff schadet: 52 Ansagen (je drei Auslöser) und 20 Fallen, vor jeder Änderung geschrieben und einmal gemessen.
+Erlaubt sind genau die Aktionen, die der Satz meint (oft: keine), und außerhalb der Ansage darf nichts geschnitten
+werden. Ergebnis: **63 von 156 (40 %)**, **11 von 20 Fallen geschnitten**. Was dahinter stand:
+
+- Satz davor weggeschnitten, obwohl etwas anderes gemeint war: „nochmal näher ran“, „noch mal etwas heller“,
+  „Hintergrund weg“, „Brille weg“, „raus aus dem Bild“, „weg vom Gesicht“, „das nicht vergessen“, „Anfang raus“.
+- Look aus einem Alltagswort: „alles klar“ färbte das ganze Video im Look „Klar“; „ja natürlich“ setzte die Farbe
+  zurück; „Film ab“, „Gold wert“, „frisch ans Werk“ setzten Looks. So fielen auch normale Sätze („Regie klar, Kamera
+  klar, Ton läuft.“, „Regie, natürlich mache ich das selbst.“) als Ansage heraus.
+- Verneinung bei Musik und Untertiteln: „Musik nicht leiser“ machte leiser, „Untertitel nicht größer“ größer, „Musik
+  nicht mehr“ lauter.
+- Falsch herum: „weniger Zoom“ und „weg mit dem Zoom“ zoomten näher, „Blende weg“ setzte eine Blende, „heller, aber
+  nicht zu hell“ hob sich selbst auf, „nicht zu warm“ machte kälter, „Kontrast wie vorher“ gab mehr Kontrast.
+- „Kamera.“ und „Schnitt.“ vor einem normalen Satz: „Schnitt. Ich war zu dunkel angezogen.“ hellte auf. Nach „Regie:
+  Schnitt.“ oder „Regie, Kamera.“ galt der nächste Satz als Anweisung.
+- Unscharfes Vergleichen: „Schritt“ galt als „Schnitt“ („Und jetzt für den Schritt danach brauchst du mehr Licht.“
+  wurde geschnitten und aufgehellt), „Nachtaufnahme“ als „Nahaufnahme“.
+- Ohne Pause weitergeredet (8 Sätze, 3 richtig): Der ganze Satz fiel heraus oder die Ansage wurde gar nicht erkannt.
+- In der App: „näher ran“, Text oder Blende als Letztes in einer Aufnahme wirkten nicht in der nächsten („ging hier
+  nicht“), nur die Farbe tat es. „Musik leiser“ ohne Musik im Projekt stand als „umgesetzt“ in der Liste.
+- Bekannte Wörter kamen auch aus Kommentaren und Namen im Code der Regeln; so galten Wörter als bekannt, die in keiner
+  Regel stehen.
+
+Danach: 189 von 189 (elf Ansagen und drei Fallen kamen beim weiteren Probieren dazu), keine Falle geschnitten, ohne
+Pause 8 von 8. Korpus und beide Kontrollen blieben bei 100 %, die Stichprobe unverändert bei 56 von 62: An ihr wurde
+nichts eingestellt. Auch diese Sätze sind jetzt nicht mehr unabhängig. Drei weitere Runden mit frischen Sätzen (je rund
+30) brachten zuletzt noch zwei falsche Griffe beim Umfang („ab hier alles in Schwarzweiß“ galt fürs ganze Video, „Zoom
+rein, aber nur kurz“ galt ab hier), beide behoben. Dass damit alles gefunden ist, lässt sich so nicht zeigen; was
+übrig ist, zeigt H7 an echter Sprache.
+
+### Regie: zweite Kontrolle beim ersten Messen 59 %, Stichprobe 84 %
+
+Revisionsrunde vom 10. Dezember 2026, von einer anderen Sitzung als der, die gebaut hat. Vor jeder Regeländerung
+geschrieben und einmal gemessen: 62 anders gesagte Ansagen (je zwei von zwölf Auslösern, vier davon neu: „Und Regie:“,
+„So, Regie:“, „Kurze Regieanweisung:“, „Okay, Regie:“) und 40 neue Fallen, nichts davon aus dem Korpus. Wer sie schrieb,
+hatte die Regeln schon gelesen; ganz blind ist auch diese Kontrolle nicht.
+
+Erstes Messen: **73 von 124 (59 %)**, **1 von 40 Fallen geschnitten**, 4 „Vielleicht?“ (10 %). Was dahinter stand:
+
+- 39 der 51 Fehler fielen auf die vier neuen Auslöser: Mit „Und“ oder „Kurze“ davor wurde die Ansage gar nicht
+  gefunden, bei „So,“ und „Okay,“ blieb das kleine Wort im Video stehen. Bei einigen davon war zusätzlich der Inhalt
+  falsch (nächste Punkte).
+- Falsch herum oder falsch verstanden, also schlimmer als nicht verstanden: „den Kontrast ein wenig rausnehmen“ schnitt
+  den Satz davor heraus. „Zoom wieder raus“ zoomte näher ran. „schreib hier hin: Das ist wichtig“ blendete „Hin: Das ist
+  wichtig.“ ein. „freundlicher und heller“ hellte doppelt auf.
+- Nicht verstanden: „das Gesicht größer“, „nicht mehr so nah“, „die Farben etwas zurücknehmen“, „die Musik ist zu laut,
+  leiser bitte“, „schneid das im TikTok-Stil“, „mach daraus einen Podcast-Stil“.
+- Die geschnittene Falle: „Regie? Brauche ich nicht, ich mach das allein.“ Das Fragezeichen galt als Absetzen, „mach“
+  als Befehl.
+
+Beim Nachsehen mit eigenen Sätzen kam dieselbe Art Fehler noch öfter vor, jeweils vor der Korrektur nachgestellt: „das
+ist zu warm“ machte wärmer, „Kontrast bitte runter“ gab mehr Kontrast, „kein Schwarzweiß“ schaltete Schwarzweiß ein,
+„hier keine Blende“ setzte eine Blende, „nicht näher ran“ zoomte, „Zoom aus“ zoomte, „Titel raus“ setzte den Titel
+„Raus.“, „Kontrast raus“ und „Kinolook raus“ schnitten den Satz davor weg. Das ist behoben (siehe „Behoben“) und steht
+als feste Prüfung im Korpus-Lauf (23 Sätze zu Richtung und Verneinung).
+
+Danach: zweite Kontrolle 124 von 124, keine Falle geschnitten, 2 „Vielleicht?“. Damit ist auch sie nicht mehr
+unabhängig. Deshalb gibt es eine **Stichprobe**, an der nie eingestellt wird: 31 neue Ansagen und 20 neue Fallen, nach
+dem Verbessern geschrieben, einmal gemessen. Ergebnis: **52 von 62 verstanden (84 %)**, 0 von 20 Fallen geschnitten,
+3 „Vielleicht?“ (15 %). Von den fünf nicht verstandenen Sätzen waren zwei falsch herum („Schwarzweiß wieder aus“
+schaltete Schwarzweiß ein, „die Untertitel sind zu klein, bitte größer“ machte sie kleiner). Diese beiden sind behoben,
+weil falsch herum mehr schadet; danach 56 von 62 (90 %). Die anderen drei bleiben mit Absicht, wie sie sind, und stehen
+in der Liste statt umgesetzt zu werden: „den Look wieder rausnehmen“, „das eben auf jeden Fall behalten“ (beide
+„Vielleicht?“, bleiben im Video), „schneid das bitte etwas lockerer“ (nicht verstanden, herausgeschnitten und wörtlich
+gelistet).
+
+Was das heißt: Die Sätze der Regie-Karte sitzen. Von frei gesagten Sätzen versteht die App ohne Internet etwa fünf von
+sechs; den Rest listet sie, statt zu raten. Für R1 gilt weiter die Grenze von 95 % am Korpus; die 84 % der Stichprobe
+sind eine Angabe und kein Kriterium, die Grenze wurde nicht geändert. Wie es an echter Sprache aussieht, misst H7.
+
+### Regie: was eine Ansage nicht überstimmt
+
+- Stellst du im einfachen Modus die Untertitel aus, bleiben sie aus, auch wenn eine Ansage „Untertitel an“ sagt.
+- „Regie: Musik aus“ nimmt die Musik aus dem Video. Fügst du danach neue Musik hinzu, nimmt die Ansage sie beim nächsten
+  Rechnen wieder weg, bis du die Ansage ausschaltest.
+- Hat Claude schon einen Einstieg nach vorne gestellt und eine Ansage sagt „das eben als Einstieg“, stehen beide vorn.
+- Mehrere Ansagen zur Farbe addieren sich, aber nur bis zum Ende des Reglers.
+- Blitz, Schwarzblende und Lichtleck gibt es höchstens einmal je Sekunde (Ü6). Fällt eine Ansage deshalb weg, steht
+  „ging hier nicht“ in der Liste.
+
+### Regie: erste Kontrolle beim ersten Messen 69 %
+
+Die Kontrolle (55 anders gesagte Ansagen, acht weitere Auslöser, 40 Fallen) lag beim ersten Messen bei 69 % (76 von 110),
+und zwei Fallen wurden geschnitten: „Regie: Christopher Nolan.“ und „Regie: der Film ist von zwanzig zwölf.“ Die Lücken
+waren allgemein: „Jetzt zur Kamera“, Wortformen („warmes Licht“, „harten Schnitt“, „ausschalten“, „mehr Sättigung“),
+Satzbau („blende den Text ein“, „am Ende einblenden“, „Stil wie eine Doku“, „schneid enger“) und „Regie:“ vor einem Namen
+(jetzt nur „Vielleicht?“, wenn kein Befehlswort dabei ist). Danach 100 % und keine Falle geschnitten. Damit ist die
+Kontrolle nicht mehr unabhängig; siehe die zweite Kontrolle und die Stichprobe oben, und H7.
+
 ### Vorschau: Griff nur, wenn Zeit zum Bereitlegen bleibt
 
 Auch die Vorschau lässt das alte Bild im Übergang weiterlaufen. Der Smoke-Test liest dazu den Zähler in jedem Bild, das
@@ -341,7 +516,43 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Übergänge
+### In dieser Runde: Regie per Ansage (Review vor dem Zusammenführen, 10. Dezember 2026)
+
+| Was | Ursache | Wirkung |
+| --- | --- | --- |
+| Satz davor weggeschnitten bei „nochmal näher ran“, „Brille weg“, „raus aus dem Bild“, „das nicht vergessen“, „Anfang raus“ | „raus“, „weg“, „nochmal“, „vergessen“ galten überall im Teil als „das eben raus“ | Geschnitten wird nur, wenn im Teil sonst nichts steht (enge Liste: „das“, „eben“, „Satz“, „Stück“ …) oder bei festen Sätzen („nochmal von vorne“). Verneintes schneidet nie |
+| Look aus Alltagswörtern: „alles klar“, „ja natürlich“, „Film ab“, „Gold wert“ | „klar“, „Film“, „Gold“, „natürlich“ galten überall im Satz | Solche Wörter nur allein oder mit „Look“; „klar“ und „frisch“ nur mit „Look“; „natürlich“ nur mit Zusammenhang („wieder natürlich“) |
+| „Musik nicht leiser“, „Untertitel nicht größer“, „Musik nicht mehr“ falsch herum | Musik und Untertitel waren von der Prüfung der Verneinung ausgenommen | Jede Regel sagt selbst, wann sie die Verneinung meint („keine Musik“, „nicht so laut“); sonst nicht verstanden |
+| „weniger Zoom“, „weg mit dem Zoom“ zoomten näher; „Blende weg“ setzte eine Blende; „Kontrast wie vorher“ gab mehr Kontrast | „Zoom“, „Blende“, „Kontrast“ allein reichten | Richtung wird gelesen; „Kontrast“ heißt nur allein „mehr“ |
+| „heller, aber nicht zu hell“ hob sich auf, „nicht zu warm“ machte kälter | „zu hell“ galt als Beschwerde, auch mit „nicht“ davor | „nicht zu …“ ist eine Grenze: die Anweisung davor wird „etwas“ |
+| „ab hier alles in Schwarzweiß“ galt fürs ganze Video; „Zoom rein, aber nur kurz“ galt ab hier | „alles“ schlug „ab hier“; nachgeschobener Umfang wurde nicht gelesen | „ab hier“ gilt; „aber nur kurz“, „überall“, „aber nur ein bisschen“ ändern die Anweisung davor |
+| „Schnitt. Ich war zu dunkel angezogen.“ hellte auf; nach „Regie: Schnitt.“ galt der nächste Satz als Anweisung | „Kamera.“ und „Schnitt.“ prüften nicht, ob jemand erzählt; das Ziel nach „Regie“ durfte am Satzende stehen | Wer erzählt („ich“, „war“ …), gibt nach „Kamera.“ oder „Schnitt.“ keine Anweisung; das Ziel gehört nur ohne Satzende zum Auslöser |
+| „Schritt“ galt als „Schnitt“, „Nachtaufnahme“ als „Nahaufnahme“ | unscharfes Vergleichen mit einem oder zwei Fehlern | Ziele nur genau; zwei Fehler erst ab 12 Buchstaben |
+| Ohne Pause weitergeredet: ganzer Satz weg oder Ansage nicht erkannt | Die Ansage reichte immer bis zum Satzende | Sie endet nach dem letzten verstandenen Teil, wenn danach nur erzählt wird |
+| „näher ran“, Text und Blende als Letztes in einer Aufnahme wirkten nicht | Nur die Farbe ging in der nächsten Aufnahme weiter | Alle gehen dort weiter |
+| „Musik leiser“ ohne Musik stand als „umgesetzt“ | wurde nicht geprüft | „ging hier nicht“ |
+| Wörter galten als bekannt, die in keiner Regel stehen | Die Liste der bekannten Wörter las auch Kommentare und Namen im Code | Sie liest nur noch die Muster der Regeln und die Listen |
+| „Etwas ändern“ mit Musik und Ansagen hätte 9 Bedienelemente gehabt (E2: höchstens 8) | „Deine Ansagen“ stand unter „Fertig“ und noch einmal unter „Etwas ändern“ | steht nur unter „Fertig“; Zurück verwirft dort die Schalter |
+
+### Runde davor: Regie per Ansage (Revisionsrunde vom 10. Dezember 2026)
+
+| Was | Ursache | Wirkung |
+| --- | --- | --- |
+| Falsch herum verstanden: „zu warm“ machte wärmer, „Kontrast bitte runter“ gab mehr Kontrast, „Zoom wieder raus“ und „Zoom aus“ zoomten näher, „Schwarzweiß wieder aus“ schaltete Schwarzweiß ein, „Untertitel sind zu klein“ machte sie kleiner | Die Regeln suchten das Stichwort („warm“, „Kontrast“, „Zoom“, „klein“) und sahen die Richtung nur direkt daneben | Beschwerden („zu …“, „nicht so …“) gelten als Gegenrichtung. Die Richtung zählt auch mit Abstand („Kontrast bitte runter“). Ein Look mit „aus“, „weg“ oder „raus“ endet |
+| Verneintes umgesetzt: „kein Schwarzweiß“, „hier keine Blende“, „nicht näher ran“ | Verneinung wurde nur beim Schneiden geprüft („nicht raus“) | „kein Schwarzweiß“ → wieder Farbe, „keine Blende“ → harter Schnitt, „nicht mehr so nah“ → wieder weiter weg. Jede andere verneinte Anweisung zu Bild, Übergang, Stil und Einstieg bleibt unverstanden und steht in der Liste |
+| Satz davor herausgeschnitten, obwohl es um Farbe ging: „Kontrast raus“, „den Kontrast ein wenig rausnehmen“, „Kinolook raus“ | „raus“ galt als „das eben raus“, außer bei Musik, Untertitel, Text, Titel, Ton | „raus“ ist kein Schnitt, sobald Kontrast, Farbe, Helligkeit, Wärme, Licht, Look, Filter, Effekt, Zoom oder Lautstärke genannt ist |
+| „Titel raus“ setzte den Titel „Raus.“, „schreib hier hin: Das ist wichtig“ den Text „Hin: Das ist wichtig.“ | Alles nach dem Textwort galt als Inhalt | Nach einem Doppelpunkt beginnt der Inhalt. „raus“, „weg“, „aus“ allein sind kein Inhalt: Das bleibt unverstanden |
+| Doppelte Wirkung: „freundlicher und heller“ hellte zweimal auf | zwei gleiche Aktionen aus einer Ansage | gleiche Aktionen zählen einmal |
+| Normale Sätze geschnitten: „Regie? Brauche ich nicht, ich mach das allein.“, „Regie. Hier sitzen drei Leute.“ | Fragezeichen galt als Absetzen; „hier“, „ab“, „noch“, „dazu“, „etwas“ galten als Befehlswörter | Fragezeichen setzt nicht ab. Diese Wörter sind keine Befehlswörter mehr. Unverstandenes mit „ich“, „wir“, „ist“, „war“ … wird nie geschnitten. Nach Punkt oder Komma braucht es ein Befehlswort, sonst ist es ein normaler Satz |
+| Ansage nicht gefunden oder das Wort davor blieb im Video: „Und Regie: …“, „So, Regie: …“, „Okay, Regie: …“, „Kurze Regieanweisung: …“ | „Regie“ musste das erste Wort nach einer Pause oder einem Satzzeichen sein | höchstens zwei kleine Wörter davor gehören zum Auslöser und werden mit herausgeschnitten |
+| Nicht verstanden: „das Gesicht größer“, „die Farben etwas zurücknehmen“, „die Musik ist zu laut, leiser bitte“, „im TikTok-Stil“, „Podcast-Stil“ | fehlende Wortformen | ergänzt |
+| Ausschalten holte nicht alles zurück: Musik-Lautstärke, weggenommene Musik, Untertitel an oder aus und ihre Größe, ein eigener Titel oder Schlusstext | Der nächste Lauf nahm nur Texte, Einstieg, Titel und Schlusstext der Ansagen weg. Mit ausgeschalteter Musik-Automatik wurde die Musik bei jedem Rechnen noch einmal leiser, ein eigener Titel war nach einer Titel-Ansage verloren | Die App merkt sich, was vor den Ansagen galt, und stellt genau das beim nächsten Lauf wieder her, außer du hast es seither von Hand geändert. Geprüft in `regie.mjs`, auch nach Speichern und Laden |
+| Claude: frei erfundener Text möglich, Ausfall wurde gemerkt | Die Prüfung der Antwort ließ jeden Text bis 200 Zeichen zu. Lief die Zeit ab, galt die Ansage als „gedeutet, nichts gefunden“ und wurde nie wieder gefragt | Text, Titel und Schlusstext von Claude nur, wenn jedes Wort in der Ansage gesagt wurde. Ohne brauchbare Antwort wird nichts gemerkt, der nächste Lauf fragt wieder |
+| Wirkung konnte ein paar Bilder zu spät einsetzen, ein Übergang den Schnitt verfehlen | Zone und Übergang hingen am Beginn des ersten behaltenen Stücks nach der Ansage. Verschiebt die Endkontrolle diesen Schnitt danach, passte es nicht mehr | Die Zone beginnt in der Mitte der Ansage (die ist herausgeschnitten), der Übergang gilt für den Abschnitt, der zwischen dort und kurz nach der Ansage beginnt |
+| Liste sagte „umgesetzt“, obwohl nichts geschah | Farbe ohne Stelle danach (Ansage ganz am Ende); Blitz, den der Abstand der Blitze (Ü6) streicht | in beiden Fällen steht „ging hier nicht“ dabei |
+| Mehrere Ansagen zur Farbe konnten über das Ende des Reglers hinaus addieren | Summe ohne Grenze | Summe je Regler begrenzt |
+
+### Runde davor: Übergänge
 
 | Was | Ursache | Wirkung |
 | --- | --- | --- |
@@ -376,8 +587,11 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK.
-2. Tests am Handy: der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder Instagram das Video?),
-   Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum
-   Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
-3. Lücken aus den Tests, die größte zuerst.
+1. Zusammenführen in `main` (deine Freigabe): Der einfache Modus ist drin, jetzt Regie per Ansage. Dann baut GitHub die APK.
+2. Tests am Handy: Regie an deiner Stimme (H7: eine Aufnahme mit 10 Ansagen von der Regie-Karte, dazu ein paar normale
+   Sätze mit „Kamera“ und „im Schnitt“), der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder
+   Instagram das Video?), Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten
+   Aufnahme, „Text zum Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
+3. Deine Aufnahme aus H7 (wenn du willst) als feste Vergleichsaufnahme mit gesprochenen Ansagen: Dann misst GitHub bei
+   jedem Push auch, ob Whisper die Ansagen hört.
+4. Studio-Look, dann die Lücken aus den Tests, die größte zuerst.

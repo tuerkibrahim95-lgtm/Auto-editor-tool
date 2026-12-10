@@ -198,7 +198,8 @@ if (bericht && bericht.runs) {
   await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   await tap('#ef-uebernehmen', { extra: true });
-  await until(async () => (await screen()) === 'fertig', 600000, 'neu berechnet');
+  // Wartezeit wie beim ersten Durchlauf: Das neue Berechnen dauert auf GitHub so lange wie der erste (490 bis über 600 s, je nach Rechner)
+  await until(async () => (await screen()) === 'fertig', 900000, 'neu berechnet');
   geholt = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = k ? SP.wordsOf(k).filter(w => z.ids.includes(w.i)) : []; return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), text: z.text, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; }, ziel);
   check(geholt.drin && geholt.frisch, 'E7 einzelne Stelle zurückgeholt und neu berechnet', `„${geholt.text.slice(0, 40)}“`);
 } else check(false, 'E7 einzelne Stelle zurückholen', 'die Automatik hat nichts herausgeschnitten');
