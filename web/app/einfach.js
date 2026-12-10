@@ -104,7 +104,7 @@
     render(true);
   };
   const back = () => {
-    if (S.screen === 'aendern') { verwerfen(); return true; }
+    if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
     if (!S.stack.length) return false;
     S.screen = S.stack.pop(); render(true); return true;
   };
@@ -152,11 +152,11 @@
     const K = (RG() && RG().KARTE) || [];
     return el('div', { class: 'ef-s' }, kopf(null, null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Beim Filmen Regie führen'),
-      el('p', { class: 'ef-lead klein' }, 'Sag „Regie“, mach eine kurze Pause und sag dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
+      el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
       el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b))))))),
-      el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Sag nach der Ansage „Danke“ oder mach kurz Pause.'),
+      el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
       el('div', { class: 'ef-spacer' }),
       btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));
   };
@@ -186,7 +186,8 @@
     const SP = SPx(), R = RG(); if (!R || !SP || !SP.P) return null;
     const z = R.zahlen(SP.P); if (!z.n) return null;
     const teile = [z.ok ? (z.ok === 1 ? 'eine umgesetzt' : z.ok + ' umgesetzt') : '', z.offen ? (z.offen === 1 ? 'eine offen' : z.offen + ' offen') : ''].filter(Boolean);
-    return el('button', { type: 'button', class: 'ef-mehr', onclick: () => { if (S.screen !== 'aendern') aendern(); go('ansagen'); }, id: 'ef-ansagen' }, icon('regie'),
+    // Wie „Etwas ändern“: erst mit „Übernehmen“ wird neu gerechnet, Zurück verwirft und führt wieder zu „Fertig“
+    return el('button', { type: 'button', class: 'ef-mehr', onclick: () => { aendern(); go('ansagen', { replace: true }); }, id: 'ef-ansagen' }, icon('regie'),
       el('span', { class: 'ef-zeile-t' }, el('span', null, z.n === 1 ? 'Deine Ansage' : 'Deine ' + z.n + ' Ansagen'), el('span', null, und(teile) || 'nichts umgesetzt')), icon('rechts', 20, 2));
   };
   function vorherNachher() {
@@ -299,7 +300,6 @@
         mu ? [el('p', { class: 'ef-name' }, mu.name), el('div', { class: 'ef-reihe' }, seg('Musik', 'musik', [['leiser', 'Leiser'], ['normal', 'Normal'], ['lauter', 'Lauter']]), ib('weg', 'Musik entfernen', musikWeg, { cls: 'ef-weg' }))]
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
-      ansagenZeile() ? el('div', { class: 'ef-abschnitt ohne-linie' }, ansagenZeile()) : null,
       runs ? el('div', { class: 'ef-abschnitt ohne-linie' }, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null,
       el('div', { class: 'ef-spacer' }),
       btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-uebernehmen' }));

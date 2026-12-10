@@ -5,7 +5,8 @@
 //   R7  ohne Internet: Anteil der Ansagen, die die App selbst versteht (ohne Claude)
 //   R8  Tempo: Finden und Verstehen in einer Mitschrift von 10 Minuten (rund 1500 Wörter, 20 Ansagen)
 //   dazu: was Claude antwortet, wird geprüft (nur Aktionen aus der festen Liste, Werte in Grenzen, Text nur wörtlich);
-//         Richtung und Verneinung („zu warm“, „Kontrast raus“, „kein Schwarzweiß“); zwei Kontrollen mit anders gesagten Ansagen
+//         Richtung und Verneinung („zu warm“, „Kontrast raus“, „kein Schwarzweiß“); zwei Kontrollen mit anders gesagten Ansagen;
+//         Review-Sätze (tools/smoke/regie-review.json): kein falscher Griff, nichts außerhalb der Ansage geschnitten
 // Jede Ansage steht zwischen zwei normalen Sätzen, mit Pausen davor und danach wie beim Filmen.
 // Aufruf: node tools/smoke/regie-korpus.mjs   (SP_ZEIGEN=1 listet alle Ergebnisse)
 // Ergebnis: tools/smoke/out/regie-korpus.json
@@ -113,6 +114,36 @@ const M2 = kontrolleMessen(K2, 'Kontrolle 2');
 // Stichprobe (tools/smoke/regie-stichprobe.json): nach dem Verbessern geschrieben, einmal gemessen, nie eingestellt. Nur Angabe
 const MS = kontrolleMessen(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/smoke/regie-stichprobe.json'), 'utf8')), 'Stichprobe');
 
+/* Review-Runde vor dem Zusammenführen (tools/smoke/regie-review.json): Sätze, bei denen ein falscher Griff schadet.
+   Erlaubt sind genau die Aktionen aus „soll“ (leer: keine), und außerhalb der Ansage wird nichts geschnitten (außer bei raus) */
+const KR = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/smoke/regie-review.json'), 'utf8'));
+const MR = (() => {
+  let gesamt = 0, richtig = 0, geschnitten = 0, vielleicht = 0; const fehler = [];
+  for (const b of KR.befehle) for (const a of KR.ausloeser) {
+    const W = woerter(`${VOR} ${a} ${b.sag} ${NACH}`), F = R.finden(W), e = F.liste[0];
+    const ist = F.liste.flatMap(x => (['ok', 'teil'].includes(x.status) ? x.aktionen : []));
+    let ok = F.liste.length <= 1 && ist.length === b.soll.length && b.soll.every(s => ist.some(x => passt2(s, x)));
+    const rest = W.filter((w, q) => !F.tot[q]).map(w => w.raw).join(' '), raus = b.soll.some(s => s.typ === 'raus');
+    if (!rest.endsWith('Und so geht es dann weiter mit dem Thema.') || (!raus && !rest.startsWith('Heute zeige ich dir, wie das geht. Das ist ganz einfach.'))) ok = false;
+    gesamt++; if (ok) richtig++; else fehler.push({ auslöser: a, sag: b.sag, status: e ? e.status : '–', aktionen: ist.map(R.beschreiben), soll: b.soll.map(R.beschreiben) });
+  }
+  for (const f of KR.fallen) {
+    const W = woerter(`${VOR} ${f} ${NACH}`), F = R.finden(W), cut = W.some((w, q) => F.tot[q]);
+    if (cut) { geschnitten++; fehler.push({ falle: f, liste: F.liste.map(e => e.status + ': ' + e.said + ' → ' + e.aktionen.map(R.beschreiben).join('; ')) }); }
+    else if (F.liste.some(e => e.status === 'vielleicht')) vielleicht++;
+  }
+  // Ohne Pause weitergeredet: die Ansage endet nach dem letzten verstandenen Teil, der Rest des Satzes bleibt im Video
+  let pGesamt = 0, pRichtig = 0;
+  for (const b of KR.ohnePause.saetze) {
+    const W = woerter(`${VOR} ${b.text} ${NACH}`), F = R.finden(W), ist = F.liste.flatMap(x => (['ok', 'teil'].includes(x.status) ? x.aktionen : []));
+    const raus = b.soll.some(s => s.typ === 'raus'), rest = W.filter((w, q) => !F.tot[q]).map(w => w.raw).join(' ');
+    const soll = [raus ? 'Heute zeige ich dir, wie das geht.' : 'Heute zeige ich dir, wie das geht. Das ist ganz einfach.', b.bleibt, 'Und so geht es dann weiter mit dem Thema.'].filter(Boolean).join(' ');
+    const ok = rest === soll && ist.length === b.soll.length && b.soll.every(s => ist.some(x => passt2(s, x)));
+    pGesamt++; if (ok) pRichtig++; else fehler.push({ ohnePause: b.text, bleibt: rest.replace('Heute zeige ich dir, wie das geht. ', '').replace(' Und so geht es dann weiter mit dem Thema.', ''), aktionen: ist.map(R.beschreiben) });
+  }
+  return { richtig, gesamt, anteil: +(richtig / gesamt).toFixed(4), fallen: KR.fallen.length, geschnitten, vielleicht, ohnePause: { richtig: pRichtig, gesamt: pGesamt }, ok: richtig === gesamt && geschnitten === 0 && pRichtig === pGesamt, fehler };
+})();
+
 /* Richtung und Verneinung (Revisionsrunde vom 10. Dezember 2026): Das hat die App vorher falsch herum oder als Schnitt
    verstanden. Fest geprüft, weil ein falscher Griff hier mehr schadet als ein nicht verstandener Satz */
 const RICHTUNG = [
@@ -192,6 +223,7 @@ const ergebnis = {
   kontrolle: { R1: { richtig: kRichtig, gesamt: kGesamt, anteil: +(kRichtig / kGesamt).toFixed(4), ok: kRichtig / kGesamt >= 0.95 }, R2: { fallen: KK.fallen.length, geschnitten: kGeschnitten, vielleicht: kVielleicht, ok: kGeschnitten === 0 && kVielleicht / KK.fallen.length <= 0.1 }, fehler: kFehler },
   kontrolle2: M2,
   stichprobe: MS,
+  review: MR,
   fehler, fallen: fallenAus.filter(f => f.geschnitten || f.vielleicht)
 };
 if (ZEIGEN) { for (const z of zeilen) console.log(z.ok ? 'ok  ' : 'FEHL', z.auslöser.padEnd(28), z.sag.padEnd(48), z.status, z.aktionen.join('; '), z.offen.length ? '· offen: ' + z.offen.join(' | ') : ''); for (const f of fallenAus) console.log(f.geschnitten ? 'GESCHNITTEN' : f.vielleicht ? 'vielleicht ' : 'ok         ', f.falle, f.liste.join(' / ')); }
@@ -209,7 +241,9 @@ console.log(`Erste Kontrolle: R1 ${kRichtig}/${kGesamt} = ${(kRichtig / kGesamt 
 console.log(`Zweite Kontrolle: R1 ${M2.R1.richtig}/${M2.R1.gesamt} = ${(M2.R1.anteil * 100).toFixed(1)} % ${M2.R1.ok ? 'OK' : 'NICHT BESTANDEN'}, R2 ${M2.R2.geschnitten} von ${M2.R2.fallen} Fallen geschnitten, ${M2.R2.vielleicht} „Vielleicht?“ ${M2.R2.ok ? 'OK' : 'NICHT BESTANDEN'}`);
 console.log(`Stichprobe (nur Angabe, nie eingestellt): ${MS.R1.richtig}/${MS.R1.gesamt} = ${(MS.R1.anteil * 100).toFixed(1)} % verstanden, ${MS.R2.geschnitten} von ${MS.R2.fallen} Fallen geschnitten, ${MS.R2.vielleicht} „Vielleicht?“`);
 for (const f of MS.fehler) console.log('  · Stichprobe', JSON.stringify(f));
+console.log(`Review (kein falscher Griff): ${MR.richtig}/${MR.gesamt} = ${(MR.anteil * 100).toFixed(1)} %, ${MR.geschnitten} von ${MR.fallen} Fallen geschnitten, ${MR.vielleicht} „Vielleicht?“, ohne Pause weitergeredet ${MR.ohnePause.richtig}/${MR.ohnePause.gesamt} ${MR.ok ? 'OK' : 'NICHT BESTANDEN'}`);
+for (const f of MR.fehler) console.log('  ✗ Review', JSON.stringify(f));
 for (const f of [...fehler, ...kFehler, ...M2.fehler, ...richtungFehler].slice(0, 120)) console.log('  ✗', JSON.stringify(f));
-const alle = ergebnis.R1.ok && ergebnis.R2.ok && ergebnis.R7.ok && ergebnis.R8.ok && claudeOk && claudeWoertlich && !richtungFehler.length && schalterOk && ergebnis.kontrolle.R1.ok && ergebnis.kontrolle.R2.ok && ergebnis.kontrolle2.R1.ok && ergebnis.kontrolle2.R2.ok;
+const alle = ergebnis.R1.ok && ergebnis.R2.ok && ergebnis.R7.ok && ergebnis.R8.ok && claudeOk && claudeWoertlich && !richtungFehler.length && schalterOk && ergebnis.kontrolle.R1.ok && ergebnis.kontrolle.R2.ok && ergebnis.kontrolle2.R1.ok && ergebnis.kontrolle2.R2.ok && MR.ok;
 console.log(alle ? 'Alle Prüfungen bestanden.' : 'Nicht alle Prüfungen bestanden.');
 process.exit(alle ? 0 : 1);

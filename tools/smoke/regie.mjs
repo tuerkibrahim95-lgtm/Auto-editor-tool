@@ -8,6 +8,7 @@
 //       die Wörter zurück; wieder an → derselbe Stand wie vorher
 //   R9  Keine Rückschritte: die übrigen Messungen laufen getrennt (smoke, messlauf, bedienung, wortzeiten)
 //   R10 Lernbar: Regie-Karte einen Tipp vom Start; neue Bildschirme nach E2, E3, E5, E6
+//   dazu zwei Aufnahmen: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf
 // Aufnahme: Vergleichsaufnahmen A und B hintereinander (tools/quality/referenz, gesprochen von espeak-ng), Bild ein buntes
 // Testbild. Die Mitschrift ist die echte (Wortzeiten aus der Synthese), in der neun Sätze durch Ansagen ersetzt sind. Der Ton
 // sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht. Ob Whisper die Ansagen hört, misst H7
@@ -278,6 +279,17 @@ if (exp) {
 
 /* ---------- R6: einzeln abschaltbar, über den einfachen Modus ---------- */
 const kontrast = L1[ANSAGEN.findIndex(a => a.wirkung === 'kontrast')], lila = L1[ANSAGEN.findIndex(a => a.soll === 'unklar')];
+// Zurück verwirft: ein Schalter umgelegt, dann der Pfeil oben links → wieder „Fertig“, nichts geändert
+const standVorher = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
+await page.locator('#ef-ansagen').tap();
+await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');
+await page.locator('#einfach .ef-ansagen li button', { hasText: 'Ausschalten' }).first().tap();
+const umgelegt = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
+await page.locator('#einfach .ef-kopf .ef-ib').first().tap();
+await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu Fertig');
+const standNachher = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
+check(umgelegt !== standVorher && standNachher === standVorher && (await screen()) === 'fertig', 'R6 Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“', '');
+
 await page.locator('#ef-ansagen').tap();
 await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');
 const liste = await bildschirm('ansagen');
@@ -339,6 +351,53 @@ check(pro && pro.frage && pro.knoepfe >= ANSAGEN.length, 'Profi-Werkzeuge: Absch
 const erkl = await page.evaluate(() => window.SP_ERKL.bereich['auto|Deine Ansagen']);
 check(erkl && wstfOk(erkl), 'E5 Erklärung „Deine Ansagen“: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7', erkl);
 function wstfOk(t) { return (t.match(/[.!?](?=\s|$)/g) || []).length <= 2 && wstf(t) <= 7; }
+
+/* ---------- Zwei Aufnahmen, Einstieg, Ansage am Ende einer Aufnahme (Review-Runde) ---------- */
+// Vergleichsaufnahmen A und C als zwei Aufnahmen. Schwarzweiß beginnt in der ersten und endet in der zweiten; „näher ran“ und
+// „hier eine Blende“ stehen als Letztes in der ersten (dahinter kommt dort nichts mehr) und gelten ab der zweiten.
+// Ohne Mitschreiben und ohne Video: gemessen wird am Projekt
+{
+  const lade = (f, ersatz) => {
+    const d = JSON.parse(fs.readFileSync(path.join(REF, f), 'utf8')), raw = d.text.split(/\s+/), S = []; let cur = [];
+    for (const w of d.woerter.map((w, i) => ({ t: raw[i], s: w.s, e: w.e }))) { cur.push(w); if (/[.!?]$/.test(w.t)) { S.push(cur); cur = []; } }
+    const out = [];
+    S.forEach((s, i) => {
+      if (!ersatz[i]) { out.push(...s); return; }
+      const neu = ersatz[i].split(' '), t0 = s[0].s, t1 = s[s.length - 1].e, len = neu.reduce((x, w) => x + w.length + 2, 0); let t = t0;
+      for (const w of neu) { const dd = (t1 - t0) * (w.length + 2) / len; out.push({ t: w, s: +t.toFixed(3), e: +(t + dd * 0.9).toFixed(3) }); t += dd; }
+    });
+    return { W: out, S };
+  };
+  const A2 = lade('sprache-woerter.json', { 2: 'Regie: das eben als Einstieg.', 4: 'Regie: ab hier Schwarzweiß.', 7: 'Regie: näher ran und hier eine Blende.' });
+  const C2 = lade('sprache-c-woerter.json', { 1: 'Regie: wieder in Farbe und Titel: Mein Morgen.', 3: 'Regie: Text: Fast geschafft.' });
+  const mitte = s => (s[0].s + s[s.length - 1].e) / 2, b64 = f => fs.readFileSync(path.join(REF, f)).toString('base64');
+  await page.evaluate(async ([a, c]) => { const SP = window.SP, mk = (b, n) => new File([Uint8Array.from(atob(b), ch => ch.charCodeAt(0))], n, { type: 'video/mp4' }); SP.startFresh(); await SP.addFiles([mk(a, 'eins.mp4'), mk(c, 'zwei.mp4')]); }, [b64('sprache.mp4'), b64('sprache-c.mp4')]);
+  await page.waitForFunction(() => window.SP.P.takes.length === 2 && !(window.SP.importing && window.SP.importing()), null, { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  const lauf = () => page.evaluate(async ([WA, WC, pts]) => {
+    const SP = window.SP, R = window.SP_REGIE, P = SP.P, ein = (P.regie && P.regie.einstieg) || [], T = P.takes.filter(t => !ein.includes(t.id));
+    if (!(P.words[T[0].asset] || []).length) { SP.setWords(T[0].asset, WA, 'json'); SP.setWords(T[1].asset, WC, 'json'); }
+    const r = await SP.auto.start({ export: false, mode: 'sprache', claude: false });
+    const Q = SP.P, e2 = Q.regie.einstieg, T2 = Q.takes.filter(t => !e2.includes(t.id)), a = T2[0].asset, c = T2[1].asset;
+    const sw = (asset, s) => { const x = SP.gradeFor(asset, Q, Q.look, s); return x ? +(x.bw || 0).toFixed(2) : 0; };
+    const g2 = SP.tl.segs.find(g => g.take === T2[1]);
+    return { ok: !!r, takes: Q.takes.length, einstieg: e2.length, vorn: !!Q.takes[0] && e2.includes(Q.takes[0].id), hook: Q.takes[0] ? [Q.takes[0].a0, Q.takes[0].b0] : null,
+      sw: [sw(a, pts.A3), sw(a, pts.A5), sw(a, pts.A6), sw(c, pts.C0), sw(c, pts.C2), sw(c, pts.C4)], zoom: [R.zoom(SP, a, pts.A6), R.zoom(SP, c, pts.C0), R.zoom(SP, c, pts.C4)],
+      blende: g2 ? SP.transOf(g2) : null, titel: Q.title.on ? Q.title.text : '', texte: Q.texts.map(t => t.text + '@' + Q.takes.findIndex(k => k.id === t.take)),
+      zonen: JSON.stringify(Q.regie.zonen), cuts: JSON.stringify(Q.regie.cuts), kept: JSON.stringify(Q.takes.map(t => t.kept)), liste: Q.regie.liste.map(e => e.status + ': ' + e.was.join('; ')) };
+  }, [A2.W, C2.W, { A3: mitte(A2.S[3]), A5: mitte(A2.S[5]), A6: mitte(A2.S[6]), C0: mitte(C2.S[0]), C2: mitte(C2.S[2]), C4: mitte(C2.S[4]) }]);
+  const z1 = await lauf();
+  check(z1.ok && z1.sw.join() === '0,1,1,1,0,0', 'Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite Aufnahme und endet bei „wieder in Farbe“', `Schwarzweiß an sechs Stellen: ${z1.sw.join(' ')}`);
+  check(z1.zoom.join() === '1,1.3,1.3' && z1.blende === 'ueber' && !z1.liste.some(x => /ging hier nicht/.test(x)), 'Ansage am Ende einer Aufnahme wirkt ab der nächsten (näher ran, Blende)', `Zoom ${z1.zoom.join(' ')}, Übergang in die zweite Aufnahme: ${z1.blende}`);
+  const a1 = A2.S[1];
+  check(z1.takes === 3 && z1.einstieg === 1 && z1.vorn && z1.hook[0] >= a1[0].s - 0.3 && z1.hook[1] <= a1[a1.length - 1].e + 0.3, 'Einstieg: der Satz davor steht einmal vorn', `${z1.takes} Stücke, vorn ${z1.hook.map(x => x.toFixed(2)).join(' bis ')} s`);
+  check(z1.titel === 'Mein Morgen.' && z1.texte.join() === 'Fast geschafft.@2', 'Titel und Text aus der zweiten Aufnahme stehen im Video', `Titel „${z1.titel}“, Text ${z1.texte.join(', ')}`);
+  const z2 = await lauf();
+  check(z2.zonen === z1.zonen && z2.cuts === z1.cuts && z2.kept === z1.kept && z2.takes === 3 && z2.texte.join() === z1.texte.join() && z2.titel === z1.titel, 'Zweiter Lauf ändert nichts (kein doppelter Einstieg, kein doppelter Text)', `${z2.takes} Stücke, ${z2.texte.length} Text`);
+  await page.evaluate(() => { const SP = window.SP, R = window.SP_REGIE, e = SP.P.regie.liste.find(x => /Einstieg/.test(x.said)); R.schalten(SP, e.key, 'aus'); });
+  const z3 = await lauf();
+  check(z3.takes === 2 && z3.einstieg === 0 && !z3.vorn && z3.sw.join() === z1.sw.join(), 'Einstieg ausgeschaltet: wieder zwei Stücke, alles andere wie vorher', `${z3.takes} Stücke`);
+}
 
 check(!errors.length, 'keine Fehler auf der Seite', errors.slice(0, 3).join(' | '));
 await browser.close(); server.close();
