@@ -305,6 +305,31 @@ const nochmal = await page.evaluate(async () => { const SP = window.SP, X = SP.a
 const s3 = await stand();
 check(nochmal && JSON.stringify(s3.zonen) === JSON.stringify(s1.zonen) && JSON.stringify(s3.cuts) === JSON.stringify(s1.cuts) && JSON.stringify(s3.texte) === JSON.stringify(s1.texte) && JSON.stringify(s3.behalten) === JSON.stringify(s1.behalten), 'R6 wieder an: derselbe Stand wie beim ersten Lauf', '');
 
+/* ---------- Der nächste Lauf nimmt zurück, was Ansagen gesetzt haben (an einer Kopie des Projekts) ---------- */
+// Titel, Schlusstext, Untertitel (an, Größe) und Musik (Lautstärke, weggenommen) stehen danach wieder wie vor den Ansagen.
+// Was jemand seither von Hand geändert hat, bleibt. Auch nach Speichern und Laden (SP.cleanProject)
+const zurueck = await page.evaluate(() => {
+  const SP = window.SP, R = window.SP_REGIE, asset = SP.P.takes[0].asset;
+  const bau = hand => {
+    const P = JSON.parse(JSON.stringify(SP.P));
+    P.title = { ...P.title, on: true, text: 'Von der Ansage' }; P.cta = { ...P.cta, on: true, text: 'Schluss von der Ansage' };
+    P.captions.on = false; P.captions.size = 84; P.music = null;
+    P.regie = Object.assign(R.von(P), { titel: 'Von der Ansage', abspann: 'Schluss von der Ansage', caps: 1.2,
+      vor: { titel: { on: true, text: 'Mein eigener Titel' }, abspann: { on: false, text: '' }, capsAn: { vor: true, nach: false }, capsGr: { vor: 70, nach: 84 }, musikWeg: { asset, vol: 0.4, start: 0 } } });
+    const Q = SP.cleanProject(JSON.parse(JSON.stringify(P)));
+    if (hand) { Q.captions.size = 96; Q.title.text = 'Von Hand geändert'; }
+    R.vorbereiten(Q);
+    return { titel: Q.title.text, titelAn: Q.title.on, cta: Q.cta.text, ctaAn: Q.cta.on, capsAn: Q.captions.on, capsGr: Q.captions.size, musik: Q.music && Q.music.vol, vor: Q.regie.vor, zonen: Q.regie.zonen.length };
+  };
+  const P2 = JSON.parse(JSON.stringify(SP.P)); P2.music = { asset, vol: 0.66, start: 0 }; P2.regie = Object.assign(R.von(P2), { vor: { musikVol: { vor: 0.3, nach: 0.66 } } }); R.vorbereiten(P2);
+  R.zurueck();
+  return { ohne: bau(false), hand: bau(true), vol: P2.music.vol };
+});
+check(zurueck.ohne.titel === 'Mein eigener Titel' && zurueck.ohne.titelAn === true && zurueck.ohne.cta === '' && zurueck.ohne.ctaAn === false && zurueck.ohne.capsAn === true && zurueck.ohne.capsGr === 70
+  && zurueck.ohne.musik === 0.4 && zurueck.vol === 0.3 && zurueck.ohne.vor === null && zurueck.ohne.zonen === 0,
+  'R6 der nächste Lauf stellt wieder her, was Ansagen geändert haben (Titel, Schlusstext, Untertitel, Musik)', JSON.stringify(zurueck.ohne));
+check(zurueck.hand.titel === 'Von Hand geändert' && zurueck.hand.capsGr === 96, 'R6 was seither von Hand geändert wurde, bleibt', `Titel „${zurueck.hand.titel}“, Größe ${zurueck.hand.capsGr}`);
+
 /* ---------- Profi-Werkzeuge: „Deine Ansagen“ mit „?“ ---------- */
 await page.evaluate(() => { window.SP.einfach.profi(); window.SP.showTab('auto'); });
 await page.waitForTimeout(500);

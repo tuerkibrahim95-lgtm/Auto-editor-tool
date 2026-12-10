@@ -1,0 +1,336 @@
+{
+ "zweck": "Stichprobe nach der Revisionsrunde (10. Dezember 2026): neue Ansagen und Fallen, nach dem Verbessern geschrieben und genau einmal gemessen. An ihr wird nichts eingestellt. Sie ist nur eine Angabe und kein Kriterium: Sie zeigt, wie viel die App von Sätzen versteht, die sie noch nie gesehen hat. Das Ergebnis des ersten Messens steht in docs/ABNAHME.md.",
+ "ausloeser": [
+  "Regie:",
+  "Regie.",
+  "Regie /",
+  "Regie,",
+  "Jetzt für die Kamera:",
+  "Jetzt für den Schnitt:",
+  "Und Regie:",
+  "Okay, Regie:"
+ ],
+ "befehle": [
+  {
+   "sag": "komm mal näher mit der Kamera.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "nah": true
+    }
+   ]
+  },
+  {
+   "sag": "hier bitte reinzoomen aufs Gesicht.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "nah": true
+    }
+   ]
+  },
+  {
+   "sag": "jetzt wieder weiter weg.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "z": 1
+    }
+   ]
+  },
+  {
+   "sag": "ganz nah ran für den nächsten Satz.",
+   "soll": [
+    {
+     "typ": "zoom",
+     "nah": true,
+     "umfang": "satz"
+    }
+   ]
+  },
+  {
+   "sag": "das Bild ist mir zu dunkel.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "mach das Bild ein bisschen kühler.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": -1
+     },
+     "staerke": 1
+    }
+   ]
+  },
+  {
+   "sag": "weniger Farbe bitte.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "sat": -1
+     }
+    }
+   ]
+  },
+  {
+   "sag": "ab jetzt alles schwarz-weiß.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "sw"
+    }
+   ]
+  },
+  {
+   "sag": "Schwarzweiß wieder aus.",
+   "soll": [
+    {
+     "typ": "look",
+     "farbe": true
+    }
+   ]
+  },
+  {
+   "sag": "das ganze Video bitte wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     },
+     "umfang": "alles"
+    }
+   ]
+  },
+  {
+   "sag": "hier deutlich mehr Kontrast.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "con": 1
+     },
+     "staerke": 3
+    }
+   ]
+  },
+  {
+   "sag": "Look Retro ab hier.",
+   "soll": [
+    {
+     "typ": "look",
+     "look": "retro"
+    }
+   ]
+  },
+  {
+   "sag": "den Look wieder rausnehmen.",
+   "soll": [
+    {
+     "typ": "look",
+     "reset": true
+    }
+   ]
+  },
+  {
+   "sag": "den Satz eben bitte streichen.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "das letzte war Quatsch, bitte raus.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "sag": "die letzten drei Sätze bitte löschen.",
+   "soll": [
+    {
+     "typ": "raus",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "sag": "das eben auf jeden Fall behalten.",
+   "soll": [
+    {
+     "typ": "bleibt"
+    }
+   ]
+  },
+  {
+   "sag": "den Satz eben an den Anfang.",
+   "soll": [
+    {
+     "typ": "einstieg"
+    }
+   ]
+  },
+  {
+   "sag": "hier mit einem Wischer rüber.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "wisch"
+    }
+   ]
+  },
+  {
+   "sag": "hier bitte ohne Übergang.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "keiner"
+    }
+   ]
+  },
+  {
+   "sag": "an der Stelle eine Überblendung.",
+   "soll": [
+    {
+     "typ": "uebergang",
+     "art": "ueber"
+    }
+   ]
+  },
+  {
+   "sag": "blende hier den Text ein: Tipp Nummer zwei.",
+   "soll": [
+    {
+     "typ": "text",
+     "textHat": "Tipp Nummer zwei"
+    }
+   ]
+  },
+  {
+   "sag": "Titel für das Video: Kochen ohne Stress.",
+   "soll": [
+    {
+     "typ": "titel",
+     "textHat": "Kochen ohne Stress"
+    }
+   ]
+  },
+  {
+   "sag": "zum Schluss einblenden: Danke fürs Zuschauen.",
+   "soll": [
+    {
+     "typ": "abspann",
+     "textHat": "Danke fürs Zuschauen"
+    }
+   ]
+  },
+  {
+   "sag": "die Untertitel sind zu klein, bitte größer.",
+   "soll": [
+    {
+     "typ": "untertitel",
+     "groesse": 1
+    }
+   ]
+  },
+  {
+   "sag": "Musik ruhig ein bisschen leiser.",
+   "soll": [
+    {
+     "typ": "musik",
+     "leiser": true
+    }
+   ]
+  },
+  {
+   "sag": "bitte Musik aus.",
+   "soll": [
+    {
+     "typ": "musik",
+     "mal": 0
+    }
+   ]
+  },
+  {
+   "sag": "schneid das bitte etwas lockerer.",
+   "soll": [
+    {
+     "typ": "menge",
+     "menge": "weniger"
+    }
+   ]
+  },
+  {
+   "sag": "mach das Video im Kino-Stil.",
+   "soll": [
+    {
+     "typ": "stil",
+     "stil": "kino"
+    }
+   ]
+  },
+  {
+   "sag": "hier bitte in Zeitlupe abspielen.",
+   "status": "nochnicht",
+   "soll": [
+    {
+     "typ": "nochnicht"
+    }
+   ]
+  },
+  {
+   "sag": "mach das Bild heller und wärmer.",
+   "soll": [
+    {
+     "typ": "look",
+     "d": {
+      "exp": 1
+     }
+    },
+    {
+     "typ": "look",
+     "d": {
+      "temp": 1
+     }
+    }
+   ]
+  }
+ ],
+ "fallen": [
+  "Regie führt heute mein Kumpel Deniz.",
+  "Regie? Das mache ich nebenbei.",
+  "Die Regie sitzt bei uns hinten im Raum.",
+  "Regie und Schnitt liegen bei mir in einer Hand.",
+  "Jetzt für die Kamera: Hallo Mama!",
+  "Schnitt. Das war's für heute.",
+  "Kamera, Mikro, Licht: mehr brauchst du nicht.",
+  "Für den Schnitt brauche ich meistens länger als fürs Drehen.",
+  "Zum Schnitt komme ich gleich noch.",
+  "Der Text muss sitzen, bevor du filmst.",
+  "Titel sind wichtiger, als viele denken.",
+  "Näher ran geht immer, sag ich.",
+  "Heller wird es hier im Winter nicht.",
+  "Das bleibt drin, hat mein Cutter gesagt.",
+  "Kontrast ist das, was ein Bild spannend macht.",
+  "Musik aus, Handy weg, und dann lernen.",
+  "Regie: Das habe ich nie gelernt.",
+  "Notiz für den Schnitt schreibe ich mir immer auf.",
+  "Also Regie macht mir am meisten Spaß.",
+  "Okay, Regie ist vielleicht ein großes Wort."
+ ]
+}
