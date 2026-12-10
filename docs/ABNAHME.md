@@ -224,13 +224,30 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 4 (5 mit „Weiter mit …“), Stil 5, Arbeit 1, Fertig 6, Ändern 7, Herausgeschnitten 3, Sprache 2 | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit „Deine Ansagen“), Herausgeschnitten 3, Sprache 2, Regie-Karte 2, Deine Ansagen 3 | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
-| E5 | 86 Erklärungen, alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
+| E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
 | E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
 | E7 | alle fünf bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
+
+### Regie per Ansage (`tools/smoke/regie-korpus.mjs`, `tools/smoke/regie.mjs`, Chrome mit Handy-Maßen)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| R1 | 244 von 244 (100 %): 122 Ansagen mit je zwei von zwölf Auslösern, richtig verstanden und genau ausgeschnitten. Kontrolle mit anders gesagten Ansagen: 110 von 110 (siehe „Bekannte Abweichungen“: beim ersten Messen 69 %) |
+| R2 | 0 von 100 Fallen geschnitten, 4 als „Vielleicht?“ gelistet (4 %); Kontrolle: 0 von 40 geschnitten, 3 „Vielleicht?“ (7,5 %) |
+| R3 | 0 von 44 Wörtern der neun Ansagen im Video und in den Untertiteln; „Das entsteht im Schnitt.“ (echter Satz aus Aufnahme B) bleibt |
+| R4 | „überall etwas wärmer“ +4,4 Rot minus Blau, auch vor der Stelle; „näher ran“ Faktor 1,27 ab der Stelle, davor keiner; „ab hier etwas mehr Kontrast“ +6,3 %, dabei 0 statt 0 % ganz helle oder dunkle Stellen; „hier eine Blende“ Überblendung an genau diesem Schnitt; „Text: Drei Tipps für dich.“ wörtlich im Bild ab der Stelle; „ab hier Schwarzweiß“ Farbe 79 → 0. Im fertigen Video: Farbe am Anfang 269, 0,5 s vor der Stelle 289, am Ende 0. „das eben raus“: der Satz davor ist weg. Jede Wirkung 0,2 s vor der Stelle noch nicht da |
+| R5 | 9 von 9 in der Liste, jede mit dem richtigen Status (7 umgesetzt, „Zeitlupe“ kann ich noch nicht, „mach das irgendwie lila“ nicht verstanden und wörtlich gelistet) |
+| R6 | „Ausschalten“ nimmt nur den Kontrast weg, die Ansage bleibt geschnitten; „War keine Ansage“ holt „Regie: mach das irgendwie lila.“ zurück; sonst kein Wort anders; wieder an: derselbe Stand wie beim ersten Lauf |
+| R7 | 240 von 240 ohne Internet verstanden |
+| R8 | 1473 Wörter mit 18 Ansagen in 0,8 ms |
+| R9 | Smoke-Test, Export des Beispiels, Übergänge samt Gegenprobe, Untertitel A, Wortgrenzen B und C (gehört und mit Text), Bedienung E1 bis E8: wie vorher bestanden. Messlauf: wie vorher bis auf B2 auf diesem Rechner (siehe „Zweiter Rechner“) |
+| R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ |
+
+Gerechnet (Automatik ohne Mitschreiben, dann das Video): 271 bis 285 s für 47,6 s Aufnahme, danach 21,4 s. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
@@ -321,6 +338,22 @@ Grenzen: Das Modell kann nur Deutsch. Andere Sprachen behalten die Schätzung, b
 Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungemessen, dafür gibt es keine Vergleichsaufnahme.
 
 ## Bekannte Abweichungen
+
+### Regie: echte Sprache noch nicht gemessen
+
+Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „Regie“ an deiner Stimme hört, zeigt erst H7. Neue
+Vergleichsaufnahmen mit gesprochenen Ansagen (wie A, B und C mit espeak-ng) gab es in dieser Runde nicht: espeak-ng ließ
+sich in der Umgebung, in der gebaut wurde, nicht installieren. In `tools/smoke/regie.mjs` sagt der Ton an den Stellen der
+Ansagen deshalb weiter den alten Satz.
+
+### Regie: Kontrolle beim ersten Messen 69 %
+
+Die Kontrolle (55 anders gesagte Ansagen, acht weitere Auslöser, 40 Fallen) lag beim ersten Messen bei 69 % (76 von 110),
+und zwei Fallen wurden geschnitten: „Regie: Christopher Nolan.“ und „Regie: der Film ist von zwanzig zwölf.“ Die Lücken
+waren allgemein: „Jetzt zur Kamera“, Wortformen („warmes Licht“, „harten Schnitt“, „ausschalten“, „mehr Sättigung“),
+Satzbau („blende den Text ein“, „am Ende einblenden“, „Stil wie eine Doku“, „schneid enger“) und „Regie:“ vor einem Namen
+(jetzt nur „Vielleicht?“, wenn kein Befehlswort dabei ist). Danach 100 % und keine Falle geschnitten. Damit ist die
+Kontrolle nicht mehr unabhängig; unabhängig misst jetzt H7.
 
 ### Vorschau: Griff nur, wenn Zeit zum Bereitlegen bleibt
 
@@ -418,8 +451,11 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Zusammenführen in `main` (deine Freigabe). Dann baut GitHub die APK.
-2. Tests am Handy: der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder Instagram das Video?),
-   Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum
-   Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
-3. Lücken aus den Tests, die größte zuerst.
+1. Zusammenführen in `main` (deine Freigabe): erst der einfache Modus, dann Regie per Ansage. Dann baut GitHub die APK.
+2. Tests am Handy: Regie an deiner Stimme (H7: eine Aufnahme mit 10 Ansagen von der Regie-Karte, dazu ein paar normale
+   Sätze mit „Kamera“ und „im Schnitt“), der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder
+   Instagram das Video?), Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten
+   Aufnahme, „Text zum Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
+3. Deine Aufnahme aus H7 (wenn du willst) als feste Vergleichsaufnahme mit gesprochenen Ansagen: Dann misst GitHub bei
+   jedem Push auch, ob Whisper die Ansagen hört.
+4. Studio-Look, dann die Lücken aus den Tests, die größte zuerst.

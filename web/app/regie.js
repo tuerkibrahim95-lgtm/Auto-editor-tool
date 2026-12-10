@@ -297,7 +297,12 @@
       const stark = /[:.!?…]["“”»)]*$/.test(W[z0 - 1].raw) || (b > z0 && W[z0].gap >= 0.25), komma = /[,;–—-]["“”»)]*$/.test(W[z0 - 1].raw);
       let v = verstehen(raw, { stark });
       const vonClaude = gedeutet[key];
-      if (vonClaude && Array.isArray(vonClaude.aktionen) && (v.offen.length || !v.aktionen.length)) v = { aktionen: [...v.aktionen, ...vonClaude.aktionen], offen: [], unbekannt: 0, claude: true };
+      // Claude hat die ganze Ansage gelesen: seine Aktionen zählen, dazu, was die App selbst verstanden hat (ohne Doppelte)
+      if (vonClaude && Array.isArray(vonClaude.aktionen) && vonClaude.aktionen.length && (v.offen.length || !v.aktionen.length)) {
+        const sig = x => JSON.stringify([x.typ, x.d, x.look, x.reset, x.farbe, x.z, x.art, x.text, x.n, x.an, x.groesse, x.mal, x.stil, x.menge]), seen = new Set(), all = [];
+        for (const x of [...v.aktionen, ...vonClaude.aktionen]) { const k = sig(x); if (!seen.has(k)) { seen.add(k); all.push(x); } }
+        v = { aktionen: all, offen: [], unbekannt: 0, claude: true };
+      }
       const sicher = v.aktionen.length > 0, fremdWoerter = v.unbekannt;
       // Wie sicher ist es eine Ansage? „ja“: herausschneiden und (wenn verstanden) umsetzen. „vielleicht“: bleibt im Video,
       // steht aber in der Liste. „nein“: normaler Satz. Nur „Regie“ mit deutlichem Absetzen wird auch unverstanden geschnitten
@@ -693,7 +698,7 @@
         const w = R.wahl(SP.P, e), cls = w.anders ? 'info' : e.status === 'ok' ? 'ok' : ['unklar', 'nochnicht'].includes(e.status) ? 'warn' : 'info';
         return h('div', { class: 'bef ' + cls },
           h('div', null,
-            h('span', { class: 'gr' }, R.STATUS[e.status] || 'Ansage', e.t ? ' · ' + SP.time(e.t, 1) : ''),
+            h('span', { class: 'gr' }, R.STATUS[e.status] || 'Ansage', e.claude ? ' · von Claude gedeutet' : '', e.t ? ' · ' + SP.time(e.t, 1) : ''),
             h('div', null, '„' + kurz(e.said) + '“'),
             ...(e.was || []).map(t => h('div', { class: 'hint' }, t)),
             ...(e.status === 'teil' ? e.offen || [] : []).map(t => h('div', { class: 'hint' }, 'Nicht verstanden: „' + kurz(t) + '“')),

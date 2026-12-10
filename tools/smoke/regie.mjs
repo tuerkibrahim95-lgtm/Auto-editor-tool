@@ -178,6 +178,17 @@ const s1 = await stand();
 console.log('     Ergebnis: ' + JSON.stringify(s1.res));
 console.log('     Endkontrolle: ' + (s1.qc.length ? s1.qc.join(' | ') : 'nichts offen'));
 
+// Projekt-Datei: nach Speichern und Laden (SP.cleanProject) ist alles wieder da
+// Verglichen wird der Inhalt, nicht die Reihenfolge der Felder
+const gespeichert = await page.evaluate(() => {
+  const SP = window.SP, a = SP.P.regie, b = SP.cleanProject(JSON.parse(JSON.stringify(SP.P))).regie;
+  const canon = o => JSON.stringify(o === undefined ? null : o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+  const felder = ['zonen', 'cuts', 'liste', 'texte', 'titel', 'abspann', 'caps', 'aus', 'keine', 'ja', 'einstieg'];
+  const anders = b ? felder.filter(f => canon(a[f]) !== canon(b[f])) : ['alles'];
+  return { anders, beispiel: anders.length && b ? [canon(a[anders[0]]).slice(0, 160), canon(b[anders[0]]).slice(0, 160)] : null, n: a.zonen.length, l: a.liste.length };
+});
+check(!gespeichert.anders.length, 'Ansagen bleiben nach Speichern und Laden erhalten (Projekt-Datei)', `${gespeichert.n} Zonen, ${gespeichert.l} Ansagen${gespeichert.anders.length ? '; anders: ' + gespeichert.anders.join(', ') + ' ' + JSON.stringify(gespeichert.beispiel) : ''}`);
+
 /* ---------- R5: jede Ansage in der Liste, mit Status ---------- */
 const byText = s => ANSAGEN.map(a => s.liste.find(e => e.said === a.sag) || null);
 const L1 = byText(s1);

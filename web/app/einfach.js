@@ -171,7 +171,7 @@
         const w = R.wahl(SP.P, e), t = e.t ? ' · bei ' + zeit(e.t) : '';
         return el('li', { class: w.anders ? 'anders' : e.status },
           el('div', { class: 'ef-liste-t' },
-            el('span', { class: 'ef-klein-t' }, (R.STATUS[e.status] || 'Ansage') + t),
+            el('span', { class: 'ef-klein-t' }, (R.STATUS[e.status] || 'Ansage') + (e.claude ? ' · von Claude gedeutet' : '') + t),
             el('q', null, e.said.length > 90 ? e.said.slice(0, 88) + ' …' : e.said),
             ...(e.was || []).map(x => el('span', { class: 'ef-was' }, x)),
             ...(e.status === 'teil' ? e.offen || [] : []).map(x => el('span', { class: 'ef-was offen' }, 'Nicht verstanden: „' + x + '“')),
