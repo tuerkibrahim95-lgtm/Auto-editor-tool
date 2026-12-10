@@ -12,6 +12,8 @@
 //   L1  Laden liest höchstens das Doppelte des Tons aus der Datei
 //   L2  Laden bei verdeckter Seite dauert höchstens 50 % länger als sichtbar (oder 2 s)
 //   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
+//   L4  mehrere Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen (kein Loch, Abstand mindestens 60 dB)
+//   P1  die App behält Kopien der Videos nur für die letzten drei Projekte
 // Aufruf: node tools/smoke/hintergrund.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/hintergrund.json
 import { chromium } from 'playwright-core';
@@ -116,15 +118,27 @@ const laden = async verdeckt => {
   if (verdeckt) await page.evaluate(() => { window.__hgBald = () => window.__hg.set(true); window.SP.on('import', e => { if (window.__hgBald && !e.done) { const f = window.__hgBald; window.__hgBald = null; f(); } }); });   // mit dem ersten Schritt des Ladens
   await waehlen(page, LANG);
   const ok = await until(page, () => window.__lade.t1 > 0, 600000, 'Laden');
-  const r = await page.evaluate(() => { const A = window.SP.A.get(window.__lade.id); return { sek: (window.__lade.t1 - window.__lade.t0) / 1000, lese: window.__lese, ton: A && A.audio ? A.audio.duration : 0, env: !!(A && A.env) }; });
+  const r = await page.evaluate(() => { const A = window.SP.A.get(window.__lade.id); return { sek: (window.__lade.t1 - window.__lade.t0) / 1000, lese: { ...window.__lese }, ton: A && A.audio ? A.audio.duration : 0, env: !!(A && A.env) }; });
+  // L4: derselbe Ton mit einem Decoder und mit vieren nebeneinander, Probe für Probe verglichen
+  let gleich = null;
+  if (!verdeckt && ok) gleich = await page.evaluate(async () => {
+    const SP = window.SP, A = SP.A.get(window.__lade.id), T = A.dm.audio;
+    for (let last = -1, still = 0; still < 4; ) { const n = (A.thumbs || []).length; if (n === last) still++; else { still = 0; last = n; } await new Promise(r => setTimeout(r, 500)); }   // erst Ruhe: Vorschaubilder fertig
+    const lauf = async k => { const t = performance.now(), b = await SP.decodeAudioTrack(A.file, T, { teile: k }); return { ms: performance.now() - t, b }; };
+    const e = await lauf(1), v = await lauf(4), a = e.b.getChannelData(0), b = v.b.getChannelData(0);
+    let max = 0, sum = 0, ref = 0, loch = 0, lang = 0;
+    for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - (b[i] || 0)); if (d > max) max = d; sum += d * d; ref += a[i] * a[i]; if (b[i] === 0 && a[i] !== 0) { if (++lang === 64) loch++; } else lang = 0; }
+    return { n: T.n, len: [a.length, b.length], max, db: ref ? 10 * Math.log10((sum || 1e-30) / ref) : 0, loch, ms1: e.ms, ms4: v.ms };
+  });
   await ctx.close();
-  return { ok, ...r, errors };
+  return { ok, ...r, gleich, errors };
 };
 const l1 = await laden(false), l2 = await laden(true);
 const lim = Math.max(l1.sek * 1.5, l1.sek + 2);
 check(l1.ok && l1.ton > 119 && l1.env, 'Laden sichtbar: zwei Minuten Video mit Ton gelesen und ausgewertet', `${l1.sek.toFixed(1)} s`);
 check(l1.lese.bytes <= tonBytes * 2 + 4e6, 'L1 Laden liest höchstens das Doppelte des Tons aus der Datei', `${(l1.lese.bytes / 1e6).toFixed(1)} MB gelesen, Ton ${(tonBytes / 1e6).toFixed(1)} MB, Datei ${(fs.statSync(LANG).size / 1e6).toFixed(0)} MB, ${l1.lese.n} Stücke`);
 check(l2.ok && l2.ton > 119 && l2.env && l2.sek <= lim, 'L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s)', `${l2.sek.toFixed(1)} s verdeckt, ${l1.sek.toFixed(1)} s sichtbar, Grenze ${lim.toFixed(1)} s`);
+{ const g = l1.gleich || {}; check(!!l1.gleich && g.len[0] === g.len[1] && g.loch === 0 && g.db <= -60, 'L4 vier Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen', l1.gleich ? `größte Abweichung ${g.max.toExponential(1)}, Abstand ${g.db.toFixed(0)} dB, ${g.loch} Löcher, ${g.n} Tonstücke; einer ${(g.ms1 / 1000).toFixed(2)} s, vier ${(g.ms4 / 1000).toFixed(2)} s` : 'nicht gemessen'); }
 check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [...l1.errors, ...l2.errors].slice(0, 3).join(' | '));
 
 const NUR = process.env.SP_NUR || '';

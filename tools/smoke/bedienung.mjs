@@ -147,7 +147,8 @@ else {
   await (await chooser).setFiles(VIDEO); taps++;                 // Auswahl im Dateidialog des Systems
 }
 await until(async () => (await screen()) === 'stil', 10000, 'Stil');
-await until(() => page.evaluate(() => { const b = document.getElementById('ef-los'); return b && !b.disabled; }), 120000, 'Video geladen');
+// „Los geht’s“ ist seit L3 sofort tippbar: geladen ist das Video, wenn es im Projekt liegt und nichts mehr gelesen wird
+await until(() => page.evaluate(() => window.SP.P.takes.length > 0 && !window.SP.importing()), 120000, 'Video geladen');
 await simple('stil');
 await tap('#ef-los');
 await until(async () => (await screen()) === 'arbeit', 10000, 'Arbeit');

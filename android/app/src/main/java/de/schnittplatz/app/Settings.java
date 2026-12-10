@@ -94,6 +94,17 @@ final class Settings {
                 box.addView(del);
             }
             box.addView(text(a, a.getString(R.string.app_section), 13, true));
+            // Benachrichtigungen abgelehnt (ab Android 13 fragt die App einmal): Hier geht es zu den Einstellungen von Android.
+            // Ohne sie rechnet die App im Hintergrund trotzdem weiter, zeigt aber weder Fortschritt noch „Dein Video ist fertig“.
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && a.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Button notify = flat(a, a.getString(R.string.notify_allow));
+                notify.setOnClickListener(v -> {
+                    if (holder[0] != null) holder[0].dismiss();
+                    a.openNotifySettings();
+                });
+                box.addView(notify);
+            }
             Button test = flat(a, a.getString(R.string.selftest));
             test.setOnClickListener(v -> {
                 if (holder[0] != null) holder[0].dismiss();

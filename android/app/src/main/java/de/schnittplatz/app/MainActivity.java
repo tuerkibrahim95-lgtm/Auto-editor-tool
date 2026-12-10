@@ -445,6 +445,16 @@ public final class MainActivity extends Activity {
         requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFY);
     }
 
+    /** Einstellungen von Android für die Benachrichtigungen dieser App (aus dem Zahnrad, wenn sie abgelehnt wurden). */
+    void openNotifySettings() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (ActivityNotFoundException ignored) {
+            // kein solcher Bildschirm auf diesem Gerät: nichts tun
+        }
+    }
+
     @Override
     protected void onStart() {
         super.onStart();

@@ -24,6 +24,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Bedienung | `node tools/smoke/bedienung.mjs`: die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch), frisch wie beim ersten Öffnen. Spielt den einfachen Weg mit Vergleichsaufnahme A durch und zählt die Taps (E1), zählt je Bildschirm Bedienelemente und gelbe Knöpfe (E2), sucht Fachwörter (E3), öffnet jeden Bereich der Profi-Werkzeuge und prüft die Erklärungen (E4, E5), misst jede Tippfläche (E6) und geht die Rückwege (E7). Was als Fachwort zählt, steht im Skript und unten bei E3 |
 | Regie per Ansage (Text) | `node tools/smoke/regie-korpus.mjs`: Finden und Verstehen in Node, ohne Browser. 122 Ansagen aus `tools/smoke/regie-korpus.json`, jede mit zwei von zwölf Auslösern („Regie:“, „Regie.“, „Regie“ mit Pause, „Jetzt für die Kamera:“, „Notiz für den Schnitt:“, die Whisper-Schreibweise „Reggie:“ …), zwischen zwei normalen Sätzen mit Pausen. 100 Fallen, jede mit einem Auslöserwort („Das entsteht im Schnitt.“, „Die Kamera war teuer.“, „Regie führte …“). Dazu zwei Kontrollen mit anders gesagten Ansagen und neuen Fallen (die erste: 55 Ansagen, acht weitere Auslöser, 40 Fallen; die zweite in `tools/smoke/regie-kontrolle2.json`: 62 Ansagen, zwölf Auslöser, 40 Fallen, geschrieben vor der Revisionsrunde vom 10. Dezember 2026) und eine Stichprobe, an der nie eingestellt wird (`tools/smoke/regie-stichprobe.json`, 31 Ansagen, 20 Fallen, nur Angabe). Fest geprüft: 23 Sätze zu Richtung und Verneinung („zu warm“, „Kontrast raus“, „kein Schwarzweiß“), die Schalter am Text (nur die geschaltete Ansage ändert sich), und dass von einer Antwort von Claude nur Aktionen aus der festen Liste durchkommen, Text nur wörtlich aus der Ansage. Dazu die Sätze der Review-Runde (`tools/smoke/regie-review.json`): 63 Ansagen, bei denen ein falscher Griff schadet (erlaubt sind genau die genannten Aktionen, außerhalb der Ansage wird nichts geschnitten), 23 Fallen und 8 Sätze, in denen nach der Ansage ohne Pause weitergeredet wird |
 | Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen. Danach zwei Aufnahmen (A und C) ohne Mitschreiben und ohne Video: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf |
+| Hintergrund und Laden | `node tools/smoke/hintergrund.mjs`: die Seite der App in Chrome mit Handy-Maßen. Der einfache Weg mit Vergleichsaufnahme A einmal sichtbar und einmal verdeckt. „Verdeckt“ ist nachgestellt, wie Chrome es mit verdeckten Seiten hält: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde, `visibilityState` „hidden“. Verglichen werden Schnitte, Wörter, Untertitel, Zahl der Bilder, Länge und Dauer. Die App-Brücke ist eine Attrappe und schreibt mit, was der App gemeldet wird. Zum Laden: ein Video von zwei Minuten (Bild und Ton im Sekundentakt abwechselnd wie vom Handy), gezählt wird, was aus der Datei gelesen wird. Für den Platz: fünf kleine Videos nacheinander, danach die Kopien im Speicher der Seite gezählt. `SP_NUR=laden`, `l3` oder `speicher` misst nur einen Teil |
+| Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
 | Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -222,6 +224,7 @@ verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
 | L1 | Laden liest nur den Ton: gelesene Menge im Verhältnis zum Ton der Datei (zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme) | höchstens das Doppelte | E |
 | L2 | Laden bei verdeckter Seite | höchstens 50 % länger als sichtbar (oder 2 s) | E |
 | L3 | „Los geht’s“ ist tippbar, während das Video noch gelesen wird; das Lesen läuft hinter dem Fortschritt zu Ende, dann beginnt die Automatik von selbst. Zwischen Auswahl und Lesen steht nie „ließ sich nicht öffnen“ | bestanden | E |
+| L4 | Schneller lesen: Der Ton wird von mehreren Decodern nebeneinander gelesen (zwei bis vier Abschnitte). Das Ergebnis ist derselbe Ton wie mit einem Decoder | kein Loch, Abstand der Abweichung zum Ton mindestens 60 dB (gemessen: Probe für Probe gleich). Nur bei Tonstücken im festen Abstand; sonst liest ein Decoder allein, wie bisher | E |
 | P1 | Platz: Die App behält die Kopie des Videos nur für die drei zuletzt bearbeiteten Projekte (und das offene). Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus | nach fünf Videos höchstens 3 Kopien, 5 Projekte | E |
 
 ### Am Handy
@@ -292,6 +295,23 @@ Lauf 28 danach: erster Durchlauf 613 s, bestanden.
 | R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ . Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite und endet bei „wieder in Farbe“; „näher ran und hier eine Blende“ am Ende der ersten wirkt ab der zweiten; der Einstieg steht einmal vorn; ein zweiter Lauf ändert nichts |
 
 Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prüfungen in der App bestanden, hier und auf GitHub (Lauf 29, grün, samt Korpus-Lauf mit beiden Kontrollen, Stichprobe und Review-Sätzen). Gerechnet (Automatik ohne Mitschreiben, dann das Video) 291 s hier, 486 s auf GitHub, für 47,6 s Aufnahme, danach 21,4 s. Nach der Revisionsrunde davor (Commit 3e7c67f): 289 bis 294 s hier, 474 s auf GitHub (Lauf 28, grün: Korpus-Lauf mit beiden Kontrollen und alle 40 Prüfungen in der App bestanden; davor Lauf 25 mit 38 Prüfungen, 437 s). Auf GitHub misst die App dieselbe Wirkung leicht anders: wärmer +4,7, Kontrast +7,5 %, Zoom 1,27, Schwarzweiß 79 → 0. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
+
+### Hintergrund, Laden, Platz (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am zweiten Rechner (siehe unten); die Zahlen von GitHub stehen im Lauf unter „Hintergrund und Laden messen“.
+
+| Nr. | Ergebnis |
+| --- | --- |
+| G1 | im Bau geprüft: Der App-Teil übersetzt, Dienst und Rechte stehen in der Paketbeschreibung. Wirkung am Handy: offen (H8) |
+| G2 | verdeckt 386 s, sichtbar 381 s (Grenze 476 s). Gleiches Ergebnis: Schnitte 0,49 bis 2,58 s und 5,33 bis 30,12 s, 86 Wörter, 25 Untertitel-Karten, 807 Bilder, 26,9 s. Das Video besteht die Prüfung der Seite. Unterwegs wurden 1161 Zeitgeber und 2 Bildtakte zurückgehalten |
+| G3 | sichtbar 35, verdeckt 37 Meldungen „arbeitet“, je genau ein Ende; Fortschritt 0 % bis 99 %, nie zurück, vier Schritte in Worten; am Ende „Dein Video ist fertig“; der Bildschirm darf danach wieder ausgehen |
+| G4 | Bildschirm „Fertig“, das Video lässt sich abspielen (1080 × 1920, 26,9 s) |
+| G5 | nach „Abbrechen“ endet die Meldung mit „Schnittplatz wartet auf dich“, nicht mit „fertig“ |
+| L1 | 2,9 MB gelesen für 2,9 MB Ton, in 126 Stücken (Datei 94 MB). Erste Messung: 31,2 MB. Liegt der Ton nach jedem Bild, wird weiter fast alles gelesen (368 MB von 389 MB), aber in 204 statt 1284 Zugriffen: Viele kleine Zugriffe waren dort langsamer als wenige große |
+| L2 | 0,8 s verdeckt, 0,9 s sichtbar (Grenze 2,9 s). Erste Messung: 79,4 s verdeckt |
+| L3 | tippbar, während gelesen wird (Lesen künstlich gebremst); Schritt „Video wird gelesen“, danach beginnt die Automatik von selbst; keine Meldung „ließ sich nicht öffnen“ |
+| L4 | vier Decoder gegen einen, 5626 Tonstücke: größte Abweichung 0, kein Loch. Auch gleich: 44,1 kHz Mono, die Vergleichsaufnahme mit Sprache, drei und sieben Abschnitte. Tempo für drei Minuten Ton: einer 0,81 s, vier 0,46 s; mit vierfach gebremstem Prozessor 3,9 s und 2,0 s (Rechner mit zwei Kernen) |
+| P1 | 3 Kopien nach fünf Videos, 5 Projekte in der Liste. Erste Messung: 5 Kopien |
 
 ### Übergänge (Messlauf, Chrome ohne Grafikkarte)
 
@@ -401,11 +421,32 @@ Seite zwischen den Tonstücken mit Zeitgebern wartete (L2).
 
 ### Laden: am Handy noch nicht gemessen (H9)
 
-Gemessen ist, wie viel die Seite liest und wie sie wartet (L1, L2), in Chrome am Rechner. Wie schnell ein Handy den
-Ton dekodiert und wie schnell es aus der Galerie liest, zeigt erst das Gerät. `tools/smoke/ladezeit.mjs` misst die
-Schritte einzeln: Fast die ganze Zeit ist „Ton lesen“ (sechs von sieben Sekunden bei drei Minuten Video, mit
-vierfach gebremstem Prozessor). Bleibt das Laden am Handy zu lang, ist der nächste Schritt, den Ton nur in der Güte
-zu lesen, die das Zuhören braucht, und die volle Güte erst beim Berechnen.
+Gemessen ist in Chrome am Rechner, wie viel die Seite liest, wie sie wartet und wie schnell sie den Ton liest (L1, L2,
+L4). Wie schnell ein Handy das tut, zeigt erst das Gerät.
+
+Ehrlich zum Tempo: Dass weniger gelesen wird (L1), hat das Laden am Rechner **nicht** schneller gemacht. Die Zeit steckt
+im Schritt „Ton lesen“, und dort nicht im Lesen der Datei und kaum im Rechnen, sondern im Weg der Tonstücke durch den
+Decoder: Jedes läuft einmal über den Hauptfaden der Seite (drei Minuten Ton: 1,0 s, davon 0,19 s Arbeit). Mehrere
+Decoder nebeneinander teilen sich dieses Warten (L4). Das ganze Laden mit vierfach gebremstem Prozessor, auf einem
+Rechner mit zwei Kernen (zwei Decoder):
+
+| Video | vorher | jetzt |
+| --- | --- | --- |
+| 3 Minuten, wie vom Handy | 7,3 s | 6,2 s |
+| 10 Minuten, wie vom Handy | 21,2 s | 17,2 s |
+| 3 Minuten, Ton nach jedem Bild | 9,9 s | 7,5 s |
+
+Ein Handy hat meist acht Kerne und nimmt vier Decoder; wie viel das dort bringt, ist offen. Was sicher hilft: Niemand
+muss mehr auf das Laden warten, „Los geht’s“ ist sofort da (L3), und im Hintergrund kriecht das Laden nicht mehr (L2).
+Bleibt es am Handy zu lang, ist der nächste Schritt, den Ton in einem eigenen Arbeiter zu lesen, ganz ohne Hauptfaden.
+
+### Laden: Ton mit Rauschersatz ist nicht Probe für Probe gleich (L4)
+
+Manche Tonspuren (wenig Datenrate, Rauschen, 5.1) lassen den Decoder Rauschen selbst würfeln, statt es zu speichern.
+Zwei Decoder würfeln verschieden. Mit mehreren Decodern nebeneinander ist so ein Ton deshalb ab dem zweiten Abschnitt
+nicht mehr Probe für Probe derselbe wie mit einem, aber gleich laut und gleich im Klang. Gemessen an rosa Rauschen in
+5.1: Abweichung gleichmäßig 20 dB unter dem Ton, an den Grenzen der Abschnitte nicht größer als dazwischen, im ersten
+Abschnitt null. Aufnahmen mit Sprache aus einer Kamera sind davon nicht betroffen (gemessen: null).
 
 ### Lange Videos: Arbeitsspeicher (H10)
 
@@ -425,6 +466,7 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | L2 | 79,4 s verdeckt, 1,1 s sichtbar | 0,9 s und 0,9 s |
 | L3 | „Los geht’s“ gesperrt, bis das Video gelesen war; davor stand rund eine Zehntelsekunde „Dieses Video ließ sich nicht öffnen“ | sofort tippbar, keine falsche Meldung |
 | P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
+| L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
 ### Regie: echte Sprache noch nicht gemessen
@@ -594,6 +636,7 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 | Im Hintergrund blieb die Arbeit stehen oder die App wurde abgeräumt | kein Dienst im Vordergrund, keine Sperre für den Prozessor; die Seite galt als verdeckt | `WorkService` mit Benachrichtigung und Fortschritt, Prozessor bleibt wach, die Ansicht bleibt während der Arbeit für die Seite sichtbar; am Ende „Dein Video ist fertig“ (G1 bis G5, am Handy H8) |
 | Laden bei verdeckter Seite 79 s statt 1 s | die Seite wartete zwischen den Tonstücken mit Zeitgebern, und die laufen verdeckt höchstens einmal je Sekunde | Warten über das Ereignis des Decoders; die kurzen Pausen der Seite laufen verdeckt über einen eigenen Arbeiter (`web/app/hintergrund.js`) |
 | Laden las bis zum Zehnfachen des Tons aus der Datei (bei manchen Dateien fast die ganze) | je Tonstück wurden mindestens 256 KB geholt, auch wenn es 20 KB sind | nur der Ton wird gelesen, gebündelt und fünf Bündel im Voraus (L1) |
+| Laden wurde durch weniger Lesen nicht schneller (7,3 s blieben 7,1 s) | die Zeit steckt im Weg jedes Tonstücks durch den Decoder, nicht im Lesen | mehrere Decoder nebeneinander (L4): 7,3 s werden 6,2 s auf zwei Kernen; am Handy offen (H9) |
 | „Los geht’s“ erst nach dem Laden | der Knopf war gesperrt, solange gelesen wurde | sofort tippbar; das Lesen ist der erste Schritt im Fortschritt (L3) |
 | Kurz „Dieses Video ließ sich nicht öffnen“ nach jeder Auswahl | zwischen Auswahl und Beginn des Lesens galt das Projekt als leer | die Auswahl selbst zählt schon als Laden |
 | Speicher des Handys füllte sich Video für Video | zu jedem Projekt blieb eine Kopie des Videos, bis jemand das Projekt in den Profi-Werkzeugen löschte | Kopien nur für die drei zuletzt bearbeiteten Projekte (P1) |
@@ -679,11 +722,17 @@ Vergleichsaufnahme A. Messen: `python3 tools/quality/measure_captions.py tools/q
 
 ## Reihenfolge
 
-1. Zusammenführen in `main` (deine Freigabe): Der einfache Modus ist drin, jetzt Regie per Ansage. Dann baut GitHub die APK.
-2. Tests am Handy: Regie an deiner Stimme (H7: eine Aufnahme mit 10 Ansagen von der Regie-Karte, dazu ein paar normale
-   Sätze mit „Kamera“ und „im Schnitt“), der einfache Weg mit einer eigenen Aufnahme bis „Teilen“ (öffnet WhatsApp oder
-   Instagram das Video?), Praxistest mit drei Leuten (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten
-   Aufnahme, „Text zum Einlesen“ samt Dauer des Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
+1. Zusammenführen in `main` (deine Freigabe): Hintergrund, Laden und die Prüfrunde. Dann baut GitHub die APK.
+2. Tests am Handy, die größten zuerst:
+   - **H8, im Hintergrund:** ein Video von mindestens 3 Minuten, „Los geht’s“, Handy sperren. Ist es nach der üblichen
+     Zeit fertig? Zeigte die Benachrichtigung den Fortschritt?
+   - **H9, Laden:** Wie schnell ist „Los geht’s“ da, wie lange liest ein Video von 10 Minuten?
+   - **H7, Regie an deiner Stimme:** eine Aufnahme mit 10 Ansagen von der Regie-Karte, dazu ein paar normale Sätze mit
+     „Kamera“ und „im Schnitt“.
+   - **H10, langes Video:** 10 Minuten durch den einfachen Weg.
+   - Danach: der einfache Weg bis „Teilen“ (öffnet WhatsApp oder Instagram das Video?), Praxistest mit drei Leuten
+     (H6), Messlauf (beide Dateien), Selbsttest, Lautheit an einer echten Aufnahme, „Text zum Einlesen“ samt Dauer des
+     Mitschreibens, Tempo und Standfestigkeit (H1 bis H5, U5).
 3. Deine Aufnahme aus H7 (wenn du willst) als feste Vergleichsaufnahme mit gesprochenen Ansagen: Dann misst GitHub bei
    jedem Push auch, ob Whisper die Ansagen hört.
 4. Studio-Look, dann die Lücken aus den Tests, die größte zuerst.
