@@ -209,8 +209,8 @@
       const n = (s.match(U(/\b(?:die )?letzten (\w+) sätze\b/)) || [])[1];
       if (RAUS_FEST.test(s) || (RAUS.test(s) && !U(/^vergiss es\b/).test(s) && s.split(' ').every(w => RAUS_OK.has(w) || /^\d$/.test(w))))
         return mit({ typ: 'raus', n: Math.min(5, ZAHL[n] || (U(/\bsätze\b/).test(s) ? 2 : 1)), umfang: null });
-      // Mit einem fremden Wort im Teil lieber nicht: „geh mal nach vorne“ setzt keinen Satz an den Anfang
       if (U(/\b(bleibt( drin)?|drin ?lassen|drinlassen|behalten|stehen lassen|lass das drin|soll drin bleiben)\b/).test(s)) return mit({ typ: 'bleibt', umfang: null });
+      // Mit einem fremden Wort im Teil lieber nicht: „geh mal nach vorne“ setzt keinen Satz an den Anfang
       if (!ctx.fremd && U(/\b(als (einstieg|hook|intro|anfang|aufhänger)|(ist|wird) (mein|der|unser) (einstieg|hook|intro|aufhänger)|an den anfang|nach vorne|damit anfangen|zum einstieg|ganz vorne hin|vor(ne)? hin)\b/).test(s)) return mit({ typ: 'einstieg', umfang: null });
     }
     /* Übergang an diesem Schnitt */
@@ -385,7 +385,7 @@
         if (SATZ.test(s) || ALLES.test(s) || AB.test(s)) ctx.umfang = a.umfang;
         art0.push('ja');
       } else if (!/^(ab hier|ab jetzt|bitte|ok|okay|so|also|und|jetzt|hier|mal|noch|doch|ja|äh|ähm)( (ab hier|ab jetzt|bitte|ok|okay|so|also|und|jetzt|hier|mal|noch|doch|ja|äh|ähm))*$/.test(s)) {
-        offen.push(s); art0.push(u >= 2 || teil.some(t => AUSSAGE.has(t) || WEITER.has(t)) ? 'erzählt' : 'offen');
+        offen.push(s); art0.push(teil.some(t => AUSSAGE.has(t) || WEITER.has(t)) ? 'erzählt' : 'offen');   // fremde Wörter allein reichen nicht: „und zeige die Hände“ ist eine Anweisung
       } else { if (U(/\b(ab hier|ab jetzt)\b/).test(s)) ctx.umfang = 'ab'; art0.push('leer'); }
     }
     // Ohne Pause weitergeredet („Regie näher ran und dann zeige ich euch den nächsten Schritt“): Die Ansage endet nach dem
@@ -514,7 +514,7 @@
   // (ohne „hier“, „ab“, „noch“, „dazu“, „etwas“: die stehen in jedem zweiten normalen Satz)
   const BEFEHL = new Set(['mach', 'mache', 'machen', 'bitte', 'gib', 'setz', 'setze', 'lass', 'zeig', 'zeige', 'nimm', 'mehr', 'weniger', 'rein', 'raus', 'weg', 'einfügen', 'füge', 'bau', 'baue', 'leg', 'lege', 'schneid', 'schneide', 'dreh', 'drehe', 'stell', 'stelle', 'blende', 'schreib', 'schreibe']);
   // So geht ein normaler Satz weiter („…, weil die Sonne weg ist“, „…, so sieht man es besser“)
-  const WEITER = new Set(['weil', 'denn', 'damit', 'dass', 'sodass', 'obwohl', 'wenn', 'während', 'nachdem', 'bevor', 'man', 'ihr', 'euch', 'du', 'dir', 'dich', 'er', 'sie', 'sieht', 'zeige', 'zeigt', 'erkläre', 'erklärt', 'kommt', 'geht', 'gehts']);
+  const WEITER = new Set(['weil', 'denn', 'damit', 'dass', 'sodass', 'obwohl', 'wenn', 'während', 'nachdem', 'bevor', 'man', 'ihr', 'euch', 'du', 'dir', 'dich', 'er', 'sie', 'sieht', 'zeigt', 'erklärt', 'kommt', 'geht', 'gehts']);
   const AUSSAGE = new Set(['ich', 'wir', 'mein', 'meine', 'meinen', 'meiner', 'unser', 'unsere', 'ist', 'sind', 'bin', 'war', 'waren', 'hat', 'habe', 'haben', 'hatte', 'hatten', 'wird', 'werden', 'wurde', 'heißt', 'heisst', 'gibt']);
   const befehl = raw => raw.some(r => BEFEHL.has(tok(r)));
   const kurz = s => { s = String(s).replace(/\s+/g, ' ').trim(); return s.length > 60 ? s.slice(0, 58).replace(/\s\S*$/, '') + ' …' : s; };
