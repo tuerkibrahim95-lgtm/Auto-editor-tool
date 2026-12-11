@@ -39,11 +39,15 @@ const VIDEO = path.join(OUT, 'versprecher.mp4');
     + ';' + teile.map((_, i) => `[v${i}][a${i}]`).join('') + `concat=n=${teile.length}:v=1:a=1[v][a]`;
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', A, '-filter_complex', f, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', VIDEO]);
 }
-// Zum Laden: zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme (-chunk_duration)
+// Zum Laden: zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme (-chunk_duration).
+// Das Rauschen im Ton hat einen festen Anfangswert (seed), und der Kodierer darf Rauschen nicht selbst ersetzen
+// (-aac_pns 0). Sonst würfelt der Decoder solche Stellen, und zwei Decoder würfeln verschieden: L4 verlangt dann zu
+// Unrecht Gleichheit. So scheiterte Lauf 33 (Abweichung 53 dB unter dem Ton), nachdem derselbe Code in Lauf 32 und am
+// Rechner bestanden hatte; mit zufälligem Rauschen trat das in vier von sechs Versuchen auf (docs/ABNAHME.md).
 const LANG = path.join(OUT, 'laden-2min.mp4');
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30,noise=alls=12:allf=t', '-f', 'lavfi', '-i', 'sine=f=220:r=48000,volume=0.3', '-f', 'lavfi', '-i', 'anoisesrc=r=48000:a=0.05',
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30,noise=alls=12:allf=t', '-f', 'lavfi', '-i', 'sine=f=220:r=48000,volume=0.3', '-f', 'lavfi', '-i', 'anoisesrc=r=48000:a=0.05:seed=7',
   '-filter_complex', '[1:a][2:a]amix=2,pan=stereo|c0=c0|c1=c0[a]', '-map', '0:v', '-map', '[a]', '-t', '120', '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '6M', '-minrate', '6M', '-maxrate', '6M', '-bufsize', '12M',
-  '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-chunk_duration', '1000000', LANG]);
+  '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-aac_pns', '0', '-chunk_duration', '1000000', LANG]);
 const tonBytes = (() => { const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'packet=size', '-of', 'csv=p=0', LANG], { encoding: 'utf8', maxBuffer: 1 << 26 }); return o.split('\n').reduce((n, l) => n + (parseInt(l, 10) || 0), 0); })();
 
 const server = http.createServer((req, res) => {

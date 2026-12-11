@@ -451,6 +451,14 @@ nicht mehr Probe für Probe derselbe wie mit einem, aber gleich laut und gleich 
 5.1: Abweichung gleichmäßig 20 dB unter dem Ton, an den Grenzen der Abschnitte nicht größer als dazwischen, im ersten
 Abschnitt null. Aufnahmen mit Sprache aus einer Kamera sind davon nicht betroffen (gemessen: null).
 
+Daran scheiterte der Bau auf `main` nach dem Zusammenführen (Lauf 33), obwohl derselbe Code in Lauf 32 bestanden
+hatte: Die Vergleichsdatei für das Laden enthielt Rauschen mit zufälligem Anfangswert, und der Kodierer von ffmpeg
+ersetzte davon mal etwas, mal nichts. Nachgemessen mit sechs Anfangswerten: zweimal Abweichung null, viermal 45 bis
+55 dB unter dem Ton, verteilt auf einzelne Stellen, an den Grenzen der Abschnitte null, kein Loch. Die Vergleichsdatei
+hat jetzt einen festen Anfangswert und keinen Rauschersatz; dort ist die Abweichung in jedem Lauf null. Was bleibt:
+Bei Ton mit Rauschersatz weicht das Laden mit mehreren Decodern um diese Größe von einem Decoder ab. Hörbar ist das
+nicht, es ist Rauschen gegen anderes Rauschen gleicher Stärke getauscht.
+
 ### Lange Videos: Arbeitsspeicher (H10)
 
 Das fertige Video entsteht im Arbeitsspeicher und wird erst am Ende zur Datei. Dazu kommen der Ton des Rohmaterials
@@ -647,6 +655,7 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 | „Rückgängig“ nahm nach der Automatik nur den letzten Teil zurück, wenn die Seite zwischendurch verdeckt war | das Sichern beim Verdecken schloss den offenen Schritt im Verlauf | während die Automatik läuft, bleibt der Schritt offen |
 | Hinweise „Lass die App offen“ und die Warnung bei Zurück | stammten aus der Zeit ohne Dienst | „Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.“ Zurück verlässt die App ohne Warnung |
 | Vorschaubild des fertigen Videos fehlte, wenn die Seite beim Berechnen verdeckt war | es wurde nur mit der Anzeige des Fortschritts gezogen | es entsteht beim Berechnen selbst |
+| Bau auf `main` scheiterte an L4 (Lauf 33), derselbe Code bestand in Lauf 32 | die Vergleichsdatei enthielt Zufallsrauschen, das der Kodierer mal ersetzte und mal nicht; ersetztes Rauschen würfelt jeder Decoder anders | Vergleichsdatei mit festem Anfangswert und ohne Rauschersatz; die App ist unverändert |
 | Bau auf `main` scheiterte nach 25 s (Lauf 30) | die Paketquellen von GitHub antworteten nicht („Unable to locate package ffmpeg“) | bis zu drei Versuche; dazu wird der App-Teil gleich zu Beginn übersetzt, damit ein Fehler dort nach Minuten auffällt |
 
 Geprüft und in Ordnung gefunden (kein Eingriff): gedrehte Aufnahmen (0°, 90°, 180°, 270°: die App dreht wie Chrome
