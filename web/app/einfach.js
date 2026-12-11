@@ -47,6 +47,18 @@
   const zahl = (n, eins, viele) => (n === 1 ? 'ein' + (/^(Pause|Stelle)$/.test(eins) ? 'e' : '') + ' ' + eins : (WORT[n - 2] || n) + ' ' + viele);
   const SPx = () => window.SP;
   const zeit = t => { const s = Math.max(0, Math.round(t || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // Bewegung nur, wenn das Handy sie nicht abgestellt hat („Animationen entfernen“)
+  const bewegt = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Tastimpuls in der App: „tipp“ bei einer Auswahl, „fertig“ und „fehler“ zu einem Ergebnis. Folgt der Einstellung
+  // „Berührungsfeedback“ des Handys; im Browser passiert nichts.
+  const haptik = art => { try { const N = window.SPAppNative; if (N && typeof N.haptic === 'function') N.haptic(art); } catch (e) { /* ohne */ } };
+  // Die neue Länge zählt einmal von der alten herunter (nur sichtbar und mit Bewegung; der Endwert steht sonst sofort)
+  const zaehlen = (e, von, bis) => {
+    if (!(von > bis + 0.5) || !bewegt() || D.visibilityState !== 'visible') return e;
+    e.setAttribute('aria-label', zeit(bis)); e.textContent = zeit(von);
+    let t0 = 0; const f = now => { if (!t0) t0 = now + 250; const x = Math.max(0, Math.min(1, (now - t0) / 800)), k = 1 - Math.pow(1 - x, 3); e.textContent = zeit(von + (bis - von) * k); if (x < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f); return e;
+  };
 
   /* ---------- Was der einfache Modus sich merkt ---------- */
   const MEM = 'sp-einfach';
@@ -88,6 +100,8 @@
 
   /* ---------- Oberfläche (sofort, damit die Profi-Ansicht nicht aufblitzt) ---------- */
   const root = el('div', { id: 'einfach', class: 'ef', hidden: S.modus !== 'einfach' });
+  // Ein Tastimpuls zu jeder Auswahl und zum Hauptknopf, nicht zu jedem Knopf (sonst wird er zum Rauschen)
+  root.addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('button') : null; if (b && !b.disabled && b.matches('.primary, [role="radio"], [aria-pressed], [aria-checked], .ef-play')) haptik('tipp'); }, true);
   D.body.append(root);
   D.documentElement.classList.toggle('ef-an', S.modus === 'einfach');
 
@@ -108,9 +122,9 @@
   const back = () => {
     if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
     if (!S.stack.length) return false;
-    S.screen = S.stack.pop(); render(true); return true;
+    S.screen = S.stack.pop(); rueck = true; render(true); return true;
   };
-  let tickRaf = 0, ladeP = 0;      // ladeP: wie weit das gewählte Video gelesen ist (0 bis 1)
+  let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false;      // ladeP: wie weit das gewählte Video gelesen ist (0 bis 1)
   function render(top) {
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
@@ -118,6 +132,8 @@
     if (['fertig', 'aendern', 'raus', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
     root.replaceChildren(make());
+    // Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht
+    const neu = root.firstElementChild; if (top && neu) { neu.classList.add('ef-neu'); if (rueck) neu.classList.add('ef-zur'); } rueck = false;
     root.scrollTop = top ? 0 : y;
     cancelAnimationFrame(tickRaf); if (S.screen === 'arbeit') tick();
     const f = root.querySelector('[data-fokus]'); if (f && top) f.focus({ preventScroll: true });
@@ -212,6 +228,7 @@
   const daumen = (c, w, h, cls) => { const v = el('canvas', { class: cls, width: w * 2, height: h * 2, 'aria-hidden': 'true' }); if (c) try { const x = v.getContext('2d'), s = Math.max(v.width / c.width, v.height / c.height); x.drawImage(c, (v.width - c.width * s) / 2, (v.height - c.height * s) / 2, c.width * s, c.height * s); } catch (e) { /* ohne Bild */ } return v; };
 
   SCREENS.stil = () => {
+    const tipp = stilTipp; stilTipp = null;      // der Haken rastet nur beim Antippen ein, nicht bei jedem Auffrischen (Ladefortschritt)
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
     const titel = m.laedt ? 'Dein Video wird geladen … ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && mu.name, imgs && zahl(imgs, 'Bild', 'Bilder')].filter(Boolean); })() : [];
@@ -220,7 +237,7 @@
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wie soll es wirken?'),
-      el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark', 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
+      el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
       el('div', { class: 'ef-karte ef-zeilen' },
         el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
         el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
@@ -255,6 +272,7 @@
 
   SCREENS.fertig = () => {
     const SP = SPx(), E = SP.exportState, r = S.bericht, alt = !E.res || (E.stand && E.stand !== JSON.stringify(SP.P));
+    const neu = frisch; frisch = false;      // der Moment „fertig“: nur beim ersten Erscheinen nach dem Rechnen
     const f = SP.canvasSize ? SP.canvasSize() : { w: 9, h: 16 }, ww = Math.min(240, Math.round(391 * f.w / f.h)), hh = Math.round(ww * f.h / f.w);
     const spieler = el('div', { class: 'ef-spieler', style: `width:${ww}px;height:${hh}px` });
     if (E.url && !alt) {
@@ -265,12 +283,12 @@
       if (S.poster) v.poster = S.poster;
       spieler.append(v, b);
     } else if (S.poster) spieler.append(el('img', { src: S.poster, alt: 'Vorschau deines Videos' }));
-    const zeiten = r && r.before ? el('div', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 22, 2)), el('span', null, zeit(r.after || SP.tl.dur))) : null;
+    const zeiten = r && r.before ? el('div', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 22, 2)), zaehlen(el('span', null, zeit(r.after || SP.tl.dur)), neu ? r.before : 0, r.after || SP.tl.dur)) : null;
     const share = teilenGeht(), saved = !!S.gespeichert && !alt;
     const main = alt ? btn('Neu berechnen', () => rechnen({ auto: false }), { cls: 'primary', icon: 'pfeil', id: 'ef-neu' })
       : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: 'primary', icon: 'sichern', id: 'ef-sichern' });
     const hint = alt ? 'Seitdem hat sich etwas geändert.' : saved ? `Liegt in deiner Galerie${S.gespeichert.wo ? ' (' + S.gespeichert.wo + ')' : ''}.` : 'Landet in deiner Galerie im Ordner Schnittplatz.';
-    return el('div', { class: 'ef-s' },
+    return el('div', { class: 'ef-s' + (neu ? ' ef-frisch' : '') },
       el('div', { class: 'ef-kopf' }, el('h1', { class: 'ef-h1 mittel ohne', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), el('button', { type: 'button', class: 'ef-klein ohne-rand', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video')),
       spieler, zeiten,
       el('p', { class: 'ef-summe' }, zusammenfassung(r)),
@@ -415,8 +433,8 @@
     } finally {
       S.work = null; inertNow();
       if (!fertig && o.vorher) { Object.assign(S, o.vorher); merken(); }   // abgebrochen: die Wahl gilt wieder wie vorher
-      if (fertig) go('fertig', { replace: true });
-      else { go(zurueckZu, { replace: true }); if (S.fehler) SPx().toast(S.fehler, { kind: 'fehler' }); }
+      if (fertig) { frisch = true; haptik('fertig'); go('fertig', { replace: true }); }
+      else { go(zurueckZu, { replace: true }); if (S.fehler) { haptik('fehler'); SPx().toast(S.fehler, { kind: 'fehler' }); } }
     }
   }
   function abbrechen() {
@@ -476,7 +494,7 @@
     const SP = SPx(), E = SP.exportState; if (!E.res) return false;
     const b = root.querySelector('#ef-sichern'); if (b) b.disabled = true;
     const ok = await SP.saveFile(E.name, E.res.blob);
-    if (ok) { S.gespeichert = { at: Date.now(), wo: window.SPAppNative ? 'Filme/Schnittplatz' : '' }; SP.toast('Video gesichert.'); }
+    if (ok) { S.gespeichert = { at: Date.now(), wo: window.SPAppNative ? 'Filme/Schnittplatz' : '' }; haptik('fertig'); SP.toast('Video gesichert.'); }
     if (S.screen === 'fertig') render();
     return ok;
   }
@@ -506,7 +524,7 @@
     const SP = SPx();
     if (S.schnapp && JSON.stringify(SP.P) !== S.schnapp) { const j = JSON.parse(S.schnapp); SP.edit('Änderungen verworfen', P => { for (const k of Object.keys(P)) delete P[k]; Object.assign(P, j); }); }
     if (S.schnappZ) S.zurueck = S.schnappZ;
-    S.entwurf = null; S.schnapp = null; S.screen = S.stack.pop() || 'fertig'; render(true);
+    S.entwurf = null; S.schnapp = null; S.screen = S.stack.pop() || 'fertig'; rueck = true; render(true);
   }
   function uebernehmen() {
     const SP = SPx(), d = S.entwurf; if (!d) return;
@@ -519,7 +537,7 @@
     S.entwurf = null; S.schnapp = null;
     while (S.stack.length && ['aendern', 'ansagen', 'raus'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
     S.stack.pop();
-    if (!auto && !sonst) { S.screen = 'fertig'; render(true); return; }
+    if (!auto && !sonst) { S.screen = 'fertig'; rueck = true; render(true); return; }
     rechnen({ auto, vorher });
   }
   function zurueckholen(x, rein) {
@@ -740,6 +758,26 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 .ef-was { font-size: 14px; line-height: 19px; color: var(--t2); } .ef-was.offen { color: #f6b9ab; } .ef-was.neu { color: var(--gelb); }
 .ef-ansagen li.vielleicht q, .ef-ansagen li.keine q, .ef-ansagen li.aus q { color: var(--t2); }
 #ef-ansagen { margin-top: 14px; }
+/* Bewegung: kurz und leise. Bei „Animationen entfernen“ am Handy bleibt alles ruhig. Nur Deckkraft und Größe, das kostet beim Rechnen nichts. */
+@keyframes ef-rein { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ef-rein-z { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes ef-pop { from { transform: scale(.55); } }
+@keyframes ef-puls { 0% { opacity: .6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.75); } }
+@keyframes ef-auf { from { opacity: 0; transform: scale(.94); } }
+@keyframes ef-glanz { to { transform: translateX(420%) skewX(-18deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ef-s.ef-neu { animation: ef-rein .2s cubic-bezier(.2, .7, .2, 1); } .ef-s.ef-neu.ef-zur { animation-name: ef-rein-z; }
+  .ef-btn, .ef-klein, .ef-ib, .ef-stil, .ef-mehr, .ef-seg button, .ef-chips button { transition: transform .1s ease-out, filter .1s ease-out; }
+  .ef-btn:active:not(:disabled), .ef-klein:active:not(:disabled), .ef-stil:active, .ef-mehr:active { transform: scale(.975); }
+  .ef-ib:active, .ef-seg button:active, .ef-chips button:active { transform: scale(.94); }
+  .ef-mark.pop, li.fertig .ef-punkt { animation: ef-pop .26s cubic-bezier(.3, 1.5, .5, 1); }
+  li.jetzt .ef-punkt { position: relative; }
+  li.jetzt .ef-punkt::after { content: ''; position: absolute; inset: -2.5px; border-radius: 50%; border: 2px solid var(--gelb); animation: ef-puls 1.8s ease-out infinite; }
+  .ef-frisch .ef-spieler { animation: ef-auf .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .ef-frisch .ef-zeiten, .ef-frisch .ef-summe { animation: ef-rein .3s .15s cubic-bezier(.2, .7, .2, 1) both; }
+  .ef-frisch .ef-btn.primary { position: relative; overflow: hidden; }
+  .ef-frisch .ef-btn.primary::after { content: ''; position: absolute; top: 0; bottom: 0; left: -45%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); transform: skewX(-18deg); animation: ef-glanz .8s .55s ease-out both; pointer-events: none; }
+}
 /* Profi-Werkzeuge */
 body.messlauf #busy { z-index: 66; }
 /* Hinweise oben, damit sie im einfachen Modus keinen Knopf unten verdecken */

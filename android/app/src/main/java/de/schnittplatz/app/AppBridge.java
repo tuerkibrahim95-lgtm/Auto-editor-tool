@@ -154,6 +154,12 @@ final class AppBridge {
         activity.runOnUiThread(() -> Settings.show(activity, secrets));
     }
 
+    /** Tastimpuls: „tipp“ zu einer Auswahl, „fertig“ oder „fehler“ zu einem Ergebnis. */
+    @JavascriptInterface
+    public void haptic(String kind) {
+        activity.runOnUiThread(() -> activity.haptic(kind));
+    }
+
     /** Die Seite wurde neu geladen (Ansicht abgestürzt): offene Vorgänge der alten Seite beenden. */
     void reset() {
         claude.cancelAll();

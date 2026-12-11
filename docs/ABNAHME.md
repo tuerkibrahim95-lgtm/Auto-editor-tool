@@ -246,6 +246,18 @@ Offen bleibt: K3 und K4 sind am fertigen Clip nachgestellt (Gesicht von 76 auf r
 das ganze Video, nicht Szene für Szene; das gehört zum Studio-Look. Und andere Erkennungsfehler als die in K5 fängt
 nichts ab: Im einfachen Modus fehlt ein Schritt „Wörter prüfen“.
 
+### Glanz: Bewegung und Tastimpuls
+
+Nach dem ersten gelungenen Durchlauf am Handy. Hier geht es um das Gefühl, nicht um eine Funktion. Wer am Handy „Animationen entfernen“ eingestellt hat, bekommt keine Bewegung; der Tastimpuls folgt der Einstellung „Berührungsfeedback“.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| B1 | Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht | höchstens 200 ms; bei „Bewegung reduzieren“ keine Animation | E |
+| B2 | Knöpfe geben beim Drücken nach | Verkleinerung höchstens 6 %; in Ruhe bleibt jede Tippfläche wie gemessen (E6) | E |
+| B3 | Tastimpuls zu einer Auswahl (Stil, Schalter), zum Hauptknopf, zu „fertig“, „gesichert“ und zu einem Fehler; im Browser ohne App passiert nichts | Auswahl und Hauptknopf: ein Impuls; andere Knöpfe: keiner | E |
+| B4 | Der Moment „Dein Clip ist fertig“: Die Vorschau geht auf, die Länge zählt einmal von vorher auf nachher, ein Glanz läuft einmal über „Video sichern“ | nur beim ersten Erscheinen nach dem Rechnen, nicht nach „Sichern“ oder „Zurück“; bei verdeckter Seite steht der Endwert sofort | E |
+| B5 | Beim Rechnen pulsiert der laufende Schritt, ein erledigter rastet ein | nur Deckkraft und Größe (kein Neuzeichnen, das dem Rechnen Zeit nähme) | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -260,6 +272,7 @@ nichts ab: Im einfachen Modus fehlt ein Schritt „Wörter prüfen“.
 | H8 | Im Hintergrund: ein Video von mindestens 3 Minuten wählen, „Los geht’s“, dann das Handy sperren oder die App wechseln. Nach der üblichen Rechenzeit zurückkommen | das Video ist fertig; die Benachrichtigung zeigte unterwegs den Fortschritt und am Ende „Dein Video ist fertig“; Dauer höchstens 25 % über der bei offener App | E |
 | H9 | Laden: Zeit von der Auswahl bis „Los geht’s“ tippbar; dazu notieren, wie lange das Lesen eines Videos von 10 Minuten dauert (der Balken zeigt es als ersten Schritt) | tippbar nach höchstens 2 s | E |
 | H10 | Langes Video: 10 Minuten Aufnahme durch den einfachen Weg, App offen | fertiges Video ohne Neustart der Ansicht („Der Arbeitsspeicher war voll“) | E |
+| H11 | Gefühl: Stil antippen, „Los geht’s“, warten bis fertig, sichern | Auswahl, „fertig“ und „gesichert“ sind fühlbar (wenn Berührungsfeedback am Handy an ist); Bildschirme wechseln weich, nichts ruckelt | E |
 
 ## Stand
 
