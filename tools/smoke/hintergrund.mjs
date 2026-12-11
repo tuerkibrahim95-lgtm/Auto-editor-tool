@@ -183,6 +183,37 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
+/* ---------- L5 bis L7: Das Laden bleibt sichtbar und heil, wenn man währenddessen die Ansicht wechselt ---------- */
+{
+  const { ctx, page, errors } = await seite();
+  await page.evaluate(() => { window.__lese.bremse = 600; });          // das Lesen dauert so lange genug für alle Wechsel
+  await waehlen(page, LANG);
+  await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
+  const lage = () => page.evaluate(() => { const los = document.getElementById('ef-los'); return { b: window.SP.einfach.bildschirm(), an: window.SP.einfach.an(), laedt: !!window.SP.importing(), n: window.__lese.n, titel: (document.querySelector('#einfach .ef-mittel-t') || {}).textContent || '', weiter: (document.getElementById('ef-weiter') || {}).textContent || '', takes: window.SP.P.takes.length, los: !!los && !los.disabled, projekt: window.SP.P.id }; });
+  const kurz = ms => new Promise(r => setTimeout(r, ms)), zurueck = () => page.locator('#einfach .ef-kopf.zurueck .ef-ib').first().tap(), L = {};
+  // zum Start zurück: Das ladende Video steht dort und führt wieder zum Stil
+  await zurueck(); await kurz(300); L.start = await lage();
+  // in die Profi-Werkzeuge, dort den Bereich wechseln, zurück in den einfachen Modus: wieder „Stil“ mit dem Ladefortschritt
+  await page.locator('#ef-profi').first().tap(); await page.evaluate(() => { window.SP.showTab('material'); window.SP.showTab('auto'); }); await kurz(600); L.profi = await lage();
+  await page.locator('#b-einfach').first().tap(); await kurz(300); L.wieder = await lage();
+  await zurueck(); await kurz(300); L.start2 = await lage();
+  await page.locator('#ef-weiter').first().tap(); await kurz(300); L.stil2 = await lage();
+  // noch einmal dasselbe Video wählen, während das erste gelesen wird: ein neues Projekt mit einem Video, nicht zwei in einem
+  await zurueck(); await kurz(200); L.vorZweit = await lage();
+  await waehlen(page, LANG); await kurz(500); L.zweit = await lage();
+  const geladen = await until(page, () => !window.SP.importing() && window.SP.P.takes.length >= 1, 180000, 'geladen'); await kurz(500); L.ende = await lage();
+  const gel = t => /wird geladen/.test(t);
+  check(L.wieder.b === 'stil' && gel(L.wieder.titel) && L.wieder.laedt && L.profi.n > L.start.n && geladen && /^Dein Video, \d+:\d\d/.test(L.ende.titel) && L.ende.los && !errors.length, 'L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt', `zurück: „${L.wieder.titel}“, gelesen ${L.start.n} → ${L.profi.n} Stücke, am Ende „${L.ende.titel}“` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  check(L.start.b === 'start' && gel(L.start.weiter) && gel(L.start2.weiter) && L.stil2.b === 'stil' && gel(L.stil2.titel), 'L6 am Start steht das ladende Video und führt zurück zum Stil', `„${L.start2.weiter}“`);
+  check(L.vorZweit.laedt && L.zweit.b === 'stil' && L.zweit.projekt !== L.vorZweit.projekt && L.ende.takes === 1, 'L7 ein weiteres Video während des Ladens ist ein neues Projekt mit einem Video', `Videos im Projekt: ${L.ende.takes}`);
+  // L8: Wer nur auswählt und die App verlässt, sieht in der Benachrichtigung das Lesen in Prozent und am Ende „geladen“
+  await until(page, () => { const w = window.__t.work; return w.length > 0 && !w[w.length - 1].on; }, 15000, 'Meldung nach dem Laden');
+  const W = await page.evaluate(() => window.__t.work), anW = W.filter(x => x.on), ausW = W.filter(x => !x.on), letzte = W[W.length - 1] || {};
+  check(anW.length >= 2 && anW.every(x => /^Video wird gelesen/.test(x.text) && x.p === -1) && anW.some(x => /\d+ %$/.test(x.text)) && ausW.length >= 1 && letzte.title === 'Dein Video ist geladen', 'L8 die Benachrichtigung zeigt das Lesen in Prozent und meldet am Ende „Dein Video ist geladen“', `${anW.length} Meldungen, zuletzt „${(anW[anW.length - 1] || {}).text || ''}“, dann „${letzte.title || ''}“`);
+  if (fails.length) console.log('     ' + JSON.stringify(L));
+  await ctx.close();
+}
+
 const NUR = process.env.SP_NUR || '';
 if (NUR === 'laden') { await browser.close(); server.close(); console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden.` : '\nLaden: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0); }   // nur das Laden (zum Nachmessen)
 

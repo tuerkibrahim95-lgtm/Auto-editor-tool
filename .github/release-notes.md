@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Behoben: Das Laden bleibt sichtbar.** Wer während des Ladens in die Profi-Werkzeuge und zurück wechselte, landete am Startbildschirm ohne Hinweis; es sah aus, als hätte das Laden aufgehört. Jetzt zeigt der einfache Modus das ladende Video wieder an, auch am Startbildschirm, und die Benachrichtigung meldet „Dein Video ist geladen“, wenn du die App inzwischen verlassen hast.
+
 **Neu: fühlt sich fertig an.** Bildschirme wechseln weich, Knöpfe geben beim Drücken nach, eine Auswahl ist am Finger zu spüren. Wenn dein Clip fertig ist, geht die Vorschau auf und die Länge zählt von vorher auf nachher. Eine Begrüßung („Herzlich willkommen zurück“) wird nicht mehr zum Titel. Wer am Handy Animationen abgestellt hat, bekommt keine.
 
 **Neu: arbeitet im Hintergrund weiter.** Nach „Los geht’s“ kannst du die App wechseln oder das Handy sperren. Die Benachrichtigung zeigt den Fortschritt und meldet „Dein Video ist fertig“. Beim ersten Mal fragt Android nach der Erlaubnis für Benachrichtigungen. „Los geht’s“ lässt sich sofort tippen, auch wenn das Video noch gelesen wird; das Lesen selbst ist schneller. Die App behält Kopien der Videos nur noch für die letzten drei Projekte.

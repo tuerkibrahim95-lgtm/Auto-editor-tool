@@ -124,14 +124,21 @@
     if (!S.stack.length) return false;
     S.screen = S.stack.pop(); rueck = true; render(true); return true;
   };
-  let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false;      // ladeP: wie weit das gewählte Video gelesen ist (0 bis 1)
+  let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false;
+  // Videos, die gerade gelesen werden (Kennung → Anteil). Gilt in jeder Ansicht: Wer während des Lesens in die
+  // Profi-Werkzeuge und zurück wechselt oder zum Start zurückgeht, findet sein Video wieder (L5, L6).
+  const liest = new Map();
+  const videoLaedt = () => !!S.waehlt || liest.size > 0;      // ladeP: wie weit das gewählte Video gelesen ist (0 bis 1)
   function render(top) {
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
     const SP = SPx();
     if (['fertig', 'aendern', 'raus', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
+    // Beim Auffrischen an Ort und Stelle (Ladefortschritt) bleibt der Fokus, wo er war (Tastatur, Vorlesen)
+    const akt = D.activeElement, fid = !top && akt && root.contains(akt) ? (akt.id ? '#' + CSS.escape(akt.id) : akt.hasAttribute('data-fokus') ? '[data-fokus]' : '') : '';
     root.replaceChildren(make());
+    if (fid) { const e = root.querySelector(fid); if (e) e.focus({ preventScroll: true }); }
     // Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht
     const neu = root.firstElementChild; if (top && neu) { neu.classList.add('ef-neu'); if (rueck) neu.classList.add('ef-zur'); } rueck = false;
     root.scrollTop = top ? 0 : y;
@@ -150,7 +157,7 @@
     return P.name && P.name !== 'Neues Projekt' ? P.name : a.name || 'deinem Video';
   };
   SCREENS.start = () => {
-    const own = eigenes(), gear = window.SPApp && window.SPApp.settings ? ib('zahnrad', 'Einstellungen', () => window.SPApp.settings(), { w: 1.6 }) : null;
+    const own = eigenes(), laedt = !own && videoLaedt(), gear = window.SPApp && window.SPApp.settings ? ib('zahnrad', 'Einstellungen', () => window.SPApp.settings(), { w: 1.6 }) : null;
     return el('div', { class: 'ef-s start' },
       el('div', { class: 'ef-kopf' }, el('p', { class: 'ef-marke', text: 'Schnittplatz' }), gear),
       el('div', { class: 'ef-mitte' },
@@ -160,6 +167,7 @@
       el('div', { class: 'ef-fuss' },
         btn('Video auswählen', waehlen, { cls: 'primary', icon: 'kamera', id: 'ef-waehlen' }),
         own && btn(`Weiter mit „${own}“`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
+        laedt && btn(`Weiter mit deinem Video (wird geladen, ${Math.round(ladeP * 100)} %)`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
         btn('Erst ein Beispiel ansehen', beispiel, { id: 'ef-beispiel' }),
         btn('Beim Filmen Regie führen', () => go('karte'), { cls: 'link', icon: 'regie', id: 'ef-karte' }),
         btn('Alle Werkzeuge für Profis', () => zuProfi(), { cls: 'link', after: 'rechts', id: 'ef-profi' })));
@@ -345,7 +353,7 @@
     const SP = await warte();
     SP.pick('video/*,.mp4,.mov,.m4v,.webm,.mkv', true, async files => {
       if (S.work) return;
-      if (SP.P.demo || SP.P.takes.length) SP.startFresh();       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel: sonst nähme es dessen Titel mit
+      if (SP.P.demo || SP.P.takes.length || videoLaedt()) SP.startFresh();       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel: sonst nähme es dessen Titel mit
       S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
       S.waehlt = true; ladeP = 0;
       go('stil', { reset: true }); S.stack = ['start'];
@@ -557,7 +565,7 @@
     const SP = SPx();
     if (SP && SP.player) SP.player.pause();
     const E = SP && SP.exportState, own = SP && SP.P && SP.P.takes.length && !SP.P.demo;
-    S.screen = E && E.res && S.bericht && S.projekt === SP.P.id ? 'fertig' : own ? 'stil' : 'start'; S.stack = S.screen === 'start' ? [] : S.screen === 'fertig' ? ['start'] : ['start'];
+    S.screen = E && E.res && S.bericht && S.projekt === SP.P.id ? 'fertig' : own || videoLaedt() ? 'stil' : 'start'; S.stack = S.screen === 'start' ? [] : ['start'];
     sicht(true); render(true);
   }
 
@@ -638,11 +646,26 @@
       zurueck() { if (root.hidden) { if (!S.vonEinfach) return false; zuEinfach(); return true; } if (S.screen === 'arbeit') return false; return back(); },
       // Läuft im einfachen Modus gerade ein Vorgang („Los geht’s“ bis fertig)? Fortschritt 0 bis 1 und Schritt in Worten
       arbeit: () => { const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
-      an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi, bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, stack: S.stack.slice(), zurueck: S.zurueck.length })
+      an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi,
+      // Wird gerade ein Video gelesen? Anteil 0 bis 1, sonst null (für die Benachrichtigung, app/hintergrund.js)
+      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, stack: S.stack.slice(), zurueck: S.zurueck.length })
     });
-    const neu = () => { if (S.screen === 'stil' && !root.hidden) render(); };
-    let tm = 0; const bald = () => { clearTimeout(tm); tm = setTimeout(neu, 120); };
-    SP.on('import', j => { ladeP = j.done ? 1 : Math.max(0, Math.min(1, j.p || 0)); bald(); }); SP.on('asset', bald); SP.on('thumb', bald);
+    // Fortschritt des Lesens zeigen: höchstens alle 120 ms (gedrosselt, nicht aufgeschoben: bei dichten Meldungen käme
+    // sonst nie eine an), auch am Start, und nie mitten in einem Tippen (der Knopf unter dem Finger bliebe sonst stumm)
+    let tm = 0, unten = 0, offen = false;
+    const neu = () => { if (root.hidden || (S.screen !== 'stil' && S.screen !== 'start')) return; if (unten && performance.now() - unten < 4000) { offen = true; return; } render(); };
+    const bald = () => { if (!tm) tm = setTimeout(() => { tm = 0; neu(); }, 120); };
+    root.addEventListener('pointerdown', () => { unten = performance.now(); }, true);
+    // erst kurz nach dem Loslassen wieder auffrischen: Der Klick kommt nach dem Loslassen, der Knopf muss dann noch da sein
+    const los = () => setTimeout(() => { unten = 0; if (offen) { offen = false; bald(); } }, 60);
+    addEventListener('pointerup', los, true); addEventListener('pointercancel', los, true); addEventListener('blur', los);
+    const VIDEO = /\.(mp4|mov|m4v|webm|mkv|3gp|avi)$/i;
+    SP.on('import', j => {
+      if (j.done) liest.delete(j.id); else if (liest.has(j.id) || VIDEO.test(j.name || '') || (S.waehlt && !['nr', 'vox', 'multi'].includes(j.id))) liest.set(j.id, Math.max(0, Math.min(1, j.p || 0)));
+      ladeP = liest.size ? Math.min(...liest.values()) : j.done ? 1 : ladeP;
+      bald();
+    });
+    SP.on('asset', bald); SP.on('thumb', bald);
     SP.on('exported', () => setTimeout(inertNow, 0));
     SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();
