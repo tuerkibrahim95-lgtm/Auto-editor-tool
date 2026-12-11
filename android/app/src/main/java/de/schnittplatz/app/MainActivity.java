@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -149,6 +150,15 @@ public final class MainActivity extends Activity {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
+    /** Tastimpuls über die Ansicht: braucht keine Berechtigung und schweigt, wenn „Berührungsfeedback“ am Handy aus ist. */
+    void haptic(String kind) {
+        if (web == null) return;
+        int c = HapticFeedbackConstants.CONTEXT_CLICK;
+        if ("fertig".equals(kind)) c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS;
+        else if ("fehler".equals(kind)) c = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
+        web.performHapticFeedback(c);
+    }
+
     private void createWebView() {
         web = new WorkWebView(this);
         web.setBackgroundColor(BG);

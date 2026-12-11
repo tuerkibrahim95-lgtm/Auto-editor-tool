@@ -158,11 +158,28 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     const mess = (motiv, wand) => SP.autoCorr({ id: 'k', thumbs: Array.from({ length: 6 }, () => bild(motiv, wand)), subject: { x: 0.5, y: 0.45, conf: 0.9 } });
     const W = window.SP_WORTSCHUTZ([{ t: 'negerianischen' }, { t: 'Negerianer,' }, { t: 'Nigeria' }, { t: 'Kater' }]).map(w => w.t);
     return { schatten: mess(55, 215), hell: mess(150, 215), wort: W,
-      titel: [SP.autoTitle('Fragen wir einfach mal jetzt, was Gismur davon haltet.', 'Was sagt ihr?'), SP.autoTitle('Heute zeige ich euch drei Fehler, die fast jeder macht.', ''), SP.autoTitle('Das ist mein Kater.', '')] };
+      titel: [SP.autoTitle('Fragen wir einfach mal jetzt, was Gismur davon haltet.', 'Was sagt ihr?'), SP.autoTitle('Heute zeige ich euch drei Fehler, die fast jeder macht.', ''), SP.autoTitle('Das ist mein Kater.', ''), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir drei Tricks für bessere Videos.'), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir, wie du aus einem langen Video einen kurzen Clip machst.')] };
   });
   check(k.schatten && k.schatten.sh >= 0.2 && k.schatten.exp > 0 && k.schatten.hi < 0 && k.hell && k.hell.sh === 0, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht', `Schatten: Belichtung ${k.schatten.exp}, Tiefen ${k.schatten.sh}, Lichter ${k.schatten.hi}; hell: Tiefen ${k.hell.sh}`);
   check(k.wort.join(' ') === 'nigerianischen Nigerianer, Nigeria Kater', 'K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt', k.wort.join(' '));
-  check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater', 'K6 kein Titel, wenn er nur den ersten Satz wiederholt; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
+  check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater' && k.titel[3] === 'Drei Tricks für bessere Videos' && k.titel[4] === '', 'K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
+  // B1, B3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
+  const b = await page.evaluate(() => {
+    const root = document.getElementById('einfach'), s = () => root.querySelector('.ef-s'), tipps = [];
+    window.SPAppNative = Object.assign(window.SPAppNative || {}, { haptic: a => tipps.push(a) });
+    const name = () => getComputedStyle(s()).animationName + (s().classList.contains('ef-zur') ? ' zurück' : '');
+    const start = !!root.querySelector('#ef-karte'); if (!start) return { start };
+    root.querySelector('#ef-karte').click(); const vor = name(), dauer = parseFloat(getComputedStyle(s()).animationDuration);
+    root.querySelector('.ef-kopf.zurueck .ef-ib').click(); const zur = name();
+    const knopf = attr => { const t = document.createElement('button'); if (attr) t.setAttribute(attr, 'false'); root.append(t); t.click(); t.remove(); };
+    knopf('aria-pressed'); knopf('');
+    return { start, vor, zur, dauer, tipps };
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const ruhig = await page.evaluate(() => { const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); const n = getComputedStyle(root.querySelector('.ef-s')).animationName; root.querySelector('.ef-kopf.zurueck .ef-ib').click(); return n; });
+  await page.emulateMedia({ reducedMotion: null });
+  check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'B1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
+  check(b.start && b.tipps.join(',') === 'tipp', 'B3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
   await ctx.close();
 }
 
