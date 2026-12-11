@@ -225,6 +225,10 @@ verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
 | L2 | Laden bei verdeckter Seite | höchstens 50 % länger als sichtbar (oder 2 s) | E |
 | L3 | „Los geht’s“ ist tippbar, während das Video noch gelesen wird; das Lesen läuft hinter dem Fortschritt zu Ende, dann beginnt die Automatik von selbst. Zwischen Auswahl und Lesen steht nie „ließ sich nicht öffnen“ | bestanden | E |
 | L4 | Schneller lesen: Der Ton wird von mehreren Decodern nebeneinander gelesen (zwei bis vier Abschnitte). Das Ergebnis ist derselbe Ton wie mit einem Decoder | kein Loch, Abstand der Abweichung zum Ton mindestens 60 dB (gemessen: Probe für Probe gleich). Nur bei Tonstücken im festen Abstand; sonst liest ein Decoder allein, wie bisher | E |
+| L5 | Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird | das Lesen läuft weiter; der einfache Modus zeigt wieder „Stil“ mit dem Ladefortschritt (vorher: Startbildschirm ohne Hinweis, es sah aus, als hätte das Laden aufgehört) | E |
+| L6 | Am Startbildschirm steht das ladende Video („Weiter mit deinem Video (wird geladen, 42 %)“) und führt zurück zum Stil | der Anteil läuft mit, höchstens alle 120 ms; ein Tippen geht dabei nie verloren | E |
+| L7 | Ein weiteres Video während des Ladens ist ein neues Projekt | am Ende ein Video im Projekt (vorher: zwei Videos hintereinander in einem Clip) | E |
+| L8 | Wer nur auswählt und die App verlässt: Die Benachrichtigung zeigt „Video wird gelesen · 42 %“ und meldet am Ende „Dein Video ist geladen“ | der Balken der Benachrichtigung bleibt dem Vorgang danach vorbehalten (G3: er läuft nie zurück) | E |
 | P1 | Platz: Die App behält die Kopie des Videos nur für die drei zuletzt bearbeiteten Projekte (und das offene). Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus | nach fünf Videos höchstens 3 Kopien, 5 Projekte | E |
 
 ### Korrekturen nach dem ersten Testclip vom Handy
@@ -273,6 +277,7 @@ Nach dem ersten gelungenen Durchlauf am Handy. Hier geht es um das Gefühl, nich
 | H9 | Laden: Zeit von der Auswahl bis „Los geht’s“ tippbar; dazu notieren, wie lange das Lesen eines Videos von 10 Minuten dauert (der Balken zeigt es als ersten Schritt) | tippbar nach höchstens 2 s | E |
 | H10 | Langes Video: 10 Minuten Aufnahme durch den einfachen Weg, App offen | fertiges Video ohne Neustart der Ansicht („Der Arbeitsspeicher war voll“) | E |
 | H11 | Gefühl: Stil antippen, „Los geht’s“, warten bis fertig, sichern | Auswahl, „fertig“ und „gesichert“ sind fühlbar (wenn Berührungsfeedback am Handy an ist); Bildschirme wechseln weich, nichts ruckelt | E |
+| H12 | Laden und wechseln: ein Video von mindestens 3 Minuten wählen, während des Ladens in die Profi-Werkzeuge und zurück, dann die App verlassen | zurück im einfachen Modus läuft der Ladefortschritt weiter; die Benachrichtigung meldet „Dein Video ist geladen“ | E |
 
 ## Stand
 

@@ -51,10 +51,14 @@
     const A = SP.auto && SP.auto.run; if (A) return { text: A.text || 'Automatik', p: pc(A.p), ask: true };
     const H = SP.asr && SP.asr.run; if (H) return { text: 'Zuhören und mitschreiben', p: pc(H.p), ask: true };
     if (window.__spApp && window.__spApp.busy && window.__spApp.busy()) return { text: '', p: -1 };      // Messlauf, Sichern großer Dateien
-    if (SP.importing && SP.importing()) return { text: 'Video wird gelesen', p: -1, kurz: true };
+    if (SP.importing && SP.importing()) {
+      // Liest gerade ein Video? Dann steht der Anteil im Text. Der Balken bleibt dem Vorgang danach vorbehalten (er läuft nie zurück).
+      const lp = SP.einfach && SP.einfach.laden ? SP.einfach.laden() : null;
+      return { text: 'Video wird gelesen' + (lp == null ? '' : ' · ' + pc(lp) + ' %'), p: -1, kurz: true, laden: lp != null };
+    }
     return null;
   };
-  let an = false, gesagt = '', seit = 0, video = false, wartet = 0;
+  let an = false, gesagt = '', seit = 0, video = false, wartet = 0, geladen = false, mehr = false;
   const melden = o => { const s = JSON.stringify(o); if (s === gesagt) return; gesagt = s; try { N.work(s); } catch (e) { /* ältere App */ } };
   const schau = () => {
     const L = lage(), jetzt = Date.now();
@@ -64,8 +68,9 @@
         if (!seit) seit = jetzt;
         // Kurzes (ein Bild laden) zeigt keine Benachrichtigung: erst wenn es länger als eine Sekunde dauert
         if (L.kurz && jetzt - seit < 1000) return;
-        an = true; video = false;
+        an = true; video = false; geladen = false; mehr = false;
       }
+      if (L.laden) geladen = true; else if (!L.kurz) mehr = true;      // nur gelesen oder auch gerechnet?
       melden({ on: true, text: L.text, p: L.p, ask: !!L.ask });
       return;
     }
@@ -75,7 +80,10 @@
     if (!wartet) { wartet = jetzt; return; }
     if (jetzt - wartet < 1200) return;
     an = false; wartet = 0;
-    melden(video ? { on: false, title: 'Dein Video ist fertig', text: 'Tippen zum Ansehen und Sichern.' } : { on: false, title: 'Schnittplatz wartet auf dich', text: 'Tippen zum Weitermachen.' });
+    // Wer nach dem Auswählen die App verlässt, erfährt, dass das Video bereitliegt (L8)
+    melden(video ? { on: false, title: 'Dein Video ist fertig', text: 'Tippen zum Ansehen und Sichern.' }
+      : geladen && !mehr ? { on: false, title: 'Dein Video ist geladen', text: 'Tippen, Stil wählen und loslegen.' }
+        : { on: false, title: 'Schnittplatz wartet auf dich', text: 'Tippen zum Weitermachen.' });
   };
   const start = () => {
     const SP = window.SP; if (!SP || start.done) return; start.done = true;
