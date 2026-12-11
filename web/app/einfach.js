@@ -42,7 +42,9 @@
   const btn = (label, fn, o = {}) => el('button', { type: 'button', class: 'ef-btn' + (o.cls ? ' ' + o.cls : ''), disabled: o.disabled, id: o.id, onclick: fn }, o.icon && icon(o.icon), label, o.after && icon(o.after, 18, 2));
   const ib = (name, label, fn, o = {}) => el('button', { type: 'button', class: 'ef-ib' + (o.cls ? ' ' + o.cls : ''), 'aria-label': label, title: label, onclick: fn }, icon(name, o.size || 24, o.w || 2));
   const und = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]);
-  const zahl = (n, eins, viele) => (n === 1 ? 'ein' + (/^(Pause|Stelle)$/.test(eins) ? 'e' : '') + ' ' + eins : n + ' ' + viele);
+  // Zahlen bis zwölf als Wort („ein Versprecher und zwei Pausen“), darüber als Ziffern
+  const WORT = ['zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+  const zahl = (n, eins, viele) => (n === 1 ? 'ein' + (/^(Pause|Stelle)$/.test(eins) ? 'e' : '') + ' ' + eins : (WORT[n - 2] || n) + ' ' + viele);
   const SPx = () => window.SP;
   const zeit = t => { const s = Math.max(0, Math.round(t || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 

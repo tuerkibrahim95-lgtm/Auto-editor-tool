@@ -239,7 +239,7 @@ Der erste Clip aus der App (30 Sekunden Selfie bei wenig Licht, 11. Dezember 202
 | K3 | Motiv im Schatten vor hellem Hintergrund wird aufgehellt: so viel heller, wie die Lichter Luft haben (höchstens 18 %), Tiefen angehoben, Lichter gehalten. Ein helles Motiv bleibt unverändert | Messbilder: Motiv dunkel → Tiefen mindestens 0,2 und Belichtung über 0; Motiv hell → Tiefen 0 | E |
 | K4 | Weißabgleich: Haut zählt nur im Hauptmotiv. Wie weit ein Farbstich herausgenommen wird, entscheidet, womit die Haut dort der Hauttonlinie am nächsten kommt | am Clip: Wand von Rot zu Blau 1,36 auf rund 1,2 | E. Vorher galt auch eine cremefarbene Wand als Haut (58 % des Bildes) und bremste den Abgleich |
 | K5 | Eindeutige Erkennungsfehler, die als Schimpfwort im Untertitel stünden, werden berichtigt („negerianischen“ → „nigerianischen“). Was jemand wirklich sagt, bleibt stehen | Liste der Fälle bestanden | E |
-| K6 | Kein Titel, wenn er nur den ersten Satz wiederholt (mehr als fünf Wörter, nichts gekürzt). Ein gekürzter oder kurzer Titel bleibt | drei Beispiele bestanden | E |
+| K6 | Kein Titel, wenn er nur den ersten Satz wiederholt (mehr als fünf Wörter, nichts gekürzt). Eine Begrüßung ist kein Titel („Und herzlich willkommen zurück“ stand so über der Vergleichsaufnahme); dann zählt der Satz danach. Ein gekürzter oder kurzer Titel bleibt | fünf Beispiele bestanden | E |
 
 Offen bleibt: K3 und K4 sind am fertigen Clip nachgestellt (Gesicht von 76 auf rund 100 von 255 bei Sekunde 5, von
 113 auf rund 140 bei Sekunde 14), nicht an der Aufnahme davor und nicht an anderem Material. Die Messung gilt weiter für
