@@ -56,7 +56,7 @@
     schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
     musik: ['leiser', 'normal', 'lauter'].includes(merk.musik) ? merk.musik : 'normal',
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
-    zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: ''
+    zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
   const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik })); } catch (e) { /* nur für diese Sitzung */ } };
 
@@ -108,7 +108,7 @@
     if (!S.stack.length) return false;
     S.screen = S.stack.pop(); render(true); return true;
   };
-  let tickRaf = 0;
+  let tickRaf = 0, ladeP = 0;      // ladeP: wie weit das gewählte Video gelesen ist (0 bis 1)
   function render(top) {
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
@@ -203,14 +203,15 @@
   const material = () => {
     const SP = SPx(); if (!SP || !SP.P) return { n: 0, dur: 0, laedt: true };
     const P = SP.P, ids = [...new Set(P.takes.map(k => k.asset))].filter(id => (P.assets[id] || {}).kind === 'video');
-    const laedt = !!(SP.importing && SP.importing()), A = ids.length ? SP.A.get(ids[0]) : null;
+    // S.waehlt: Das Video ist gewählt, das Lesen beginnt aber erst gleich. Ohne das stand hier einen Augenblick lang „ließ sich nicht öffnen“.
+    const laedt = !!(SP.importing && SP.importing()) || !!S.waehlt, A = ids.length ? SP.A.get(ids[0]) : null;
     return { n: ids.length, dur: P.takes.reduce((a, k) => a + Math.max(0, k.b0 - k.a0), 0), laedt, thumb: A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, ids };
   };
   const daumen = (c, w, h, cls) => { const v = el('canvas', { class: cls, width: w * 2, height: h * 2, 'aria-hidden': 'true' }); if (c) try { const x = v.getContext('2d'), s = Math.max(v.width / c.width, v.height / c.height); x.drawImage(c, (v.width - c.width * s) / 2, (v.height - c.height * s) / 2, c.width * s, c.height * s); } catch (e) { /* ohne Bild */ } return v; };
 
   SCREENS.stil = () => {
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
-    const titel = m.laedt ? 'Dein Video wird geladen …' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
+    const titel = m.laedt ? 'Dein Video wird geladen … ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && mu.name, imgs && zahl(imgs, 'Bild', 'Bilder')].filter(Boolean); })() : [];
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
     const kaputt = !m.laedt && !m.n;
@@ -223,7 +224,7 @@
         el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
       el('div', { class: 'ef-spacer' }),
       kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null,
-      kaputt ? btn('Anderes Video wählen', waehlen, { cls: 'primary', icon: 'kamera' }) : btn(m.laedt ? 'Wird geladen …' : 'Los geht’s', () => rechnen({ auto: true }), { cls: 'primary', after: 'pfeil', disabled: m.laedt || !m.n, id: 'ef-los' }));
+      kaputt ? btn('Anderes Video wählen', waehlen, { cls: 'primary', icon: 'kamera' }) : btn('Los geht’s', () => rechnen({ auto: true }), { cls: 'primary', after: 'pfeil', disabled: !m.laedt && !m.n, id: 'ef-los' }));   // geht sofort: Das Video wird hinter dem Fortschritt zu Ende gelesen (L3)
   };
 
   SCREENS.sprache = () => {
@@ -243,7 +244,7 @@
       el('ol', { class: 'ef-schritte', id: 'ef-schritte' }, list.map(t => el('li', null, el('span', { class: 'ef-punkt', role: 'img', 'aria-label': 'kommt noch' }), el('span', null, t)))),
       el('div', { class: 'ef-karte ef-gehoert', id: 'ef-gehoert', hidden: true }, el('span', { class: 'ef-klein-t', id: 'ef-gehoert-k' }, 'Gerade gehört'), el('p', { id: 'ef-gehoert-t' })),
       el('div', { class: 'ef-spacer' }),
-      el('p', { class: 'ef-hinweis', id: 'ef-rest' }, 'Lass die App offen, dann geht es am schnellsten.'),
+      el('p', { class: 'ef-hinweis', id: 'ef-rest' }, WARTEN()),
       btn('Abbrechen', abbrechen, { id: 'ef-abbrechen' }));
     const c = box.querySelector('#ef-live'); if (m.thumb) daumenIn(c, m.thumb);
     return box;
@@ -326,8 +327,14 @@
       if (S.work) return;
       if (SP.P.demo || SP.P.takes.length) SP.startFresh();       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel: sonst nähme es dessen Titel mit
       S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
+      S.waehlt = true; ladeP = 0;
       go('stil', { reset: true }); S.stack = ['start'];
-      await SP.addFiles(files);
+      try {
+        // Erst Kopien alter Videos löschen (app/bridge.js): Die Kopie des neuen braucht den Platz und ist dann die dritte
+        if (window.__spApp && window.__spApp.aufraeumen) await window.__spApp.aufraeumen(2);
+        await SP.addFiles(files);
+      } catch (e) { console.error(e); }                              // der Bildschirm zeigt dann „ließ sich nicht öffnen“ statt für immer „wird geladen“
+      finally { S.waehlt = false; }
       // Das Projekt heißt wie das Video: so findet man es unter „Projekte“ und in der Galerie („urlaub-clip.mp4“)
       const v = files.find(f => /^video\//.test(f.type)) || files[0], name = v && String(v.name || '').replace(/\.[^.]+$/, '').trim().slice(0, 48);
       if (name && SP.P.name === 'Neues Projekt' && SP.P.takes.length) SP.edit('Name', P => { P.name = name + ' – Clip'; });
@@ -374,14 +381,21 @@
 
   async function rechnen(o = {}) {
     const SP = await warte(); if (S.work) return;
-    if (SP.importing && SP.importing()) { SP.toast('Dein Video wird noch geladen.'); return; }
-    if (!SP.P.takes.length) return;
+    // „Los geht’s“ geht sofort (L3): Wird das Video noch gelesen, läuft das hinter dem Fortschritt zu Ende
+    const liest = () => !!(SP.importing && SP.importing()) || !!S.waehlt, laedt = liest();
+    if (laedt && !o.auto) { SP.toast('Dein Video wird noch geladen.'); return; }
+    if (!laedt && !SP.P.takes.length) return;
     if (SP.locked && SP.locked()) { SP.toast('Gerade läuft noch etwas. Versuch es gleich noch einmal.'); return; }
     const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' ? 'fertig' : S.screen;
-    const w = S.work = { ctl: new AbortController(), phase: o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
+    const w = S.work = { ctl: new AbortController(), phase: laedt ? 'laden' : o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
     S.fehler = ''; go('arbeit', { replace: true });
     let fertig = false;
     try {
+      if (laedt) {
+        while (liest() && !w.ctl.signal.aborted) await SP.sleep(120);
+        if (w.ctl.signal.aborted || !SP.P.takes.length) return;      // nicht zu öffnen: Der Bildschirm davor sagt es und bietet ein anderes Video an
+        w.phase = 'auto';
+      }
       if (o.auto) {
         // Das Beispiel ist gezeichnet und spricht mit Pieptönen: ohne feste Art hielte die Automatik es für Gesang
         const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto' });
@@ -391,7 +405,7 @@
       } else nachher();
       if (w.ctl.signal.aborted) return;
       w.phase = 'export'; w.p0 = o.auto ? 0.75 : 0;
-      const ok = await SP.startExport({ auto: true, signal: w.ctl.signal, onStep: x => { w.p = x.p || 0; w.rest = x.rest || 0; if (x.canvas) w.canvas = x.canvas; } });
+      const ok = await SP.startExport({ auto: true, signal: w.ctl.signal, onStep: x => { w.p = x.p || 0; w.rest = x.rest || 0; if (x.canvas) { w.canvas = x.canvas; vorschaubild(w); } } });
       if (!ok) return;
       S.gespeichert = null; S.stand = SP.exportState.stand;
       try { if (w.poster) S.poster = w.poster; } catch (e) { /* ohne Vorschaubild */ }
@@ -408,13 +422,30 @@
     w.ctl.abort(); if (SP.auto && SP.auto.run) SP.auto.run.ctl.abort();
     if (SP.exportState.run) SP.exportState.run.ctl.aborted = true;
   }
-  // Fortschritt: Automatik bis drei Viertel, dann das Berechnen des Videos
-  function tick() {
-    const SP = SPx(), w = S.work; if (!w || S.screen !== 'arbeit') return;
-    const R = SP && SP.auto && SP.auto.run, $ = id => root.querySelector('#' + id);
+  // Fortschritt: Video zu Ende lesen (falls nötig), Automatik bis drei Viertel, dann das Berechnen des Videos.
+  // Eine Quelle für den Bildschirm (tick) und für die Benachrichtigung der App (SP.einfach.arbeit, app/hintergrund.js).
+  function fortschritt() {
+    const SP = SPx(), w = S.work; if (!w) return null;
+    const R = SP && SP.auto && SP.auto.run;
     let p = 0, at = w.phase === 'export' ? 'export' : 'hoeren', said = '', text = '';
-    if (w.phase === 'auto' && R) { p = Math.min(0.75, R.p || 0); at = R.at || 'hoeren'; said = R.said || ''; text = R.text || ''; if (R.steps && R.steps[1] && R.steps[1][0] === 'sync') w.art = 'musik'; }
+    if (w.phase === 'laden') { p = 0.02 * ladeP; text = 'Dein Video wird gelesen.'; }
+    else if (w.phase === 'auto' && R) { p = Math.min(0.75, R.p || 0); at = R.at || 'hoeren'; said = R.said || ''; text = R.text || ''; if (R.steps && R.steps[1] && R.steps[1][0] === 'sync') w.art = 'musik'; }
     else if (w.phase === 'export') { p = w.p0 + (1 - w.p0) * w.p; at = 'export'; }
+    // Der Balken läuft nie zurück (zwischen Lesen und Zuhören beginnt die Automatik bei null)
+    p = w.pmax = Math.max(w.pmax || 0, p);
+    return { p, at, said, text, schritt: w.phase === 'laden' ? 'Video wird gelesen' : SCHRITTE[w.art][STUFE[at] ?? 0] };
+  }
+  // Was zum Warten zu sagen ist: Die App arbeitet im Hintergrund weiter (G1), im Browser muss die Seite offen bleiben
+  const WARTEN = rest => {
+    const hg = !!(window.SP_HG && window.SP_HG.app), noch = rest > 2 ? 'Noch etwa ' + (rest > 90 ? Math.round(rest / 60) + ' Minuten' : Math.max(5, Math.round(rest / 5) * 5) + ' Sekunden') + '. ' : '';
+    if (hg) return noch + 'Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.';
+    return noch ? noch + 'Lass die App so lange offen.' : 'Lass die App offen, dann geht es am schnellsten.';
+  };
+  // Vorschaubild für das fertige Video: ein Bild aus dem Berechnen. Nicht an die Anzeige gebunden, die steht bei verdeckter Seite.
+  const vorschaubild = w => { if (w.poster || !w.canvas || !(w.p > 0.3)) return; try { const t = D.createElement('canvas'), s = 360 / Math.max(w.canvas.width, w.canvas.height); t.width = Math.round(w.canvas.width * s); t.height = Math.round(w.canvas.height * s); t.getContext('2d').drawImage(w.canvas, 0, 0, t.width, t.height); w.poster = t.toDataURL('image/jpeg', 0.82); } catch (e) { w.poster = ''; } };
+  function tick() {
+    const w = S.work; if (!w || S.screen !== 'arbeit') return;
+    const $ = id => root.querySelector('#' + id), { p, at, said, text } = fortschritt();
     const pc = Math.max(0, Math.min(100, Math.floor(p * 100))), bar = $('ef-balken');
     if (bar) { bar.firstChild.style.width = pc + '%'; bar.setAttribute('aria-valuenow', String(pc)); }
     const pr = $('ef-prozent'); if (pr) pr.textContent = pc + ' %';
@@ -429,13 +460,13 @@
     }
     const g = $('ef-gehoert'), gt = $('ef-gehoert-t'), gk = $('ef-gehoert-k');
     if (g) {
-      const zeigen = at === 'hoeren' && said ? '„' + (said.length > 110 ? '… ' + said.slice(-110).replace(/^\S*\s/, '') : said) + '“' : text && w.phase === 'auto' ? text : '';
+      const zeigen = at === 'hoeren' && said ? '„' + (said.length > 110 ? '… ' + said.slice(-110).replace(/^\S*\s/, '') : said) + '“' : text && w.phase !== 'export' ? text : '';
       g.hidden = !zeigen; if (zeigen && gt.textContent !== zeigen) gt.textContent = zeigen; gk.textContent = at === 'hoeren' && said ? 'Gerade gehört' : 'Gerade';
     }
     const rest = $('ef-rest');
-    if (rest) rest.textContent = w.phase === 'export' && w.rest > 2 ? 'Noch etwa ' + (w.rest > 90 ? Math.round(w.rest / 60) + ' Minuten' : Math.max(5, Math.round(w.rest / 5) * 5) + ' Sekunden') + '. Lass die App so lange offen.' : 'Lass die App offen, dann geht es am schnellsten.';
+    if (rest) { const t = WARTEN(w.phase === 'export' ? w.rest : 0); if (rest.textContent !== t) rest.textContent = t; }
     const now = performance.now();
-    if (w.canvas && (!w.drawn || now - w.drawn > 250)) { w.drawn = now; const c = $('ef-live'); if (c) daumenIn(c, w.canvas); if (!w.poster && w.p > 0.3) try { const t = D.createElement('canvas'), s = 360 / Math.max(w.canvas.width, w.canvas.height); t.width = Math.round(w.canvas.width * s); t.height = Math.round(w.canvas.height * s); t.getContext('2d').drawImage(w.canvas, 0, 0, t.width, t.height); w.poster = t.toDataURL('image/jpeg', 0.82); } catch (e) { w.poster = ''; } }
+    if (w.canvas && (!w.drawn || now - w.drawn > 250)) { w.drawn = now; const c = $('ef-live'); if (c) daumenIn(c, w.canvas); vorschaubild(w); }
     tickRaf = requestAnimationFrame(tick);
   }
 
@@ -585,11 +616,13 @@
       // Zurück-Taste des Handys: einen Bildschirm zurück, aus den Profi-Werkzeugen in den einfachen Modus
       // Wer die Profi-Werkzeuge direkt geöffnet hat (gemerkt), verlässt mit Zurück die App wie bisher
       zurueck() { if (root.hidden) { if (!S.vonEinfach) return false; zuEinfach(); return true; } if (S.screen === 'arbeit') return false; return back(); },
+      // Läuft im einfachen Modus gerade ein Vorgang („Los geht’s“ bis fertig)? Fortschritt 0 bis 1 und Schritt in Worten
+      arbeit: () => { const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
       an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi, bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, stack: S.stack.slice(), zurueck: S.zurueck.length })
     });
     const neu = () => { if (S.screen === 'stil' && !root.hidden) render(); };
     let tm = 0; const bald = () => { clearTimeout(tm); tm = setTimeout(neu, 120); };
-    SP.on('import', bald); SP.on('asset', bald); SP.on('thumb', bald);
+    SP.on('import', j => { ladeP = j.done ? 1 : Math.max(0, Math.min(1, j.p || 0)); bald(); }); SP.on('asset', bald); SP.on('thumb', bald);
     SP.on('exported', () => setTimeout(inertNow, 0));
     SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();

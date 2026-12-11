@@ -33,5 +33,14 @@
     <string name="later">Später</string>
     <string name="renderer_memory">Der Arbeitsspeicher war voll. Schnittplatz wurde neu geladen, dein Projekt ist gemerkt.</string>
     <string name="renderer_crash">Die Ansicht ist abgestürzt und wurde neu geladen.</string>
+    <string name="channel_work">Fortschritt</string>
+    <string name="channel_work_text">Zeigt, wie weit Schnittplatz mit deinem Video ist, wenn die App nicht vorn ist.</string>
+    <string name="channel_done">Video fertig</string>
+    <string name="channel_done_text">Sagt Bescheid, wenn dein Video im Hintergrund fertig geworden ist.</string>
+    <string name="notify_allow">Benachrichtigungen erlauben (Fortschritt im Hintergrund)</string>
+    <string name="work_title">Schnittplatz arbeitet</string>
+    <string name="work_text">Dein Video wird bearbeitet.</string>
+    <string name="work_lost_title">Schnittplatz musste neu starten</string>
+    <string name="work_lost_text">Der Arbeitsspeicher war voll. Dein Projekt ist gemerkt. Tippen zum Weitermachen.</string>
     <string name="renderer_loop">Die Ansicht stürzt wiederholt ab. Schließe andere Apps, damit mehr Arbeitsspeicher frei ist, und starte Schnittplatz neu. Dein Projekt ist gemerkt.</string>
 </resources>

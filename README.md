@@ -32,8 +32,11 @@ Zahnrad oben rechts → API-Schlüssel von [console.anthropic.com](https://conso
 
 ```
 web/schnittplatz.html      Der Schnittplatz selbst (eine Datei, genau wie das Artifact in Claude)
+web/app/hintergrund.js     Arbeiten im Hintergrund: meldet der App, dass gerechnet wird (Dienst, Benachrichtigung),
+                           und hält die kurzen Pausen der Seite pünktlich, wenn sie verdeckt ist
 web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, Claude über eigenen Schlüssel,
-                           Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad
+                           Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad,
+                           Kopien alter Videos aufräumen
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
@@ -43,7 +46,10 @@ web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, 
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)
 tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
 tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege
-android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz)
+tools/smoke/hintergrund.mjs Misst Hintergrund und Laden: der einfache Weg bei verdeckter Seite, Meldungen an die App, Lesemenge
+tools/smoke/ladezeit.mjs   Misst von Hand, wie lange ein Video lädt und womit die Zeit vergeht (nicht im Bau)
+android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz),
+                           dazu WorkService: der Dienst, der die App im Hintergrund am Arbeiten hält
 android/model/             Asset Pack für Google Play: die Sprachmodelle, Whisper und Vosk (Play erlaubt im Basis-Modul nur 200 MB)
 .github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release
 ```
@@ -54,9 +60,9 @@ Die Seite bleibt die eine Quelle. Was die App anders braucht, steht als Liste in
 
 ## Grenzen am Handy
 
-- **App offen lassen.** Export und Mitschreiben laufen nur zuverlässig, solange Schnittplatz im Vordergrund ist. Der Bildschirm bleibt dabei von selbst an. Im Hintergrund bremst Android die Seite, und bei knappem Speicher beendet es sie. Das Projekt ist dann gemerkt, der Vorgang beginnt von vorn.
+- **Arbeitet im Hintergrund weiter.** Nach „Los geht's“ kannst du die App wechseln oder das Handy sperren: Ein Dienst mit Benachrichtigung („Schnittplatz arbeitet … 42 %“) hält die App am Laufen und den Prozessor wach, am Ende meldet sie „Dein Video ist fertig“. Beim ersten Mal fragt Android, ob die App Benachrichtigungen zeigen darf; ohne Erlaubnis rechnet sie trotzdem weiter, nur ohne Anzeige. Bleibt die App offen, bleibt der Bildschirm von selbst an. Manche Hersteller (Xiaomi, Huawei, ältere Samsung) beenden Apps im Hintergrund trotzdem, wenn ihr Akku-Sparen streng eingestellt ist; dann ist das Projekt gemerkt, und der Vorgang beginnt von vorn. Android 15 und neuer erlauben solche Dienste höchstens sechs Stunden am Tag.
 - **Mitschreiben braucht Zeit und Speicher.** Whisper rechnet in der WebView auf einem Kern. Je nach Handy kann das länger dauern als das Video selbst. Das Modell belegt dabei mehrere hundert MB Arbeitsspeicher. Auf Geräten mit 4 GB oder weniger kann Android die Ansicht deshalb neu laden. Danach hört Vosk die Wortgrenzen (am Rechner rund ein Sechstel der Länge des Videos, 115 MB); Whisper hat seinen Speicher dann schon freigegeben.
-- **Material liegt doppelt.** Die Seite merkt sich importierte Videos im Speicher der App, damit ein Projekt nach dem Schließen wieder aufgeht. Ein Video von 1 GB belegt also zusätzlich 1 GB, bis das Projekt gelöscht ist.
+- **Material liegt doppelt, aber nur für die letzten drei Projekte.** Die Seite merkt sich importierte Videos im Speicher der App, damit ein Projekt nach dem Schließen wieder aufgeht. Ein Video von 1 GB belegt also zusätzlich 1 GB. Behalten werden die Kopien der drei zuletzt bearbeiteten Projekte; ältere Projekte bleiben in der Liste, ihr Video wählst du beim Öffnen noch einmal aus. Die Originale in der Galerie bleiben unberührt.
 
 ## Qualität: woran gemessen wird
 
