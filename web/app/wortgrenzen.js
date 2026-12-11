@@ -8,6 +8,18 @@
    SP.alignTo für eigenen Text → later(assetId), im Hintergrund */
 (function () {
   'use strict';
+  /* Schutz vor Erkennungsfehlern, die als Schimpfwort im Untertitel stünden (erster Testclip: „negerianischen“ statt
+     „nigerianischen“). Whisper schreibt hier ein Wort, das es nicht gibt; die Berichtigung ist eindeutig. Gilt nur für
+     solche Nicht-Wörter. Was jemand wirklich sagt, bleibt stehen: Die App schreibt mit, sie redigiert nicht.
+     Aufruf aus der Seite, bevor die Wörter ins Projekt kommen (tools/prepare_assets.py). */
+  const SCHUTZ = [[/([Nn])eger(?=ia)/g, (m, n) => n + 'iger']];      // Negeria, negerianisch, Negerianer … → Nigeria, nigerianisch, Nigerianer
+  window.SP_WORTSCHUTZ = words => {
+    let n = 0;
+    const out = (words || []).map(w => { let t = String(w.t); for (const [re, to] of SCHUTZ) t = t.replace(re, to); if (t === w.t) return w; n++; return { ...w, t }; });
+    window.SP_WORTSCHUTZ.zuletzt = n;
+    return out;
+  };
+
   const BASE = 'asr/vosk/', LIST = BASE + 'de/dateien.json', DE = 50261, SR = 16000;
   // Vosk rechnet in Schritten von 30 ms und setzt Wortgrenzen im Mittel 20 ms nach der echten Grenze: gemessen an drei
   // Stimmen (Aufnahmen A, B, C) mit +20, +21 und +20 ms im Fluss der Rede. Halb ist das die Rasterung (Mitte des Schritts).
