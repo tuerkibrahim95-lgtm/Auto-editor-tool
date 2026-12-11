@@ -227,6 +227,25 @@ verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
 | L4 | Schneller lesen: Der Ton wird von mehreren Decodern nebeneinander gelesen (zwei bis vier Abschnitte). Das Ergebnis ist derselbe Ton wie mit einem Decoder | kein Loch, Abstand der Abweichung zum Ton mindestens 60 dB (gemessen: Probe für Probe gleich). Nur bei Tonstücken im festen Abstand; sonst liest ein Decoder allein, wie bisher | E |
 | P1 | Platz: Die App behält die Kopie des Videos nur für die drei zuletzt bearbeiteten Projekte (und das offene). Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus | nach fünf Videos höchstens 3 Kopien, 5 Projekte | E |
 
+### Korrekturen nach dem ersten Testclip vom Handy
+
+Der erste Clip aus der App (30 Sekunden Selfie bei wenig Licht, 11. Dezember 2026) zeigte: Ton und Schnitt sitzen
+(−14,1 LUFS, Spitze −1,1 dB, keine Pause über 0,45 s). Sechs Dinge nicht. Daraus sind diese Kriterien.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+| --- | --- | --- | --- |
+| K1 | Untertitel stehen unter dem Gesicht, nicht darauf: Im Hochformat liegt die Unterkante der Karten bei 78 % der Höhe | alle Karten zwischen 60 % und 79 % | E. Vorher endeten sie bei 65 % (Vorgabe von Instagram für den unteren Rand) und lagen bei einer nahen Aufnahme auf Mund und Kinn. Ab etwa 80 % liegt die Bedienung der Plattformen |
+| K2 | Dateigröße: Der Kodierer bekommt eine feste Datenrate statt eines Richtwerts | am Handy: höchstens 15 % über der Vorgabe (14 Mbit/s, also rund 55 MB für 30 s). Im Clip waren es 22,8 Mbit/s, 85 MB | E. Nur am Gerät messbar |
+| K3 | Motiv im Schatten vor hellem Hintergrund wird aufgehellt: so viel heller, wie die Lichter Luft haben (höchstens 18 %), Tiefen angehoben, Lichter gehalten. Ein helles Motiv bleibt unverändert | Messbilder: Motiv dunkel → Tiefen mindestens 0,2 und Belichtung über 0; Motiv hell → Tiefen 0 | E |
+| K4 | Weißabgleich: Haut zählt nur im Hauptmotiv. Wie weit ein Farbstich herausgenommen wird, entscheidet, womit die Haut dort der Hauttonlinie am nächsten kommt | am Clip: Wand von Rot zu Blau 1,36 auf rund 1,2 | E. Vorher galt auch eine cremefarbene Wand als Haut (58 % des Bildes) und bremste den Abgleich |
+| K5 | Eindeutige Erkennungsfehler, die als Schimpfwort im Untertitel stünden, werden berichtigt („negerianischen“ → „nigerianischen“). Was jemand wirklich sagt, bleibt stehen | Liste der Fälle bestanden | E |
+| K6 | Kein Titel, wenn er nur den ersten Satz wiederholt (mehr als fünf Wörter, nichts gekürzt). Ein gekürzter oder kurzer Titel bleibt | drei Beispiele bestanden | E |
+
+Offen bleibt: K3 und K4 sind am fertigen Clip nachgestellt (Gesicht von 76 auf rund 100 von 255 bei Sekunde 5, von
+113 auf rund 140 bei Sekunde 14), nicht an der Aufnahme davor und nicht an anderem Material. Die Messung gilt weiter für
+das ganze Video, nicht Szene für Szene; das gehört zum Studio-Look. Und andere Erkennungsfehler als die in K5 fängt
+nichts ab: Im einfachen Modus fehlt ein Schritt „Wörter prüfen“.
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |

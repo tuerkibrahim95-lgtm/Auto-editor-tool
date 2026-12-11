@@ -14,6 +14,8 @@
 //   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
 //   L4  mehrere Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen (kein Loch, Abstand mindestens 60 dB)
 //   P1  die App behält Kopien der Videos nur für die letzten drei Projekte
+//   K1 bis K6  Korrekturen nach dem ersten Testclip vom Handy: Untertitel unter dem Gesicht, Bild am Motiv gemessen,
+//       eindeutige Erkennungsfehler berichtigt, kein Titel, der nur den ersten Satz wiederholt
 // Aufruf: node tools/smoke/hintergrund.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/hintergrund.json
 import { chromium } from 'playwright-core';
@@ -112,6 +114,7 @@ const waehlen = async (page, file) => { const chooser = page.waitForEvent('filec
 const stand = page => page.evaluate(() => {
   const SP = window.SP, E = SP.exportState, R = E.res && E.res.report;
   return { screen: SP.einfach.bildschirm(), kept: SP.P.takes.map(k => k.kept.map(r => [+r[0].toFixed(3), +r[1].toFixed(3)])), frames: SP.tl.frames, woerter: Object.values(SP.P.words || {}).reduce((n, w) => n + w.length, 0), karten: SP.cards().length,
+    unten: (() => { const f = SP.canvasSize(SP.P), cv = document.createElement('canvas').getContext('2d'); let o = 1, u = 0; for (const c of SP.cards()) { const b = SP.capBox(cv, c, f.w, f.h); o = Math.min(o, b.y / f.h); u = Math.max(u, (b.y + b.h) / f.h); } return { oben: +o.toFixed(3), unten: +u.toFixed(3), y: SP.P.captions.y }; })(),
     video: R ? { w: R.w, h: R.h, frames: R.frames, dur: +R.dur.toFixed(3), size: E.res.blob.size, hw: R.hw || '' } : null, pruefung: E.res ? (E.res.check || []).filter(c => !c.ok).map(c => c.text) : ['kein Video'], work: window.__t.work, bildschirmAn: window.__t.screen, hg: { ...window.__hg.H }, url: E.url || '' };
 });
 
@@ -144,6 +147,24 @@ check(l1.lese.bytes <= tonBytes * 2 + 4e6, 'L1 Laden liest höchstens das Doppel
 check(l2.ok && l2.ton > 119 && l2.env && l2.sek <= lim, 'L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s)', `${l2.sek.toFixed(1)} s verdeckt, ${l1.sek.toFixed(1)} s sichtbar, Grenze ${lim.toFixed(1)} s`);
 { const g = l1.gleich || {}; check(!!l1.gleich && g.len[0] === g.len[1] && g.loch === 0 && g.db <= -60, 'L4 vier Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen', l1.gleich ? `größte Abweichung ${g.max.toExponential(1)}, Abstand ${g.db.toFixed(0)} dB, ${g.loch} Löcher, ${g.n} Tonstücke; einer ${(g.ms1 / 1000).toFixed(2)} s, vier ${(g.ms4 / 1000).toFixed(2)} s` : 'nicht gemessen'); }
 check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [...l1.errors, ...l2.errors].slice(0, 3).join(' | '));
+
+/* ---------- K3 bis K6: Korrekturen nach dem ersten Testclip (reine Funktionen der Seite) ---------- */
+{
+  const { ctx, page } = await seite();
+  const k = await page.evaluate(() => {
+    const SP = window.SP;
+    // Bilder für die Messung: Motiv in der Mitte (dunkel oder hell) vor einer Wand (hell oder mittel)
+    const bild = (motiv, wand) => { const c = document.createElement('canvas'); c.width = 54; c.height = 96; const g = c.getContext('2d'); g.fillStyle = `rgb(${wand},${wand},${wand})`; g.fillRect(0, 0, 54, 96); g.fillStyle = `rgb(${motiv},${Math.round(motiv * 0.8)},${Math.round(motiv * 0.65)})`; g.fillRect(14, 24, 26, 44); g.fillStyle = 'rgb(12,12,12)'; g.fillRect(14, 60, 26, 12); return { c }; };
+    const mess = (motiv, wand) => SP.autoCorr({ id: 'k', thumbs: Array.from({ length: 6 }, () => bild(motiv, wand)), subject: { x: 0.5, y: 0.45, conf: 0.9 } });
+    const W = window.SP_WORTSCHUTZ([{ t: 'negerianischen' }, { t: 'Negerianer,' }, { t: 'Nigeria' }, { t: 'Kater' }]).map(w => w.t);
+    return { schatten: mess(55, 215), hell: mess(150, 215), wort: W,
+      titel: [SP.autoTitle('Fragen wir einfach mal jetzt, was Gismur davon haltet.', 'Was sagt ihr?'), SP.autoTitle('Heute zeige ich euch drei Fehler, die fast jeder macht.', ''), SP.autoTitle('Das ist mein Kater.', '')] };
+  });
+  check(k.schatten && k.schatten.sh >= 0.2 && k.schatten.exp > 0 && k.schatten.hi < 0 && k.hell && k.hell.sh === 0, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht', `Schatten: Belichtung ${k.schatten.exp}, Tiefen ${k.schatten.sh}, Lichter ${k.schatten.hi}; hell: Tiefen ${k.hell.sh}`);
+  check(k.wort.join(' ') === 'nigerianischen Nigerianer, Nigeria Kater', 'K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt', k.wort.join(' '));
+  check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater', 'K6 kein Titel, wenn er nur den ersten Satz wiederholt; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
+  await ctx.close();
+}
 
 const NUR = process.env.SP_NUR || '';
 if (NUR === 'laden') { await browser.close(); server.close(); console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden.` : '\nLaden: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0); }   // nur das Laden (zum Nachmessen)
@@ -183,6 +204,7 @@ check(B.arbeit && B.fertig && B.blind && B.blind.vis === 'hidden', 'G2 verdeckt:
 const gleich = JSON.stringify(A.kept) === JSON.stringify(B.kept) && A.frames === B.frames && A.woerter === B.woerter && A.karten === B.karten && !!A.video && !!B.video && A.video.frames === B.video.frames && A.video.w === B.video.w && A.video.h === B.video.h && Math.abs(A.video.dur - B.video.dur) < 0.002;
 check(gleich, 'G2 verdeckt: gleiches Ergebnis wie sichtbar (Schnitte, Wörter, Untertitel, Bilder und Länge des Videos)', `Schnitte ${JSON.stringify(B.kept)}, ${B.woerter} Wörter, ${B.karten} Karten, ${B.video ? B.video.frames + ' Bilder' : 'kein Video'}`);
 check(!!B.video && !B.pruefung.length, 'G2 verdeckt: das Video besteht die Prüfung der Seite', B.pruefung.join('; '));
+check(A.unten && A.unten.oben >= 0.6 && A.unten.unten <= 0.79, 'K1 Untertitel stehen unter dem Gesicht: zwischen 60 % und 79 % der Höhe', A.unten ? `von ${(A.unten.oben * 100).toFixed(0)} % bis ${(A.unten.unten * 100).toFixed(0)} %` : '');
 const grenze = Math.max(A.sek * 1.25, A.sek + 20);
 check(B.sek <= grenze, 'G2 verdeckt: höchstens 25 % langsamer als sichtbar (oder 20 s)', `${B.sek.toFixed(0)} s verdeckt, ${A.sek.toFixed(0)} s sichtbar, Grenze ${grenze.toFixed(0)} s`);
 // G3: Meldungen an die App
