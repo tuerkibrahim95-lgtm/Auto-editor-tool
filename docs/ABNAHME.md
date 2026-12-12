@@ -5,7 +5,7 @@ auf ein Reel: Instagram will H.264 hochkant und spielt Ton um −14 LUFS ab. Üb
 mit Zahlen, gemessen von einem Werkzeug, das nicht zur App gehört, auf dem Gerät, auf dem es zählt. Diese Datei hält die
 Grenzen fest, sagt, woher sie kommen, wie gemessen wird, und was der letzte Stand ist.
 
-Ein Kriterium gilt erst als erfüllt, wenn es **am Handy** gemessen ist. Der Lauf in Chrome (bei jedem Push) fängt
+Ein Kriterium gilt erst als erfüllt, wenn es **am Handy** gemessen ist. Der Lauf in Chrome auf GitHub fängt
 Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Codec, andere Farbumrechnung.
 
 ## So wird gemessen
@@ -26,7 +26,7 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen. Danach zwei Aufnahmen (A und C) ohne Mitschreiben und ohne Video: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf |
 | Hintergrund und Laden | `node tools/smoke/hintergrund.mjs`: die Seite der App in Chrome mit Handy-Maßen. Der einfache Weg mit Vergleichsaufnahme A einmal sichtbar und einmal verdeckt. „Verdeckt“ ist nachgestellt, wie Chrome es mit verdeckten Seiten hält: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde, `visibilityState` „hidden“. Verglichen werden Schnitte, Wörter, Untertitel, Zahl der Bilder, Länge und Dauer. Die App-Brücke ist eine Attrappe und schreibt mit, was der App gemeldet wird. Zum Laden: ein Video von zwei Minuten (Bild und Ton im Sekundentakt abwechselnd wie vom Handy), gezählt wird, was aus der Datei gelesen wird. Für den Platz: fünf kleine Videos nacheinander, danach die Kopien im Speicher der Seite gezählt. `SP_NUR=laden`, `l3` oder `speicher` misst nur einen Teil |
 | Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
-| Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
+| Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
 Werkzeugs: Das Muster gegen sich selbst gemessen besteht alles (Versatz 0,1 ms, Farbe 1 von 255). Eine absichtlich

@@ -1,7 +1,10 @@
 name: Android-App
 
-# Baut bei jedem Push die App: Seite prüfen (Chrome, mit echter Spracherkennung), Bundle (AAB) für Google Play,
-# daraus eine Test-APK zum Installieren am Handy. Auf main entsteht zusätzlich ein Release mit der APK.
+# Baut bei jedem Push die App: Bundle (AAB) für Google Play, daraus eine Test-APK zum Installieren am Handy, auf main
+# zusätzlich ein Release mit der APK. Die Messsuite in Chrome (echte Spracherkennung, docs/ABNAHME.md) fährt im
+# öffentlichen Repo bei jedem Push, im privaten nur auf main, mit [messen] im Commit-Text oder von Hand. Ein Stand, der
+# schon vollständig gemessen wurde, wird nicht noch einmal gemessen (tools/ci/messplan.sh, README: „Öffentliches oder
+# privates Repo“).
 # Ein Pull Request löst keinen eigenen Lauf aus: Der Push auf den Zweig baut schon, und sein Ergebnis steht am Pull Request.
 on:
   push:
@@ -9,6 +12,11 @@ on:
     # Reine Text-Änderungen bauen nicht. Ausnahme: THIRD_PARTY_NOTICES.md steckt in der App (Zahnrad → Lizenzen).
     paths: ['**', '!**.md', '!docs/**', 'THIRD_PARTY_NOTICES.md']
   workflow_dispatch:
+    inputs:
+      messen:
+        description: 'Messsuite fahren (aus: nur bauen)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -30,7 +38,8 @@ jobs:
   build:
     name: APK und Bundle bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # Im privaten Repo rechnen 2 statt 4 Kerne, die Messsuite dauert dort länger
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
 
@@ -43,6 +52,11 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+
+      # Vor dem ersten Gradle-Aufruf, damit schon der frühe Test aus dem Zwischenspeicher baut
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic   # der offene Zwischenspeicher (MIT) reicht hier
 
       - name: Sprachmodell aus dem Zwischenspeicher
         uses: actions/cache@v6
@@ -60,9 +74,19 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:compileReleaseJavaWithJavac 2>&1 | tee -a ../ci.log
 
+      # Messen oder nur bauen? Die Entscheidung steht samt Grund oben im Lauf (tools/ci/messplan.sh).
+      - name: Messplan (messen oder nur bauen)
+        id: plan
+        env:
+          SP_PRIVAT: ${{ github.event.repository.private }}
+          SP_COMMIT_TEXT: ${{ github.event.head_commit.message }}
+          SP_HAND_MESSEN: ${{ inputs.messen }}
+        run: bash tools/ci/messplan.sh
+
       # Die Paketquellen von GitHub antworten gelegentlich nicht (Lauf 30: „Unable to locate package ffmpeg“): bis zu
       # dreimal versuchen und am Ende prüfen, dass beides wirklich da ist.
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           for versuch in 1 2 3; do
             if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null; then break; fi
@@ -73,6 +97,7 @@ jobs:
           python3 -c "import numpy; print('numpy', numpy.__version__)"
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           npm ci --prefix tools/smoke --no-audit --no-fund
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
@@ -80,6 +105,7 @@ jobs:
       # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
       # Chrome unter Linux schreibt kein AAC: Opus ist hier erlaubt. Alle anderen Grenzen gelten streng.
       - name: Export und Untertitel messen (Abnahmekriterien)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
@@ -103,23 +129,35 @@ jobs:
       # Bedienung (docs/ABNAHME.md, E1 bis E7): der einfache Weg mit einer Aufnahme samt Versprecher (Taps, Bedienelemente,
       # Fachwörter, Rückwege), dazu jede Seite der Profi-Werkzeuge (Erklärungen, Lesbarkeit, Tippflächen)
       - name: Bedienung messen (einfacher Modus, Erklärungen, Tippflächen)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/bedienung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): erst Finden und Verstehen am Text (Korpus mit Fallen und Kontrolle),
       # dann in der App: Ansagen in der Mitschrift, schneiden, Wirkung am Bild, Schalter, fertiges Video
       - name: Regie verstehen (Korpus, Fallen, Tempo)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
       - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Arbeiten im Hintergrund und Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3, P1): der einfache Weg bei verdeckter Seite
       - name: Hintergrund und Laden messen (verdeckte Seite, Meldungen an die App, Kopien)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/hintergrund.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
+      # Alles bestanden: Diesen Stand nicht noch einmal messen (Zweig gemessen, tools/ci/gemessen_merken.sh)
+      - name: Gemessenen Stand merken
+        if: steps.plan.outputs.messen == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SP_SCHLUESSEL: ${{ steps.plan.outputs.schluessel }}
+        run: bash tools/ci/gemessen_merken.sh
 
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
       - name: Messdateien in den Zweig messdateien
-        if: always()
+        if: always() && steps.plan.outputs.messen == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -136,10 +174,6 @@ jobs:
           git add -A
           git commit -q -m "Messdateien von Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" messdateien
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic   # der offene Zwischenspeicher (MIT) reicht hier
 
       - name: Upload-Schlüssel für Google Play (nur wenn als Secret hinterlegt)
         env:
@@ -201,7 +235,9 @@ jobs:
           ls -la out | tee -a ci.log
           echo "SP_VERSION=$V" >> "$GITHUB_ENV"
 
+      # Im privaten Repo nicht: Der Actions-Speicher hat dort 500 MB, eine APK über 300 MB (dafür der nächste Schritt)
       - name: APK als Ergebnis des Laufs
+        if: steps.plan.outputs.privat != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: Schnittplatz-${{ env.SP_VERSION }}-apk
@@ -210,8 +246,15 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      - name: Test-APK in die Vorab-Version „Test-APKs der Zweige“ (privates Repo, außer Release auf main)
+        if: steps.plan.outputs.privat == 'true' && (github.ref != 'refs/heads/main' || steps.plan.outputs.freigabe != 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/test_apk_privat.sh "out/Schnittplatz-$SP_VERSION.apk" "$SP_VERSION"
+
+      # Nur von einem gemessenen Stand: Dieser Lauf hat gemessen, oder genau dieser Stand wurde schon gemessen
       - name: Release mit APK (nur main)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.plan.outputs.freigabe == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -33,7 +33,7 @@ Ab dem nächsten Bau auf `main` hängt am Release zusätzlich `Schnittplatz-….
 - App erstellen: Name „Schnittplatz“ (oder dein Markenname), Standardsprache Deutsch, App, kostenlos.
 - **Paketname**: `de.schnittplatz.app`. Er lässt sich nach dem ersten Upload nie mehr ändern. Willst du einen anderen, vorher in `android/app/build.gradle.kts` (`applicationId`) ändern.
 - Store-Eintrag: kurze und lange Beschreibung, App-Symbol 512 × 512 (`docs/play/icon-512.png`), Vorstellungsgrafik 1024 × 500 (`docs/play/feature-1024x500.png`), mindestens zwei Screenshots vom Handy.
-- **Datenschutzerklärung**: Link auf `PRIVACY.md` im Repo (Rohansicht) oder eine eigene Seite. Vorher Name und Kontakt in PRIVACY.md eintragen.
+- **Datenschutzerklärung**: Link auf eine öffentliche Seite. Solange das Repo öffentlich ist, reicht die Rohansicht von `PRIVACY.md` im Repo; ein privates Repo zeigt sie Fremden nicht, dann braucht es eine eigene Seite. Vorher Name und Kontakt in PRIVACY.md eintragen.
 
 ## 4. Formulare in der Play Console (Richtschnur, keine Rechtsberatung)
 
