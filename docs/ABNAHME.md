@@ -276,6 +276,20 @@ Der sichtbarste Fehler, der noch durchrutschte: ein falsch erkanntes Wort im Unt
 | N6 | Eine Berichtigung übersteht den Stilwechsel | die Automatik schneidet neu, schreibt aber nur mit, wo noch keine Wörter sind | E |
 | N7 | Bedienung wie überall im einfachen Modus (E2 bis E6): Tippflächen, Wörter, ein gelber Knopf | wie E2 bis E6 | E |
 
+### Studio-Look: jede Szene für sich gemessen (2.0, zweite Runde)
+
+Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für alles. Stecken mehrere Szenen mit verschiedenem Licht darin, saß der Look auf jeder anders. Jetzt wird an harten Schnitten mit anderem Licht geteilt und jede Szene einzeln gemessen (`web/app/studio.js`).
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| A1 | Harte Schnitte mit anderem Licht werden gefunden | auf ein Bild genau (1/30 s); höchstens 12 Szenen je Video, keine unter 1,5 s | E |
+| A2 | Jede Szene bekommt ihre eigene Korrektur (Belichtung, Weißabgleich, Kontrast), gemessen an ihren eigenen Bildern | Szenen mit fast gleicher Korrektur (Unterschied unter 0,1) gelten als eine und werden gemeinsam gemessen | E |
+| A3 | Beim Zeichnen gilt für jedes Bild die Korrektur seiner Szene, in Vorschau und fertigem Video. Nah am Schnitt (0,25 s) entscheidet das Bild selbst, zu welcher Szene es gehört | kein Bild mit der Korrektur der Nachbarszene: gezeichnet höchstens 1 von 255 Unterschied zu einem Bild mitten in der Szene; im fertigen Video höchstens 2 von 255 zu den Bildern vier Bilder weiter | E |
+| A4 | Kein Schnitt, wo keiner ist: langsamer Wechsel (Schwenk, Wolke), Sprung im selben Licht, Blitz | jeweils eine Szene | E |
+| A5 | Lässt sich kein Bild holen oder dauert es zu lange, bleibt es bei der einen Messung wie bisher | höchstens 110 Bilder und 25 s je Video; kein Fehler, kein Abbruch der Automatik | E |
+| A6 | Die Automatik misst die Szenen vor dem Schneiden und legt sie zur Korrektur des Videos; „Dein Clip ist fertig“ nennt ihre Zahl („Drei Szenen einzeln abgestimmt“). Ein wieder geöffnetes Projekt behält seine Szenen | nur bei gesprochenen Videos; Musikvideos mit mehreren Spuren werden als Ganzes gemessen; alle Videos eines Projekts zusammen höchstens 40 s | E |
+| A7 | Am ersten Testclip nachgerechnet (fertiges Video vom Handy, 887 Bilder, Untertitel im Bild): Die beiden Schnitte mit anderem Licht werden auf das Bild genau gefunden (17,767 und 27,584 s; Abstand 0,49 und 0,30). Innerhalb einer Szene ist der Abstand höchstens 0,18. Die drei Szenen liegen im selben Raum, ihre Korrekturen unterscheiden sich um höchstens 0,07: Sie gelten als eine, der Clip wird gemessen wie bisher | Schwelle für einen Schnitt 0,23; 51 Bilder geholt, 13 s am Rechner ohne Grafikkarte; am Handy nicht gemessen (H14) | M |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -293,6 +307,7 @@ Der sichtbarste Fehler, der noch durchrutschte: ein falsch erkanntes Wort im Unt
 | H11 | Gefühl: Stil antippen, „Los geht’s“, warten bis fertig, sichern | Auswahl, „fertig“ und „gesichert“ sind fühlbar (wenn Berührungsfeedback am Handy an ist); Bildschirme wechseln weich, nichts ruckelt | E |
 | H12 | Laden und wechseln: ein Video von mindestens 3 Minuten wählen, während des Ladens in die Profi-Werkzeuge und zurück, dann die App verlassen | zurück im einfachen Modus läuft der Ladefortschritt weiter; die Benachrichtigung meldet „Dein Video ist geladen“ | E |
 | H13 | Untertitel prüfen am Handy: nach „Dein Clip ist fertig“ ein Wort berichtigen, „Ja, merken“, übernehmen | die Tastatur verdeckt das Feld nicht; das Wort steht im neuen Video richtig; im nächsten Video mit demselben Wort gleich richtig | E |
+| H14 | Studio-Look am Handy: ein Video mit zwei verschieden hellen Szenen (drinnen, dann draußen) durchlaufen lassen | beide Szenen sehen gleich gut belichtet aus, am Schnitt blitzt nichts auf; „Dein Clip ist fertig“ nennt zwei Szenen; die Automatik braucht dafür höchstens einige Sekunden länger | E |
 
 ## Stand
 

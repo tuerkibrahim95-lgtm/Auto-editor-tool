@@ -41,6 +41,7 @@ web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper o
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“
+web/app/studio.js          Studio-Look: teilt ein Video an harten Schnitten mit anderem Licht und misst jede Szene einzeln
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)

@@ -314,7 +314,9 @@
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
     const s = l.length ? und(l) + ' raus' : 'Es musste nichts raus';
     const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + r.ansagenOk + ' Ansagen umgesetzt.') : '';
-    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a;
+    // Studio-Look (app/studio.js): mehrere Szenen mit verschiedenem Licht, jede für sich gemessen
+    const z = r.szenen > 1 ? ' ' + String(WORT[r.szenen - 2] || r.szenen).replace(/^./, c => c.toUpperCase()) + ' Szenen einzeln abgestimmt.' : '';
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a + z;
   }
 
   SCREENS.aendern = () => {

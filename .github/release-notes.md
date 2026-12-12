@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Studio-Look.** Stecken in einem Video mehrere Szenen mit verschiedenem Licht (drinnen, dann draußen), misst Schnittplatz jede einzeln und stimmt Belichtung und Farbe für jede ab. Der Look sitzt dann überall gleich. „Dein Clip ist fertig“ sagt, wie viele Szenen es waren.
+
 **Neu: Untertitel prüfen.** Steht ein Wort falsch im Untertitel, tippst du unter „Etwas ändern“ auf „Untertitel prüfen“, dann auf die Zeile, und schreibst sie richtig. Mit „Ja, merken“ schreibt Schnittplatz einen Namen oder ein Fachwort künftig in jedem Video gleich richtig.
 
 **Behoben: Das Laden bleibt sichtbar.** Wer während des Ladens in die Profi-Werkzeuge und zurück wechselte, landete am Startbildschirm ohne Hinweis; es sah aus, als hätte das Laden aufgehört. Jetzt zeigt der einfache Modus das ladende Video wieder an, auch am Startbildschirm, und die Benachrichtigung meldet „Dein Video ist geladen“, wenn du die App inzwischen verlassen hast.
