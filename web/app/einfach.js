@@ -26,7 +26,7 @@
   const ICON = {
     kamera: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
     links: '<path d="M15 18l-6-6 6-6"/>', rechts: '<path d="M9 18l6-6-6-6"/>', haken: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    pfeil: '<path d="M5 12h14M13 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', weg: '<path d="M6 6l12 12M18 6L6 18"/>',
+    pfeil: '<path d="M5 12h14M13 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', weg: '<path d="M6 6l12 12M18 6L6 18"/>', stift: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
     musik: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
     sprache: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/>',
     sichern: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
@@ -124,7 +124,7 @@
     if (!S.stack.length) return false;
     S.screen = S.stack.pop(); rueck = true; render(true); return true;
   };
-  let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false;
+  let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false, wortOffen = null, wortFrage = null, wortMax = 200;
   // Videos, die gerade gelesen werden (Kennung → Anteil). Gilt in jeder Ansicht: Wer während des Lesens in die
   // Profi-Werkzeuge und zurück wechselt oder zum Start zurückgeht, findet sein Video wieder (L5, L6).
   const liest = new Map();
@@ -133,7 +133,7 @@
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
     const SP = SPx();
-    if (['fertig', 'aendern', 'raus', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    if (['fertig', 'aendern', 'raus', 'woerter', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
     // Beim Auffrischen an Ort und Stelle (Ladefortschritt) bleibt der Fokus, wo er war (Tastatur, Vorlesen)
     const akt = D.activeElement, fid = !top && akt && root.contains(akt) ? (akt.id ? '#' + CSS.escape(akt.id) : akt.hasAttribute('data-fokus') ? '[data-fokus]' : '') : '';
@@ -246,7 +246,7 @@
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wie soll es wirken?'),
       el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
-      el('div', { class: 'ef-karte ef-zeilen' },
+      el('div', { class: 'ef-karte ef-uzl' },
         el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
         el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
       el('div', { class: 'ef-spacer' }),
@@ -320,7 +320,7 @@
   SCREENS.aendern = () => {
     const SP = SPx(), d = S.entwurf, P = SP.P, mu = P.music && P.assets[P.music.asset];
     const seg = (label, key, opts) => el('div', { class: 'ef-seg', role: 'group', 'aria-label': label }, opts.map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(d[key] === k), onclick: () => { d[key] = k; render(); } }, l)));
-    const runs = runsOhneAnsage().length;
+    const runs = runsOhneAnsage().length, worte = d.schrift !== 'aus' && zeilen().length > 0;
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück, nichts ändern', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Was soll anders sein?')),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
@@ -329,9 +329,86 @@
         mu ? [el('p', { class: 'ef-name' }, mu.name), el('div', { class: 'ef-reihe' }, seg('Musik', 'musik', [['leiser', 'Leiser'], ['normal', 'Normal'], ['lauter', 'Lauter']]), ib('weg', 'Musik entfernen', musikWeg, { cls: 'ef-weg' }))]
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
-      runs ? el('div', { class: 'ef-abschnitt ohne-linie' }, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null,
+      runs || worte ? el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
+        worte ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => { wortOffen = null; wortFrage = null; wortMax = 200; go('woerter'); }, id: 'ef-woerter' }, icon('stift'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Untertitel prüfen'), el('span', null, 'Ein Wort steht falsch da? Schreib es richtig.')), icon('rechts', 20, 2))) : null,
+        runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) : null,
       el('div', { class: 'ef-spacer' }),
       btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-uebernehmen' }));
+  };
+
+  /* ---------- Untertitel prüfen (docs/ABNAHME.md, N1 bis N7) ---------- */
+  const SW = () => window.SP_SCHREIBWEISEN || null;
+  // Die Zeilen, wie sie im Video stehen: nur was nach dem Schneiden zu hören ist, in der Reihenfolge des Videos
+  const zeilen = () => {
+    const SP = SPx(); let C = []; try { C = SP.cards(); } catch (e) { C = []; }
+    return C.map(c => { const asset = c.words[0].seg.asset; return { i: c.i, t0: c.t0, asset, eins: c.words.every(w => w.seg.asset === asset), ids: c.words.map(w => w.w.i), text: c.words.map(w => w.w.t).join(' ') }; });
+  };
+  const wortRegel = von => new RegExp('(^|[^\\p{L}\\p{N}])' + von.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'giu');
+  // Wie oft steht das Wort noch in diesem Video (auch im Herausgeschnittenen: Das kann jemand zurückholen)
+  const vorkommen = von => { const SP = SPx(), T = SW(), k = von.toLocaleLowerCase('de-DE'); let n = 0; for (const id of new Set(SP.P.takes.map(x => x.asset))) for (const w of SP.P.words[id] || []) if (T.teile(w.t)[1].toLocaleLowerCase('de-DE') === k) n++; return n; };
+  function zeileSetzen(z, roh) {
+    const SP = SPx(), T = SW(), neu = String(roh || '').replace(/\s+/g, ' ').trim(); wortOffen = null; wortFrage = null;
+    if (neu === z.text) { render(); return; }
+    SP.retext(z.asset, z.ids, neu);        // gleich viele Wörter behalten ihre Zeiten, sonst wird in der Zeile neu verteilt
+    const alt = z.text.split(' '), tok = neu ? neu.split(' ') : [];
+    if (T && tok.length === alt.length) {
+      const paare = []; for (let n = 0; n < tok.length; n++) if (tok[n] !== alt[n]) { const a = T.teile(alt[n])[1], b = T.teile(tok[n])[1]; if (a && b && a !== b) paare.push([a, b]); }
+      // Der Titel über dem Video ist aus denselben Wörtern gebaut: Er folgt der Berichtigung
+      const t0 = (SP.P.title && SP.P.title.text) || ''; let t = t0; for (const [a, b] of paare) t = t.replace(wortRegel(a), (m, v) => v + b);
+      if (t !== t0) SP.edit('Text geändert', P => { P.title.text = t; });
+      // Genau ein Wort anders geschrieben (nicht nur groß oder klein): Das ist ein Name oder Fachwort, das wiederkommt
+      const kl = x => x.toLocaleLowerCase('de-DE');
+      // Wer eine gemerkte Schreibweise zurückschreibt (b → a war gemerkt, jetzt a → b), will sie nicht mehr: vergessen statt fragen
+      const gegen = paare.filter(([a, b]) => T.liste().some(x => kl(x.von) === kl(b) && kl(x.zu) === kl(a)));
+      for (const [, b] of gegen) T.vergessen(b);
+      if (gegen.length) SP.toast(`„${gegen[0][1]}“ wird nicht mehr automatisch geändert.`);
+      else if (paare.length === 1) { const [a, b] = paare[0]; if (a.length >= 2 && !/\s/.test(b) && !/^\d+$/.test(a) && kl(a) !== kl(b)) wortFrage = { von: a, zu: b, n: vorkommen(a) }; }
+    }
+    render();
+  }
+  function wortMerken() {
+    const SP = SPx(), T = SW(), f = wortFrage; wortFrage = null; if (!T || !f) { render(); return; }
+    const gemerkt = T.merken(f.von, f.zu); let n = 0;
+    // dieselbe Schreibweise an den übrigen Stellen dieses Videos
+    SP.edit('Text geändert', P => { for (const id of new Set(P.takes.map(x => x.asset))) { const [W, m] = T.anwenden(P.words[id] || [], [{ von: f.von, zu: f.zu }]); if (m) { P.words[id] = W; n += m; } } });
+    SP.toast((gemerkt ? 'Gemerkt.' : 'Berichtigt.') + (n ? (n === 1 ? ' Auch an einer weiteren Stelle berichtigt.' : ` Auch an ${n} weiteren Stellen berichtigt.`) : gemerkt ? ' Gilt auch für deine nächsten Videos.' : ''));
+    render();
+  }
+  SCREENS.woerter = () => {
+    const Z = zeilen(), T = SW(), gem = T ? T.liste() : [], f = wortFrage;
+    const aufZeile = i => { const b = root.querySelector('#ef-z-' + i); if (b) b.focus({ preventScroll: true }); };
+    const zu = i => { wortOffen = null; render(); aufZeile(i); };
+    const zeile = z => {
+      const key = z.asset + ':' + z.ids[0];
+      if (wortOffen === key) {
+        const inp = el('input', { type: 'text', class: 'ef-eingabe', id: 'ef-zi', value: z.text, 'aria-label': 'Text der Zeile', enterkeyhint: 'done', autocomplete: 'off', autocapitalize: 'off', maxlength: '400' });
+        const ok = () => { zeileSetzen(z, inp.value); aufZeile(z.i); };
+        inp.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); zu(z.i); } });
+        // Ein Formular: „Fertig“ der Handy-Tastatur und die Eingabetaste schicken es ab. Auf Tastendrücke ist kein Verlass
+        // (Android meldet sie oft ohne Namen), und der einfache Modus hält sie von den Kürzeln der Profi-Werkzeuge fern.
+        return el('li', { class: 'offen' }, el('form', { class: 'ef-uzf', onsubmit: e => { e.preventDefault(); ok(); } }, inp,
+          el('button', { type: 'submit', class: 'ef-ib ef-ja', 'aria-label': 'Zeile übernehmen', title: 'Zeile übernehmen' }, icon('haken', 24, 2)), ib('weg', 'Abbrechen, Zeile lassen', () => zu(z.i))));
+      }
+      const auf = () => {
+        wortOffen = key; wortFrage = null; render();
+        const e = root.querySelector('#ef-zi'); if (!e) return;
+        e.focus({ preventScroll: true }); try { e.setSelectionRange(e.value.length, e.value.length); } catch (x) { /* ohne Marke */ }
+        setTimeout(() => { if (e.isConnected) e.scrollIntoView({ block: 'center', behavior: bewegt() ? 'smooth' : 'auto' }); }, 300);     // die Tastatur schiebt das Feld sonst aus dem Bild
+      };
+      return el('li', null, el('button', { type: 'button', class: 'ef-uz', id: 'ef-z-' + z.i, disabled: !z.eins, onclick: auf }, el('span', { class: 'ef-klein-t' }, zeit(z.t0)), el('span', { class: 'ef-uz-t' }, z.text), icon('stift', 18, 1.8)));
+    };
+    return el('div', { class: 'ef-s' }, kopf(null, null),
+      el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Untertitel prüfen'),
+      el('p', { class: 'ef-lead klein' }, Z.length ? 'Steht ein Wort falsch da? Tippe die Zeile an und schreib sie richtig. Ein leeres Feld nimmt die Zeile heraus.' : 'In diesem Video stehen keine Untertitel.'),
+      f ? el('div', { class: 'ef-merkfrage', role: 'group', 'aria-label': 'Schreibweise merken' },
+        el('p', null, `„${f.von}“ immer als „${f.zu}“ schreiben?`),
+        el('p', { class: 'ef-klein-t' }, 'Gilt auch für deine nächsten Videos.' + (f.n ? (f.n === 1 ? ' In diesem Video steht es noch einmal.' : ` In diesem Video steht es noch ${f.n}-mal.`) : '')),
+        el('div', { class: 'ef-reihe' }, el('button', { type: 'button', class: 'ef-klein', id: 'ef-merken', onclick: wortMerken }, 'Ja, merken'), el('button', { type: 'button', class: 'ef-klein', onclick: () => { wortFrage = null; render(); } }, 'Nein'))) : null,
+      el('ul', { class: 'ef-liste ef-uzl' }, Z.slice(0, wortMax).map(zeile), Z.length > wortMax ? el('li', null, el('button', { type: 'button', class: 'ef-klein', onclick: () => { wortMax += 200; render(); } }, 'Weitere Zeilen zeigen')) : null),
+      gem.length ? el('section', { class: 'ef-abschnitt ohne-linie' }, el('h2', null, 'Gemerkte Schreibweisen'),
+        el('ul', { class: 'ef-liste' }, gem.slice(0, 50).map(x => el('li', null, el('div', { class: 'ef-liste-t' }, el('span', null, `${x.von} → ${x.zu}`)), ib('weg', `„${x.von}“ nicht mehr merken`, () => { T.vergessen(x.von); render(); }))))) : null,
+      el('div', { class: 'ef-spacer' }),
+      btn('Fertig', () => back(), { cls: 'primary' }));
   };
 
   SCREENS.raus = () => {
@@ -543,7 +620,7 @@
     const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
     Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik }); merken();
     S.entwurf = null; S.schnapp = null;
-    while (S.stack.length && ['aendern', 'ansagen', 'raus'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
+    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
     S.stack.pop();
     if (!auto && !sonst) { S.screen = 'fertig'; rueck = true; render(true); return; }
     rechnen({ auto, vorher });
@@ -667,7 +744,7 @@
     });
     SP.on('asset', bald); SP.on('thumb', bald);
     SP.on('exported', () => setTimeout(inertNow, 0));
-    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus'].includes(S.screen)) render(true); }, 0));
+    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();
     inertNow();
     SP.whenReady.then(() => { if (!root.hidden && S.screen === 'start') render(); });
@@ -728,7 +805,7 @@
 .ef-stil[aria-checked="true"] .ef-mark { border: 0; background: var(--gelb); color: #0d0d0e; }
 .ef-daumen { flex: none; width: 72px; height: 128px; border-radius: 8px; background: var(--b2); } .ef-daumen.klein { width: 32px; height: 56px; border-radius: 5px; }
 /* Zeilen */
-.ef-zeilen { margin-top: 16px; display: flex; flex-direction: column; }
+.ef-uzl { margin-top: 16px; display: flex; flex-direction: column; }
 .ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
 .ef-zeile + .ef-zeile { border-top: 1px solid var(--b3); }
 .ef-zeile > .ef-i { color: var(--gelb); display: inline-grid; }
@@ -781,6 +858,15 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 .ef-was { font-size: 14px; line-height: 19px; color: var(--t2); } .ef-was.offen { color: #f6b9ab; } .ef-was.neu { color: var(--gelb); }
 .ef-ansagen li.vielleicht q, .ef-ansagen li.keine q, .ef-ansagen li.aus q { color: var(--t2); }
 #ef-ansagen { margin-top: 14px; }
+/* Untertitel prüfen */
+.ef-mehrliste { list-style: none; margin: 0; gap: 10px; }
+.ef-uzl li { padding: 0; } .ef-uzl li.offen { padding: 6px 0; } .ef-uzf { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; margin: 0; }
+.ef-uz { width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: none; color: var(--t1); font: inherit; display: flex; align-items: center; gap: 12px; text-align: left; }
+.ef-uz .ef-klein-t { flex: none; min-width: 34px; font-variant-numeric: tabular-nums; } .ef-uz > .ef-i { flex: none; color: var(--t3); } .ef-uz:disabled { opacity: .5; }
+.ef-uz-t { flex: 1; min-width: 0; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+#einfach .ef-eingabe { box-sizing: border-box; flex: 1; min-width: 0; height: 48px; min-height: 48px; margin: 0; padding: 8px 12px; border: 1.5px solid var(--gelb); border-radius: 10px; background: var(--b1); color: var(--t1); font: 400 17px/1.3 var(--f); } #einfach .ef-eingabe:focus { outline: 0; border-color: var(--gelb); }
+.ef-ja { color: var(--gelb); }
+.ef-merkfrage { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--b3); border-radius: 12px; background: var(--b1); display: flex; flex-direction: column; gap: 6px; } .ef-merkfrage p { margin: 0; font-size: 16px; line-height: 1.4; } .ef-merkfrage .ef-reihe { margin-top: 6px; }
 /* Bewegung: kurz und leise. Bei „Animationen entfernen“ am Handy bleibt alles ruhig. Nur Deckkraft und Größe, das kostet beim Rechnen nichts. */
 @keyframes ef-rein { from { opacity: 0; transform: translateY(8px); } }
 @keyframes ef-rein-z { from { opacity: 0; transform: translateY(-6px); } }
@@ -821,7 +907,7 @@ html.ef-an #toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: au
   .ib, .ib.sm, .ib.mini { width: 44px; height: 44px; } .ib.play { width: 56px; height: 44px; }
   #projname { height: 44px; } .sec-kopf { min-height: 44px; } .segc button { min-height: 44px; } .sw { min-height: 44px; }
   .reg > .val, input.val { height: 44px; } .reg > input[type="range"] { height: 44px; }
-  .ph .btn, #tl-tools .btn, #ctx .btn { min-height: 44px; }
+  .ph .btn, #tl-tools .btn, #ctx .btn, .bef .btn { min-height: 44px; }       /* .bef: „Ansehen“ neben einer Meldung der Endkontrolle (war 40 px) */
   .farbe input[type="color"] { width: 44px; height: 44px; } .minis button { width: 44px; height: 44px; }
   .cb, #time .cb { min-height: 44px; } .take .thumb { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 }

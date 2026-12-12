@@ -13,11 +13,30 @@
      solche Nicht-Wörter. Was jemand wirklich sagt, bleibt stehen: Die App schreibt mit, sie redigiert nicht.
      Aufruf aus der Seite, bevor die Wörter ins Projekt kommen (tools/prepare_assets.py). */
   const SCHUTZ = [[/([Nn])eger(?=ia)/g, (m, n) => n + 'iger']];      // Negeria, negerianisch, Negerianer … → Nigeria, nigerianisch, Nigerianer
+  /* Gemerkte Schreibweisen (docs/ABNAHME.md, N5): Namen und Fachwörter schreibt Whisper immer gleich falsch. Wer im
+     einfachen Modus ein Wort berichtigt und „merken“ tippt, bekommt es in jedem weiteren Video gleich richtig.
+     Die Liste liegt nur auf diesem Handy. Verglichen wird das ganze Wort ohne Satzzeichen, Groß und Klein gleich. */
+  const MERK = 'sp.schreibweisen', klein = s => String(s).toLocaleLowerCase('de-DE');
+  const teile = t => { const m = /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u.exec(String(t)); return m ? [m[1], m[2], m[3]] : ['', String(t), '']; };
+  const lesen = () => { try { const l = JSON.parse(localStorage.getItem(MERK) || '[]'); return Array.isArray(l) ? l.filter(x => x && typeof x.von === 'string' && typeof x.zu === 'string' && x.von && x.zu).slice(0, 300) : []; } catch (e) { return []; } };
+  const schreiben = l => { try { localStorage.setItem(MERK, JSON.stringify(l.slice(0, 300))); } catch (e) { /* voll oder gesperrt: dann gilt es nur für dieses Video */ } };
+  window.SP_SCHREIBWEISEN = {
+    liste: lesen, teile,
+    merken: (von, zu) => { von = String(von).trim().slice(0, 60); zu = String(zu).trim().slice(0, 60); if (!von || !zu || /\s/.test(von) || /\s/.test(zu) || klein(von) === klein(zu)) return false; const l = lesen().filter(x => klein(x.von) !== klein(von) && klein(x.von) !== klein(zu)); l.unshift({ von, zu }); schreiben(l); return true; },      // die Gegenrichtung (zu → …) hebt eine alte Regel auf: sonst drehten sich zwei im Kreis
+    vergessen: von => schreiben(lesen().filter(x => klein(x.von) !== klein(von))),
+    // Wörter mit gemerkter Schreibweise berichtigen: [Wörter, Anzahl der Berichtigungen]
+    anwenden: (words, liste) => {
+      const M = new Map((liste || lesen()).map(x => [klein(x.von), x.zu])); let n = 0; if (!M.size) return [words || [], 0];
+      const out = (words || []).map(w => { const [a, k, z] = teile(w.t), zu = M.get(klein(k)); if (zu == null || zu === k) return w; n++; return { ...w, t: a + zu + z }; });
+      return [out, n];
+    }
+  };
   window.SP_WORTSCHUTZ = words => {
     let n = 0;
     const out = (words || []).map(w => { let t = String(w.t); for (const [re, to] of SCHUTZ) t = t.replace(re, to); if (t === w.t) return w; n++; return { ...w, t }; });
-    window.SP_WORTSCHUTZ.zuletzt = n;
-    return out;
+    const [fertig, m] = window.SP_SCHREIBWEISEN.anwenden(out);
+    window.SP_WORTSCHUTZ.zuletzt = n; window.SP_WORTSCHUTZ.gemerkt = m;
+    return fertig;
   };
 
   const BASE = 'asr/vosk/', LIST = BASE + 'de/dateien.json', DE = 50261, SR = 16000;

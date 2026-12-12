@@ -256,11 +256,25 @@ Nach dem ersten gelungenen Durchlauf am Handy. Hier geht es um das Gefühl, nich
 
 | Nr. | Kriterium | Grenze | Herkunft |
 | --- | --- | --- | --- |
-| B1 | Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht | höchstens 200 ms; bei „Bewegung reduzieren“ keine Animation | E |
-| B2 | Knöpfe geben beim Drücken nach | Verkleinerung höchstens 6 %; in Ruhe bleibt jede Tippfläche wie gemessen (E6) | E |
-| B3 | Tastimpuls zu einer Auswahl (Stil, Schalter), zum Hauptknopf, zu „fertig“, „gesichert“ und zu einem Fehler; im Browser ohne App passiert nichts | Auswahl und Hauptknopf: ein Impuls; andere Knöpfe: keiner | E |
-| B4 | Der Moment „Dein Clip ist fertig“: Die Vorschau geht auf, die Länge zählt einmal von vorher auf nachher, ein Glanz läuft einmal über „Video sichern“ | nur beim ersten Erscheinen nach dem Rechnen, nicht nach „Sichern“ oder „Zurück“; bei verdeckter Seite steht der Endwert sofort | E |
-| B5 | Beim Rechnen pulsiert der laufende Schritt, ein erledigter rastet ein | nur Deckkraft und Größe (kein Neuzeichnen, das dem Rechnen Zeit nähme) | E |
+| F1 | Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht | höchstens 200 ms; bei „Bewegung reduzieren“ keine Animation | E |
+| F2 | Knöpfe geben beim Drücken nach | Verkleinerung höchstens 6 %; in Ruhe bleibt jede Tippfläche wie gemessen (E6) | E |
+| F3 | Tastimpuls zu einer Auswahl (Stil, Schalter), zum Hauptknopf, zu „fertig“, „gesichert“ und zu einem Fehler; im Browser ohne App passiert nichts | Auswahl und Hauptknopf: ein Impuls; andere Knöpfe: keiner | E |
+| F4 | Der Moment „Dein Clip ist fertig“: Die Vorschau geht auf, die Länge zählt einmal von vorher auf nachher, ein Glanz läuft einmal über „Video sichern“ | nur beim ersten Erscheinen nach dem Rechnen, nicht nach „Sichern“ oder „Zurück“; bei verdeckter Seite steht der Endwert sofort | E |
+| F5 | Beim Rechnen pulsiert der laufende Schritt, ein erledigter rastet ein | nur Deckkraft und Größe (kein Neuzeichnen, das dem Rechnen Zeit nähme) | E |
+
+### Untertitel prüfen (2.0, erste Runde)
+
+Der sichtbarste Fehler, der noch durchrutschte: ein falsch erkanntes Wort im Untertitel (erster Testclip: ein Name). Im einfachen Modus unter „Etwas ändern“.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| N1 | „Etwas ändern“ führt zu „Untertitel prüfen“, wenn Untertitel an sind und das Video Wörter hat | „Etwas ändern“ bleibt bei höchstens 8 Bedienelementen (E2) | E |
+| N2 | Der Bildschirm zeigt die Zeilen, wie sie im Video stehen: nur was nach dem Schneiden zu hören ist, in der Reihenfolge des Videos, mit Zeit | Zeile für Zeile gleich den Karten des Videos; ab 200 Zeilen „Weitere Zeilen zeigen“ | E |
+| N3 | Zeile antippen, Text berichtigen, bestätigen (Haken oder „Fertig“ der Tastatur). Gleich viele Wörter behalten ihre Zeiten; bei mehr oder weniger Wörtern wird nur in dieser Zeile neu verteilt; „Abbrechen“ lässt die Zeile; ein leeres Feld nimmt sie heraus | Textfeld mindestens 16 px Schrift und 48 px hoch (kein Zoomen, treffbar); außerhalb der Zeile ändert sich kein Wort und keine Zeit | E |
+| N4 | „Übernehmen“ rechnet das Video neu, ohne neu zu schneiden; die Berichtigung steht im fertigen Video und im Titel, wenn er dasselbe Wort enthält. „Zurück, nichts ändern“ verwirft alles | das Video ist danach auf dem Stand des Projekts | E |
+| N5 | Wurde genau ein Wort anders geschrieben (nicht nur groß oder klein): Angebot „immer so schreiben“. Gemerkt gilt für die übrigen Stellen dieses Videos und für jedes künftige Video; „nicht mehr merken“ nimmt es zurück | verglichen wird das ganze Wort ohne Satzzeichen; die Liste liegt nur auf diesem Handy, höchstens 300 Einträge | E |
+| N6 | Eine Berichtigung übersteht den Stilwechsel | die Automatik schneidet neu, schreibt aber nur mit, wo noch keine Wörter sind | E |
+| N7 | Bedienung wie überall im einfachen Modus (E2 bis E6): Tippflächen, Wörter, ein gelber Knopf | wie E2 bis E6 | E |
 
 ### Am Handy
 
@@ -278,6 +292,7 @@ Nach dem ersten gelungenen Durchlauf am Handy. Hier geht es um das Gefühl, nich
 | H10 | Langes Video: 10 Minuten Aufnahme durch den einfachen Weg, App offen | fertiges Video ohne Neustart der Ansicht („Der Arbeitsspeicher war voll“) | E |
 | H11 | Gefühl: Stil antippen, „Los geht’s“, warten bis fertig, sichern | Auswahl, „fertig“ und „gesichert“ sind fühlbar (wenn Berührungsfeedback am Handy an ist); Bildschirme wechseln weich, nichts ruckelt | E |
 | H12 | Laden und wechseln: ein Video von mindestens 3 Minuten wählen, während des Ladens in die Profi-Werkzeuge und zurück, dann die App verlassen | zurück im einfachen Modus läuft der Ladefortschritt weiter; die Benachrichtigung meldet „Dein Video ist geladen“ | E |
+| H13 | Untertitel prüfen am Handy: nach „Dein Clip ist fertig“ ein Wort berichtigen, „Ja, merken“, übernehmen | die Tastatur verdeckt das Feld nicht; das Wort steht im neuen Video richtig; im nächsten Video mit demselben Wort gleich richtig | E |
 
 ## Stand
 

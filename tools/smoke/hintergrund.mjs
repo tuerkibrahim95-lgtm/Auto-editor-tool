@@ -163,7 +163,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   check(k.schatten && k.schatten.sh >= 0.2 && k.schatten.exp > 0 && k.schatten.hi < 0 && k.hell && k.hell.sh === 0, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht', `Schatten: Belichtung ${k.schatten.exp}, Tiefen ${k.schatten.sh}, Lichter ${k.schatten.hi}; hell: Tiefen ${k.hell.sh}`);
   check(k.wort.join(' ') === 'nigerianischen Nigerianer, Nigeria Kater', 'K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt', k.wort.join(' '));
   check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater' && k.titel[3] === 'Drei Tricks für bessere Videos' && k.titel[4] === '', 'K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
-  // B1, B3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
+  // F1, F3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
   const b = await page.evaluate(() => {
     const root = document.getElementById('einfach'), s = () => root.querySelector('.ef-s'), tipps = [];
     window.SPAppNative = Object.assign(window.SPAppNative || {}, { haptic: a => tipps.push(a) });
@@ -178,8 +178,26 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const ruhig = await page.evaluate(() => { const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); const n = getComputedStyle(root.querySelector('.ef-s')).animationName; root.querySelector('.ef-kopf.zurueck .ef-ib').click(); return n; });
   await page.emulateMedia({ reducedMotion: null });
-  check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'B1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
-  check(b.start && b.tipps.join(',') === 'tipp', 'B3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
+  check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
+  check(b.start && b.tipps.join(',') === 'tipp', 'F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
+  await ctx.close();
+}
+
+/* ---------- N6: Eine Berichtigung übersteht das erneute Schneiden (Stilwechsel): Die Automatik hört nur zu, wo noch keine Wörter sind ---------- */
+{
+  const { ctx, page, errors } = await seite();
+  const w = await page.evaluate(async () => {
+    const SP = window.SP; await SP.loadDemo(); for (let i = 0; i < 100 && (SP.importing() || !SP.P.takes.length); i++) await SP.sleep(100);
+    const lauf = stil => SP.auto.start({ style: stil, menge: 'normal', caps: true, export: false, mode: 'sprache' });
+    const r1 = await lauf('kino'); const z = SP.cards()[2] || SP.cards()[0]; if (!z) return { karten: 0 };
+    const asset = z.words[0].seg.asset, ids = z.words.map(x => x.w.i), alt = z.words.map(x => x.w.t).join(' '), tok = alt.split(' '); tok[0] = 'Prüfwort';
+    SP.retext(asset, ids, tok.join(' '));
+    const r2 = await lauf('tiktok');
+    return { karten: SP.cards().length, alt, text: SP.cards().map(c => c.words.map(x => x.w.t).join(' ')).join(' '), r1: !!r1, r2: !!r2, look: SP.P.look && SP.P.look.id };
+  });
+  const m = await page.evaluate(() => { const T = window.SP_SCHREIBWEISEN, vor = T.liste().length; T.merken('Gismur', 'Gizmo'); const a = window.SP_WORTSCHUTZ([{ s: 0, e: 1, t: '„gismur!“' }, { s: 1, e: 2, t: 'Gismurs' }]).map(x => x.t).join(' '); T.merken('Gizmo', 'Gismo'); const l = T.liste().map(x => x.von + '>' + x.zu).join(','); T.merken('Gismo', 'Gizmo'); const l2 = T.liste().map(x => x.von + '>' + x.zu).join(','); T.vergessen('Gismo'); T.vergessen('Gismur'); return { a, l, l2, leer: T.liste().length === vor }; });
+  check(m.a === '„Gizmo!“ Gismurs' && m.l2 === 'Gismo>Gizmo,Gismur>Gizmo' && m.leer, 'N5 gemerkte Schreibweise: ganzes Wort ohne Satzzeichen, Groß und Klein gleich; die Gegenrichtung hebt eine alte Regel auf', `${m.a} · ${m.l} · ${m.l2}`);
+  check(w.karten > 0 && w.r1 && w.r2 && w.text.includes('Prüfwort') && !errors.length, 'N6 eine Berichtigung übersteht den Stilwechsel (die Automatik schneidet neu, schreibt aber nicht neu mit)', `„${w.alt || ''}“ → steht nach dem zweiten Lauf noch berichtigt da` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
   await ctx.close();
 }
 
