@@ -4,6 +4,10 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Regie führen beim Schneiden.** „Regie: die letzten 20 Sekunden raus“ nimmt genau dieses Stück heraus. „Regie: ab hier raus“ schneidet, bis du „Regie: ab hier wieder“ sagst. Ganz eindeutige Sätze gehen auch ohne „Regie“: „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“ Unklare Sätze bleiben im Video und stehen unter „Deine Ansagen“ als Vorschlag.
+
+**Neu: weitere Videos per Ansage.** Wähle dein Video und dazu Videos, in denen du nicht sprichst. „Regie: nächstes Video einblenden“ legt es etwa vier Sekunden über deine Stimme (länger mit „zehn Sekunden“ oder bis „Regie: zurück“). „Regie: Video zwei reinschneiden“ setzt es mit eigenem Ton an diese Stelle. Mehrere Videos stehen jetzt in der Reihenfolge, in der du sie aufgenommen hast. Die Regie-Karte am Start zeigt alle Sätze.
+
 **Neu: Studio-Look.** Stecken in einem Video mehrere Szenen mit verschiedenem Licht (drinnen, dann draußen), misst Schnittplatz jede einzeln und stimmt Belichtung und Farbe für jede ab. Der Look sitzt dann überall gleich. „Dein Clip ist fertig“ sagt, wie viele Szenen es waren.
 
 **Neu: Untertitel prüfen.** Steht ein Wort falsch im Untertitel, tippst du unter „Etwas ändern“ auf „Untertitel prüfen“, dann auf die Zeile, und schreibst sie richtig. Mit „Ja, merken“ schreibt Schnittplatz einen Namen oder ein Fachwort künftig in jedem Video gleich richtig.

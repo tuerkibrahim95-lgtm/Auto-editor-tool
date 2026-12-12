@@ -290,6 +290,24 @@ Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für 
 | A6 | Die Automatik misst die Szenen vor dem Schneiden und legt sie zur Korrektur des Videos; „Dein Clip ist fertig“ nennt ihre Zahl („Drei Szenen einzeln abgestimmt“). Ein wieder geöffnetes Projekt behält seine Szenen | nur bei gesprochenen Videos; Musikvideos mit mehreren Spuren werden als Ganzes gemessen; alle Videos eines Projekts zusammen höchstens 40 s | E |
 | A7 | Am ersten Testclip nachgerechnet (fertiges Video vom Handy, 887 Bilder, Untertitel im Bild): Die beiden Schnitte mit anderem Licht werden auf das Bild genau gefunden (17,767 und 27,584 s; Abstand 0,49 und 0,30). Innerhalb einer Szene ist der Abstand höchstens 0,18. Die drei Szenen liegen im selben Raum, ihre Korrekturen unterscheiden sich um höchstens 0,07: Sie gelten als eine, der Clip wird gemessen wie bisher | Schwelle für einen Schnitt 0,23; 51 Bilder geholt, 13 s am Rechner ohne Grafikkarte; am Handy nicht gemessen (H14) | M |
 
+### Regie: schneiden und Videos per Ansage (2.0, dritte Runde)
+
+Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: ein längeres Stück herausnehmen, ohne die Sätze zu zählen, ganz normale Sätze wie „Jetzt wird mein Kater eingeblendet.“ verstehen, und sagen, welches weitere Video wann kommt (`web/app/regie.js`).
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| V1 | Schneiden nach der Uhr und in Bereichen: „Regie: die letzten 20 Sekunden raus“ nimmt alles heraus, was in dieser Zeit vor der Ansage liegt. „Regie: ab hier raus“ (auch „ab hier kürzen“) nimmt alles bis „Regie: ab hier wieder“ heraus, ohne „wieder“ bis zum Ende dieser Aufnahme. „Regie: alles bis hier raus“ nimmt alles vom Anfang der Aufnahme | nie über eine Aufnahme hinaus; ein Wort zählt mit seiner Mitte; „das eben raus“ und „ab hier mehr Kontrast“ bedeuten dasselbe wie vorher | E |
+| V2 | Sätze ohne „Regie“: Ein ganzer Satz, der eindeutig vom Schneiden dieses Videos handelt („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“), wird umgesetzt und herausgeschnitten. Unklare („Das kommt raus.“) stehen nur als Vorschlag in „Deine Ansagen“; ein Tipp setzt sie um | 0 von 26 normalen Sätzen geschnitten, höchstens 2 als Vorschlag; mitten im Reden (kein Satzende) nie | E, deine Antwort „nur eindeutige“ |
+| V3 | Videos und Fotos per Ansage verstehen: „einblenden“ (das Bild wechselt, deine Stimme läuft weiter) und „reinschneiden“ (das Video kommt mit eigenem Ton dazwischen); mit Nummer („Video zwei“) oder ohne (das Nächste, das noch nicht dran war); mit Dauer („zehn Sekunden“) oder ohne (etwa 4 Sekunden); „Regie: zurück“ beendet die Einblendung | jede Form in der Liste der Prüfung verstanden; „Bild heller“ bleibt eine Ansage über die Farbe | E, deine Antworten |
+| V4 | Zahlen als Ziffern und als Wörter | 1 bis 599 | E |
+| V5 | Einblenden auf der Seite: Für die Dauer der Einblendung kommt das Bild aus dem Zusatzvideo, Ton, Untertitel und Länge bleiben. Reinschneiden: Die Aufnahme wird an der Stelle geteilt, das Zusatzvideo steht dazwischen. Zusatzvideos sind die Videos, in denen (fast) nicht gesprochen wird; sie zählen in der Reihenfolge der Aufnahme | ein angesagtes Video steht nicht zusätzlich in der Reihe; eine Einblendung endet spätestens mit ihrem Video, mit der Aufnahme oder an der nächsten Einblendung; in der Liste steht, wie lange sie wirklich zu sehen ist | E |
+| V6 | Im fertigen Video beginnt und endet die Einblendung an der richtigen Stelle | auf zwei Bilder genau; die Länge des Videos stimmt auf 0,2 s | E |
+| V7 | Ein zweiter Lauf der Automatik verdoppelt nichts. Ansage ausgeschaltet: ihr Video steht wieder wie vorher in der Reihe, die geteilte Aufnahme ist wieder ein Stück | Reihe und Länge wie vor den Ansagen | E |
+| V8 | Fotos: „Regie: Foto einblenden“ setzt das nächste Foto an das erste Wort nach der Ansage. Ohne das Wort „Video“ oder „Foto“ („Jetzt wird mein Kater eingeblendet.“) kommt, was in der Reihenfolge der Aufnahme als Nächstes dran ist; steht das gesagte Wort im Dateinamen (kater.png), kommt diese Datei. Fotos, die die Automatik selbst verteilt, liegen nie auf einem angesagten Video | ist „Bilder einsetzen“ aus, kommen nur die angesagten Fotos | E |
+| V9 | Schneiden nach der Uhr nimmt auch Stille heraus (dort wurde nichts gesprochen), aber nie ein Stück von einem Wort, das bleibt | in der stillen Stelle bleibt kein Stück stehen | E |
+| V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | höchstens 0,3 s neben dem Takt der Vorschau | E |
+| V11 | In einer Einblendung und an ihrem Ende wird hart geschnitten (im Übergang käme sonst kurz das Hauptvideo durch). Die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo per Ansage gilt | alle anderen Schnitte behalten ihren Übergang | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -308,6 +326,9 @@ Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für 
 | H12 | Laden und wechseln: ein Video von mindestens 3 Minuten wählen, während des Ladens in die Profi-Werkzeuge und zurück, dann die App verlassen | zurück im einfachen Modus läuft der Ladefortschritt weiter; die Benachrichtigung meldet „Dein Video ist geladen“ | E |
 | H13 | Untertitel prüfen am Handy: nach „Dein Clip ist fertig“ ein Wort berichtigen, „Ja, merken“, übernehmen | die Tastatur verdeckt das Feld nicht; das Wort steht im neuen Video richtig; im nächsten Video mit demselben Wort gleich richtig | E |
 | H14 | Studio-Look am Handy: ein Video mit zwei verschieden hellen Szenen (drinnen, dann draußen) durchlaufen lassen | beide Szenen sehen gleich gut belichtet aus, am Schnitt blitzt nichts auf; „Dein Clip ist fertig“ nennt zwei Szenen; die Automatik braucht dafür höchstens einige Sekunden länger | E |
+| H15 | Schneiden per Ansage am Handy: beim Filmen etwas sagen, das nicht ins Video soll, dann „Regie: die letzten zehn Sekunden raus“; später „Regie: ab hier raus“, etwas reden, „Regie: ab hier wieder“ | beide Stücke fehlen im fertigen Video, „Deine Ansagen“ nennt beide | E |
+| H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
+| H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
 
 ## Stand
 
@@ -362,6 +383,22 @@ Lauf 28 danach: erster Durchlauf 613 s, bestanden.
 | R10 | Regie-Karte einen Tipp vom Start; Start 5, Regie-Karte 2, Fertig 7, Deine Ansagen 3 Bedienelemente, je 1 gelber Knopf, keine Fachwörter, alles mindestens 48 × 48; Texte Wiener Sachtextformel höchstens 5,8; „Deine Ansagen“ in den Profi-Werkzeugen mit „?“ . Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite und endet bei „wieder in Farbe“; „näher ran und hier eine Blende“ am Ende der ersten wirkt ab der zweiten; der Einstieg steht einmal vorn; ein zweiter Lauf ändert nichts |
 
 Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prüfungen in der App bestanden, hier und auf GitHub (Lauf 29, grün, samt Korpus-Lauf mit beiden Kontrollen, Stichprobe und Review-Sätzen). Gerechnet (Automatik ohne Mitschreiben, dann das Video) 291 s hier, 486 s auf GitHub, für 47,6 s Aufnahme, danach 21,4 s. Nach der Revisionsrunde davor (Commit 3e7c67f): 289 bis 294 s hier, 474 s auf GitHub (Lauf 28, grün: Korpus-Lauf mit beiden Kontrollen und alle 40 Prüfungen in der App bestanden; davor Lauf 25 mit 38 Prüfungen, 437 s). Auf GitHub misst die App dieselbe Wirkung leicht anders: wärmer +4,7, Kontrast +7,5 %, Zoom 1,27, Schwarzweiß 79 → 0. Speichern und Laden der Projekt-Datei behält Schalter, Zonen und Liste.
+
+### Regie: schneiden und Videos per Ansage (`tools/smoke/regie-schnitt.mjs`, `tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| V1 | 41 von 41 Prüfungen: nach der Uhr (auch länger als die Aufnahme: bis zu ihrem Anfang), Bereiche mit und ohne „wieder“, „alles bis hier“, eine andere Ansage mitten im Bereich bleibt Ansage. Altes Korpus unverändert: R1 244 von 244, R2 0 von 100 geschnitten, R7 240 von 240 |
+| V2 | 14 eindeutige Sätze umgesetzt und herausgeschnitten; 4 unklare nur vorgeschlagen (nach „Ja“ umgesetzt, nach „Nein“ unverändert); 0 von 26 normalen Sätzen geschnitten, 0 als Vorschlag („Jetzt wird die Zwiebel reingeschnitten.“, „Hier fügen wir das Mehl ein.“, „Hier kommt mein Kater ins Bild.“ bleiben) |
+| V3 | 18 Formen für Videos, 7 für Fotos und für „das Nächste“, 6 für „zurück“ verstanden; 3 Sätze mit „Bild“ bleiben Ansagen über die Farbe |
+| V4 | Ziffern und Zahlwörter bis 599 |
+| V5 | Einblendung 2,93 bis 5,87 s aus dem ersten Zusatzvideo, endet am eingefügten zweiten; Reihe „Hauptvideo 0–10,5 · Zusatzvideo 2 · Hauptvideo 10,5–14“; kein Video doppelt; Liste: „Video 1 eingeblendet, deine Stimme läuft weiter (2,9 Sekunden)“ |
+| V6 | im fertigen Video: zwei Bilder vor der Einblendung das Hauptvideo, ein Bild nach ihrem Beginn und zwei vor ihrem Ende das Zusatzvideo; Länge 14,33 s wie gerechnet |
+| V7 | zweiter Lauf: Reihe und Länge gleich; Ansagen aus: „Hauptvideo 0–14 · Zusatzvideo 1 · Zusatzvideo 2“ wie vor den Ansagen |
+| V8 | „Jetzt wird mein Kater eingeblendet.“ holt kater.png (das zweite Foto) an das erste Wort danach; ohne „Bilder einsetzen“ steht nur dieses Foto im Video; mit „Bilder einsetzen“ weicht das verteilte Foto der Einblendung aus (0,6 bis 2,25 s, Einblendung 2,4 bis 6,4 s) |
+| V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
+| V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen rund 0,1 s neben dem Takt, ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
+| V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
 
 ### Hintergrund, Laden, Platz (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
 
@@ -547,6 +584,15 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
+### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
+
+- **Echte Sprache.** Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „eingeblendet“ oder „rausschneiden“ an deiner Stimme richtig schreibt, zeigen erst H15 und H16.
+- **Fotos nur über die Profi-Werkzeuge.** „Video auswählen“ im einfachen Modus lädt Videos. Fotos kommen über „Alle Werkzeuge für Profis“ ins Projekt; dort gelten die Ansagen für Fotos (V8). Die Auswahl am Start auch für Fotos zu öffnen, würde den Dateidialog am Handy ändern und ist deshalb eine eigene Entscheidung.
+- **Einblendungen verschiebt man nicht von Hand.** Die Zeitleiste zeigt sie, anfassen lässt sich das Feld nicht. Ausschalten geht unter „Deine Ansagen“.
+- **Zusatzvideo heißt: darin wird (fast) nicht gesprochen** (weniger als 8 Wörter oder weniger als 12 % der Zeit). Ein zweites Video, in dem du sprichst, bleibt in der Reihe und lässt sich nicht per Ansage einblenden.
+- **Reihenfolge der Aufnahme** kommt aus der Zeit, die das Handy zur Datei liefert. Liefert es keine, gilt die Reihenfolge der Auswahl.
+- **Drei Videoelemente in der Vorschau** (Hauptvideo, nächstes Stück, Einblendung). Schafft ein Handy das bei sehr großen Videos nicht, zeigt die Vorschau während der Einblendung Standbilder; das fertige Video ist davon nicht betroffen (H16).
+
 ### Regie: echte Sprache noch nicht gemessen
 
 Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „Regie“ an deiner Stimme hört, zeigt erst H7. Neue
@@ -707,7 +753,26 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Hintergrund, Laden und Prüfrunde über die ganze App (10. Dezember 2026)
+### In dieser Runde: Regie, schneiden und Videos per Ansage (Revisionsrunde vom 12. Dezember 2026)
+
+Vor dem Zusammenführen gefunden und behoben:
+
+- „im ganzen Video kräftigere Farben“ und „Kinolook für das ganze Video“ wurden als Einblendung verstanden. Jetzt braucht eine Einblendung ein Tätigkeitswort oder die knappe Form („Video zwei“).
+- „Jetzt wird die Zwiebel reingeschnitten.“ galt als Ansage. Ohne „Regie“ reichen nur noch Sätze mit „einblenden“ oder mit dem Wort „Video“.
+- Eine Einblendung lief über das eingefügte Video hinweg. Sie endet jetzt mit ihrer Aufnahme.
+- Zusatzvideos, die nur noch als Einblendung vorkamen, fielen beim Speichern aus dem Projekt.
+- In der Vorschau stand während der Einblendung ein Standbild. Jetzt läuft das Zusatzvideo mit (V10).
+- Schneiden nach der Uhr nahm nur Wörter heraus; war die Stelle still, meldete die Liste „ging hier nicht“ (V9).
+- Ein geladenes Foto wurde bei „Jetzt wird mein Kater eingeblendet.“ irgendwo verteilt, die Liste meldete „kein Video“ (V8).
+- Ein verteiltes Foto lag auf der Einblendung.
+- An einem Schnitt mit Überblendung mitten in der Einblendung kam für 0,3 s das Hauptvideo durch (V11).
+- Ein Look per Ansage („ab hier Schwarzweiß“) galt für die Einblendung nur, wenn ihr Video in der Reihe hinter der Ansage stand (V11).
+- In der Liste stand „4 Sekunden“, auch wenn die Einblendung früher endete. Jetzt steht die wirkliche Dauer.
+- „Regie: zurück“ beendete nur Einblendungen ohne Dauer, nicht „zehn Sekunden einblenden“.
+- Ein eingefügtes Video und eine Einblendung füllten das Bild immer; jetzt gilt die Bildlage, die das Video vorher in der Reihe hatte.
+- Die Kriterien hießen zuerst R9 bis R19; R9 und R10 gibt es schon. Sie heißen V1 bis V11.
+
+### Runde davor: Hintergrund, Laden und Prüfrunde über die ganze App (10. Dezember 2026)
 
 | Was | Ursache | Wirkung |
 | --- | --- | --- |

@@ -657,6 +657,87 @@ PATCHES = [
     ('Studio-Look: ein wieder geöffnetes Projekt behält seine Szenen',
      "R.corr[k] = { ...q(c), auto: c.auto === true, ...(isO(c.a) ? { a: q(c.a) } : {}) };",
      "R.corr[k] = { ...q(c), auto: c.auto === true, ...(isO(c.a) ? { a: q(c.a) } : {}) }; const sz = window.SP_STUDIO ? window.SP_STUDIO.sauber(c.sz, k, q) : null; if (sz) R.corr[k].sz = sz;", 1),
+    # Regie: ein anderes Video einblenden (docs/ABNAHME.md, V5). Die Zeitleiste und der Ton bleiben, wie sie sind: Für die
+    # Dauer der Einblendung kommt nur das Bild aus dem Zusatzvideo (web/app/regie.js, R.einblendung).
+    ('Einblendung: das Bild kommt aus dem Zusatzvideo',
+     "S = lied ? null : getImg(g, s); let multiOk = false;",
+     "EB = !opt.seg && !lied && window.SP_REGIE && window.SP_REGIE.einblendung ? window.SP_REGIE.einblendung(SP, P, g, t) : null, S = lied ? null : EB ? getImg(EB.seg, EB.s) : getImg(g, s); let multiOk = false;", 1),
+    ('Einblendung: Farbe des Zusatzvideos',
+     "const grade = opt.grade === undefined ? SP.gradeFor(g.asset, P, P.look, s, S) : opt.grade,",
+     "const grade = opt.grade === undefined ? (EB ? SP.gradeFor(EB.seg.asset, P, P.look, EB.s, S, { asset: g.asset, s }) : SP.gradeFor(g.asset, P, P.look, s, S)) : opt.grade,", 1),
+    ('Einblendung: ohne den Zoom des Hauptvideos',
+     "      let z = SP.segZoom(g, t);\n      if (tr === 'zoom') z *= 1 + 0.22 * (1 - SP.ease.out(p));",
+     "      let z = EB ? 1 : SP.segZoom(g, t);\n      if (tr === 'zoom') z *= 1 + 0.22 * (1 - SP.ease.out(p));", 1),
+    ('Einblendung: eigener Ausschnitt (füllt das Bild)',
+     "const fr0 = ke ? { ...g.take.frame, y: SP.lerp(g.take.frame.y, 0, ke) } : g.take.frame, fr = split ? { ...fr0, mode: SP.frameMode(g.take.frame, S.w, S.h, W, H) } : fr0,",
+     "const tf = EB ? EB.seg.take.frame : g.take.frame, fr0 = ke ? { ...tf, y: SP.lerp(tf.y, 0, ke) } : tf, fr = split ? { ...fr0, mode: SP.frameMode(tf, S.w, S.h, W, H) } : fr0,", 1),
+    ('Einblendung: beim Berechnen das Bild des Zusatzvideos holen',
+     "} else img = await grab(g, s);",
+     "} else { const EB = window.SP_REGIE && window.SP_REGIE.einblendung ? window.SP_REGIE.einblendung(SP, SP.P, g, t) : null; img = EB ? await grab(EB.seg, EB.s) : await grab(g, s); }", 1),
+    ('Einblendung: ein Zusatzvideo gehört zum Projekt, auch wenn es nicht mehr in der Reihe steht',
+     "const used = new Set([...P.takes.map(k => k.asset), ...(P.multi ? [P.multi.base, ...P.multi.tracks.map(k => k.asset)] : []), P.music && P.music.asset, P.look.lut]);",
+     "const used = new Set([...P.takes.map(k => k.asset), ...(P.multi ? [P.multi.base, ...P.multi.tracks.map(k => k.asset)] : []), P.music && P.music.asset, P.look.lut, ...(P.regie && Array.isArray(P.regie.clips) ? P.regie.clips.map(c => c.asset) : []), ...(P.regie && Array.isArray(P.regie.park) ? P.regie.park.map(c => c.asset) : [])]);", 1),
+    # Einblendung in der Vorschau: Das Zusatzvideo läuft als eigenes Element mit (wie eine Spur im Musikvideo) und liegt kurz
+    # vorher bereit. Ohne das stünde in der Vorschau ein Standbild, wo im fertigen Video ein Film läuft.
+    ('Einblendung in der Vorschau: Bild vom mitlaufenden Element',
+     "  function getImg(g, s) {\n    const A = SP.A.get(g.asset); if (!A) return null;\n    const v = cur.el; fresh = null;",
+     "  function getImg(g, s) {\n    const A = SP.A.get(g.asset); if (!A) return null;\n    if (g.einblendung) { fresh = null; return PL.trackImg(g.take, s); }\n    const v = cur.el; fresh = null;", 1),
+    ('Einblendung in der Vorschau: das Zusatzvideo läuft mit',
+     "    curSeg = g;\n    return { g, s };\n  }\n  function prefetch(g) {",
+     "    curSeg = g; syncEin(PL.t);\n    return { g, s };\n  }\n"
+     "  let einAn = false;\n"
+     "  function syncEin(t) {\n"
+     "    const R = window.SP_REGIE, C = !SP.P.multi && SP.P.regie && SP.P.regie.clips, L = R && R.einblendungen && C && C.length ? R.einblendungen(SP) : [];\n"
+     "    const soll = new Map(); for (const x of L) { const id = x.seg.take.id; if (t >= x.t0 && t < x.t1) soll.set(id, x); else if (x.t0 > t && x.t0 - t < 1.2 && !soll.has(id)) soll.set(id, x); }\n"
+     "    if (!soll.size && !einAn) return;\n"
+     "    for (const [id, e] of [...trk]) if (String(id).startsWith('ein-') && !soll.has(id)) { free(e.el); trk.delete(id); }\n"
+     "    einAn = soll.size > 0;\n"
+     "    for (const x of soll.values()) {\n"
+     "      const e = trackEl(x.seg.take), A = SP.A.get(x.seg.asset); if (!e || !A) continue;\n"
+     "      const s = t - x.t0, z = SP.clamp(s, 0, Math.max(0, A.dur - 0.04)), el = e.el;\n"
+     "      if (el.codec) { el.want(z); continue; }\n"
+     "      if (PL.playing && s >= 0) { if (el.paused && el.readyState >= 2) { if (Math.abs(el.currentTime - z) > 0.06 && !el.seeking) el.currentTime = z + 0.03; el.play().catch(() => {}); } if (!el.seeking) { const d = el.currentTime - z; if (Math.abs(d) > 0.22) el.currentTime = z + 0.05; else el.playbackRate = Math.abs(d) > 0.018 ? SP.clamp(1 - d * 1.8, 0.8, 1.25) : 1; } }\n"
+     "      else { if (!el.paused) el.pause(); if (Math.abs(el.currentTime - z) > 0.012) { if (el.seeking) e.want = z; else el.currentTime = z; } }\n"
+     "    }\n"
+     "  }\n"
+     "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.readyState }));\n"
+     "  function prefetch(g) {", 1),
+    # Fotos per Ansage („Regie: Foto einblenden“, „Jetzt wird mein Kater eingeblendet.“): Sie kommen zuerst an ihre Stelle,
+    # die übrigen Fotos verteilt die Automatik wie bisher. Ist „Bilder einsetzen“ aus, kommen nur die angesagten.
+    ('Fotos per Ansage: zuerst an ihre Stelle',
+     "if (opt.imgs) { SP.live(P => { const r = SP.autoImages(P, cl ? cl.bilder.map(b => {",
+     "const RB = RG && RG.bilder ? RG.bilder() : []; if (opt.imgs || RB.length) { SP.live(P => { const r = SP.autoImages(P, RB.concat(cl ? cl.bilder.map(b => {", 1),
+    ('Fotos per Ansage: Rest der Zeile',
+     ".filter(b => b.word >= 0) : null); res.images = r.n;",
+     ".filter(b => b.word >= 0) : []), !opt.imgs); res.images = r.n;", 1),
+    ('Fotos per Ansage: nur die angesagten, wenn Bilder sonst aus sind (1)',
+     "SP.autoImages = (P, plan) => {",
+     "SP.autoImages = (P, plan, nur) => {", 1),
+    ('Fotos per Ansage: nur die angesagten, wenn Bilder sonst aus sind (2)',
+     "|| put(q.id, q.word, 1.5, q.layout))) left.delete(q.id);",
+     "|| put(q.id, q.word, 1.5, q.layout))) left.delete(q.id); if (nur) return { n, left: 0 };", 1),
+    # Profi-Werkzeuge: Einblendungen stehen in der Zeitleiste (Spur „Einblendung“), damit man sieht, wo das andere Video liegt.
+    # Ein- und ausgeschaltet werden sie unter „Deine Ansagen“.
+    ('Einblendung in der Zeitleiste: die Spur gibt es auch ohne Bilder und Texte',
+     "ov = SP.P.images.length || SP.P.texts.length, k = m ? 1 : TL.scale; let y = 0;",
+     "ov = SP.P.images.length || SP.P.texts.length || (SP.P.regie && SP.P.regie.clips && SP.P.regie.clips.length), k = m ? 1 : TL.scale; let y = 0;", 1),
+    ('Einblendung in der Zeitleiste: ein Feld je Einblendung',
+     "      const [oy, oe] = G.ovl, hh = oe - oy;\n",
+     "      const [oy, oe] = G.ovl, hh = oe - oy;\n"
+     "      if (window.SP_REGIE && window.SP_REGIE.einblendungen && !SP.P.multi) for (const c of window.SP_REGIE.einblendungen(SP)) { const a = xt(c.t0), b = xt(c.t1); if (b < L0 || a > W) continue; const A = SP.A.get(c.seg.asset); chip(a, oy, b - a, hh, '#6f8c99', 'Video: ' + (A ? A.name.replace(/\\.[^.]+$/, '') : 'fehlt'), {}); }\n", 1),
+    ('Einblendung: Looks per Ansage gelten wie an dieser Stelle im Hauptvideo (1)',
+     "SP.gradeFor = (assetId, P = SP.P, look = P.look, src, bild) => {",
+     "SP.gradeFor = (assetId, P = SP.P, look = P.look, src, bild, zvon) => {", 1),
+    ('Einblendung: Looks per Ansage gelten wie an dieser Stelle im Hauptvideo (2)',
+     "window.SP_REGIE.an(SP, assetId, src) : null;",
+     "window.SP_REGIE.an(SP, zvon ? zvon.asset : assetId, zvon ? zvon.s : src) : null;", 1),
+    # In einer Einblendung und an ihrem Ende kein Übergang: Dessen „altes Bild“ wäre das Hauptvideo, das dort nicht zu sehen ist.
+    ('Einblendung: Übergänge fragen die Regie auch ohne angesagte Blende',
+     "const own = !plan && RC.length && window.SP_REGIE ? window.SP_REGIE.uebergang(SP, s) : undefined;",
+     "const own = !plan && (RC.length || EK) && window.SP_REGIE ? window.SP_REGIE.uebergang(SP, s) : undefined;", 1),
+    ('Einblendung: Übergänge neu bestimmen, wenn sich die Einblendungen ändern',
+     "RC = (SP.P.regie && SP.P.regie.cuts) || [], key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}|${RC.map(c => c.asset + c.s + c.art).join(',')}`;",
+     "RC = (SP.P.regie && SP.P.regie.cuts) || [], EK = SP.P.multi ? '' : ((SP.P.regie && SP.P.regie.clips) || []).map(c => c.asset + c.take + c.s + c.dur + (c.s1 || '')).join(','), key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}|${RC.map(c => c.asset + c.s + c.art).join(',')}|${EK}`;", 1),
 ]
 
 

@@ -304,6 +304,148 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
+/* ---------- V5 bis V7: Videos per Ansage auf der Seite – einblenden (Stimme läuft weiter), reinschneiden (eigener Ton) ---------- */
+{
+  const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
+  // Hauptvideo (bunt, darin wird „gesprochen“), ein rotes und ein blaues Zusatzvideo: im fertigen Bild leicht zu unterscheiden
+  const HAUPT = ff('regie-haupt.mp4', 'testsrc2=s=640x360:r=30', 14), ROT = ff('regie-rot.mp4', 'color=c=0xC03018:s=640x360:r=30', 6), BLAU = ff('regie-blau.mp4', 'color=c=0x1838C0:s=640x360:r=30', 5);
+  const { ctx, page, errors } = await seite();
+  await waehlen(page, [HAUPT, ROT, BLAU]);
+  await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 3, 90000, 'drei Videos geladen');
+  await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
+  // Mitschrift des Hauptvideos: zwei Ansagen, dazwischen und danach normale Sätze
+  const SATZ = [[0.6, 'Das ist mein erster Satz hier.'], [3.4, 'Regie: nächstes Video einblenden.'], [5.6, 'Mein Kater schläft den ganzen Tag lang.'], [8.6, 'Regie: Video zwei reinschneiden.'], [10.8, 'Und jetzt geht es normal weiter.']];
+  const WORTE = []; for (const [t0, satz] of SATZ) { let t = t0; for (const w of satz.split(' ')) { const d = 0.12 + w.length * 0.035; WORTE.push({ s: +t.toFixed(3), e: +(t + d).toFixed(3), t: w }); t += d + 0.06; } }
+  const lauf = () => page.evaluate(async W => {
+    const SP = window.SP, R = window.SP_REGIE, namen = id => (SP.P.assets[id] || {}).name || '';
+    const haupt = SP.P.takes.map(k => k.asset).find(id => /haupt/.test(namen(id))) || Object.keys(SP.P.assets).find(id => /haupt/.test(namen(id)));
+    if (!(SP.P.words[haupt] || []).length) SP.setWords(haupt, W, 'json');
+    const r = await SP.auto.start({ style: 'kino', menge: 'normal', caps: true, export: false, mode: 'sprache', claude: false });
+    const q = SP.P.regie || {}, E = R.einblendungen(SP);
+    return { lief: !!r, fehler: SP.auto.err || '', reihe: SP.P.takes.map(k => namen(k.asset).replace(/^regie-|\.mp4$/g, '') + ' ' + k.a0.toFixed(1) + '–' + k.b0.toFixed(1)), dauer: +SP.tl.dur.toFixed(2),
+      liste: (q.liste || []).map(e => ({ status: e.status, was: e.was })), clips: (q.clips || []).map(c => ({ video: namen(c.asset), dur: c.dur })), rein: (q.rein || []).length, park: (q.park || []).length,
+      ein: E.map(c => ({ t0: +c.t0.toFixed(2), t1: +c.t1.toFixed(2), video: namen(c.seg.asset) })), blauAb: (SP.tl.segs.find(g => /blau/.test(namen(g.asset))) || { t0: 1e9 }).t0, videos: r && r.videos, text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') };
+  }, WORTE);
+  const a = await lauf(), ein = a.ein[0] || {};
+  check(a.lief && a.liste.length === 2 && a.liste.every(e => e.status === 'ok') && /Video 1 eingeblendet/.test(a.liste[0].was[0]) && /Video 2 hier eingefügt/.test(a.liste[1].was[0]) && !errors.length,
+    'V5 zwei Ansagen verstanden: das nächste Video eingeblendet, Video zwei eingefügt', a.liste.map(e => e.was.join('; ')).join(' · ') + (a.fehler ? ' · ' + a.fehler : '') + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  check(a.clips.length === 1 && /rot/.test(a.clips[0].video) && a.ein.length === 1 && ein.t1 - ein.t0 > 2 && ein.t1 - ein.t0 <= 4.01 && ein.t1 <= a.blauAb + 0.01 && a.reihe.length === 3 && /^haupt/.test(a.reihe[0]) && /^blau 0\.0–5\.0/.test(a.reihe[1]) && /^haupt/.test(a.reihe[2]) && a.rein === 1 && a.park === 2,
+    'V5 einblenden: höchstens 4 s Bild aus dem roten Video und nie über das eingefügte Video hinweg, die Zeitleiste bleibt; reinschneiden: das blaue Video steht zwischen zwei Stücken des Hauptvideos; kein Zusatzvideo läuft doppelt', `Reihe: ${a.reihe.join(' | ')} · Einblendung ${ein.t0}–${ein.t1} s · ${a.dauer} s`);
+  check(!/Regie|einblenden|reinschneiden/.test(a.text) && /Mein Kater schläft den ganzen Tag lang\./.test(a.text) && /Und jetzt geht es normal weiter\./.test(a.text), 'V5 die Ansagen sind herausgeschnitten, alles andere ist zu hören', a.text);
+  // gezeichnet: während der Einblendung ist das Bild rot, davor und danach nicht; im eingefügten Stück blau
+  const farbe = () => page.evaluate(async E => {
+    const SP = window.SP, c = document.createElement('canvas'); c.width = 90; c.height = 160; const x = c.getContext('2d', { alpha: false, willReadFrequently: true });
+    const leser = new Map(), bild = async (g, s) => { let v = leser.get(g.asset); if (!v) { v = SP.makeVideo(SP.A.get(g.asset).url); leser.set(g.asset, v); await new Promise(r => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); }); } await SP.seekVideo(v, s); const k = document.createElement('canvas'); k.width = 160; k.height = 90; k.getContext('2d').drawImage(v, 0, 0, 160, 90); return { img: k, w: 160, h: 90, rot: 0 }; };
+    const bei = async t => { const g = SP.segAt(t), s = SP.clamp(g.a + (t - g.t0), g.a, g.b - 0.001), eb = window.SP_REGIE.einblendung(SP, SP.P, g, t), S = eb ? await bild(eb.seg, eb.s) : await bild(g, s); SP.render(x, 90, 160, t, () => S, { bare: true, purpose: 'muster' }); const d = x.getImageData(20, 40, 50, 80).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } return r > b * 1.6 ? 'rot' : b > r * 1.6 ? 'blau' : 'bunt'; };
+    const blau = SP.tl.segs.find(g => /blau/.test((SP.P.assets[g.asset] || {}).name || ''));
+    return { vor: await bei(E.t0 - 0.3), drin1: await bei(E.t0 + 0.1), drin2: await bei(E.t1 - 0.1), nach: await bei(E.t1 + 0.3), eingefuegt: blau ? await bei(blau.t0 + 1) : 'fehlt', danach: blau ? await bei(blau.t1 + 0.5) : 'fehlt' };
+  }, ein);
+  const f1 = await farbe();
+  check(f1.vor === 'bunt' && f1.drin1 === 'rot' && f1.drin2 === 'rot' && f1.nach !== 'rot' && f1.eingefuegt === 'blau' && f1.danach === 'bunt', 'V5 gezeichnet: während der Einblendung das rote Video, direkt davor und danach das Hauptvideo; das eingefügte Stück ist blau', JSON.stringify(f1));
+  // V6 im fertigen Video
+  const ex = await page.evaluate(async E => {
+    const SP = window.SP, ok = await SP.startExport({ auto: true }); if (!ok || !SP.exportState.res) return { ok: false, fehler: SP.exportState.err || '' };
+    const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(SP.exportState.res.blob); await new Promise((r, n) => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', () => n(new Error('fertiges Video lässt sich nicht öffnen')), { once: true }); });
+    const c = document.createElement('canvas'); c.width = 90; c.height = 160; const x = c.getContext('2d', { willReadFrequently: true });
+    const bei = async t => { await SP.seekVideo(v, t); x.drawImage(v, 0, 0, 90, 160); const d = x.getImageData(20, 40, 50, 80).data; let r = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; b += d[i + 2]; } return r > b * 1.6 ? 'rot' : b > r * 1.6 ? 'blau' : 'bunt'; };
+    const blau = SP.tl.segs.find(g => /blau/.test((SP.P.assets[g.asset] || {}).name || '')), bild = n => (n + 0.5) / 30, n0 = Math.round(E.t0 * 30), n1 = Math.round(E.t1 * 30);
+    return { ok: true, dauer: +v.duration.toFixed(2), soll: +SP.tl.dur.toFixed(2), vor: await bei(bild(n0 - 2)), erstes: await bei(bild(n0 + 1)), letztes: await bei(bild(n1 - 2)), nach: await bei(bild(n1 + 1)), eingefuegt: await bei(blau.t0 + 1), danach: await bei(blau.t1 + 0.5) };
+  }, ein);
+  check(ex.ok && ex.vor === 'bunt' && ex.erstes === 'rot' && ex.letztes === 'rot' && ex.nach !== 'rot' && ex.eingefuegt === 'blau' && ex.danach === 'bunt' && Math.abs(ex.dauer - ex.soll) < 0.2,
+    'V6 im fertigen Video: die Einblendung beginnt und endet auf zwei Bilder genau, das eingefügte Video steht an seiner Stelle, die Länge stimmt', ex.ok ? JSON.stringify(ex) : 'Berechnen ist gescheitert: ' + (ex.fehler || ''));
+  // V7 noch ein Lauf: nichts verdoppelt sich. Eine Ansage ausgeschaltet: ihr Zusatzvideo steht wieder normal in der Reihe
+  const b = await lauf();
+  check(JSON.stringify(b.reihe) === JSON.stringify(a.reihe) && b.clips.length === 1 && b.rein === 1 && b.dauer === a.dauer, 'V7 ein zweiter Lauf der Automatik ändert nichts (nichts doppelt, nichts geteilt)', `Reihe: ${b.reihe.join(' | ')}`);
+  await page.evaluate(() => { const SP = window.SP; SP.edit('Ansage aus', P => { const q = window.SP_REGIE.von(P); P.regie = Object.assign(q, { aus: q.liste.map(e => e.key) }); }); });
+  const c = await lauf();
+  check(c.clips.length === 0 && c.rein === 0 && c.park === 0 && c.reihe.length === 3 && c.reihe.filter(x => /^haupt 0\.0–14\.0/.test(x)).length === 1 && /^rot/.test(c.reihe[1]) && /^blau/.test(c.reihe[2]), 'V7 Ansagen ausgeschaltet: das Hauptvideo ist wieder ein Stück, beide Zusatzvideos stehen wie vorher in der Reihe (rot, dann blau)', `Reihe: ${c.reihe.join(' | ')}`);
+  // V5 „zurück“: die Einblendung läuft, bis du „Regie: zurück“ sagst
+  const SATZ2 = [[0.4, 'Das ist mein erster Satz hier.'], [2.6, 'Regie: nächstes Video einblenden.'], [4.7, 'Mein Kater schläft den ganzen Tag lang.'], [7.4, 'Regie: zurück.'], [8.4, 'Und jetzt geht es normal weiter.'], [10.8, 'Regie: die letzten zwei Sekunden raus.'], [13.3, 'Schluss.']];
+  const WORTE2 = []; for (const [t0, satz] of SATZ2) { let t = t0; for (const w of satz.split(' ')) { const dd = 0.12 + w.length * 0.035; WORTE2.push({ s: +t.toFixed(3), e: +(t + dd).toFixed(3), t: w }); t += dd + 0.06; } }
+  await page.evaluate(W => { const SP = window.SP, haupt = Object.keys(SP.P.assets).find(id => /haupt/.test(SP.P.assets[id].name)); SP.edit('Ansagen an', P => { const q = window.SP_REGIE.von(P); P.regie = Object.assign(q, { aus: [] }); }); SP.setWords(haupt, W, 'json'); }, WORTE2);
+  const z = await lauf(), ze = z.ein[0] || {};
+  // Soll: von „Mein Kater …“ bis vor „Und jetzt …“; der Satz dauert in der Mitschrift rund 2,4 s
+  check(z.liste.length === 3 && z.liste.every(e => e.status === 'ok') && /bis „zurück“/.test(z.liste[0].was[0]) && /Einblendung endet hier/.test(z.liste[1].was[0]) && z.ein.length === 1 && ze.t1 - ze.t0 > 1.8 && ze.t1 - ze.t0 < 3.6 && /2 Sekunden davor herausgeschnitten/.test(z.liste[2].was[0] || '') && !/geht es normal weiter/.test(z.text) && /Schluss\./.test(z.text) && /Mein Kater schläft den ganzen Tag lang\./.test(z.text),
+    'V5 „zurück“ beendet die Einblendung an dieser Stelle; „die letzten zwei Sekunden raus“ nimmt den Satz davor heraus', `Einblendung ${ze.t0}–${ze.t1} s · ${z.liste.map(e => e.was.join('; ')).join(' · ')} · zu hören: ${z.text}`);
+  if (fails.length) console.log('     ' + JSON.stringify({ a, f1, ex, b, c, z }).slice(0, 2600));
+  await ctx.close();
+}
+
+/* ---------- V8 bis V11: Foto per Ansage, Satz ohne „Regie“, Schnitt nach der Uhr über eine stille Stelle, Einblendung in der Vorschau, Übergänge, Look ---------- */
+{
+  const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
+  const HAUPT = ff('regie-haupt2.mp4', 'testsrc2=s=640x360:r=30', 18), ROT = ff('regie-rot2.mp4', 'color=c=0xC03018:s=640x360:r=30', 6);
+  const { ctx, page, errors } = await seite();
+  await waehlen(page, [HAUPT, ROT]);
+  await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 2, 90000, 'zwei Videos geladen');
+  await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
+  // zwei Fotos (über die Werkzeuge für Profis geladen): erst „garten“, dann „kater“
+  await page.evaluate(async () => {
+    const SP = window.SP, foto = async (name, farbe, zeit) => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); x.fillStyle = farbe; x.fillRect(0, 0, 640, 480); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], name, { type: 'image/png', lastModified: zeit }); };
+    await SP.addFiles([await foto('garten.png', '#2c8a3c', Date.now() - 2000), await foto('kater.png', '#d0a020', Date.now() - 1000)]);
+    for (let i = 0; i < 40 && Object.values(SP.P.assets).filter(m => m.kind === 'image').length < 2; i++) await SP.sleep(250);
+  });
+  const SATZ = [[0.4, 'Das ist mein erster Satz hier.'], [2.5, 'Regie: nächstes Video einblenden.'], [4.7, 'Mein Kater schläft den ganzen Tag lang.'], [7.6, 'Jetzt wird mein Kater eingeblendet.'], [10.0, 'So sieht er aus.'], [13.6, 'Regie: die letzten zwei Sekunden raus.'], [16.3, 'Und Schluss damit.']];
+  const WORTE = []; for (const [t0, satz] of SATZ) { let t = t0; for (const w of satz.split(' ')) { const d = 0.12 + w.length * 0.035; WORTE.push({ s: +t.toFixed(3), e: +(t + d).toFixed(3), t: w }); t += d + 0.06; } }
+  const lauf = imgs => page.evaluate(async ([W, imgs]) => {
+    const SP = window.SP, R = window.SP_REGIE, namen = id => (SP.P.assets[id] || {}).name || '';
+    const haupt = Object.keys(SP.P.assets).find(id => /haupt/.test(namen(id)));
+    if (!(SP.P.words[haupt] || []).length) SP.setWords(haupt, W, 'json');
+    const r = await SP.auto.start({ style: 'kino', menge: 'normal', caps: true, export: false, mode: 'sprache', claude: false, imgs });
+    const q = SP.P.regie || {}, E = R.einblendungen(SP), k = SP.P.takes.find(t => t.asset === haupt);
+    return { lief: !!r, fehler: SP.auto.err || '', liste: (q.liste || []).map(e => ({ status: e.status, said: e.said, was: e.was })), videos: r && r.videos,
+      bilder: SP.P.images.filter(o => o.auto).map(o => { const r = SP.itemTime(o) || {}; return { name: namen(o.asset), s: o.s, dur: o.dur, t0: +(r.t0 || 0).toFixed(2), t1: +(r.t1 || 0).toFixed(2) }; }), ein: E.map(c => ({ t0: +c.t0.toFixed(2), t1: +c.t1.toFixed(2), video: namen(c.seg.asset) })),
+      still: k ? k.kept.filter(([x, y]) => y > 11.7 && x < 13.5).length : -1, text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') };
+  }, [WORTE, imgs]);
+  const a = await lauf(false), w = i => (a.liste[i] && a.liste[i].was[0]) || '';
+  check(a.lief && a.liste.length === 3 && a.liste.every(e => e.status === 'ok') && /^Video 1 eingeblendet, deine Stimme läuft weiter \(\d/.test(w(0)) && /^Foto 2 \(„Kater“\) eingeblendet \(\d/.test(w(1)) && /^Die 2 Sekunden davor herausgeschnitten$/.test(w(2)) && !errors.length,
+    'V8 drei Ansagen: Video eingeblendet; der Satz ohne „Regie“ holt das Foto, das „Kater“ heißt; Schnitt nach der Uhr', a.liste.map(e => e.was.join('; ')).join(' · ') + (a.fehler ? ' · ' + a.fehler : '') + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  check(a.bilder.length === 1 && /kater/.test(a.bilder[0].name) && Math.abs(a.bilder[0].s - 10.0) < 0.01 && a.videos && a.videos.ein === 1 && a.videos.fotos === 1 && a.videos.rein === 0,
+    'V8 das Foto steht am ersten Wort nach dem Satz; ohne „Bilder einsetzen“ kommt nur das angesagte Foto', JSON.stringify(a.bilder) + ' ' + JSON.stringify(a.videos));
+  check(a.still === 0 && !/Regie|eingeblendet|einblenden/.test(a.text) && /So sieht er aus\./.test(a.text) && /Und Schluss damit\./.test(a.text) && /Mein Kater schläft den ganzen Tag lang\./.test(a.text),
+    'V9 „die letzten zwei Sekunden raus“ nimmt auch eine stille Stelle heraus (dort wurde nichts gesprochen); die Sätze davor und danach bleiben', `Stücke in der stillen Stelle: ${a.still} · zu hören: ${a.text}`);
+  // V10 Vorschau: während der Einblendung läuft das Zusatzvideo als eigenes Element mit
+  const ein = a.ein[0] || { t0: 0, t1: 0 };
+  const v = await page.evaluate(async E => {
+    const SP = window.SP, PL = SP.player, rot = () => { const c = PL.canvas, x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 90, 160); const d = g.getImageData(20, 40, 50, 80).data; let r = 0, b = 0, gr = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } return r > b * 1.6 && r > gr * 1.6; };
+    PL.seek(E.t0 + 0.3); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.3) < 0.1) break; }
+    PL.draw(); const steht = { stand: PL.einStand(), rot: rot() };
+    await PL.play(); await SP.sleep(1500); const laeuft = { stand: PL.einStand(), rot: rot(), t: +(PL.t - E.t0).toFixed(2), spielt: PL.playing };
+    PL.pause(); PL.seek(Math.max(0, E.t0 - 2.5)); await SP.sleep(300); PL.draw();
+    return { steht, laeuft, davor: { stand: PL.einStand(), rot: rot() } };
+  }, ein);
+  const sl = v.laeuft.stand[0] || {};
+  check(v.steht.stand.length === 1 && v.steht.stand[0].bereit >= 2 && Math.abs(v.steht.stand[0].t - 0.3) < 0.1 && v.steht.rot && v.laeuft.spielt && v.laeuft.rot && sl.bereit >= 2 && v.laeuft.t > 1 && Math.abs(sl.t - v.laeuft.t) < 0.3 && !v.davor.rot && v.davor.stand.length === 0,
+    'V10 Vorschau: das Zusatzvideo steht an der richtigen Stelle, läuft beim Abspielen im Takt mit und ist davor wieder weg', JSON.stringify(v));
+  // mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das andere verteilt die Automatik
+  const b = await lauf(true), kater = b.bilder.find(o => /kater/.test(o.name)), garten = b.bilder.find(o => /garten/.test(o.name)), eb = b.ein[0] || { t0: 0, t1: 0 };
+  check(b.bilder.length === 2 && kater && garten && Math.abs(kater.s - 10.0) < 0.01 && (garten.t1 <= eb.t0 || garten.t0 >= eb.t1) && (garten.t1 <= kater.t0 || garten.t0 >= kater.t1) && b.liste.length === 3 && b.liste.every(e => e.status === 'ok') && b.ein.length === 1 && b.still === 0,
+    'V8 mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das zweite liegt weder auf der Einblendung noch auf dem ersten; ein zweiter Lauf verdoppelt nichts', JSON.stringify(b.bilder) + ' · Einblendung ' + eb.t0 + '–' + eb.t1 + ' s');
+  // Werkzeuge für Profis: die Zeitleiste zeichnet die Einblendung als Feld (ohne Fehler)
+  const tlz = await page.evaluate(async () => { const SP = window.SP; SP.einfach.profi(); await SP.sleep(600); SP.timeline.draw(); await SP.sleep(300); return { profi: !SP.einfach.an(), felder: window.SP_REGIE.einblendungen(SP).length }; }).catch(e => ({ fehler: String(e) }));
+  check(tlz.profi && tlz.felder === 1 && !errors.length, 'V10 Werkzeuge für Profis: die Zeitleiste mit der Einblendung zeichnet ohne Fehler', JSON.stringify(tlz) + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  // V11 Übergänge: mit „an jedem Schnitt überblenden“ wird in der Einblendung und an ihrem Ende trotzdem hart geschnitten
+  const ue = await page.evaluate(async () => {
+    const SP = window.SP; SP.edit('Übergänge', P => { P.motion.trans = 'ueber'; P.motion.transAll = true; }); await SP.sleep(100);
+    const E = window.SP_REGIE.einblendungen(SP)[0];
+    return { ein: E ? [+E.t0.toFixed(2), +E.t1.toFixed(2)] : null, schnitte: SP.tl.segs.filter(g => g.i > 0 && !g.cont).map(g => ({ t: +g.t0.toFixed(2), art: SP.transOf(g) || 'hart', drin: !!E && g.t0 > E.t0 + 0.02 && g.t0 < E.t1 + 0.05 })) };
+  });
+  check(ue.ein && ue.schnitte.some(c => c.drin) && ue.schnitte.filter(c => c.drin).every(c => c.art === 'hart') && ue.schnitte.some(c => !c.drin && c.art === 'ueber'),
+    'V11 Schnitte in der Einblendung und an ihrem Ende bleiben hart, alle anderen blenden über (sonst käme im Übergang das Hauptvideo durch)', JSON.stringify(ue));
+  // V11 Farbe: Gilt an dieser Stelle im Hauptvideo „Schwarzweiß“ (per Ansage), ist auch die Einblendung schwarzweiß
+  const sw = await page.evaluate(async E => {
+    const SP = window.SP, PL = SP.player, haupt = Object.keys(SP.P.assets).find(id => /haupt/.test(SP.P.assets[id].name));
+    const farbe = () => { const x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(PL.canvas, 0, 0, 90, 160); const d = g.getImageData(20, 40, 50, 80).data; let r = 0, b = 0, gr = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } return r > b * 1.6 && r > gr * 1.6 ? 'rot' : Math.max(r, gr, b) - Math.min(r, gr, b) < 0.06 * Math.max(r, gr, b) ? 'grau' : 'bunt'; };
+    const zeig = async () => { PL.seek(E.t0 + 0.5); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.5) < 0.1) break; } PL.draw(); return farbe(); };
+    const vorher = await zeig();
+    SP.edit('Probe', P => { const q = window.SP_REGIE.von(P); q.zonen.push({ asset: haupt, a: 0, b: 99, ord: 0, key: 'probe', look: 'sw' }); P.regie = q; }); window.SP_REGIE.zurueck(); await SP.sleep(100);
+    return { vorher, mitSchwarzweiss: await zeig() };
+  }, ein);
+  check(sw.vorher === 'rot' && sw.mitSchwarzweiss === 'grau', 'V11 die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo gilt', JSON.stringify(sw));
+  if (fails.length) console.log('     ' + JSON.stringify({ a, v, b }).slice(0, 2600));
+  await ctx.close();
+}
+
 const NUR = process.env.SP_NUR || '';
 if (NUR === 'laden') { await browser.close(); server.close(); console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden.` : '\nLaden: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0); }   // nur das Laden (zum Nachmessen)
 
