@@ -18,7 +18,7 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die App hört zu, nimmt Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
 3. **Video sichern.** Es landet in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
-**Etwas ändern** fragt in Alltagssprache: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+**Etwas ändern** fragt in Alltagssprache: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. Unter „Untertitel prüfen“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
 ### Regie per Ansage
 
@@ -41,6 +41,7 @@ web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper o
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“
+web/app/studio.js          Studio-Look: teilt ein Video an harten Schnitten mit anderem Licht und misst jede Szene einzeln
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)

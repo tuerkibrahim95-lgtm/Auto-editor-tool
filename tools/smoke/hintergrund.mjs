@@ -163,7 +163,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   check(k.schatten && k.schatten.sh >= 0.2 && k.schatten.exp > 0 && k.schatten.hi < 0 && k.hell && k.hell.sh === 0, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht', `Schatten: Belichtung ${k.schatten.exp}, Tiefen ${k.schatten.sh}, Lichter ${k.schatten.hi}; hell: Tiefen ${k.hell.sh}`);
   check(k.wort.join(' ') === 'nigerianischen Nigerianer, Nigeria Kater', 'K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt', k.wort.join(' '));
   check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater' && k.titel[3] === 'Drei Tricks für bessere Videos' && k.titel[4] === '', 'K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
-  // B1, B3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
+  // F1, F3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
   const b = await page.evaluate(() => {
     const root = document.getElementById('einfach'), s = () => root.querySelector('.ef-s'), tipps = [];
     window.SPAppNative = Object.assign(window.SPAppNative || {}, { haptic: a => tipps.push(a) });
@@ -178,8 +178,26 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const ruhig = await page.evaluate(() => { const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); const n = getComputedStyle(root.querySelector('.ef-s')).animationName; root.querySelector('.ef-kopf.zurueck .ef-ib').click(); return n; });
   await page.emulateMedia({ reducedMotion: null });
-  check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'B1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
-  check(b.start && b.tipps.join(',') === 'tipp', 'B3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
+  check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
+  check(b.start && b.tipps.join(',') === 'tipp', 'F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
+  await ctx.close();
+}
+
+/* ---------- N6: Eine Berichtigung übersteht das erneute Schneiden (Stilwechsel): Die Automatik hört nur zu, wo noch keine Wörter sind ---------- */
+{
+  const { ctx, page, errors } = await seite();
+  const w = await page.evaluate(async () => {
+    const SP = window.SP; await SP.loadDemo(); for (let i = 0; i < 100 && (SP.importing() || !SP.P.takes.length); i++) await SP.sleep(100);
+    const lauf = stil => SP.auto.start({ style: stil, menge: 'normal', caps: true, export: false, mode: 'sprache' });
+    const r1 = await lauf('kino'); const z = SP.cards()[2] || SP.cards()[0]; if (!z) return { karten: 0 };
+    const asset = z.words[0].seg.asset, ids = z.words.map(x => x.w.i), alt = z.words.map(x => x.w.t).join(' '), tok = alt.split(' '); tok[0] = 'Prüfwort';
+    SP.retext(asset, ids, tok.join(' '));
+    const r2 = await lauf('tiktok');
+    return { karten: SP.cards().length, alt, text: SP.cards().map(c => c.words.map(x => x.w.t).join(' ')).join(' '), r1: !!r1, r2: !!r2, look: SP.P.look && SP.P.look.id };
+  });
+  const m = await page.evaluate(() => { const T = window.SP_SCHREIBWEISEN, vor = T.liste().length; T.merken('Gismur', 'Gizmo'); const a = window.SP_WORTSCHUTZ([{ s: 0, e: 1, t: '„gismur!“' }, { s: 1, e: 2, t: 'Gismurs' }]).map(x => x.t).join(' '); T.merken('Gizmo', 'Gismo'); const l = T.liste().map(x => x.von + '>' + x.zu).join(','); T.merken('Gismo', 'Gizmo'); const l2 = T.liste().map(x => x.von + '>' + x.zu).join(','); T.vergessen('Gismo'); T.vergessen('Gismur'); return { a, l, l2, leer: T.liste().length === vor }; });
+  check(m.a === '„Gizmo!“ Gismurs' && m.l2 === 'Gismo>Gizmo,Gismur>Gizmo' && m.leer, 'N5 gemerkte Schreibweise: ganzes Wort ohne Satzzeichen, Groß und Klein gleich; die Gegenrichtung hebt eine alte Regel auf', `${m.a} · ${m.l} · ${m.l2}`);
+  check(w.karten > 0 && w.r1 && w.r2 && w.text.includes('Prüfwort') && !errors.length, 'N6 eine Berichtigung übersteht den Stilwechsel (die Automatik schneidet neu, schreibt aber nicht neu mit)', `„${w.alt || ''}“ → steht nach dem zweiten Lauf noch berichtigt da` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
   await ctx.close();
 }
 
@@ -211,6 +229,78 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const W = await page.evaluate(() => window.__t.work), anW = W.filter(x => x.on), ausW = W.filter(x => !x.on), letzte = W[W.length - 1] || {};
   check(anW.length >= 2 && anW.every(x => /^Video wird gelesen/.test(x.text) && x.p === -1) && anW.some(x => /\d+ %$/.test(x.text)) && ausW.length >= 1 && letzte.title === 'Dein Video ist geladen', 'L8 die Benachrichtigung zeigt das Lesen in Prozent und meldet am Ende „Dein Video ist geladen“', `${anW.length} Meldungen, zuletzt „${(anW[anW.length - 1] || {}).text || ''}“, dann „${letzte.title || ''}“`);
   if (fails.length) console.log('     ' + JSON.stringify(L));
+  await ctx.close();
+}
+
+/* ---------- A1 bis A6: Studio-Look – jede Szene für sich gemessen (web/app/studio.js) ---------- */
+{
+  const ff = (name, quelle, filter, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, ...(filter ? ['-vf', filter] : []), '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
+  const BILD = 'testsrc2=s=640x360:r=30';
+  // drei Szenen: dunkel und blass bis 4,2 s; hell bis 7,9 s; danach blaustichig. Harte Schnitte, nicht auf dem Raster der Vorschaubilder
+  const DREI = ff('szenen-drei.mp4', BILD, "eq=brightness='if(lt(n,126),-0.28,if(lt(n,237),0.10,0))':saturation='if(lt(n,126),0.7,1)':gamma_b='if(gte(n,237),1.6,1)':eval=frame", 12);       // Bild 126 = 4,2 s, Bild 237 = 7,9 s
+  const RAMPE = ff('szenen-rampe.mp4', BILD, "eq=brightness='-0.28+0.4*t/10':eval=frame", 10);        // langsam heller: kein Schnitt
+  const SPRUNG = ff('szenen-sprung.mp4', BILD, "select='lt(t,5)+gte(t,20)',setpts=N/30/TB", 10);          // Sprung im selben Licht: kein anderer Look nötig
+  const BLITZ = ff('szenen-blitz.mp4', BILD, "eq=brightness='if(between(n,150,152),0.6,0)':eval=frame", 10);  // drei helle Bilder: keine Szene
+  const { ctx, page, errors } = await seite();
+  const lade = async datei => {
+    if (await page.evaluate(() => window.SP.einfach.bildschirm() !== 'start')) { await page.locator('#einfach .ef-kopf.zurueck .ef-ib').first().tap(); await new Promise(r => setTimeout(r, 300)); }
+    await waehlen(page, datei);
+    await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 60000, 'geladen');
+    // die Vorschaubilder kommen nach dem Laden: warten, bis ihre Zahl steht
+    await page.evaluate(async () => { const A = window.SP.A.get(window.SP.P.takes[0].asset); let n = -1; for (let i = 0; i < 60; i++) { await window.SP.sleep(250); const m = (A.thumbs || []).length; if (m >= 4 && m === n) break; n = m; } });
+  };
+  const miss = () => page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), sz = await window.SP_STUDIO.messen(A); return { sz, z: window.SP_STUDIO.messen.zuletzt, thumbs: A.thumbs.length, dur: A.dur }; });
+  await lade(DREI);
+  const d = await miss(), c = (d.sz && d.sz.cuts) || [];
+  const imBild = (t, soll) => t >= soll - 0.002 && t <= soll + 0.0345;          // die gefundene Stelle liegt im ersten Bild der neuen Szene
+  check(c.length === 2 && imBild(c[0].t, 4.2) && imBild(c[1].t, 7.9), 'A1 harte Schnitte mit anderem Licht werden auf ein Bild genau gefunden', `${c.map(x => x.t.toFixed(3)).join(' und ') || 'keine'} s (soll 4,200 und 7,900) · ${d.z.griffe} Bilder geholt, ${d.z.ms} ms, ${d.thumbs} Vorschaubilder`);
+  check(c.length === 2 && d.sz.a0.exp > c[0].a.exp + 0.15, 'A2 jede Szene bekommt ihre eigene Korrektur: die dunkle wird stärker aufgehellt als die helle', c.length === 2 ? `Belichtung ${d.sz.a0.exp.toFixed(2)} · ${c[0].a.exp.toFixed(2)} · ${c[1].a.exp.toFixed(2)}` : '');
+  // A3: Die Seite fragt je Bild; nah am Schnitt entscheidet das Bild selbst
+  const g = await page.evaluate(async sz => {
+    const SP = window.SP, id = SP.P.takes[0].asset, A = SP.A.get(id);
+    SP.edit('Farbe', P => { P.corr[id] = { ...(P.corr[id] || {}), auto: true, a: SP.autoCorr(A), sz }; });
+    const G = (s, S) => { const x = SP.gradeFor(id, SP.P, { ...SP.P.look, name: 'natur', amount: 0 }, s, S); return x ? +x.exp.toFixed(3) : 0; };
+    const v = SP.makeVideo(A.url); await new Promise(r => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); });
+    const bild = async t => { await SP.seekVideo(v, t); const c = document.createElement('canvas'); c.width = 320; c.height = 180; c.getContext('2d').drawImage(v, 0, 0, 320, 180); return { img: c, w: 320, h: 180, rot: 0 }; };
+    const vor = await bild(4.1), nach = await bild(4.3);
+    // durch das Zeichnen der Seite hindurch: dasselbe Bild, an verschiedenen Stellen der Zeitleiste gezeichnet
+    const zeichne = (t, S) => { const c = document.createElement('canvas'); c.width = 180; c.height = 320; const x = c.getContext('2d', { alpha: false, willReadFrequently: true }); SP.render(x, 180, 320, t, () => S, { bare: true, purpose: 'muster' }); const d = x.getImageData(0, 0, 180, 320).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += d[i] + d[i + 1] + d[i + 2]; return +(m / (d.length / 4 * 3)).toFixed(2); };
+    const Z = { neuFrueh: zeichne(4.19, nach), neuMitte: zeichne(5, nach), altSpaet: zeichne(4.21, vor), altMitte: zeichne(2, vor), neuFalsch: zeichne(2, nach) };
+    return { s1: G(2), s2: G(5), s3: G(10), ohne: G(undefined), soll: [sz.a0.exp, sz.cuts[0].a.exp, sz.cuts[1].a.exp].map(x => +x.toFixed(3)), ganz: +SP.autoCorr(A).exp.toFixed(3),
+      // die Zeit sagt „alte Szene“, das Bild ist schon das neue – und umgekehrt
+      Z, frueh: G(4.19, nach), spaet: G(4.21, vor), passend: [G(4.19, vor), G(4.21, nach)], fremd: SP.gradeFor(id + 'x', SP.P, SP.P.look, 5) === undefined ? 0 : 1 };
+  }, d.sz);
+  check(g.s1 === g.soll[0] && g.s2 === g.soll[1] && g.s3 === g.soll[2] && g.ohne === g.ganz, 'A3 beim Zeichnen gilt je Stelle die Korrektur ihrer Szene; ohne Stelle die fürs ganze Video', `Belichtung bei 2, 5 und 10 s: ${g.s1} · ${g.s2} · ${g.s3}`);
+  check(g.frueh === g.soll[1] && g.spaet === g.soll[0] && g.passend[0] === g.soll[0] && g.passend[1] === g.soll[1], 'A3 nah am Schnitt entscheidet das Bild selbst, zu welcher Szene es gehört (kein Bild mit der falschen Korrektur)', `Zeit 4,19 mit neuem Bild → ${g.frueh}; Zeit 4,21 mit altem Bild → ${g.spaet}`);
+  // unter 1 von 255: Korn und Bewegung hängen an der Zeit
+  check(Math.abs(g.Z.neuFrueh - g.Z.neuMitte) < 1 && Math.abs(g.Z.altSpaet - g.Z.altMitte) < 1 && Math.abs(g.Z.neuFalsch - g.Z.neuMitte) > 4, 'A3 gezeichnet: Ein Bild direkt am Schnitt sieht aus wie mitten in seiner Szene (kein Aufblitzen der Nachbar-Korrektur)', `mittlere Helligkeit neues Bild am Schnitt ${g.Z.neuFrueh}, in seiner Szene ${g.Z.neuMitte}, mit der falschen Korrektur wäre es ${g.Z.neuFalsch}`);
+  // A6: Ein gespeichertes und wieder geöffnetes Projekt behält seine Szenen; Verbogenes fällt heraus
+  const auf = await page.evaluate(() => { const SP = window.SP, id = SP.P.takes[0].asset, roh = JSON.parse(JSON.stringify(SP.P)), gut = SP.cleanProject(roh).corr[id]; const krumm = JSON.parse(JSON.stringify(SP.P)); krumm.corr[id].sz.cuts[0].vor = [1, 2, 'x']; const fremd = JSON.parse(JSON.stringify(SP.P)); fremd.corr[id].sz.id = 'anderes'; return { gleich: JSON.stringify(gut.sz) === JSON.stringify(SP.P.corr[id].sz), krumm: !SP.cleanProject(krumm).corr[id].sz, fremd: !SP.cleanProject(fremd).corr[id].sz }; });
+  check(auf.gleich && auf.krumm && auf.fremd, 'A6 ein wieder geöffnetes Projekt behält seine Szenen; verbogene oder fremde Angaben fallen heraus', JSON.stringify(auf));
+  // A3 im fertigen Video: berechnen und die Bilder direkt vor und nach jedem Schnitt mit Bildern mitten in ihrer Szene vergleichen
+  const ex = await page.evaluate(async () => {
+    const SP = window.SP, ok = await SP.startExport({ auto: true }); if (!ok || !SP.exportState.res) return { ok: false, fehler: SP.exportState.err || '' };
+    const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(SP.exportState.res.blob); await new Promise((r, n) => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', () => n(new Error('fertiges Video lässt sich nicht öffnen')), { once: true }); });
+    const c = document.createElement('canvas'); c.width = 90; c.height = 160; const x = c.getContext('2d', { willReadFrequently: true });
+    const hell = async n => { await SP.seekVideo(v, (n + 0.5) / 30); x.drawImage(v, 0, 0, 90, 160); const d = x.getImageData(0, 0, 90, 160).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return +(m / (d.length / 4)).toFixed(1); };
+    const B = {}; for (const n of [121, 124, 125, 126, 127, 130, 232, 235, 236, 237, 238, 241]) B[n] = await hell(n);
+    return { ok: true, B, dur: +v.duration.toFixed(2), mb: +(SP.exportState.res.blob.size / 1e6).toFixed(1) };
+  });
+  // Vergleichsbilder vier Bilder vom Schnitt entfernt: Das Testbild bewegt sich, seine Helligkeit wandert mit der Zeit um einige Stufen
+  const nahe = (a, b) => Math.abs(a - b) <= 2, B = ex.B || {};
+  check(ex.ok && nahe(B[124], B[121]) && nahe(B[125], B[121]) && nahe(B[126], B[130]) && nahe(B[127], B[130]) && nahe(B[235], B[232]) && nahe(B[236], B[232]) && nahe(B[237], B[241]) && nahe(B[238], B[241]) && Math.abs(B[121] - B[130]) > 8 && Math.abs(B[232] - B[241]) > 4,
+    'A3 im fertigen Video: die Bilder direkt vor und nach jedem Schnitt sind so hell wie ihre Szene (kein Bild mit der Korrektur der Nachbarszene)', ex.ok ? `erster Schnitt: … ${B[124]} ${B[125]} | ${B[126]} ${B[127]} … (Szenen ${B[121]} und ${B[130]}) · zweiter: … ${B[235]} ${B[236]} | ${B[237]} ${B[238]} … (Szenen ${B[232]} und ${B[241]}) · ${ex.dur} s, ${ex.mb} MB` : 'Berechnen ist gescheitert: ' + (ex.fehler || ''));
+  // A6: durch die Automatik hindurch: Die Szenen stehen danach im Projekt
+  const au = await page.evaluate(async () => { const SP = window.SP, id = SP.P.takes[0].asset; SP.edit('Farbe', P => { delete P.corr[id]; }); const r = await SP.auto.start({ style: 'kino', menge: 'normal', caps: false, export: false, mode: 'auto' }); const c = SP.P.corr[id] || {}; return { lief: !!r, fehler: SP.auto.err || '', auto: !!c.auto, cuts: c.sz ? c.sz.cuts.map(x => x.t) : null, z: window.SP_STUDIO.messen.zuletzt, szenen: r && r.szenen }; });
+  check(au.lief && au.auto && au.cuts && au.cuts.length === 2 && au.szenen === 3, 'A6 die Automatik misst jede Szene, legt sie zur Korrektur des Videos und meldet ihre Zahl', au.cuts ? `${au.cuts.length} Schnitte im Projekt, gemeldet: ${au.szenen} Szenen` : `keine Szenen im Projekt${au.fehler ? ' · ' + au.fehler : ''}`);
+  // A4: kein Schnitt, wo keiner ist
+  const ohne = [];
+  for (const [name, datei] of [['langsam heller', RAMPE], ['Sprung im selben Licht', SPRUNG], ['drei helle Bilder (Blitz)', BLITZ]]) { await lade(datei); const r = await miss(); ohne.push({ name, szenen: r.sz ? r.sz.cuts.length + 1 : 1, griffe: r.z.griffe, ms: r.z.ms }); }
+  check(ohne.every(x => x.szenen === 1), 'A4 kein Schnitt, wo keiner ist: langsamer Wechsel, Sprung im selben Licht, Blitz', ohne.map(x => `${x.name}: ${x.szenen} Szene${x.szenen > 1 ? 'n' : ''} (${x.griffe} Bilder, ${x.ms} ms)`).join(' · '));
+  // A5: Geht das Holen der Bilder schief, bleibt es bei der einen Messung
+  const kaputt = await page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), t0 = performance.now(); let r = 'x'; try { r = await window.SP_STUDIO.messen({ ...A, url: 'blob:' + location.origin + '/gibt-es-nicht', thumbs: [{ t: 1, c: Object.assign(document.createElement('canvas'), { width: 8, height: 8 }) }, { t: 9, c: A.thumbs[0].c }] }); } catch (e) { r = 'geworfen: ' + e.message; } return { r, ms: Math.round(performance.now() - t0), z: window.SP_STUDIO.messen.zuletzt }; });
+  check(kaputt.r === null && kaputt.ms < 20000 && !errors.length, 'A5 lässt sich kein Bild holen, bleibt es bei der einen Messung wie bisher', `nach ${kaputt.ms} ms: ${kaputt.z && kaputt.z.fehler ? kaputt.z.fehler : 'ohne Fehler'}` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  if (fails.length) console.log('     ' + JSON.stringify({ d: { ...d, sz: d.sz && { a0: d.sz.a0, cuts: d.sz.cuts.map(x => ({ t: x.t, a: x.a })) } }, g, au, ohne, kaputt }).slice(0, 1800));
   await ctx.close();
 }
 

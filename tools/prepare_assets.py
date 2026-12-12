@@ -625,6 +625,38 @@ PATCHES = [
      "    const list = (r.runs || []).filter(x => x.kind !== 'fuell' || r.fill <= 12);",
      "    if (window.SP_REGIE && window.SP_REGIE.panel) out.push(...window.SP_REGIE.panel(SP, U, h, r));\n"
      "    const list = (r.runs || []).filter(x => x.kind !== 'ansage' && (x.kind !== 'fuell' || r.fill <= 12));", 1),
+    # Studio-Look (docs/ABNAHME.md, A1 bis A7): web/app/studio.js teilt ein Video an harten Schnitten mit anderem Licht
+    # und misst jede Szene einzeln. Die Seite fragt beim Zeichnen, welche Korrektur für dieses Bild gilt.
+    ('Studio-Look: Modul laden',
+     '<script src="app/regie.js"></script>\n', '<script src="app/regie.js"></script>\n<script src="app/studio.js"></script>\n', 1),
+    ('Studio-Look: die Bildmessung nimmt auch nur die Bilder einer Szene',
+     "  SP.autoCorr = A => {\n    const T = (A.thumbs || []).slice(0, 40); if (T.length < 2) return null;",
+     "  SP.autoCorr = (A, nur) => {\n    const T = (nur || A.thumbs || []).slice(0, 40); if (T.length < 2) return null;      // nur: die Bilder einer Szene (app/studio.js)", 1),
+    ('Studio-Look: je Bild die Korrektur seiner Szene (Kopf)',
+     "  SP.gradeFor = (assetId, P = SP.P, look = P.look, src) => {\n",
+     "  SP.gradeFor = (assetId, P = SP.P, look = P.look, src, bild) => {\n", 1),
+    ('Studio-Look: je Bild die Korrektur seiner Szene',
+     "    for (const k in SP.CORR0) g[k] = (c[k] || 0) + (c.auto && c.a && c.a[k] ? c.a[k] : 0)",
+     "    // Mehrere Szenen in einem Video (app/studio.js): Die Korrektur gilt je Szene. Ohne Stelle (Listen, Muster) die fürs ganze Video.\n"
+     "    const ca = !c.auto ? null : c.sz && c.sz.id === assetId && src !== undefined && window.SP_STUDIO ? window.SP_STUDIO.fuer(c, src, bild) : c.a;\n"
+     "    for (const k in SP.CORR0) g[k] = (c[k] || 0) + (ca && ca[k] ? ca[k] : 0)", 1),
+    ('Studio-Look: die Seite reicht das Bild mit, das sie gerade zeichnet',
+     "SP.gradeFor(g.asset, P, P.look, s)", "SP.gradeFor(g.asset, P, P.look, s, S)", 1),
+    ('Studio-Look: die Automatik misst jede Szene, bevor sie schneidet',
+     "    go('schneiden', 0.52, 'Suche Versprecher'); await SP.sleep(30); halt(); gone(); mark(); SP.begin('Automatik');",
+     "    // Studio-Look (app/studio.js): jede Szene für sich messen. Das holt Bilder aus dem Video, deshalb vor dem Schritt im Verlauf.\n"
+     "    const SZ = new Map();\n"
+     "    if (opt.color && window.SP_STUDIO) { go('schneiden', 0.51, 'Sehe mir das Bild an'); const t0 = performance.now(); for (const id of vids) { const A = SP.A.get(id); if (A && performance.now() - t0 < 40000) SZ.set(id, await window.SP_STUDIO.messen(A, () => !X.run || X.run.ctl.signal.aborted).catch(() => null)); halt(); gone(); } res.szenen = Math.max(1, ...[...SZ.values()].map(z => (z ? z.cuts.length + 1 : 1))); }\n"
+     "    go('schneiden', 0.52, 'Suche Versprecher'); await SP.sleep(30); halt(); gone(); mark(); SP.begin('Automatik');", 1),
+    ('Studio-Look: die Szenen stehen bei der Korrektur des Videos',
+     "if (a) P.corr[id] = { ...(P.corr[id] || {}), auto: true, a }; }",
+     "if (a) { P.corr[id] = { ...(P.corr[id] || {}), auto: true, a }; const sz = SZ.get(id); if (sz) P.corr[id].sz = sz; else delete P.corr[id].sz; } }", 1),
+    ('Studio-Look: Musikvideos (mehrere Spuren) werden als Ganzes gemessen; alte Szenen gelten dort nicht weiter',
+     "if (c) P.corr[id] = { ...(P.corr[id] || {}), auto: true, a: c }; }",
+     "if (c) { P.corr[id] = { ...(P.corr[id] || {}), auto: true, a: c }; delete P.corr[id].sz; } }", 1),
+    ('Studio-Look: ein wieder geöffnetes Projekt behält seine Szenen',
+     "R.corr[k] = { ...q(c), auto: c.auto === true, ...(isO(c.a) ? { a: q(c.a) } : {}) };",
+     "R.corr[k] = { ...q(c), auto: c.auto === true, ...(isO(c.a) ? { a: q(c.a) } : {}) }; const sz = window.SP_STUDIO ? window.SP_STUDIO.sauber(c.sz, k, q) : null; if (sz) R.corr[k].sz = sz;", 1),
 ]
 
 
