@@ -1,0 +1,438 @@
+Lauf 43, Commit 182c69d5b53ffcee58c5c5b51504130d23288f7f, Zweig zwei/woerter-pruefen
+
+Seite: android/app/src/main/assets/www (111 Anpassungen)
+Modell: ort-wasm-simd-threaded.wasm liegt bereit
+Modell: encoder_model_quantized.onnx liegt bereit
+Modell: decoder_model_merged_quantized.onnx liegt bereit
+Modell: vosk-model-small-de-0.15.zip liegt bereit
+Modell: vosk-browser-0.0.8.tgz liegt bereit
+Wortgrenzen: android/model/src/main/assets/www/asr/vosk (Arbeiter 4 MB, Modell 67 MB in 13 Dateien, 223401 Wörter)
+Sprachmodell: android/model/src/main/assets/www/asr (320 MB)
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkAssets
+> Task :app:preBuild
+> Task :app:preReleaseBuild
+> Task :app:generateReleaseBuildConfig
+> Task :app:javaPreCompileRelease
+> Task :app:checkReleaseAarMetadata
+> Task :app:processReleaseNavigationResources
+> Task :app:generateReleaseResValues
+> Task :app:compileReleaseNavigationResources
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:mergeReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+
+> Task :app:compileReleaseJavaWithJavac
+Note: /home/runner/work/Auto-editor-tool/Auto-editor-tool/android/app/src/main/java/de/schnittplatz/app/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+[Incubating] Problems report is available at: file:///home/runner/work/Auto-editor-tool/Auto-editor-tool/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m
+19 actionable tasks: 19 executed
+Chrome 158.0.8127.88 (/usr/bin/google-chrome)
+OK   Zahnrad für die App-Einstellungen
+OK   Handy-Ansicht aktiv
+OK   Zahnrad öffnet die Einstellungen der App
+     Selbsttest ok  Sichere Umgebung:  (0 ms)
+     Selbsttest ok  Video kodieren (H.264): über den Prozessor (74 ms)
+     Selbsttest ok  Ton kodieren: nur Opus (0 ms)
+     Selbsttest ok  Video dekodieren: H.264, VP9, AV1 (6 ms)
+     Selbsttest ok  Farbe über die Grafikkarte:  (148 ms)
+     Selbsttest ok  Lokale Videos abspielen: über das Video-Element (0 ms)
+     Selbsttest ok  Schreiben, lesen, vergleichen: 12 Bilder, 2 KB (216 ms)
+     Selbsttest ok  Hintergrund-Arbeiter:  (32 ms)
+     Selbsttest ok  Stimmanalyse: Ton A3 erkannt (170 ms)
+     Selbsttest ok  Spracherkennung (WebAssembly): Modell liegt bei der Seite (16 ms)
+     Selbsttest ok  Wortgrenzen (Vosk): Modell geladen und gehört in 1,7 s, 115 MB (1721 ms)
+     Selbsttest ok  Projekt merken: 10,7 GB frei (30 ms)
+     Selbsttest ok  Ton ausgeben: 48 kHz, läuft (2 ms)
+     Selbsttest ok  Schriften: 7 geladen (15 ms)
+     Selbsttest ok  Sichern: in Filme, Bilder, Downloads (0 ms)
+OK   Selbsttest: Sichere Umgebung
+OK   Selbsttest: Video kodieren (H.264): über den Prozessor
+OK   Selbsttest: Video dekodieren: H.264, VP9, AV1
+OK   Selbsttest: Schreiben, lesen, vergleichen: 12 Bilder, 2 KB
+OK   Selbsttest: Hintergrund-Arbeiter
+OK   Selbsttest: Projekt merken: 10,7 GB frei
+OK   Selbsttest: Schriften: 7 geladen
+OK   Selbsttest: Sichern: in Filme, Bilder, Downloads
+OK   Selbsttest: Spracherkennung (WebAssembly): Modell liegt bei der Seite
+OK   Selbsttest: Wortgrenzen (Vosk): Modell geladen und gehört in 1,7 s, 115 MB
+OK   Alle Schriften lokal geladen: 7 geladen
+OK   Sichern läuft über die App: in Filme, Bilder, Downloads
+OK   Sichern: vollständig, in Stücken: 7340155 von 7340155 Bytes, 3 Stücke
+OK   Hinweis nennt den Ort: Video gesichert in Filme/Schnittplatz.
+OK   Dateityp richtet sich nach der Endung, ohne Zusätze: application/x-subrip video/webm text/plain foo/bar application/octet-stream
+OK   Untertitel werden als .srt gesichert: {"found":true,"name":"beispiel-untertitel.srt","mime":"application/x-subrip","done":true,"toast":"Video gesichert in Filme/Schnittplatz.Untertitel gesichert in Downloads/Schnittplatz."}
+OK   Untertitel-Datei: Zeiten knapp vor einer vollen Sekunde: 00:00:13,000 --> 01:01:00,000 | 00:00:00,000 --> 00:01:00,000
+OK   Vorschläge von Claude sind in der App verfügbar
+OK   Antwort von Claude wird gelesen: {"titel":"Test-Titel","einstieg":null,"kuerzen":[],"betonen":[1],"abschluss":"Folgen!"}
+OK   Erlaubnis und Bildgrenze
+OK   Zurück schließt den Dialog
+OK   Zurück ohne Dialog geht an die App
+OK   Bildschirm-an-Sperre geht an die App
+OK   Zurück während des Exports warnt erst: {"first":true,"second":false,"toast":true,"lock":"true,false","on":"true","off":"true,false"}
+OK   Bildschirm bleibt beim Mitschreiben an: true / true,false
+OK   Vollbild über den Weg der Seite, Zurück verlässt es: {"fsOff":true,"on":true,"handled":true,"off":true,"imm":[true,false]}
+OK   Systemleisten aus und wieder an: true,false
+OK   Beim Tippen bleibt das Feld sichtbar: Feld 332–406 von 560, Arbeitsbereich 359 hoch
+OK   Ohne Tastatur steht der Aufbau wieder: {"on":false,"panel":298}
+OK   Ohne Schlüssel: eine Frage, „Ohne Claude“ schaltet die Regie durch Claude aus: {"a":"denied","b":"cancelled","asks":1,"opt":false}
+OK   Schalter „Claude führt Regie“ folgt dem Schlüssel: {"start":true,"declined":{"a":"denied","b":"cancelled","asks":1,"opt":false},"on":true,"off":false,"c":"granted","asks":1,"end":true,"kept":true,"ids":true}
+OK   Kennungen der Aufrufe sind je Seite eigen
+OK   Export des Beispiels und Sichern: 8.7 MB in 109 s
+     Bericht der Seite: 1080×1920, 30 Bilder/s, avc1.640028 (no-preference), Ton Opus, -14.0 LUFS, Spitze -4.8 dBTP, Vorlauf des Ton-Encoders 0 Abtastwerte, gerechnet in 108.1 s
+OK   Messlauf: wartet, solange mitgeschrieben wird: {"why":"beschäftigt","asked":false,"same":true}
+OK   Messlauf: Prüfmuster gerechnet: 0.2 MB in 125 s
+OK   Messlauf: Übergänge gerechnet (zwei Aufnahmen, 24 Abschnitte, Plan danach wieder aus): 2.5 MB in 295 s, 15.90 s lang, 24 Abschnitte
+OK   Messlauf: ohne Bewegung und ohne Untertitel
+OK   Messlauf: rechnet in voller Größe, die Wahl im Export-Bereich bleibt: 1080×1920, Wahl erhalten: true
+OK   Messlauf: speichert das offene Projekt, bevor er es schließt: speichern → schließen → schließen → speichern
+OK   Messlauf: beide Dateien gehen vollständig über die App-Brücke, eigener Name je Lauf: [{"name":"schnittplatz-messung-2026-12-12-113531.mp4","mime":"video/mp4","bytes":202754,"chunks":1,"done":true},{"name":"schnittplatz-uebergaenge-2026-12-12-114026.mp4","mime":"video/mp4","bytes":2472113,"chunks":1,"done":true}]
+OK   Messlauf: Hinweis nennt Ort und beide Namen, ein Knopf: Messlauf fertigGesichert in Filme/Schnittplatz als „schnittplatz-messung-2026-12-12-113531.mp4“ und „schnittplatz-uebergaenge-2026-12-12-114026.mp4“. Gerechnet in 125,2 und 294,6 Sekunden (1080×1920, 30 Bilder/s, Bild avc1.640028, Ton Opus). Schick beide Datei
+OK   Messlauf: hinterlässt ein Projekt je Lauf: 1 Projekte „Messlauf“
+OK   Messlauf: Rückfrage beim Beispiel wie bei „Neu“: MesslaufDie App rechnet zwei Prüfmuster und sichert sie als Videos: eins für Bild, Farbe und Ton (8 Sekunden), eins für Übergänge an Schnitten (16 Sekunden). An
+     Bericht der Seite: 1080×1920, 30 Bilder/s, avc1.640028 (no-preference), Ton Opus, -14.0 LUFS, Spitze -6.6 dBTP, Vorlauf des Ton-Encoders 0 Abtastwerte, gerechnet in 124.8 s
+     Bericht der Seite (Übergänge): 1080×1920, 30 Bilder/s, avc1.640028 (no-preference), Ton Opus, -14.0 LUFS, Spitze -13.0 dBTP, Vorlauf des Ton-Encoders 0 Abtastwerte, gerechnet in 294.1 s
+OK   Messlauf: sagt bei eigenem Projekt, was geschlossen wird, Ablehnen ändert nichts: {"text":" wird „Messlauf“ geschlossen. Es bleibt auf diesem Gerät unter „Projekte“.AbbrechenStarten","told":true,"why":"abgelehnt","same":true,"saves":0}
+OK   Vorschau angehalten: Übergänge ohne altes Bild zeigen das neue, nie den Grund: {"schieben":{"art":"schieben","left":["200,60,90","200,60,90","200,60,90"]},"wisch":{"art":"wisch","left":["200,60,90","200,60,90","200,60,90"]},"ueber":{"art":"ueber","left":["200,60,90","200,60,90","200,60,90"]}}
+HINW Vorschau beim Abspielen: dieser Rechner zeichnet zu wenige Bilder im Übergang, nicht prüfbar: [{"reads":[91],"draws":1},{"reads":[89],"draws":1},{"reads":[88],"draws":1}]
+OK   Mitschreiben mit Whisper (de): 30 s, 95 % der Wörter gefunden: „Hallo und herzlich willkommen zurück. Heute zeige ich dir, wie du aus einem langen Video in wenigen Minuten ein starkes Kurzvideo machst. Zu“
+OK   Wortgrenzen gehört (Vosk): 76 von 77 Wörtern, 29 Kanten an Pausen, Modell 1379 ms (115 MB), zusammen 5506 ms
+OK   Untertitel-Karten, Wörter und Schnitte für die Messung: 77 Wörter, 31 Karten, 77 Schnitte → tools/smoke/out/sprache-erkannt.json, sprache.srt
+OK   Eingefügter Text: Wortgrenzen im Hintergrund nachgehört: 77 von 77 Wörtern gehört, nach 6020 ms, Hinweis da
+OK   Seite kommt nicht ins Netz (fetch, WebSocket): {"blocked":2,"fetched":false}
+OK   Start ohne Schlüssel: Regie durch Claude ist aus, aber angeboten: {"opt":false,"fn":true,"shown":true,"checked":false,"asks":0}
+OK   Keine Fehler in der Seite
+
+Alle Prüfungen bestanden.
+
+Export des Beispiels (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 451 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 4.5 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 114 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 15.033 s, Ton 15.033 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Ton
+    OK    T1  Lautheit: -14.0 LUFS  (Grenze: -14 LUFS ± 1)
+    OK    T2  Spitze (True Peak): -4.8 dBTP  (Grenze: höchstens -1 dBTP)
+    –     T3  Lautheitsumfang: 1.6 LU
+
+  9 bestanden, 0 verfehlt, 3 nur Angabe
+
+Messlauf (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 240 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 0.1 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 58 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 8.000 s, Ton 8.000 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Bild (Prüfmuster)
+    OK    B1  Bildfolge: 240 Bilder, Nummern 0–239, 0 doppelt, 0 fehlen, 0 rückwärts  (Grenze: jedes Bild genau einmal)
+    –     B0  Bildausschnitt: unverändert
+    OK    B2  Farbtreue: größte Abweichung 1.0 von 255 (Rot: 191, 0, 1 statt 191, 0, 0)  (Grenze: höchstens 4 von 255 je Farbe)
+    OK    B3  Bildtreue zur Quelle: SSIM 0.9999 (Helligkeit), 0.9997 (gesamt)  (Grenze: mindestens 0.97)
+
+  Ton zu Bild (Prüfmuster)
+    OK    S1  Versatz: Ton im Mittel 0.0 ms nach dem Bild, größter Wert +0.0 ms, 7 Messpunkte  (Grenze: höchstens 16.7 ms (ein halbes Bild))
+    OK    S2  Auseinanderlaufen: -0.0 ms vom ersten zum letzten Messpunkt  (Grenze: höchstens 5 ms)
+
+  12 bestanden, 0 verfehlt, 3 nur Angabe
+
+Messlauf Übergänge (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 477 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 1.1 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 160 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 15.900 s, Ton 15.900 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Übergänge
+    OK    Ü4  Saubere Ränder: 304 Bilder außerhalb der Fenster, 0 mit Rest; ruhig: Abweichung 0.03, 99 % bis 1.7; schlimmstes Bild 77: +0.16, 99 % +3.0  (Grenze: höchstens +2 im Mittel, +12 bei 99 %)
+    OK    Ü1  Am Schnitt: 15 Übergänge, alle am Schnitt und rechtzeitig fertig  (Grenze: auf 1 Bild genau)
+    OK    Ü2  Gleichmäßiger Verlauf: 15 Übergänge ohne Rückschritt und Sprung  (Grenze: zurück höchstens 2 %, Schritt höchstens 50 %)
+    OK    Ü3  Keine Standbilder: 466 Zähler gelesen, alle richtig (altes Bild steht erlaubt an 2 Schnitten, Wisch ohne Zähler)  (Grenze: jedes lesbare Bild genau)
+    OK    Ü5  Keine Lücken: nirgends Fremdes in den Flächen  (Grenze: höchstens 0.5 % der Fläche)
+    OK    Ü6  Lichtempfindlichkeit: höchstens 1 Blitze in einer Sekunde (ab Bild 78), rot 0  (Grenze: höchstens 3 je Sekunde auf 25 % der Fläche)
+    OK    Ü7  Ton am Schnitt: über 4 kHz höchstens -83.6 dBFS (Schnitt 21 bei 13.30 s), sonst -99.8 dBFS  (Grenze: höchstens -70 dBFS)
+
+  14 bestanden, 0 verfehlt, 2 nur Angabe
+
+  Je Schnitt (Bild des Schnitts, Art, wirksam, Fenster, altes Bild; Ü1; Ü2-Verlauf; Ü5 fremd):
+     1 Bild  33 keiner    → keiner    [33, 33] 
+     2 Bild  66 ueber     → ueber     [66, 75] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 74, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.354, 0.642, 0.848, 0.955, 0.999, 0.999]  Ü5 0.0
+         Ü3 [(66, 'alt', 90, 90), (67, 'alt', 91, 91), (68, 'alt', 92, 92), (69, 'alt', 93, 93), (70, 'alt', 94, 94), (71, 'neu', 113, 113), (72, 'neu', 114, 114), (73, 'neu', 115, 115), (74, 'neu', 116, 116)]
+     3 Bild  99 schieben  → schieben  [99, 108] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.006, 0.044, 0.148, 0.351, 0.649, 0.852, 0.956, 0.995, 1.0]  Ü5 0.0
+         Ü3 [(99, 'alt', '…5', '…5'), (100, 'alt', '…6', '…6'), (101, 'alt', '…7', '…7'), (102, 'alt', '…0', '…0'), (103, 'alt', '…1', '…1'), (104, 'neu', '…4', '…4'), (105, 'neu', '…5', '…5'), (106, 'neu', '…6', '…6'), (107, 'neu', '…7', '…7')]
+     4 Bild 132 zoom      → zoom      [132, 141]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 138, 'bleibt': True, 'am_ende': True}
+         Ü2 [1.22, 1.155, 1.1025, 1.065, 1.0375, 1.02, 1.0075, 1.0025, 1.0, 1.0]  Ü5 0.0
+         Ü3 [(132, 'neu', 210, 210), (133, 'neu', 211, 211), (134, 'neu', 212, 212), (135, 'neu', 213, 213), (136, 'neu', 214, 214), (137, 'neu', 215, 215), (138, 'neu', 216, 216), (139, 'neu', 217, 217), (140, 'neu', 218, 218)]
+     5 Bild 165 wisch     → wisch     [165, 174] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.012, 0.045, 0.146, 0.348, 0.645, 0.848, 0.954, 0.988, 1.0]  Ü5 0.0
+     6 Bild 198 blitz     → blitz     [198, 207]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 206, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 110.2, 87.1, 67.3, 48.9, 34.4, 21.7, 12.3, 4.7, 1.3, 0.0]
+         Ü3 [(198, 'neu', 312, 312), (199, 'neu', 313, 313), (200, 'neu', 314, 314), (201, 'neu', 315, 315), (202, 'neu', 316, 316), (203, 'neu', 317, 317), (204, 'neu', 318, 318), (205, 'neu', 319, 319), (206, 'neu', 320, 320)]
+     7 Bild 231 blende    → blende    [227, 236]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 20.7, 48.2, 74.0, 100.3, 118.0, 94.0, 68.9, 44.3, 19.2, 0.0]
+         Ü3 [(227, 'alt', 341, 341), (228, 'alt', 342, 342), (229, 'alt', 343, 343), (230, 'alt', 344, 344), (232, 'neu', 364, 364), (233, 'neu', 365, 365), (234, 'neu', 366, 366), (235, 'neu', 367, 367)]
+     8 Bild 264 licht     → licht     [257, 277]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 272, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 1.3, 3.9, 7.6, 12.4, 18.5, 25.5, 47.4, 35.9, 26.5, 18.8, 13.0, 8.6, 5.3, 3.1, 1.9, 0.8, 0.0, 0.0, 0.0, 0.0]
+         Ü3 [(257, 'alt', 389, 389), (258, 'alt', 390, 390), (259, 'alt', 391, 391), (260, 'alt', 392, 392), (261, 'alt', 393, 393), (262, 'alt', 394, 394), (263, 'alt', 395, 395), (264, 'neu', 414, 414), (265, 'neu', 415, 415), (266, 'neu', 416, 416), (267, 'neu', 417, 417), (268, 'neu', 418, 418), (269, 'neu', 419, 419), (270, 'neu', 420, 420), (271, 'neu', 421, 421), (272, 'neu', 422, 422), (273, 'neu', 423, 423), (274, 'neu', 424, 424), (275, 'neu', 425, 425), (276, 'neu', 426, 426)]
+     9 Bild 297 blitz     → blitz     [297, 306]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 305, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 117.9, 93.7, 71.5, 52.8, 36.2, 23.5, 12.9, 5.6, 1.9, 0.0]
+         Ü3 [(297, 'neu', 465, 465), (298, 'neu', 466, 466), (299, 'neu', 467, 467), (300, 'neu', 468, 468), (301, 'neu', 469, 469), (302, 'neu', 470, 470), (303, 'neu', 471, 471), (304, 'neu', 472, 472), (305, 'neu', 473, 473)]
+    10 Bild 306 blitz     → keiner    [306, 306] 
+    11 Bild 315 blitz     → keiner    [315, 315] 
+    12 Bild 324 blitz     → keiner    [324, 324] 
+    13 Bild 333 blende    → blende    [329, 338]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 20.7, 48.2, 74.0, 100.3, 118.0, 94.0, 68.9, 44.3, 19.2, 0.0]
+         Ü3 [(329, 'alt', 551, 551), (330, 'alt', 552, 552), (331, 'alt', 553, 553), (332, 'alt', 554, 554), (334, 'neu', 574, 574), (335, 'neu', 575, 575), (336, 'neu', 576, 576), (337, 'neu', 577, 577)]
+    14 Bild 342 blende    → keiner    [342, 342] 
+    15 Bild 351 blende    → keiner    [351, 351] 
+    16 Bild 360 blende    → keiner    [360, 360] 
+    17 Bild 369 licht     → licht     [362, 378]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 377, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 2.0, 5.6, 10.8, 17.8, 26.3, 36.3, 33.4, 25.2, 18.5, 13.1, 9.0, 6.0, 3.8, 2.1, 1.1, 0.0]
+         Ü3 [(362, 'alt', 656, 656), (363, 'alt', 657, 657), (364, 'alt', 658, 658), (365, 'alt', 659, 659), (366, 'alt', 660, 660), (367, 'alt', 661, 661), (368, 'alt', 662, 662), (369, 'neu', 681, 681), (370, 'neu', 682, 682), (371, 'neu', 683, 683), (372, 'neu', 684, 684), (373, 'neu', 685, 685), (374, 'neu', 686, 686), (375, 'neu', 687, 687), (376, 'neu', 688, 688), (377, 'neu', 689, 689)]
+    18 Bild 378 licht     → keiner    [378, 378] 
+    19 Bild 387 ueber     → ueber     [387, 393] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.35, 0.646]  Ü5 0.0
+         Ü3 [(387, 'alt', 717, 717), (388, 'alt', 718, 718), (389, 'alt', 719, 719), (390, 'alt', 720, 720), (391, 'alt', 721, 721), (392, 'neu', 740, 740)]
+    20 Bild 393 ueber     → ueber     [393, 399] steht  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.0, 0.354, 0.654]  Ü5 0.0
+         Ü3 [(393, 'alt', 740, 740), (394, 'alt', 740, 740), (395, 'alt', 740, 740), (396, 'alt', 740, 740), (397, 'alt', 740, 740), (398, 'neu', 764, 764)]
+    21 Bild 399 ueber     → ueber     [399, 408] steht  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 407, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.153, 0.354, 0.65, 0.854, 0.969, 0.991, 0.999]  Ü5 0.0
+         Ü3 [(399, 'alt', 764, 764), (400, 'alt', 764, 764), (401, 'alt', 764, 764), (402, 'alt', 764, 764), (403, 'alt', 764, 764), (404, 'neu', 788, 788), (405, 'neu', 789, 789), (406, 'neu', 790, 790), (407, 'neu', 791, 791)]
+    22 Bild 411 ueber     → ueber     [411, 420] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 419, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.146, 0.353, 0.642, 0.848, 0.955, 1.0, 1.0]  Ü5 0.0
+         Ü3 [(411, 'alt', 795, 795), (412, 'alt', 796, 796), (413, 'alt', 797, 797), (414, 'alt', 798, 798), (415, 'alt', 799, 799), (416, 'neu', 818, 818), (417, 'neu', 819, 819), (418, 'neu', 820, 820), (419, 'neu', 821, 821)]
+    23 Bild 444 ueber     → ueber     [444, 453] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 452, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.35, 0.646, 0.852, 0.962, 0.993, 1.0]  Ü5 0.0
+         Ü3 [(444, 'alt', 846, 846), (445, 'alt', 847, 847), (446, 'alt', 848, 848), (447, 'alt', 848, 848), (448, 'alt', 848, 848), (449, 'neu', 62, 62), (450, 'neu', 63, 63), (451, 'neu', 64, 64), (452, 'neu', 65, 65)]
+OK   unverändert    nur neu kodiert: verfehlt nichts
+OK   Bild doppelt   Bild 20 zeigt noch einmal Bild 19: verfehlt Ü3, Ü4
+OK   Rückschritt    Bilder 70 und 71 im Überblenden vertauscht: verfehlt Ü2, Ü3
+OK   zu spät        Blitz beginnt ein Bild nach dem Schnitt (Bild 198 ohne Blitz): verfehlt Ü1
+OK   Rest           nach der Schwarzblende noch 2 Bilder 8 % dunkler (ab Bild 237): verfehlt Ü4
+OK   Lücke          im Schieben 60 Pixel dunkler Grund am linken Rand (Bilder 104 bis 105): verfehlt Ü5
+OK   Blitze         vier weiße Bilder in einer Sekunde (Bilder 4, 10, 16, 22): verfehlt Ü3, Ü4, Ü6
+OK   Knacken        ein Abtastwert 0,3 am zweiten Schnitt: verfehlt Ü7
+
+Gegenprobe: 8 von 8 wie erwartet
+
+Untertitel und Schnitt, Aufnahme A (Chrome) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    OK    U5  Trefferquote: 5.2 % Wortfehler bei 77 Wörtern (4 falsch, 0 fehlen, 0 zu viel)  (Grenze: höchstens 8 % Wortfehler)  [Fehler: „schneiden“→„scheiden“, „keine“→„kein“, „Längen“→„Rängen“, „Schärfe“→„Schiffe,“]
+    OK    U1  Einsatz der Wörter: 100 % von 73 Wörtern höchstens 67 ms daneben, 90 % höchstens 25 ms, größte 51 ms, Mitte -3 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 8 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 8 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -11 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.99 bis 4.77 s, 0 von 8 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 18.5 Zeichen/s; über 17: 3 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 16.5 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 31 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 71 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 51 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  8 bestanden, 0 verfehlt, 0 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „ich“ +51 ms, „und“ -48 ms, „sag“ +45 ms, „Ende“ +30 ms, „machst“ +29 ms, „kommen“ -28 ms
+Aufnahme B: Erkennung in 25 s, gespeichert
+Aufnahme B: Wortgrenzen gehört bei 59 von 60 Wörtern, 18 Kanten an Pausen, Modell 1.3 s (115 MB), 0 zusammengesetzte Wörter geteilt, zusammen 4.2 s
+
+Aufnahme B (de+f3, 195 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 13.6 % Wortfehler bei 59 Wörtern (7 falsch, 0 fehlen, 1 zu viel)  [Fehler: „Beim“→„Mein“, „Beim“→„Mein“, „nichts“→„nicht“, „würdest“→„mögest“, „meine“ zu viel, „einer“→„Freunde“, „Freundin“→„net“, „etwas“→„was“]
+    OK    U1  Einsatz der Wörter: 100 % von 52 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 47 ms, Mitte -5 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 5 Untertiteln höchstens 67 ms daneben, 90 % höchstens 9 ms, größte 9 ms, Mitte -9 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.61 bis 3.44 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 21.1 Zeichen/s; über 17: 7 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 18.7 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 23 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 90 % von 50 Schnitten höchstens 30 ms daneben, 90 % höchstens 43 ms, größte 58 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „als“ -47 ms, „bis“ -36 ms, „hilft“ +31 ms, „dran“ +31 ms, „Fenster“ +30 ms, „Ton“ +29 ms
+Aufnahme C: Erkennung in 26 s, gespeichert
+Aufnahme C: Wortgrenzen gehört bei 61 von 61 Wörtern, 22 Kanten an Pausen, Modell 1.3 s (115 MB), 2 zusammengesetzte Wörter geteilt, zusammen 5.1 s
+
+Aufnahme C (de+m3, 150 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 4.9 % Wortfehler bei 61 Wörtern (3 falsch, 0 fehlen, 0 zu viel)  [Fehler: „Rad“→„Art“, „entdecken“→„entwecken“, „Reiher“→„Eier“]
+    OK    U1  Einsatz der Wörter: 100 % von 58 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 43 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 6 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 6 Untertiteln höchstens 67 ms daneben, 90 % höchstens 15 ms, größte 15 ms, Mitte -12 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 2.84 bis 5.11 s, 0 von 6 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 16.4 Zeichen/s; über 17: 0 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 15.3 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 22 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 98 % von 56 Schnitten höchstens 30 ms daneben, 90 % höchstens 24 ms, größte 32 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „er“ -43 ms, „und“ -41 ms (nach Pause), „solche“ +34 ms, „Fluss“ +32 ms, „angehalten“ +29 ms, „und“ -29 ms (nach Pause)
+Aufnahme A: Wortgrenzen gehört bei 76 von 77 Wörtern, 29 Kanten an Pausen, Modell 1.6 s (115 MB), 1 zusammengesetzte Wörter geteilt, zusammen 5.8 s
+
+Aufnahme A, eingefügter Text (de, 175 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 77 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 77 Wörtern höchstens 67 ms daneben, 90 % höchstens 26 ms, größte 51 ms, Mitte -2 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 8 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 8 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -11 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.99 bis 4.77 s, 0 von 8 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 18.5 Zeichen/s; über 17: 4 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 16.5 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 31 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 75 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 51 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „ich“ +51 ms, „und“ -48 ms, „sag“ +45 ms, „Ende“ +30 ms, „machst“ +29 ms, „keine“ -29 ms
+Aufnahme B: Wortgrenzen gehört bei 58 von 59 Wörtern, 18 Kanten an Pausen, Modell 1.6 s (115 MB), 0 zusammengesetzte Wörter geteilt, zusammen 4.5 s
+
+Aufnahme B, eingefügter Text (de+f3, 195 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 59 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 59 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 47 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 7 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -9 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.61 bis 3.44 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 21.1 Zeichen/s; über 17: 7 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 18.7 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 23 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 57 Schnitten höchstens 30 ms daneben, 90 % höchstens 30 ms, größte 58 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „als“ -47 ms, „bis“ -36 ms, „hilft“ +31 ms, „dran“ +31 ms, „Fenster“ +30 ms, „Ton“ +29 ms
+Aufnahme C: Wortgrenzen gehört bei 61 von 61 Wörtern, 22 Kanten an Pausen, Modell 1.6 s (115 MB), 1 zusammengesetzte Wörter geteilt, zusammen 5.4 s
+
+Aufnahme C, eingefügter Text (de+m3, 150 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 61 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 61 Wörtern höchstens 67 ms daneben, 90 % höchstens 28 ms, größte 43 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 7 Untertiteln höchstens 67 ms daneben, 90 % höchstens 22 ms, größte 22 ms, Mitte -12 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 2.31 bis 4.88 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 19.0 Zeichen/s; über 17: 1 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 15.3 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 22 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 97 % von 59 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 32 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „er“ -43 ms, „und“ -41 ms (nach Pause), „solche“ +34 ms, „Fluss“ +32 ms, „angehalten“ +29 ms, „und“ -29 ms (nach Pause)
+Chrome 158.0.8127.88
+OK   Die App startet im einfachen Modus
+OK   E2 start: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 5 Bedienelemente
+OK   E3 start: keine Fachwörter
+OK   E6 start: Tippflächen mindestens 48 × 48
+OK   E2 stil: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 5 Bedienelemente
+OK   E3 stil: keine Fachwörter
+OK   E6 stil: Tippflächen mindestens 48 × 48
+OK   E2 arbeit: höchstens 1 gelber Knopf und 8 Bedienelemente: 0 gelb, 1 Bedienelemente
+OK   E3 arbeit: keine Fachwörter
+OK   E6 arbeit: Tippflächen mindestens 48 × 48
+OK   Automatik und Berechnen laufen bis „fertig“: 625 s
+OK   E2 fertig: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 fertig: keine Fachwörter
+OK   E6 fertig: Tippflächen mindestens 48 × 48
+     Ergebnis der Automatik: {"before":30.733333333333334,"after":26.900000000000002,"slips":1,"fill":0,"pauses":2,"runs":1,"mode":"sprache"}
+OK   E1 vom ersten Öffnen bis zum gesicherten Video: 4 Taps, versprecher-clip.mp4 4390425 Bytes
+OK   E2 gesichert: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 gesichert: keine Fachwörter
+OK   E6 gesichert: Tippflächen mindestens 48 × 48
+OK   Teilen gibt das gesicherte Video an Android: [{"title":"Video teilen","name":"versprecher-clip.mp4"}]
+OK   E2 aendern: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 7 Bedienelemente
+OK   E3 aendern: keine Fachwörter
+OK   E6 aendern: Tippflächen mindestens 48 × 48
+OK   E7 Zurück verwirft die Änderungen: normal, kino
+OK   E2 raus: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 3 Bedienelemente
+OK   E3 raus: keine Fachwörter
+OK   E6 raus: Tippflächen mindestens 48 × 48
+OK   E2 woerter: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 3 Bedienelemente
+OK   E3 woerter: keine Fachwörter
+OK   E6 woerter: Tippflächen mindestens 48 × 48
+OK   N1/N2 „Untertitel prüfen“ zeigt die Zeilen des Videos in seiner Reihenfolge: 27 Zeilen
+OK   N3 Zeile antippen, ein Wort berichtigen: nur dieses Wort ändert sich, alle Zeiten bleiben: „Hallo und herzlich“ → „Prüfwort und herzlich“, 1 Wort geändert
+OK   N4 der Titel folgt der Berichtigung: „Hallo“ steht nicht im Titel „“
+OK   N5 Schreibweise merken: gilt für die übrigen Stellen und künftige Videos; „nicht mehr merken“ nimmt es zurück: „„Hallo“ immer als „Prüfwort“ schreiben?“ · künftig: „Prüfwort, bleibt“ · noch 0-mal alt
+OK   N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt: 2 → 3 Wörter in 1.52 bis 2.44 s
+OK   N3 Abbrechen lässt die Zeile, wie sie war
+OK   E7 einzelne Stelle zurückgeholt und neu berechnet: „Heute zeige ich dir, wie du aus einem...“
+OK   N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video: Video ist auf dem Stand des Projekts
+OK   E7 Original bleibt unberührt: versprecher.mp4 (SHA-256 vorher und nachher gleich)
+OK   E2 start-weiter: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 start-weiter: keine Fachwörter
+OK   E6 start-weiter: Tippflächen mindestens 48 × 48
+OK   E2 sprache: höchstens 1 gelber Knopf und 8 Bedienelemente: 0 gelb, 2 Bedienelemente
+OK   E3 sprache: keine Fachwörter
+OK   E6 sprache: Tippflächen mindestens 48 × 48
+OK   E7 Zurück-Taste des Handys: ein Bildschirm zurück: {"a":true,"s":"stil"}
+     (Taps außerhalb von E1: 0)
+OK   E4 jeder benennbare Bereich im Quelltext hat eine Erklärung (70 Titel)
+OK   E4 jede Werkzeug-Seite und jeder benannte Bereich mit „?“: 0 ohne: 
+OK   E4 Fachwörter in den Erklärungen erklärt
+OK   E5 Erklärungen: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7: 87 Erklärungen, Mittel 1.1, höchstens 6.2
+FEHL E6 Profi-Werkzeuge: Tippflächen mindestens 44 × 44: 1: #panel Ansehen 79×40 [export]
+OK   „?“ zeigt die Erklärung und verbirgt sie wieder: Sendelautheit macht dein Video so laut wie andere im Netz. LUFS misst,
+OK   E7 aus den Profi-Werkzeugen mit einem Tipp zurück
+OK   E7 Zurück-Taste in den Profi-Werkzeugen führt in den einfachen Modus: {"a":true,"an":true}
+OK   Keine Fehler in der Seite
+
+1 Prüfungen nicht bestanden.
