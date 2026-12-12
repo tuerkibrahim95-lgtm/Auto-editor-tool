@@ -168,7 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="1.0.${GITHUB_RUN_NUMBER}"
+          V="2.0.${GITHUB_RUN_NUMBER}"
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           mkdir -p out
           gh release download "$BUNDLETOOL" --repo google/bundletool --pattern "bundletool-all-$BUNDLETOOL.jar" --output bundletool.jar --clobber
