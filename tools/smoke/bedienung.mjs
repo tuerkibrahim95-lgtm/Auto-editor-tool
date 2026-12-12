@@ -198,11 +198,66 @@ if (bericht && bericht.runs) {
   await page.locator('#einfach .ef-liste li').nth(Math.max(0, i)).locator('button').tap();
   await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+  // N1 bis N5: Untertitel prüfen, im selben Durchgang (ein neues Berechnen für beides)
+  const wLage = () => page.evaluate(() => {
+    const SP = window.SP, T = window.SP_SCHREIBWEISEN;
+    return { Z: [...document.querySelectorAll('#einfach .ef-uzl .ef-uz')].map(b => ({ id: b.id, text: b.querySelector('.ef-uz-t').textContent, aus: b.disabled })),
+      karten: SP.cards().map(c => ({ text: c.words.map(w => w.w.t).join(' '), ids: c.words.map(w => w.w.i), asset: c.words[0].seg.asset })),
+      worte: JSON.parse(JSON.stringify(SP.P.words)), frage: (document.querySelector('#einfach .ef-merkfrage p') || {}).textContent || '', gemerkt: T.liste(), titel: (SP.P.title && SP.P.title.text) || '', offen: !!document.getElementById('ef-zi') };
+  });
+  const wKern = t => /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u.exec(t).slice(1), wFlach = W => Object.values(W).flat();
+  const w1da = await page.evaluate(() => !!document.getElementById('ef-woerter'));
+  await tap('#ef-woerter', { extra: true });
+  await until(async () => (await screen()) === 'woerter', 5000, 'Untertitel prüfen');
+  await simple('woerter');
+  const W0 = await wLage();
+  check(w1da && W0.Z.length > 0 && W0.Z.length === Math.min(200, W0.karten.length) && W0.Z.every((z, i) => z.text === W0.karten[i].text), 'N1/N2 „Untertitel prüfen“ zeigt die Zeilen des Videos in seiner Reihenfolge', `${W0.Z.length} Zeilen`);
+  // eine Zeile: ein Wort anders schreiben (gleich viele Wörter)
+  const i1 = W0.Z.findIndex(z => !z.aus && z.text.split(' ').length >= 2 && z.text.split(' ').some(t => wKern(t)[1].length >= 4));
+  const tok1 = W0.Z[i1].text.split(' '), n1 = tok1.findIndex(t => wKern(t)[1].length >= 4), [vor1, kern1, nach1] = wKern(tok1[n1]);
+  const neu1 = tok1.map((t, n) => (n === n1 ? vor1 + 'Prüfwort' + nach1 : t)).join(' ');
+  await tap('#' + W0.Z[i1].id, { extra: true });
+  const feld = await page.evaluate(() => { const e = document.getElementById('ef-zi'); return e ? { wert: e.value, fokus: document.activeElement === e, h: e.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(e).fontSize) } : null; });
+  await page.locator('#ef-zi').fill(neu1); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  const W1 = await wLage(), a0 = wFlach(W0.worte), a1 = wFlach(W1.worte);
+  const zeitenGleich = a0.length === a1.length && a0.every((w, n) => w.i === a1[n].i && w.s === a1[n].s && w.e === a1[n].e), anders = a0.filter((w, n) => a1[n] && w.t !== a1[n].t).length;
+  check(feld && feld.wert === W0.Z[i1].text && feld.fokus && feld.fs >= 16 && feld.h >= 48 && !W1.offen && zeitenGleich && anders === 1 && a1.some(w => w.t === vor1 + 'Prüfwort' + nach1),
+    'N3 Zeile antippen, ein Wort berichtigen: nur dieses Wort ändert sich, alle Zeiten bleiben', `„${W0.Z[i1].text}“ → „${neu1}“, ${anders} Wort geändert` + (W1.offen ? ' · die Zeile ist noch offen' : ''));
+  const imTitel = new RegExp('(^|[^\\p{L}\\p{N}])' + kern1.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'iu').test(W0.titel);
+  check(!imTitel || W1.titel.includes('Prüfwort'), 'N4 der Titel folgt der Berichtigung', imTitel ? `„${W0.titel}“ → „${W1.titel}“` : `„${kern1}“ steht nicht im Titel „${W0.titel}“`);
+  // merken: gilt für die übrigen Stellen und für künftige Videos; vergessen nimmt es zurück
+  const fragt = W1.frage.includes(`„${kern1}“`) && W1.frage.includes('„Prüfwort“');
+  await tap('#ef-merken', { extra: true }); await page.waitForTimeout(300);
+  const W2 = await wLage(), kl = x => x.toLocaleLowerCase('de-DE');
+  const kuenftig = await page.evaluate(k => window.SP_WORTSCHUTZ([{ s: 0, e: 1, t: k + ',' }, { s: 1, e: 2, t: 'bleibt' }]).map(w => w.t).join(' '), kern1);
+  const uebrig = wFlach(W2.worte).filter(w => kl(wKern(w.t)[1]) === kl(kern1)).length;
+  await page.locator('#einfach .ef-abschnitt .ef-liste li .ef-ib').first().tap(); await page.waitForTimeout(200);
+  const W3 = await wLage();
+  check(fragt && W2.gemerkt.some(x => x.von === kern1 && x.zu === 'Prüfwort') && kuenftig === 'Prüfwort, bleibt' && uebrig === 0 && W3.gemerkt.length === W0.gemerkt.length,
+    'N5 Schreibweise merken: gilt für die übrigen Stellen und künftige Videos; „nicht mehr merken“ nimmt es zurück', `„${W1.frage}“ · künftig: „${kuenftig}“ · noch ${uebrig}-mal alt`);
+  // eine andere Zeile: ein Wort mehr (die Zeiten werden nur in dieser Zeile neu verteilt); nicht die Zeile der zurückgeholten Stelle
+  const tabu = new Set(ziel.ids), i2 = W3.karten.findIndex((c, n) => n !== i1 && W3.Z[n] && !W3.Z[n].aus && !c.ids.some(x => tabu.has(x)) && n < W3.Z.length - 1);
+  const alt2 = W3.karten[i2], set2 = new Set(alt2.ids), w2alt = W3.worte[alt2.asset].filter(w => set2.has(w.i));
+  await tap('#' + W3.Z[i2].id, { extra: true });
+  await page.locator('#ef-zi').fill(alt2.text + ' wirklich'); await tap('#einfach .ef-uzl li.offen .ef-ja', { extra: true }); await page.waitForTimeout(300);
+  const W4 = await wLage(), rest0 = W3.worte[alt2.asset].filter(w => !set2.has(w.i)), ids0 = new Set(W3.worte[alt2.asset].map(w => w.i)), neu2 = W4.worte[alt2.asset].filter(w => !ids0.has(w.i)), rest1 = W4.worte[alt2.asset].filter(w => ids0.has(w.i));
+  const s0 = w2alt[0].s, e0 = w2alt[w2alt.length - 1].e;
+  check(neu2.length === w2alt.length + 1 && neu2.every(w => w.s >= s0 - 0.001 && w.e <= e0 + 0.001) && neu2.map(w => w.t).join(' ') === alt2.text + ' wirklich' && JSON.stringify(rest0) === JSON.stringify(rest1),
+    'N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt', `${w2alt.length} → ${neu2.length} Wörter in ${s0.toFixed(2)} bis ${e0.toFixed(2)} s`);
+  // Abbrechen lässt die Zeile, wie sie war
+  const i3 = W4.Z.findIndex(z => !z.aus);
+  await tap('#' + W4.Z[i3].id, { extra: true }); await page.locator('#ef-zi').fill('etwas ganz anderes'); await tap('#einfach .ef-uzl li.offen .ef-ib:last-child', { extra: true }); await page.waitForTimeout(200);
+  const W5 = await wLage();
+  check(JSON.stringify(W5.worte) === JSON.stringify(W4.worte), 'N3 Abbrechen lässt die Zeile, wie sie war');
+  await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
+  await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   await tap('#ef-uebernehmen', { extra: true });
   // Wartezeit wie beim ersten Durchlauf: Das neue Berechnen dauert auf GitHub so lange wie der erste (490 bis über 600 s, je nach Rechner)
   await until(async () => (await screen()) === 'fertig', 900000, 'neu berechnet');
   geholt = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = k ? SP.wordsOf(k).filter(w => z.ids.includes(w.i)) : []; return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), text: z.text, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; }, ziel);
   check(geholt.drin && geholt.frisch, 'E7 einzelne Stelle zurückgeholt und neu berechnet', `„${geholt.text.slice(0, 40)}“`);
+  const wEnde = await page.evaluate(() => { const SP = window.SP; return { text: SP.cards().map(c => c.words.map(w => w.w.t).join(' ')).join(' '), frisch: SP.exportState.stand === JSON.stringify(SP.P), video: !!(SP.exportState.res && SP.exportState.res.blob && SP.exportState.res.blob.size > 1000) }; });
+  check(wEnde.text.includes('Prüfwort') && wEnde.text.includes('wirklich') && wEnde.frisch && wEnde.video, 'N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video', wEnde.frisch ? 'Video ist auf dem Stand des Projekts' : 'Video ist älter als das Projekt');
 } else check(false, 'E7 einzelne Stelle zurückholen', 'die Automatik hat nichts herausgeschnitten');
 check(crypto.createHash('sha256').update(fs.readFileSync(VIDEO)).digest('hex') === hash, 'E7 Original bleibt unberührt', path.basename(VIDEO) + ' (SHA-256 vorher und nachher gleich)');
 // Sprache wählen: Start → Weiter mit … → Stil → Ändern
