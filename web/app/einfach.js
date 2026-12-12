@@ -907,7 +907,7 @@ html.ef-an #toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: au
   .ib, .ib.sm, .ib.mini { width: 44px; height: 44px; } .ib.play { width: 56px; height: 44px; }
   #projname { height: 44px; } .sec-kopf { min-height: 44px; } .segc button { min-height: 44px; } .sw { min-height: 44px; }
   .reg > .val, input.val { height: 44px; } .reg > input[type="range"] { height: 44px; }
-  .ph .btn, #tl-tools .btn, #ctx .btn { min-height: 44px; }
+  .ph .btn, #tl-tools .btn, #ctx .btn, .bef .btn { min-height: 44px; }       /* .bef: „Ansehen“ neben einer Meldung der Endkontrolle (war 40 px) */
   .farbe input[type="color"] { width: 44px; height: 44px; } .minis button { width: 44px; height: 44px; }
   .cb, #time .cb { min-height: 44px; } .take .thumb { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 }
