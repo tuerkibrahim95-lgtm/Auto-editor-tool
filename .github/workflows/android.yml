@@ -168,7 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="1.0.${GITHUB_RUN_NUMBER}"
+          V="2.0.${GITHUB_RUN_NUMBER}"
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           mkdir -p out
           gh release download "$BUNDLETOOL" --repo google/bundletool --pattern "bundletool-all-$BUNDLETOOL.jar" --output bundletool.jar --clobber
@@ -181,7 +181,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]
