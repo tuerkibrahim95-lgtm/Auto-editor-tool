@@ -181,8 +181,10 @@
       el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
       el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
-        el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b))))))),
+        el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
+        g.hinweis ? el('p', null, g.hinweis) : null))),
       el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
+      el('p', { class: 'ef-hinweis' }, 'Ganz eindeutige Sätze versteht die App auch ohne „Regie“, zum Beispiel „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“'),
       el('div', { class: 'ef-spacer' }),
       btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));
   };
@@ -316,7 +318,10 @@
     const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + r.ansagenOk + ' Ansagen umgesetzt.') : '';
     // Studio-Look (app/studio.js): mehrere Szenen mit verschiedenem Licht, jede für sich gemessen
     const z = r.szenen > 1 ? ' ' + String(WORT[r.szenen - 2] || r.szenen).replace(/^./, c => c.toUpperCase()) + ' Szenen einzeln abgestimmt.' : '';
-    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a + z;
+    // Videos und Fotos per Ansage (app/regie.js)
+    const v = r.videos || {}, ein = (v.ein || 0) + (v.fotos || 0), dazu = [v.ein && zahl(v.ein, 'Video', 'Videos'), v.fotos && zahl(v.fotos, 'Foto', 'Fotos')].filter(Boolean);
+    const w = (ein ? ' ' + und(dazu).replace(/^./, c => c.toUpperCase()) + ' eingeblendet.' : '') + (v.rein ? ' ' + zahl(v.rein, 'Video', 'Videos').replace(/^./, c => c.toUpperCase()) + ' reingeschnitten.' : '');
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a + w + z;
   }
 
   SCREENS.aendern = () => {
@@ -439,7 +444,10 @@
       try {
         // Erst Kopien alter Videos löschen (app/bridge.js): Die Kopie des neuen braucht den Platz und ist dann die dritte
         if (window.__spApp && window.__spApp.aufraeumen) await window.__spApp.aufraeumen(2);
-        await SP.addFiles(files);
+        // Mehrere Videos: in der Reihenfolge, in der sie aufgenommen wurden (die Auswahl am Handy liefert sie oft rückwärts).
+        // Danach zählen auch die Ansagen: „Video zwei“ ist das zweite Zusatzvideo in dieser Reihenfolge.
+        const reihe = [...files]; if (reihe.length > 1 && reihe.every(f => f.lastModified > 0)) reihe.sort((x, y) => x.lastModified - y.lastModified);
+        await SP.addFiles(reihe);
       } catch (e) { console.error(e); }                              // der Bildschirm zeigt dann „ließ sich nicht öffnen“ statt für immer „wird geladen“
       finally { S.waehlt = false; }
       // Das Projekt heißt wie das Video: so findet man es unter „Projekte“ und in der Galerie („urlaub-clip.mp4“)
@@ -857,6 +865,7 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 .ef-regie h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font: 600 16px/21px var(--f); } .ef-regie h2 .ef-i { color: var(--gelb); display: inline-grid; }
 .ef-regie ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ef-regie li { padding: 6px 10px; border-radius: 8px; background: var(--b2); font-size: 15px; line-height: 20px; } .ef-regie q { quotes: "„" "“"; }
+.ef-regie section p { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--t2); }
 .ef-was { font-size: 14px; line-height: 19px; color: var(--t2); } .ef-was.offen { color: #f6b9ab; } .ef-was.neu { color: var(--gelb); }
 .ef-ansagen li.vielleicht q, .ef-ansagen li.keine q, .ef-ansagen li.aus q { color: var(--t2); }
 #ef-ansagen { margin-top: 14px; }

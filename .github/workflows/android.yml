@@ -106,9 +106,14 @@ jobs:
         run: node tools/smoke/bedienung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): erst Finden und Verstehen am Text (Korpus mit Fallen und Kontrolle),
-      # dann in der App: Ansagen in der Mitschrift, schneiden, Wirkung am Bild, Schalter, fertiges Video
+      # dann in der App: Ansagen in der Mitschrift, schneiden, Wirkung am Bild, Schalter, fertiges Video.
+      # Schneiden nach der Uhr und in Bereichen, Sätze ohne „Regie“, Videos und Fotos per Ansage (V1 bis V4) am Text;
+      # V5 bis V11 auf der Seite misst der Schritt „Hintergrund und Laden“.
       - name: Regie verstehen (Korpus, Fallen, Tempo)
-        run: node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+        run: |
+          set -o pipefail
+          node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          node tools/smoke/regie-schnitt.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
       - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 

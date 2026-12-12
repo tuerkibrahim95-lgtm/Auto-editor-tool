@@ -137,6 +137,7 @@
   const SCHNEID = new Set('raus weg heraus streichen streich löschen lösch rausschneiden wegschneiden herausschneiden entfernen rausnehmen rauslassen weglassen kürzen kürze kürz schneiden schneide schneid abschneiden rausfliegen rauswerfen wegmachen kappen verwerfen'.split(' '));
   const SCHNEID_FUELL = new Set('bitte mal jetzt hier das dies die der den dem alles ganze ganzen ganz komplett teil part stück stelle abschnitt zeug aufnahme material einfach und also ok okay ja so dann kannst kann könntest du wir man ich es noch auch gleich äh ähm nun da einmal doch schon aus video clip'.split(' '));
   const VIDEOWORT = new Set(['video', 'videos', 'clip', 'clips', 'einspieler', 'zusatzvideo', 'zweitvideo', 'videoclip', 'broll']);
+  const FOTOWORT = new Set(['bild', 'bilder', 'foto', 'fotos', 'photo', 'photos']);
   // Stimme läuft weiter (einblenden) · kommt mit eigenem Ton dazwischen (reinschneiden)
   const V_EIN = new Set(['einblenden', 'eingeblendet', 'einblende', 'drüberlegen', 'überlagern']);
   const V_REIN = new Set(['reinschneiden', 'reingeschnitten', 'reinschneide', 'einfügen', 'eingefügt', 'einfüge', 'einspielen', 'eingespielt', 'abspielen', 'abgespielt', 'dazwischen', 'dazwischenschneiden', 'reinnehmen', 'einbauen', 'eingebaut', 'einsetzen', 'eingesetzt']);
@@ -169,7 +170,8 @@
     if (AB_HIER.test(s) && schneid && !/(^| )(wieder|weiter)( |$)/.test(s) && !rest(t => SCHNEID.has(t) || ['ab', 'hier', 'jetzt', 'da', 'dieser', 'sofort', 'von', 'an', 'folgende', 'was', 'kommt'].includes(t), SCHNEID_FUELL).length) return [{ typ: 'raus', ab: true, umfang: null, staerke: 2 }];
     // Videos: „nächstes Video einblenden“, „Video zwei zehn Sekunden einblenden“, „den Kater reinschneiden“
     if (T.some(t => KEIN_VIDEO.has(t)) || (raw || []).some(r => /:["“”»)]*$/.test(r))) return null;       // „einblenden: Drei Tipps“ ist ein Text
-    const iv = T.findIndex(t => VIDEOWORT.has(t)), allein = T.some(t => V_ALLEIN.has(t));
+    // „Video“ heißt: ein Video. „Foto“ oder „Bild“: ein Foto. Ohne beides („den Kater einblenden“): was als Nächstes dran ist
+    const ivid = T.findIndex(t => VIDEOWORT.has(t)), ifo = ivid < 0 ? T.findIndex(t => FOTOWORT.has(t)) : -1, iv = ivid >= 0 ? ivid : ifo, allein = T.some(t => V_ALLEIN.has(t));
     if (iv < 0 && !allein) return null;
     const benutzt = new Set(); let nr = null;
     if (iv >= 0) {
@@ -187,7 +189,7 @@
     if (!ein && !rein && !(iv >= 0 && !name.length && (nr != null || T.some(t => /^nächst/.test(t))))) return null;
     // Der Name ist frei („Kater“), aber kein Wort aus den Regeln („Kontrast“, „ganzen“): Dann ist etwas anderes gemeint
     if (name.length > 4 || name.some(r => kenne().has(tok(r))) || (iv < 0 && !name.length && nr == null)) return null;
-    return [{ typ: 'video', art: rein && !ein ? 'rein' : 'ein', nr, sek: d ? Math.max(1, Math.min(120, d.sek)) : null, name: name.map(r => (raw ? r : r.charAt(0).toLocaleUpperCase('de-DE') + r.slice(1))).join(' ').replace(/[.,;:!?]+$/, ''), umfang: null, staerke: 2 }];      // ohne Schreibweise (Satz ohne „Regie“): groß wie ein Hauptwort
+    return [{ typ: 'video', art: rein && !ein ? 'rein' : 'ein', was: ivid >= 0 ? 'video' : ifo >= 0 ? 'foto' : null, nr, sek: d ? Math.max(1, Math.min(120, d.sek)) : null, name: name.map(r => (raw ? r : r.charAt(0).toLocaleUpperCase('de-DE') + r.slice(1))).join(' ').replace(/[.,;:!?]+$/, ''), umfang: null, staerke: 2 }];      // ohne Schreibweise (Satz ohne „Regie“): groß wie ein Hauptwort
   }
 
   /* ---------- Sätze ohne Auslöser: nur, was eindeutig vom Schneiden des Videos handelt ---------- */
@@ -705,15 +707,18 @@
         return Object.entries(x.d || {}).map(([k, v]) => ({ con: v > 0 ? st + 'mehr Kontrast' : st + 'weniger Kontrast', exp: v > 0 ? st + 'heller' : st + 'dunkler', temp: v > 0 ? st + 'wärmer' : st + 'kälter', sat: v > 0 ? st + 'kräftigere Farben' : st + 'blassere Farben' }[k])).join(', ').replace(/^./, c => c.toUpperCase());
       case 'zoom': return x.betonen ? 'Betont: kurz näher ran' : x.z <= 1 ? 'Wieder weiter weg' : x.umfang === 'satz' ? 'Kurz näher ran' : x.z >= 1.45 ? 'Ganz nah ran' : (x.z < 1.2 ? 'Etwas näher ran' : 'Näher ran');
       case 'raus':
-        if (x.sek) return `Die ${dauerText(x.sek)} davor herausgeschnitten`;
+        if (x.sek) return x.anfang ? `Alles davor herausgeschnitten (${dauerText(x.sekIst)})` : `Die ${dauerText(x.sek)} davor herausgeschnitten`;
         if (x.ab) return x.bisAnsage ? 'Ab hier herausgeschnitten, bis du „wieder“ sagst' : 'Ab hier bis zum Ende dieser Aufnahme herausgeschnitten';
         if (x.bis) return x.schliesst ? 'Bis hierher herausgeschnitten' : 'Alles davor herausgeschnitten';
         return x.n > 1 ? `Die ${x.n} Sätze davor herausgeschnitten` : 'Den Satz davor herausgeschnitten';
       case 'rein': return 'Ab hier wieder im Video';
       case 'video': {
-        const was = 'Video' + (x.nrIst ? ' ' + x.nrIst : x.nr ? ' ' + x.nr : '') + (x.name ? ` („${kurz(x.name)}“)` : '');
-        if (x.fehlt) return was + ': dafür ist kein weiteres Video ohne Sprache geladen';
-        return x.art === 'rein' ? `${was} hier eingefügt, mit eigenem Ton${x.dauer ? ` (${dauerText(x.dauer)})` : ''}` : `${was} eingeblendet, deine Stimme läuft weiter${x.dauer ? ` (${dauerText(x.dauer)})` : x.bisZurueck ? ' (bis „zurück“)' : ''}`;
+        const art = x.zielArt || x.was, nr = x.nrIst ? ' ' + x.nrIst : x.nr ? ' ' + x.nr : '', name = x.name ? `„${kurz(x.name)}“` : '';
+        const was = art ? (art === 'foto' ? 'Foto' : 'Video') + nr + (name ? ` (${name})` : '') : name || 'Einblendung';
+        if (x.fehlt) return was + ': dafür ist ' + (x.was === 'foto' ? 'kein weiteres Foto' : x.was === 'video' ? 'kein weiteres Video ohne Sprache' : 'weder ein Video ohne Sprache noch ein Foto') + ' geladen';
+        const dauer = x.dauer ? dauerText(x.dauer) : '';
+        if (art === 'foto') return `${was} eingeblendet${dauer ? ` (${dauer})` : ''}`;
+        return x.art === 'rein' ? `${was} hier eingefügt, mit eigenem Ton${dauer ? ` (${dauer})` : ''}` : `${was} eingeblendet, deine Stimme läuft weiter${x.bisZurueck ? ` (bis „zurück“${dauer ? ', ' + dauer : ''})` : dauer ? ` (${dauer})` : ''}`;
       }
       case 'zurueck': return 'Einblendung endet hier';
       case 'bleibt': return 'Den Satz davor drin gelassen';
@@ -792,7 +797,8 @@
     { gruppe: 'Kamera', icon: 'kamera', bsp: ['Regie: näher ran', 'Regie: ganz nah', 'Regie: weiter weg', 'Regie: Zoom hier'] },
     { gruppe: 'Farbe', icon: 'farbe', bsp: ['Regie: mehr Kontrast', 'Regie: etwas wärmer', 'Regie: ab hier Schwarzweiß', 'Regie: Look Kino'] },
     { gruppe: 'Schnitt', icon: 'schere', bsp: ['Regie: das eben raus', 'Regie: die letzten 20 Sekunden raus', 'Regie: ab hier raus', 'Regie: ab hier wieder', 'Regie: das bleibt drin', 'Regie: hier eine Blende', 'Regie: das eben als Einstieg'] },
-    { gruppe: 'Weitere Videos', icon: 'kamera', bsp: ['Regie: nächstes Video einblenden', 'Regie: Video zwei zehn Sekunden einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden'] },
+    { gruppe: 'Weitere Videos', icon: 'kamera', bsp: ['Regie: nächstes Video einblenden', 'Regie: Video zwei zehn Sekunden einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden'],
+      hinweis: 'Gemeint sind deine Videos, in denen du nicht sprichst. Sie zählen in der Reihenfolge, in der du sie aufgenommen hast. Einblenden: Deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.' },
     { gruppe: 'Text', icon: 'text', bsp: ['Regie: Text: Drei Tipps', 'Regie: Titel: Mein Morgen', 'Regie: Untertitel größer'] },
     { gruppe: 'Ton und Stil', icon: 'musik', bsp: ['Regie: Musik leiser', 'Regie: Stil TikTok', 'Regie: knapper schneiden'] }
   ];
@@ -809,7 +815,9 @@
     // aus/keine/ja: Schalter je Ansage · claude: Deutungen · zonen, cuts: Wirkung beim Zeichnen · liste: für „Deine Ansagen“
     // texte, einstieg, titel, abspann, caps: was der letzte Lauf gesetzt hat (der nächste Lauf nimmt es zuerst wieder weg)
     // vor: was vor den Ansagen galt (Titel, Schlusstext, Untertitel an und Größe, Musik), damit der nächste Lauf genau das zurückholt
-    const leer = () => ({ aus: [], keine: [], ja: [], claude: {}, zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null });
+    // clips: Einblendungen (anderes Video als Bild, die Stimme läuft weiter) · rein: eingefügte Stücke (eigener Ton) ·
+    // teile: Aufnahmen, die dafür geteilt wurden · park: Zusatzvideos, die deshalb nicht mehr zusätzlich in der Reihe stehen
+    const leer = () => ({ aus: [], keine: [], ja: [], claude: {}, zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null, clips: [], rein: [], teile: [], park: [] });
     R.leer = leer;
     R.von = P => Object.assign(leer(), P && P.regie && typeof P.regie === 'object' ? P.regie : {});
     // Vor jedem Lauf der Automatik: was die Ansagen beim letzten Mal gesetzt haben, wieder weg (sonst doppelt)
@@ -825,18 +833,116 @@
       if (v.capsGr && P.captions.size === v.capsGr.nach) P.captions.size = v.capsGr.vor;
       if (v.musikWeg && !P.music && P.assets[v.musikWeg.asset]) P.music = v.musikWeg;
       else if (v.musikVol && P.music && P.music.vol === v.musikVol.nach) P.music.vol = v.musikVol.vor;
-      P.regie = Object.assign(q, { zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null });
-      cache = null;
+      // Videos per Ansage: eingefügte Stücke weg, geteilte Aufnahmen wieder zusammen, geparkte Zusatzvideos zurück an ihren Platz
+      if (q.rein.length) P.takes = P.takes.filter(k => !q.rein.includes(k.id));
+      for (const [a, b] of q.teile.slice().reverse()) {
+        const ka = P.takes.find(k => k.id === a), kb = P.takes.find(k => k.id === b);
+        if (!ka || !kb || ka.asset !== kb.asset || Math.abs(ka.b0 - kb.a0) > 0.01) continue;
+        ka.b0 = kb.b0; ka.kept = [...ka.kept, ...kb.kept];
+        for (const o of P.images) if (o.take === b) o.take = a;
+        for (const o of P.texts) if (o.take === b) o.take = a;
+        P.takes = P.takes.filter(k => k !== kb);
+      }
+      for (const p of q.park) {
+        const m = P.assets[p.asset]; if (!m || !(m.dur > 0) || P.takes.some(k => k.asset === p.asset)) continue;
+        // so, wie sie vorher in der Reihe stand (Ausschnitt, Bildlage, Lautstärke)
+        const a0 = Math.max(0, Math.min(m.dur - 0.1, p.a0 || 0)), b0 = Math.max(a0 + 0.1, Math.min(m.dur, p.b0 || m.dur));
+        P.takes.splice(Math.max(0, Math.min(p.i, P.takes.length)), 0, { id: root.SP.uid('t'), asset: p.asset, a0, b0, kept: [[a0, b0]], frame: p.frame || { mode: 'auto', x: 0.5, y: 0.5, zoom: 1 }, vol: typeof p.vol === 'number' ? p.vol : 1 });
+      }
+      P.regie = Object.assign(q, { zonen: [], cuts: [], liste: [], texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null, clips: [], rein: [], teile: [], park: [] });
+      cache = null; clipCache = null;
     };
 
     // Zonen je Video, nach Reihenfolge der Ansagen; neu gebaut, sobald sich das Projekt ändert
-    let cache = null, hooked = false;
+    let cache = null, clipCache = null, hooked = false;
+    const haken = SP => { if (!hooked && SP.on) { hooked = true; SP.on('change', () => { cache = null; clipCache = null; }); } };
     const zonenVon = (SP, asset) => {
-      if (!hooked && SP.on) { hooked = true; SP.on('change', () => { cache = null; }); }
+      haken(SP);
       if (!cache) { cache = new Map(); for (const z of (SP.P.regie && SP.P.regie.zonen) || []) { if (!cache.has(z.asset)) cache.set(z.asset, []); cache.get(z.asset).push(z); } for (const l of cache.values()) l.sort((x, y) => x.ord - y.ord); }
       return cache.get(asset) || null;
     };
-    R.zurueck = () => { cache = null; };
+    R.zurueck = () => { cache = null; clipCache = null; };
+
+    /* ---------- Weitere Videos und Fotos ---------- */
+    // Zusatz: Videos, in denen (fast) nicht gesprochen wird, und Fotos, in der Reihenfolge der Aufnahme.
+    // „Video zwei“ zählt nur die Videos, „Foto zwei“ nur die Fotos; ohne Nummer kommt das Nächste, das noch nicht dran war.
+    R.zusatz = SP => {
+      const P = SP.P, q = R.von(P), out = [];
+      const reihe = [...new Set([...P.takes.filter(t => !q.rein.includes(t.id) && !q.einstieg.includes(t.id)).map(t => t.asset), ...q.park.map(p => p.asset), ...q.clips.map(c => c.asset)])];
+      const zeit = (A, dur) => (A && A.file && A.file.lastModified > 0 ? A.file.lastModified - dur * 1000 : 0);
+      reihe.forEach((id, ord) => {
+        const m = P.assets[id], A = SP.A.get(id); if (!m || m.kind !== 'video' || (P.multi && id === P.multi.base)) return;
+        const W = P.words[id] || [], dur = (A && A.dur) || m.dur || 0, gesprochen = W.reduce((a, w) => a + Math.max(0, w.e - w.s), 0);
+        if (dur < 0.5 || (W.length >= 8 && gesprochen / dur >= 0.12)) return;          // darin wird gesprochen: ein Hauptvideo
+        out.push({ asset: id, art: 'video', dur, zeit: zeit(A, dur), ord });
+      });
+      Object.keys(P.assets).forEach((id, i) => { const m = P.assets[id], A = SP.A.get(id); if (m && m.kind === 'image' && A && id !== (P.brand && P.brand.logo)) out.push({ asset: id, art: 'foto', dur: 0, zeit: zeit(A, 0), ord: 1000 + i }); });
+      const mitZeit = out.every(v => v.zeit > 0);
+      return out.sort((a, b) => (mitZeit && a.zeit !== b.zeit ? a.zeit - b.zeit : a.ord - b.ord));
+    };
+    R.zusatzVideos = SP => R.zusatz(SP).filter(v => v.art === 'video');
+    // Welche Ansage bekommt welches Video oder Foto? Einmal je Lauf entschieden (die Automatik setzt Fotos früher ein als Videos)
+    const ziele = (SP, F) => {
+      if (F.ziele) return F.ziele;
+      const Z = R.zusatz(SP), dran = new Set(), P = SP.P, klein = t => String(t || '').toLocaleLowerCase('de-DE');
+      for (const e of F.liste) {
+        if (!['ok', 'teil'].includes(e.status)) continue;
+        for (const x of e.aktionen) {
+          if (x.typ !== 'video') continue;
+          const kand = Z.filter(v => !x.was || v.art === x.was), frei = kand.filter(v => !dran.has(v.asset));
+          const wort = klein(x.name).split(/[^\p{L}\d]+/u).filter(w => w.length >= 3);
+          // 1. die Nummer, 2. der Name steht im Dateinamen („Kater“ und kater.mp4), 3. das Nächste, das noch nicht dran war
+          const z = x.nr ? kand[x.nr - 1] : frei.find(v => wort.some(w => klein(P.assets[v.asset].name).includes(w))) || frei[0];
+          if (!z) { x.fehlt = true; continue; }
+          dran.add(z.asset); x.ziel = z; x.zielArt = z.art; x.nrIst = Z.filter(v => v.art === z.art).indexOf(z) + 1;
+        }
+      }
+      return (F.ziele = Z);
+    };
+    // Für den Schritt „Bilder einsetzen“ der Automatik: die Fotos, die per Ansage kommen, mit ihrer Stelle (das erste Wort danach)
+    const bilder = (SP, W, F) => {
+      ziele(SP, F);
+      const L = SP.tlWords().filter(x => !x.hide), out = [];
+      for (const e of F.liste) {
+        if (!['ok', 'teil'].includes(e.status)) continue;
+        for (const x of e.aktionen) {
+          if (x.typ !== 'video' || x.zielArt !== 'foto') continue;
+          // das erste Wort derselben Aufnahme, das nach der Ansage zu hören ist (die Ansage selbst ist herausgeschnitten)
+          const w = W[e.b], i = L.findIndex(q => q.seg.take.id === e.k && q.seg.asset === w.asset && q.w.s >= w.e - 0.001);
+          if (i < 0) continue;
+          x.wort = L[i].w.i; out.push({ id: x.ziel.asset, word: i, dur: Math.min(4.5, x.sek || 4) });
+        }
+      }
+      return out;
+    };
+    // Einblendungen auf der Zeitleiste: [{ t0, t1, seg }], neu gebaut, sobald sich das Projekt ändert
+    const einblendungen = SP => {
+      haken(SP);
+      if (clipCache) return clipCache;
+      clipCache = [];
+      for (const c of (SP.P.regie && SP.P.regie.clips) || []) {
+        const A = SP.A.get(c.asset); if (!A || A.kind !== 'video' || !(A.dur > 0.3)) continue;
+        const p0 = SP.tlAt(c.take, c.s); if (!p0 || !p0.seg) continue;
+        let t1 = p0.t + (c.dur || 4);
+        if (typeof c.s1 === 'number') { const p1 = SP.tlAt(c.take, c.s1); if (p1 && p1.seg) t1 = p1.t; }       // bis „zurück“
+        // Sie endet spätestens, wo diese Aufnahme auf der Zeitleiste endet: nie über ein eingefügtes Video oder die nächste Aufnahme hinweg
+        let ende = p0.seg.t1; for (let i = SP.tl.segs.indexOf(p0.seg) + 1; i < SP.tl.segs.length && SP.tl.segs[i].take.id === c.take; i++) ende = SP.tl.segs[i].t1;
+        t1 = Math.min(t1, ende, p0.t + A.dur - 0.05, SP.tl.dur); if (t1 - p0.t < 0.3) continue;
+        clipCache.push({ t0: p0.t, t1, key: c.key, s: c.s, seg: { asset: c.asset, a: 0, b: A.dur, t0: p0.t, einblendung: true, take: { id: 'ein-' + c.asset, asset: c.asset, a0: 0, b0: A.dur, kept: [[0, A.dur]], frame: (((SP.P.regie.park || []).find(p => p.asset === c.asset) || {}).frame) || { mode: 'auto', x: 0.5, y: 0.5, zoom: 1 }, vol: 0 } } });
+      }
+      // Beginnt eine, während eine andere noch läuft, endet die frühere dort
+      clipCache.sort((x, y) => x.t0 - y.t0);
+      for (let i = 0; i + 1 < clipCache.length; i++) if (clipCache[i].t1 > clipCache[i + 1].t0) clipCache[i].t1 = clipCache[i + 1].t0;
+      clipCache = clipCache.filter(c => c.t1 - c.t0 >= 0.3);
+      return clipCache;
+    };
+    R.einblendungen = einblendungen;
+    // Welches andere Video ist an dieser Stelle der Zeitleiste zu sehen? { seg, s } (wie ein Abschnitt, für getImg) oder null
+    R.einblendung = (SP, P, g, t) => {
+      const C = P.regie && P.regie.clips; if (!C || !C.length || P.multi) return null;
+      for (const c of einblendungen(SP)) if (t >= c.t0 && t < c.t1) return { seg: c.seg, s: Math.max(0, Math.min(c.seg.b - 0.04, t - c.t0)) };
+      return null;
+    };
     // Was an dieser Stelle gilt: { d: {con, exp, temp, sat, vib}, look: undefined | '' (Grundlook) | Name, zoom }
     R.an = (SP, asset, s) => {
       const L = zonenVon(SP, asset); if (!L) return null;
@@ -854,7 +960,11 @@
     };
     R.zoom = (SP, asset, s) => { const z = R.an(SP, asset, s); return z && z.zoom ? z.zoom : 1; };
     R.uebergang = (SP, g) => {
-      const C = SP.P.regie && SP.P.regie.cuts; if (!C || !C.length || !g) return undefined;
+      if (!g) return undefined;
+      // Mitten in einer Einblendung und an ihrem Ende wird hart geschnitten: Im Übergang käme sonst kurz das Hauptvideo durch
+      const K = SP.P.regie && SP.P.regie.clips;
+      if (K && K.length && !SP.P.multi) for (const c of einblendungen(SP)) if (g.t0 > c.t0 + 0.02 && g.t0 < c.t1 + 0.05) return 'keiner';
+      const C = SP.P.regie && SP.P.regie.cuts; if (!C || !C.length) return undefined;
       for (const c of C) if (c.asset === g.asset && amSchnitt(g, c)) return c.art;
       return undefined;
     };
@@ -883,6 +993,15 @@
       const ids = (l, have) => keys(l).filter(id => have.some(o => o.id === id));
       out.texte = ids(q.texte, Rp.texts || []); out.einstieg = ids(q.einstieg, Rp.takes || []);
       out.titel = typeof q.titel === 'string' ? q.titel.slice(0, 200) : ''; out.abspann = typeof q.abspann === 'string' ? q.abspann.slice(0, 200) : '';
+      const hat = id => (Rp.takes || []).some(o => o.id === id), video = id => typeof id === 'string' && Rp.assets[id] && Rp.assets[id].kind === 'video';
+      for (const c of (Array.isArray(q.clips) ? q.clips : []).slice(0, 100)) if (c && video(c.asset) && typeof c.take === 'string' && hat(c.take)) out.clips.push({ asset: c.asset, take: c.take, s: num(c.s, 0, 86400, 0), dur: num(c.dur, 0.3, 600, 4), ...(typeof c.s1 === 'number' && isFinite(c.s1) ? { s1: num(c.s1, 0, 86400, 0) } : {}), key: typeof c.key === 'string' ? c.key.slice(0, 120) : '' });
+      out.rein = ids(q.rein, Rp.takes || []);
+      for (const p of (Array.isArray(q.teile) ? q.teile : []).slice(0, 100)) if (Array.isArray(p) && p.length === 2 && hat(p[0]) && hat(p[1])) out.teile.push([p[0], p[1]]);
+      for (const p of (Array.isArray(q.park) ? q.park : []).slice(0, 50)) if (p && video(p.asset)) {
+        const o = { asset: p.asset, i: Math.round(num(p.i, 0, 500, 0)), a0: num(p.a0, 0, 86400, 0), b0: num(p.b0, 0, 86400, 0), vol: num(p.vol, 0, 4, 1) };
+        if (p.frame && typeof p.frame === 'object' && ['auto', 'fill', 'blur', 'fit'].includes(p.frame.mode)) o.frame = { mode: p.frame.mode, x: num(p.frame.x, 0, 1, 0.5), y: num(p.frame.y, 0, 1, 0.5), zoom: num(p.frame.zoom, 1, 4, 1) };
+        out.park.push(o);
+      }
       out.caps = num(q.caps, 0.5, 2, 1);
       if (q.vor && typeof q.vor === 'object') {
         const v = q.vor, o = {}, str = x => (typeof x === 'string' ? x.slice(0, 200) : ''), paar = (x, f) => (x && typeof x === 'object' && f(x.vor) && f(x.nach) ? { vor: x.vor, nach: x.nach } : null);
@@ -936,6 +1055,7 @@
         pre: F.tot,
         // „das bleibt drin“: die Versprecher-Suche darf den Satz davor nicht kürzen
         schuetzen: dead => { for (const i of F.schutz) if (dead[i] && dead[i].kind !== 'ansage') dead[i] = null; },
+        bilder: () => bilder(SP, W, F),
         umsetzen: () => umsetzen(SP, W, F, res)
       };
     };
@@ -951,7 +1071,10 @@
       };
       const tlZeit = (k, s) => { for (const g of SP.tl.segs) if (g.take === k && s >= g.a - 0.01 && s < g.b) return g.t0 + Math.max(0, s - g.a); return null; };
       const takes = P.takes, zonen = [], cuts = [], texte = [];
-      let titel = null, abspann = null, capsAn = null, capsGr = 0, musik = 1, musikAus = false, einstieg = null;
+      let titel = null, abspann = null, capsAn = null, capsGr = 0, musik = 1, musikAus = false, einstieg = null, fotos = 0;
+      // Weitere Videos: die Liste der Zusatzvideos, welche schon dran waren, und die Einblendung, die gerade läuft (für „zurück“)
+      ziele(SP, F);
+      const genommen = new Set(), clips = [], clipInfo = [], einfuegen = [], zeitSchnitte = [], fotoIds = new Set(), fotoInfo = []; let laeuft = null;
       liste.forEach((e, ord) => {
         e.was = []; e.t = null;
         if (!['ok', 'teil'].includes(e.status)) return;
@@ -997,7 +1120,41 @@
             // Ohne Musik im Projekt gibt es nichts lauter, leiser oder aus zu machen: ehrlich „ging hier nicht“
             case 'musik': if (!P.music) ok = false; else if (x.an) { /* läuft schon */ } else if (x.mal === 0) musikAus = true; else musik *= x.mal; break;
             case 'einstieg': if (x.bereich) einstieg = { e, x }; else ok = false; break;
-            case 'raus': if (!x.bereich) ok = false; break;
+            case 'raus': {
+              if (!x.sek) { if (!x.bereich) ok = false; break; }
+              // Nach der Uhr: nicht nur die Wörter, auch die Stille in dieser Zeit. Nie in ein Wort hinein, das bleibt
+              const kk = SP.take(e.k), s1 = W[e.a].s; if (!kk) { ok = false; break; }
+              const davor = W[(x.bereich ? x.bereich[0] : e.a) - 1], grenze = davor && davor.k === e.k ? davor.e + 0.1 : kk.a0;
+              const s0 = Math.max(kk.a0, s1 - x.sek, grenze);
+              if (s1 - s0 > 0.05) zeitSchnitte.push({ k: e.k, a: +s0.toFixed(3), b: +s1.toFixed(3) });
+              else if (!x.bereich) { ok = false; break; }
+              x.sekIst = +Math.max(0, s1 - s0).toFixed(1); x.anfang = s1 - x.sek < kk.a0 - 0.5;
+              break;
+            }
+            case 'rein': ok = !!x.schliesst; break;
+            case 'video': {
+              const z = x.ziel;
+              if (!z) { ok = false; break; }                       // nichts Passendes geladen (steht so in der Liste)
+              if (z.art === 'foto') {
+                // Das Foto hat der Schritt „Bilder einsetzen“ an diese Stelle gesetzt (R.automatik: bilder)
+                const o = x.wort === undefined ? null : P.images.find(o => o.auto && o.asset === z.asset && o.take === e.k && o.word === x.wort);
+                if (o) { x.dauer = +o.dur.toFixed(1); fotos++; fotoIds.add(o.id); fotoInfo.push({ id: o.id, x, e, i: e.was.length }); } else ok = false;
+                break;
+              }
+              if (!pos || z.asset === pos.k.asset) { ok = false; break; }
+              genommen.add(z.asset);
+              if (x.art === 'rein') { const d = +Math.min(z.dur, x.sek || z.dur).toFixed(3); einfuegen.push({ asset: z.asset, take: pos.k.id, hauptAsset: pos.k.asset, s: +pos.s.toFixed(3), dur: d, key: e.key }); x.dauer = +d.toFixed(1); laeuft = null; }
+              else {
+                const c = { asset: z.asset, take: pos.k.id, s: +pos.s.toFixed(3), dur: +Math.min(z.dur, x.sek || 4).toFixed(3), key: e.key };
+                clips.push(c); x.dauer = +c.dur.toFixed(1); laeuft = { c, x, max: z.dur }; clipInfo.push({ c, x, e, i: e.was.length });
+              }
+              break;
+            }
+            case 'zurueck':
+              // beendet die laufende Einblendung an dieser Stelle (sie läuft höchstens so lange, wie das Zusatzvideo dauert)
+              if (laeuft && pos && pos.k.id === laeuft.c.take && pos.s > laeuft.c.s + 0.3 && (!laeuft.x.sek || pos.s < laeuft.c.s + laeuft.c.dur)) { laeuft.c.s1 = +pos.s.toFixed(3); laeuft.c.dur = +Math.min(600, laeuft.max).toFixed(3); laeuft.x.bisZurueck = true; laeuft = null; }
+              else ok = false;
+              break;
             case 'bleibt': if (!x.bereich) ok = false; break;
             case 'stil': case 'menge': break;
             case 'nochnicht': ok = false; break;
@@ -1007,6 +1164,16 @@
           e.was.push(ok || x.typ === 'nochnicht' ? txt : txt + ' (ging hier nicht)');
         }
       });
+      // Ein angesagtes Video sieht aus wie die Stelle, an der es steht, nicht wie sein alter Platz in der Reihe: Die Einblendung
+      // nimmt beim Zeichnen die Farbe der Stelle im Hauptvideo (SP.gradeFor: zvon), das eingefügte Video bekommt sie hier.
+      if (genommen.size) {
+        const bleibt = zonen.filter(z => !genommen.has(z.asset)), dazu = [];
+        for (const f of einfuegen) {
+          const k = takes.find(t => t.id === f.take); if (!k) continue;
+          for (const z of bleibt) { if (z.asset !== f.hauptAsset || f.s < z.a || f.s >= z.b || z.b < k.b0) continue; const { zoom, ...farbe } = z; if (farbe.d || farbe.look !== undefined || farbe.reset) dazu.push({ ...farbe, asset: f.asset, a: 0, b: +(f.dur + 0.001).toFixed(3) }); }
+        }
+        zonen.length = 0; zonen.push(...bleibt, ...dazu);
+      }
       const cuts0 = cuts.map(({ e, i, ...c }) => c);
       SP.live(Q => {
         const q = Object.assign(R.von(Q), { zonen, cuts: cuts0, texte: [], einstieg: [], titel: '', abspann: '', caps: 1, vor: null }), vor = {};
@@ -1021,9 +1188,34 @@
         if (capsGr) { q.caps = +(1 + 0.2 * Math.sign(capsGr) * Math.min(2, Math.abs(capsGr))).toFixed(2); const g0 = Q.captions.size; Q.captions.size = Math.round(Math.min(160, Math.max(30, g0 * q.caps))); vor.capsGr = { vor: g0, nach: Q.captions.size }; }
         if (Q.music) { if (musikAus) { vor.musikWeg = JSON.parse(JSON.stringify(Q.music)); Q.music = null; } else if (musik !== 1) { const v0 = Q.music.vol; Q.music.vol = +Math.min(2, Math.max(0, v0 * musik)).toFixed(3); vor.musikVol = { vor: v0, nach: Q.music.vol }; } }
         if (Object.keys(vor).length) q.vor = vor;
+        for (const z of zeitSchnitte) { const k = Q.takes.find(t => t.id === z.k); if (k) k.kept = SP.iv.sub(k.kept, z.a, z.b); }
         if (einstieg) {
           const { e, x } = einstieg, k = Q.takes.find(t => t.id === e.k), a = W[x.bereich[0]], b = W[x.bereich[1]];
           if (k) { const s = Math.max(k.a0, a.s - 0.07), en = Math.min(k.b0, b.e + 0.12), kept = SP.iv.clip(k.kept, s, en); if (kept.length) { const id = SP.uid('t'); Q.takes.unshift({ ...JSON.parse(JSON.stringify(k)), id, a0: kept[0][0], b0: kept[kept.length - 1][1], kept }); q.einstieg.push(id); res.hook = W.slice(x.bereich[0], x.bereich[1] + 1).map(w => w.raw).join(' '); } }
+        }
+        // Weitere Videos. Was per Ansage kommt, steht nicht mehr zusätzlich in der Reihe (sonst liefe es zweimal).
+        // (erst alle Plätze merken, dann herausnehmen: sonst verschieben sich die Plätze der späteren)
+        const lage = {};
+        Q.takes.forEach((t, i) => { if (genommen.has(t.asset) && !q.park.some(p => p.asset === t.asset)) { lage[t.asset] = { frame: JSON.parse(JSON.stringify(t.frame || { mode: 'auto', x: 0.5, y: 0.5, zoom: 1 })), vol: typeof t.vol === 'number' ? t.vol : 1 }; q.park.push({ asset: t.asset, i, a0: t.a0, b0: t.b0, ...lage[t.asset] }); } });
+        Q.takes = Q.takes.filter(t => !genommen.has(t.asset));
+        q.clips = clips.filter(c => Q.assets[c.asset] && Q.takes.some(t => t.id === c.take));
+        // „reinschneiden“: die Aufnahme an der Stelle teilen und das Zusatzvideo dazwischensetzen
+        for (const f of einfuegen) {
+          if (!Q.assets[f.asset]) continue;
+          const k = Q.takes.find(t => t.asset === f.hauptAsset && !q.einstieg.includes(t.id) && (t.id === f.take || q.teile.some(p => p[1] === t.id)) && f.s >= t.a0 - 0.001 && f.s <= t.b0 + 0.001); if (!k) continue;
+          const i = Q.takes.indexOf(k), x = Math.max(k.a0, Math.min(k.b0, f.s)), von = lage[f.asset] || q.park.find(p => p.asset === f.asset) || {}, neu = { id: SP.uid('t'), asset: f.asset, a0: 0, b0: f.dur, kept: [[0, f.dur]], frame: JSON.parse(JSON.stringify(von.frame || { mode: 'auto', x: 0.5, y: 0.5, zoom: 1 })), vol: typeof von.vol === 'number' ? von.vol : 1 };
+          const links = SP.iv.clip(k.kept, k.a0, x), rechts = SP.iv.clip(k.kept, x, k.b0);
+          if (!links.length) Q.takes.splice(i, 0, neu);
+          else if (!rechts.length) Q.takes.splice(i + 1, 0, neu);
+          else {
+            const zwei = { ...JSON.parse(JSON.stringify(k)), id: SP.uid('t'), a0: x, kept: rechts };
+            k.b0 = x; k.kept = links; Q.takes.splice(i + 1, 0, neu, zwei);
+            for (const o of Q.images) if (o.take === k.id && o.s >= x) o.take = zwei.id;
+            for (const o of Q.texts) if (o.take === k.id && o.s >= x) o.take = zwei.id;
+            for (const c of q.clips) if (c.take === k.id && c.s >= x) c.take = zwei.id;
+            q.teile.push([k.id, zwei.id]);
+          }
+          q.rein.push(neu.id);
         }
         Q.regie = q;
       });
@@ -1034,8 +1226,35 @@
         const g = SP.tl.segs.find(g => g.asset === c.asset && amSchnitt(g, c)), ist = g ? SP.transOf(g) : undefined;
         if (!g || (c.art === 'keiner' ? ist && ist !== 'keiner' : ist !== c.art)) c.e.was[c.i] += ' (ging hier nicht)';
       }
-      // Zeitpunkte nach dem Einstieg neu bestimmen (der Einstieg schiebt alles nach hinten)
-      if (einstieg) for (const e of liste) { const k = e.t !== null && e.pos ? SP.take(e.pos.k.id) : null; if (k) e.t = tlZeit(k, e.pos.s); }
+      // Wie lange jede Einblendung wirklich zu sehen ist (sie endet mit ihrem Video, mit der Aufnahme oder an der nächsten Einblendung)
+      if (clipInfo.length) { const EB = einblendungen(SP); for (const ci of clipInfo) { const h = EB.find(c => c.key === ci.c.key && c.seg.asset === ci.c.asset && Math.abs(c.s - ci.c.s) < 0.01); ci.x.dauer = h ? +(h.t1 - h.t0).toFixed(1) : 0; ci.e.was[ci.i] = beschreiben(ci.x) + (h ? '' : ' (ging hier nicht)'); } }
+      for (const fi of fotoInfo) { const o = SP.P.images.find(o => o.id === fi.id), r = o && SP.itemTime(o); fi.x.dauer = r ? +(r.t1 - r.t0).toFixed(1) : 0; fi.e.was[fi.i] = beschreiben(fi.x) + (r ? '' : ' (ging hier nicht)'); }
+      // Fotos, die die Automatik verteilt hat, liegen nicht auf einem Video, das du angesagt hast: dahinter, wenn dort Platz ist, sonst entfallen sie
+      const belegt = [...einblendungen(SP).map(c => [c.t0, c.t1]), ...SP.tl.segs.filter(g => (SP.P.regie.rein || []).includes(g.take.id)).map(g => [g.t0, g.t1])];
+      let ohnePlatz = 0;
+      if (belegt.length && SP.P.images.some(o => o.auto && !fotoIds.has(o.id))) SP.live(Q => {
+        const trifft = (a, b, L) => L.some(([x, y]) => a < y && b > x);
+        for (const o of Q.images.filter(o => o.auto && !fotoIds.has(o.id))) {
+          const r = SP.itemTime(o); if (!r || !trifft(r.t0, r.t1, belegt)) continue;
+          const d = r.t1 - r.t0, b0 = belegt.find(([x, y]) => r.t0 < y && r.t1 > x); let t = r.t0;
+          for (let n = 0; n < 8; n++) { const b = belegt.find(([x, y]) => t < y && t + d > x); if (!b) break; t = b[1] + 0.15; }
+          const andere = Q.images.filter(q => q !== o).map(SP.itemTime).filter(Boolean).map(z => [z.t0 - 0.35, z.t1 + 0.35]);
+          const geht = (t, d) => (t >= 0.5 && d >= 1.3 && t + d < SP.tl.dur - 0.3 && !trifft(t, t + d, belegt) && !trifft(t, t + d, andere) ? { t, d } : null);
+          // dahinter; sonst davor, notfalls etwas kürzer
+          const d2 = Math.min(d, b0[0] - 0.75), z = geht(t, d) || geht(b0[0] - 0.15 - d2, d2), p = z ? SP.srcAt(z.t) : null;
+          if (p) { o.take = p.seg.take.id; o.s = +p.s.toFixed(3); o.dur = +z.d.toFixed(2); delete o.word; o.lead = 0; }
+          else { Q.images = Q.images.filter(q => q !== o); ohnePlatz++; }
+        }
+      });
+      if (ohnePlatz) { if (res.images) res.images = Math.max(0, res.images - ohnePlatz); (res.notes || (res.notes = [])).push(ohnePlatz === 1 ? 'Ein Foto fand neben deinen Einblendungen keinen Platz.' : ohnePlatz + ' Fotos fanden neben deinen Einblendungen keinen Platz.'); }
+      // Zeitpunkte neu bestimmen (Einstieg, eingefügte Videos und Schnitte nach der Uhr verschieben alles dahinter)
+      if (einstieg || einfuegen.length || genommen.size || zeitSchnitte.length) for (const e of liste) {
+        if (e.t === null || !e.pos) continue;
+        // Die Aufnahme kann inzwischen geteilt sein: das Stück desselben Videos, das diese Stelle enthält
+        const g = SP.tl.segs.find(g => g.asset === e.pos.k.asset && !(SP.P.regie.einstieg || []).includes(g.take.id) && e.pos.s >= g.a - 0.01 && e.pos.s < g.b);
+        e.t = g ? g.t0 + Math.max(0, e.pos.s - g.a) : e.t;
+      }
+      res.videos = { ein: clips.length, rein: einfuegen.length, fotos, zusatz: F.ziele.length };
       const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude }));
       SP.live(Q => { Q.regie = Object.assign(R.von(Q), { liste: out }); });
       res.ansagenListe = out;
