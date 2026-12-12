@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Untertitel prüfen.** Steht ein Wort falsch im Untertitel, tippst du unter „Etwas ändern“ auf „Untertitel prüfen“, dann auf die Zeile, und schreibst sie richtig. Mit „Ja, merken“ schreibt Schnittplatz einen Namen oder ein Fachwort künftig in jedem Video gleich richtig.
+
 **Behoben: Das Laden bleibt sichtbar.** Wer während des Ladens in die Profi-Werkzeuge und zurück wechselte, landete am Startbildschirm ohne Hinweis; es sah aus, als hätte das Laden aufgehört. Jetzt zeigt der einfache Modus das ladende Video wieder an, auch am Startbildschirm, und die Benachrichtigung meldet „Dein Video ist geladen“, wenn du die App inzwischen verlassen hast.
 
 **Neu: fühlt sich fertig an.** Bildschirme wechseln weich, Knöpfe geben beim Drücken nach, eine Auswahl ist am Finger zu spüren. Wenn dein Clip fertig ist, geht die Vorschau auf und die Länge zählt von vorher auf nachher. Eine Begrüßung („Herzlich willkommen zurück“) wird nicht mehr zum Titel. Wer am Handy Animationen abgestellt hat, bekommt keine.
