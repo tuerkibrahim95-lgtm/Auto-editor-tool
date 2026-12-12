@@ -1,0 +1,877 @@
+{
+ "laden": {
+  "sichtbar": {
+   "ok": true,
+   "sek": 0.6339000000003725,
+   "lese": {
+    "n": 127,
+    "bytes": 2939297,
+    "bremse": 0
+   },
+   "ton": 120.08533333333334,
+   "env": true,
+   "gleich": {
+    "n": 5626,
+    "len": [
+     5764096,
+     5764096
+    ],
+    "max": 0,
+    "db": -332.8763738062439,
+    "loch": 0,
+    "ms1": 429.60000000009313,
+    "ms4": 257.89999999990687
+   },
+   "errors": []
+  },
+  "verdeckt": {
+   "ok": true,
+   "sek": 0.6038999999999068,
+   "lese": {
+    "n": 127,
+    "bytes": 2939297,
+    "bremse": 0
+   },
+   "ton": 120.08533333333334,
+   "env": true,
+   "gleich": null,
+   "errors": []
+  },
+  "tonBytes": 2881494
+ },
+ "sichtbar": {
+  "sofort": {
+   "da": true,
+   "an": true,
+   "laedt": false
+  },
+  "arbeit": true,
+  "fertig": true,
+  "sek": 627.687,
+  "blind": null,
+  "spielt": null,
+  "errors": [],
+  "screen": "fertig",
+  "kept": [
+   [
+    [
+     0.49,
+     2.583
+    ],
+    [
+     5.33,
+     30.12
+    ]
+   ]
+  ],
+  "frames": 807,
+  "woerter": 85,
+  "karten": 25,
+  "unten": {
+   "oben": 0.659,
+   "unten": 0.741,
+   "y": 0.7
+  },
+  "video": {
+   "w": 1080,
+   "h": 1920,
+   "frames": 807,
+   "dur": 26.9,
+   "size": 4378579,
+   "hw": "no-preference"
+  },
+  "pruefung": [],
+  "work": [
+   {
+    "t": 1900.6000000000931,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 2,
+    "ask": true
+   },
+   {
+    "t": 3403.3000000002794,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 4,
+    "ask": true
+   },
+   {
+    "t": 3904.8000000002794,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 7,
+    "ask": true
+   },
+   {
+    "t": 4408.700000000186,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 11,
+    "ask": true
+   },
+   {
+    "t": 4908.899999999907,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 15,
+    "ask": true
+   },
+   {
+    "t": 7909.899999999907,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 16,
+    "ask": true
+   },
+   {
+    "t": 21415.399999999907,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 20,
+    "ask": true
+   },
+   {
+    "t": 42929.30000000028,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 46,
+    "ask": true
+   },
+   {
+    "t": 45431.10000000009,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 47,
+    "ask": true
+   },
+   {
+    "t": 49444.89999999991,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 70,
+    "ask": true
+   },
+   {
+    "t": 49945,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 75,
+    "ask": true
+   },
+   {
+    "t": 50590.10000000009,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 76,
+    "ask": true
+   },
+   {
+    "t": 68077.20000000019,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 77,
+    "ask": true
+   },
+   {
+    "t": 92970.70000000019,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 78,
+    "ask": true
+   },
+   {
+    "t": 118177.80000000028,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 79,
+    "ask": true
+   },
+   {
+    "t": 142937.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 80,
+    "ask": true
+   },
+   {
+    "t": 168084.1000000001,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 81,
+    "ask": true
+   },
+   {
+    "t": 192998.3999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 82,
+    "ask": true
+   },
+   {
+    "t": 217950.80000000028,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 83,
+    "ask": true
+   },
+   {
+    "t": 243207.8999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 84,
+    "ask": true
+   },
+   {
+    "t": 268762.6000000001,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 85,
+    "ask": true
+   },
+   {
+    "t": 293202.6000000001,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 86,
+    "ask": true
+   },
+   {
+    "t": 318773.8000000003,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 87,
+    "ask": true
+   },
+   {
+    "t": 342953.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 88,
+    "ask": true
+   },
+   {
+    "t": 368023.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 89,
+    "ask": true
+   },
+   {
+    "t": 392705.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 90,
+    "ask": true
+   },
+   {
+    "t": 417728.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 91,
+    "ask": true
+   },
+   {
+    "t": 442437.3999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 92,
+    "ask": true
+   },
+   {
+    "t": 467395.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 93,
+    "ask": true
+   },
+   {
+    "t": 492171.8999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 94,
+    "ask": true
+   },
+   {
+    "t": 517028,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 95,
+    "ask": true
+   },
+   {
+    "t": 542116.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 96,
+    "ask": true
+   },
+   {
+    "t": 566970.7000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 97,
+    "ask": true
+   },
+   {
+    "t": 592084.3999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 98,
+    "ask": true
+   },
+   {
+    "t": 617216.6000000001,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 99,
+    "ask": true
+   },
+   {
+    "t": 630551,
+    "on": false,
+    "title": "Dein Video ist fertig",
+    "text": "Tippen zum Ansehen und Sichern."
+   }
+  ],
+  "bildschirmAn": [
+   {
+    "t": 3403.5,
+    "on": true
+   },
+   {
+    "t": 49410.5,
+    "on": false
+   },
+   {
+    "t": 51321.80000000028,
+    "on": true
+   },
+   {
+    "t": 628551.7000000002,
+    "on": false
+   }
+  ],
+  "hg": {
+   "an": false,
+   "raf": 0,
+   "timer": 0
+  }
+ },
+ "verdeckt": {
+  "sofort": {
+   "da": true,
+   "an": true,
+   "laedt": false
+  },
+  "arbeit": true,
+  "fertig": true,
+  "sek": 622.964,
+  "blind": {
+   "vis": "hidden",
+   "screen": "fertig"
+  },
+  "spielt": {
+   "da": true,
+   "dur": 26.9,
+   "w": 1080,
+   "h": 1920
+  },
+  "errors": [],
+  "screen": "fertig",
+  "kept": [
+   [
+    [
+     0.49,
+     2.583
+    ],
+    [
+     5.33,
+     30.12
+    ]
+   ]
+  ],
+  "frames": 807,
+  "woerter": 85,
+  "karten": 25,
+  "unten": {
+   "oben": 0.659,
+   "unten": 0.741,
+   "y": 0.7
+  },
+  "video": {
+   "w": 1080,
+   "h": 1920,
+   "frames": 807,
+   "dur": 26.9,
+   "size": 4391217,
+   "hw": "no-preference"
+  },
+  "pruefung": [],
+  "work": [
+   {
+    "t": 1929.3999999999069,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 1,
+    "ask": true
+   },
+   {
+    "t": 3433.600000000093,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 3,
+    "ask": true
+   },
+   {
+    "t": 3935.7999999998137,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 7,
+    "ask": true
+   },
+   {
+    "t": 4436.600000000093,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 11,
+    "ask": true
+   },
+   {
+    "t": 4945.399999999907,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 14,
+    "ask": true
+   },
+   {
+    "t": 5448.700000000186,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 15,
+    "ask": true
+   },
+   {
+    "t": 7452.100000000093,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 16,
+    "ask": true
+   },
+   {
+    "t": 20459.200000000186,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 20,
+    "ask": true
+   },
+   {
+    "t": 40978.89999999991,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 46,
+    "ask": true
+   },
+   {
+    "t": 43481.799999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 47,
+    "ask": true
+   },
+   {
+    "t": 46983.60000000009,
+    "on": true,
+    "text": "Versprecher, Ähms und Pausen raus",
+    "p": 52,
+    "ask": true
+   },
+   {
+    "t": 47575.39999999991,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 75,
+    "ask": true
+   },
+   {
+    "t": 48579.60000000009,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 76,
+    "ask": true
+   },
+   {
+    "t": 65843.29999999981,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 77,
+    "ask": true
+   },
+   {
+    "t": 90894.29999999981,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 78,
+    "ask": true
+   },
+   {
+    "t": 115689.8999999999,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 79,
+    "ask": true
+   },
+   {
+    "t": 140698.7000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 80,
+    "ask": true
+   },
+   {
+    "t": 165402.6000000001,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 81,
+    "ask": true
+   },
+   {
+    "t": 190199.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 82,
+    "ask": true
+   },
+   {
+    "t": 215295,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 83,
+    "ask": true
+   },
+   {
+    "t": 240042.59999999963,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 84,
+    "ask": true
+   },
+   {
+    "t": 265074.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 85,
+    "ask": true
+   },
+   {
+    "t": 289744.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 86,
+    "ask": true
+   },
+   {
+    "t": 314801.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 87,
+    "ask": true
+   },
+   {
+    "t": 339592.7000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 88,
+    "ask": true
+   },
+   {
+    "t": 364231.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 89,
+    "ask": true
+   },
+   {
+    "t": 389174,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 90,
+    "ask": true
+   },
+   {
+    "t": 413776.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 91,
+    "ask": true
+   },
+   {
+    "t": 438682,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 92,
+    "ask": true
+   },
+   {
+    "t": 463350.7000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 93,
+    "ask": true
+   },
+   {
+    "t": 488044,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 94,
+    "ask": true
+   },
+   {
+    "t": 513009.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 95,
+    "ask": true
+   },
+   {
+    "t": 537725.0999999996,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 96,
+    "ask": true
+   },
+   {
+    "t": 562839.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 97,
+    "ask": true
+   },
+   {
+    "t": 587566.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 98,
+    "ask": true
+   },
+   {
+    "t": 612252.4000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 99,
+    "ask": true
+   },
+   {
+    "t": 625844.2999999998,
+    "on": false,
+    "title": "Dein Video ist fertig",
+    "text": "Tippen zum Ansehen und Sichern."
+   }
+  ],
+  "bildschirmAn": [
+   {
+    "t": 3426.7000000001863,
+    "on": true
+   },
+   {
+    "t": 47620.200000000186,
+    "on": false
+   },
+   {
+    "t": 49299.10000000009,
+    "on": true
+   },
+   {
+    "t": 623860.0999999996,
+    "on": false
+   }
+  ],
+  "hg": {
+   "an": false,
+   "raf": 2,
+   "timer": 1136
+  }
+ },
+ "pruefungen": [
+  {
+   "ok": true,
+   "what": "Laden sichtbar: zwei Minuten Video mit Ton gelesen und ausgewertet",
+   "info": "0.6 s"
+  },
+  {
+   "ok": true,
+   "what": "L1 Laden liest höchstens das Doppelte des Tons aus der Datei",
+   "info": "2.9 MB gelesen, Ton 2.9 MB, Datei 93 MB, 127 Stücke"
+  },
+  {
+   "ok": true,
+   "what": "L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s)",
+   "info": "0.6 s verdeckt, 0.6 s sichtbar, Grenze 2.6 s"
+  },
+  {
+   "ok": true,
+   "what": "L4 vier Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen",
+   "info": "größte Abweichung 0.0e+0, Abstand -333 dB, 0 Löcher, 5626 Tonstücke; einer 0.43 s, vier 0.26 s"
+  },
+  {
+   "ok": true,
+   "what": "Laden ohne Fehler der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht",
+   "info": "Schatten: Belichtung 0.445, Tiefen 0.6, Lichter -0.2; hell: Tiefen 0"
+  },
+  {
+   "ok": true,
+   "what": "K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt",
+   "info": "nigerianischen Nigerianer, Nigeria Kater"
+  },
+  {
+   "ok": true,
+   "what": "K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt",
+   "info": "[\"\",\"Drei Fehler, die fast jeder macht\",\"Das ist mein Kater\",\"Drei Tricks für bessere Videos\",\"\"]"
+  },
+  {
+   "ok": true,
+   "what": "F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht",
+   "info": "{\"start\":true,\"vor\":\"ef-rein\",\"zur\":\"ef-rein-z zurück\",\"dauer\":0.2,\"tipps\":[\"tipp\"],\"ruhig\":\"none\"}"
+  },
+  {
+   "ok": true,
+   "what": "F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf",
+   "info": "[\"tipp\"]"
+  },
+  {
+   "ok": true,
+   "what": "N5 gemerkte Schreibweise: ganzes Wort ohne Satzzeichen, Groß und Klein gleich; die Gegenrichtung hebt eine alte Regel auf",
+   "info": "„Gizmo!“ Gismurs · Gizmo>Gismo,Gismur>Gizmo · Gismo>Gizmo,Gismur>Gizmo"
+  },
+  {
+   "ok": true,
+   "what": "N6 eine Berichtigung übersteht den Stilwechsel (die Automatik schneidet neu, schreibt aber nicht neu mit)",
+   "info": "„Jede Pause fliegt mit“ → steht nach dem zweiten Lauf noch berichtigt da"
+  },
+  {
+   "ok": true,
+   "what": "L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt",
+   "info": "zurück: „Dein Video wird geladen … 5 %“, gelesen 1 → 3 Stücke, am Ende „Dein Video, 2:00“"
+  },
+  {
+   "ok": true,
+   "what": "L6 am Start steht das ladende Video und führt zurück zum Stil",
+   "info": "„Weiter mit deinem Video (wird geladen, 5 %)“"
+  },
+  {
+   "ok": true,
+   "what": "L7 ein weiteres Video während des Ladens ist ein neues Projekt mit einem Video",
+   "info": "Videos im Projekt: 1"
+  },
+  {
+   "ok": true,
+   "what": "L8 die Benachrichtigung zeigt das Lesen in Prozent und meldet am Ende „Dein Video ist geladen“",
+   "info": "9 Meldungen, zuletzt „Video wird gelesen · 62 %“, dann „Dein Video ist geladen“"
+  },
+  {
+   "ok": true,
+   "what": "L3 „Los geht’s“ ist sofort da, ohne die Meldung „ließ sich nicht öffnen“ dazwischen",
+   "info": "das Video war schon gelesen"
+  },
+  {
+   "ok": true,
+   "what": "Sichtbar: einfacher Weg läuft bis zum fertigen Video",
+   "info": "628 s"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: einfacher Weg läuft bis zum Ende, ohne dass die Seite sichtbar wird",
+   "info": "623 s, 2 Bildtakte und 1136 Zeitgeber wurden zurückgehalten"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: gleiches Ergebnis wie sichtbar (Schnitte, Wörter, Untertitel, Bilder und Länge des Videos)",
+   "info": "Schnitte [[[0.49,2.583],[5.33,30.12]]], 85 Wörter, 25 Karten, 807 Bilder"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: das Video besteht die Prüfung der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "K1 Untertitel stehen unter dem Gesicht: zwischen 60 % und 79 % der Höhe",
+   "info": "von 66 % bis 74 %"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: höchstens 25 % langsamer als sichtbar (oder 20 s)",
+   "info": "623 s verdeckt, 628 s sichtbar, Grenze 785 s"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: die App erfährt Beginn und genau ein Ende",
+   "info": "35 Meldungen „arbeitet“, 1 „fertig“"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: der Fortschritt steigt bis ans Ende",
+   "info": "2 % … 99 %, 2 Schritte in Worten"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: am Ende „Dein Video ist fertig“",
+   "info": "Dein Video ist fertig"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: der Bildschirm darf danach wieder ausgehen",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: die App erfährt Beginn und genau ein Ende",
+   "info": "36 Meldungen „arbeitet“, 1 „fertig“"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: der Fortschritt steigt bis ans Ende",
+   "info": "1 % … 99 %, 3 Schritte in Worten"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: am Ende „Dein Video ist fertig“",
+   "info": "Dein Video ist fertig"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: der Bildschirm darf danach wieder ausgehen",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen",
+   "info": "1080×1920, 26.9 s"
+  },
+  {
+   "ok": true,
+   "what": "Beide Läufe ohne Fehler der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "L3 „Los geht’s“ ist tippbar, während das Video noch gelesen wird; danach beginnt die Automatik von selbst",
+   "info": "Titel „Dein Video wird geladen … 0 %“, Schritt „Video wird gelesen“"
+  },
+  {
+   "ok": true,
+   "what": "G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten",
+   "info": "Bildschirm „stil“, Hinweis „Schnittplatz wartet auf dich“"
+  },
+  {
+   "ok": true,
+   "what": "P1 nach fünf Videos: Kopien nur für die letzten drei Projekte, alle Projekte bleiben in der Liste",
+   "info": "3 Kopien, 5 Projekte"
+  }
+ ]
+}

@@ -1,0 +1,795 @@
+{
+ "datum": "2026-12-12T13:08:08.133Z",
+ "chrome": "158.0.8127.88",
+ "ansagen": [
+  "Regie: überall etwas wärmer.",
+  "Jetzt für die Kamera: näher ran.",
+  "Regie: Zeitlupe.",
+  "Regie: das eben raus.",
+  "Regie: ab hier etwas mehr Kontrast.",
+  "Jetzt für den Schnitt: hier eine Blende.",
+  "Regie: mach das irgendwie lila.",
+  "Regie: Text: Drei Tipps für dich.",
+  "Regie: ab hier Schwarzweiß."
+ ],
+ "ergebnis": [
+  {
+   "ok": true,
+   "what": "R10 start: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6)",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "R10 start: Texte verständlich (Wiener Sachtextformel höchstens 7, E5)",
+   "info": "5.1"
+  },
+  {
+   "ok": true,
+   "what": "R10 karte: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6)",
+   "info": "1 gelb, 2 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "R10 karte: Texte verständlich (Wiener Sachtextformel höchstens 7, E5)",
+   "info": "0.32 / 1.08"
+  },
+  {
+   "ok": true,
+   "what": "R10 Regie-Karte: ein Tipp vom Start, mit Beispielen",
+   "info": "Beim Filmen Regie führen ·  · Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um."
+  },
+  {
+   "ok": true,
+   "what": "Automatik mit Ansagen und Berechnen laufen bis „fertig“",
+   "info": "486 s"
+  },
+  {
+   "ok": true,
+   "what": "R10 fertig: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6)",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "R10 fertig: Texte verständlich (Wiener Sachtextformel höchstens 7, E5)",
+   "info": "5.83"
+  },
+  {
+   "ok": true,
+   "what": "R10 „Fertig“ zeigt „Deine Ansagen“",
+   "info": "Deine 9 Ansagen · 7 umgesetzt und 2 offen"
+  },
+  {
+   "ok": true,
+   "what": "Ansagen bleiben nach Speichern und Laden erhalten (Projekt-Datei)",
+   "info": "4 Zonen, 9 Ansagen"
+  },
+  {
+   "ok": true,
+   "what": "R5 jede Ansage steht in der Liste",
+   "info": "9 von 9"
+  },
+  {
+   "ok": true,
+   "what": "R5 Status je Ansage stimmt",
+   "info": "Regie: überall etwas w → ok; Jetzt für die Kamera:  → ok; Regie: Zeitlupe. → nochnicht; Regie: das eben raus. → ok; Regie: ab hier etwas m → ok; Jetzt für den Schnitt: → ok; Regie: mach das irgend → unklar; Regie: Text: Drei Tipp → ok; Regie: ab hier Schwarz → ok"
+  },
+  {
+   "ok": true,
+   "what": "R5 umgesetzt mit Beschreibung, unverstanden wörtlich, „Kann ich noch nicht“ mit Grund",
+   "info": "Etwas wärmer im ganzen Video | Näher ran ab hier | Zeitlupe (kommt noch) | Den Satz davor herausgeschnitten | Etwas mehr Kontrast ab hier | Überblendung an diesem Schnitt | offen: mach das irgendwie lila | Text „Drei Tipps für dich.“ | Schwarzweiß ab hier"
+  },
+  {
+   "ok": true,
+   "what": "R3 kein Wort einer Ansage bleibt im Video",
+   "info": "0 von 44 Wörtern drin"
+  },
+  {
+   "ok": true,
+   "what": "R3 kein Wort einer Ansage in den Untertiteln",
+   "info": "0 sichtbar"
+  },
+  {
+   "ok": true,
+   "what": "R3 der Fallen-Satz „Das entsteht im Schnitt.“ bleibt drin",
+   "info": "true,true,true,true"
+  },
+  {
+   "ok": true,
+   "what": "R4 „das eben raus“: der Satz davor ist herausgeschnitten",
+   "info": "„Danach kommen die Untertitel, Wort für W …“"
+  },
+  {
+   "ok": true,
+   "what": "R3 Ansagen zählen nicht als Versprecher",
+   "info": "{\"slips\":0,\"ansagen\":9,\"ansagenOk\":7,\"style\":\"Hollywood\"}"
+  },
+  {
+   "ok": true,
+   "what": "R4 „überall etwas wärmer“: wärmer, auch vor der Stelle (ganzes Video)",
+   "info": "Rot minus Blau +4.7 (vorher +4.4)"
+  },
+  {
+   "ok": true,
+   "what": "R4 „näher ran“: Zoom-Faktor 1,3 ab der Stelle, davor keiner",
+   "info": "Faktor 1.271 (75/59 Kanten), 0,2 s vorher 85/85"
+  },
+  {
+   "ok": true,
+   "what": "R4 „ab hier etwas mehr Kontrast“: mindestens 3,5 % mehr Kontrast ab der Stelle, ohne ausgefressene Lichter",
+   "info": "Kontrast +7.5 %, abgeschnitten 0 → 0 %, davor gleich: true"
+  },
+  {
+   "ok": true,
+   "what": "R4 „hier eine Blende“: Überblendung an genau diesem Schnitt",
+   "info": "Übergang: ueber"
+  },
+  {
+   "ok": true,
+   "what": "R4 „Text: Drei Tipps für dich.“: Text im Bild ab der Stelle",
+   "info": "Unterschied im Textbereich 0 vorher, 16.37 / 16.35 danach"
+  },
+  {
+   "ok": true,
+   "what": "R4 „ab hier Schwarzweiß“: ohne Farbe ab der Stelle, davor in Farbe",
+   "info": "Farbe 78.67 → 0, davor gleich: true"
+  },
+  {
+   "ok": true,
+   "what": "R4 Text steht wörtlich im Video",
+   "info": "[{\"s\":44.23,\"text\":\"Drei Tipps für dich.\",\"dur\":2.8}]"
+  },
+  {
+   "ok": true,
+   "what": "R4 im fertigen Video: Schwarzweiß ab der Stelle, davor in Farbe",
+   "info": "Farbe am Anfang 264.7, 0,5 s vor der Stelle 287.8, am Ende 0.0"
+  },
+  {
+   "ok": true,
+   "what": "R6 Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "R10 ansagen: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6)",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "R10 ansagen: Texte verständlich (Wiener Sachtextformel höchstens 7, E5)",
+   "info": "4.45"
+  },
+  {
+   "ok": true,
+   "what": "R6 je Ansage ein Schalter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "R6 „Ausschalten“: die Wirkung ist weg",
+   "info": "Status aus, Zonen dieser Ansage: 0"
+  },
+  {
+   "ok": true,
+   "what": "R6 die anderen Ansagen wirken unverändert",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "R6 die ausgeschaltete Ansage bleibt herausgeschnitten",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "R6 „War keine Ansage“ holt die Wörter zurück ins Video",
+   "info": "Status keine"
+  },
+  {
+   "ok": true,
+   "what": "R6 sonst ist kein Wort anders geschnitten",
+   "info": "0 Wörter anders"
+  },
+  {
+   "ok": true,
+   "what": "R6 wieder an: derselbe Stand wie beim ersten Lauf",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "R6 der nächste Lauf stellt wieder her, was Ansagen geändert haben (Titel, Schlusstext, Untertitel, Musik)",
+   "info": "{\"titel\":\"Mein eigener Titel\",\"titelAn\":true,\"cta\":\"\",\"ctaAn\":false,\"capsAn\":true,\"capsGr\":70,\"musik\":0.4,\"vor\":null,\"zonen\":0}"
+  },
+  {
+   "ok": true,
+   "what": "R6 was seither von Hand geändert wurde, bleibt",
+   "info": "Titel „Von Hand geändert“, Größe 96"
+  },
+  {
+   "ok": true,
+   "what": "Profi-Werkzeuge: Abschnitt „Deine Ansagen“ mit Erklärung und Schaltern (E4)",
+   "info": "Deine Ansagen ·  · 7 von 9 umgesetzt. Die Ansagen selbst sind aus Bild, Ton und Untertiteln herausge"
+  },
+  {
+   "ok": true,
+   "what": "E5 Erklärung „Deine Ansagen“: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7",
+   "info": "Was du beim Filmen nach „Regie“ gesagt hast. Die Ansage ist aus dem Video geschnitten, die Wirkung setzt genau dort ein."
+  },
+  {
+   "ok": true,
+   "what": "Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite Aufnahme und endet bei „wieder in Farbe“",
+   "info": "Schwarzweiß an sechs Stellen: 0 1 1 1 0 0"
+  },
+  {
+   "ok": true,
+   "what": "Ansage am Ende einer Aufnahme wirkt ab der nächsten (näher ran, Blende)",
+   "info": "Zoom 1 1.3 1.3, Übergang in die zweite Aufnahme: ueber"
+  },
+  {
+   "ok": true,
+   "what": "Einstieg: der Satz davor steht einmal vorn",
+   "info": "3 Stücke, vorn 2.68 bis 8.17 s"
+  },
+  {
+   "ok": true,
+   "what": "Titel und Text aus der zweiten Aufnahme stehen im Video",
+   "info": "Titel „Mein Morgen.“, Text Fast geschafft.@2"
+  },
+  {
+   "ok": true,
+   "what": "Zweiter Lauf ändert nichts (kein doppelter Einstieg, kein doppelter Text)",
+   "info": "3 Stücke, 1 Text"
+  },
+  {
+   "ok": true,
+   "what": "Einstieg ausgeschaltet: wieder zwei Stücke, alles andere wie vorher",
+   "info": "2 Stücke"
+  },
+  {
+   "ok": true,
+   "what": "keine Fehler auf der Seite",
+   "info": ""
+  }
+ ],
+ "erster": {
+  "liste": [
+   {
+    "key": "a4xcm7fo|w0",
+    "said": "Regie: überall etwas wärmer.",
+    "status": "ok",
+    "t": 0,
+    "was": [
+     "Etwas wärmer im ganzen Video"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w21",
+    "said": "Jetzt für die Kamera: näher ran.",
+    "status": "ok",
+    "t": 5.57,
+    "was": [
+     "Näher ran ab hier"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w39",
+    "said": "Regie: Zeitlupe.",
+    "status": "nochnicht",
+    "t": 0,
+    "was": [
+     "Zeitlupe (kommt noch)"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w41",
+    "said": "Regie: das eben raus.",
+    "status": "ok",
+    "t": 5.57,
+    "was": [
+     "Den Satz davor herausgeschnitten"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w60",
+    "said": "Regie: ab hier etwas mehr Kontrast.",
+    "status": "ok",
+    "t": 10.37,
+    "was": [
+     "Etwas mehr Kontrast ab hier"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w76",
+    "said": "Jetzt für den Schnitt: hier eine Blende.",
+    "status": "ok",
+    "t": 13.77,
+    "was": [
+     "Überblendung an diesem Schnitt"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w95",
+    "said": "Regie: mach das irgendwie lila.",
+    "status": "unklar",
+    "t": 0,
+    "was": [],
+    "offen": [
+     "mach das irgendwie lila"
+    ]
+   },
+   {
+    "key": "a4xcm7fo|w104",
+    "said": "Regie: Text: Drei Tipps für dich.",
+    "status": "ok",
+    "t": 18.67,
+    "was": [
+     "Text „Drei Tipps für dich.“"
+    ],
+    "offen": []
+   },
+   {
+    "key": "a4xcm7fo|w110",
+    "said": "Regie: ab hier Schwarzweiß.",
+    "status": "ok",
+    "t": 18.67,
+    "was": [
+     "Schwarzweiß ab hier"
+    ],
+    "offen": []
+   }
+  ],
+  "res": {
+   "slips": 0,
+   "ansagen": 9,
+   "ansagenOk": 7,
+   "style": "Hollywood"
+  }
+ },
+ "bild": {
+  "Regie: überall etwas wärmer.": {
+   "vor": {
+    "t": 0.01,
+    "mit": {
+     "hell": 142.4,
+     "kontrast": 55.97,
+     "warm": 44.59,
+     "farbe": 68.81,
+     "clip": 0,
+     "kanten": 79
+    },
+    "ohne": {
+     "hell": 142.4,
+     "kontrast": 55.99,
+     "warm": 40.19,
+     "farbe": 65.91,
+     "clip": 0,
+     "kanten": 79
+    },
+    "textDiff": 1.59
+   },
+   "nach": {
+    "t": 0.2,
+    "mit": {
+     "hell": 130.5,
+     "kontrast": 60.15,
+     "warm": 48.66,
+     "farbe": 75.36,
+     "clip": 0,
+     "kanten": 90
+    },
+    "ohne": {
+     "hell": 130.5,
+     "kontrast": 60.16,
+     "warm": 43.93,
+     "farbe": 72.29,
+     "clip": 0,
+     "kanten": 88
+    },
+    "textDiff": 1.69
+   },
+   "spaeter": {
+    "t": 0.6,
+    "mit": {
+     "hell": 128.1,
+     "kontrast": 58.61,
+     "warm": 49.56,
+     "farbe": 76.68,
+     "clip": 0,
+     "kanten": 89
+    },
+    "ohne": {
+     "hell": 128.1,
+     "kontrast": 58.61,
+     "warm": 44.75,
+     "farbe": 73.59,
+     "clip": 0,
+     "kanten": 89
+    },
+    "textDiff": 1.71
+   },
+   "uebergang": null
+  },
+  "Jetzt für die Kamera: näher ran.": {
+   "vor": {
+    "t": 5.37,
+    "mit": {
+     "hell": 129,
+     "kontrast": 61.13,
+     "warm": 49.03,
+     "farbe": 76.8,
+     "clip": 0,
+     "kanten": 85
+    },
+    "ohne": {
+     "hell": 129,
+     "kontrast": 61.13,
+     "warm": 49.03,
+     "farbe": 76.8,
+     "clip": 0,
+     "kanten": 85
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 5.77,
+    "mit": {
+     "hell": 129.1,
+     "kontrast": 68.84,
+     "warm": 44.97,
+     "farbe": 71.77,
+     "clip": 0,
+     "kanten": 59
+    },
+    "ohne": {
+     "hell": 131.1,
+     "kontrast": 62.5,
+     "warm": 47.65,
+     "farbe": 75.05,
+     "clip": 0,
+     "kanten": 75
+    },
+    "textDiff": 24.5
+   },
+   "spaeter": {
+    "t": 6.17,
+    "mit": {
+     "hell": 128.7,
+     "kontrast": 69.41,
+     "warm": 44.47,
+     "farbe": 71.32,
+     "clip": 0,
+     "kanten": 57
+    },
+    "ohne": {
+     "hell": 131.2,
+     "kontrast": 62.91,
+     "warm": 47.54,
+     "farbe": 74.47,
+     "clip": 0,
+     "kanten": 75
+    },
+    "textDiff": 24.96
+   },
+   "uebergang": null
+  },
+  "Regie: das eben raus.": {
+   "vor": {
+    "t": 5.37,
+    "mit": {
+     "hell": 129,
+     "kontrast": 61.13,
+     "warm": 49.03,
+     "farbe": 76.8,
+     "clip": 0,
+     "kanten": 85
+    },
+    "ohne": {
+     "hell": 129,
+     "kontrast": 61.13,
+     "warm": 49.03,
+     "farbe": 76.8,
+     "clip": 0,
+     "kanten": 85
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 5.77,
+    "mit": {
+     "hell": 129.1,
+     "kontrast": 68.84,
+     "warm": 44.97,
+     "farbe": 71.77,
+     "clip": 0,
+     "kanten": 59
+    },
+    "ohne": {
+     "hell": 129.1,
+     "kontrast": 68.84,
+     "warm": 44.97,
+     "farbe": 71.77,
+     "clip": 0,
+     "kanten": 59
+    },
+    "textDiff": 0
+   },
+   "spaeter": {
+    "t": 6.17,
+    "mit": {
+     "hell": 128.7,
+     "kontrast": 69.41,
+     "warm": 44.47,
+     "farbe": 71.32,
+     "clip": 0,
+     "kanten": 57
+    },
+    "ohne": {
+     "hell": 128.7,
+     "kontrast": 69.41,
+     "warm": 44.47,
+     "farbe": 71.32,
+     "clip": 0,
+     "kanten": 57
+    },
+    "textDiff": 0
+   },
+   "uebergang": null
+  },
+  "Regie: ab hier etwas mehr Kontrast.": {
+   "vor": {
+    "t": 10.17,
+    "mit": {
+     "hell": 129.7,
+     "kontrast": 67.09,
+     "warm": 45.36,
+     "farbe": 73.17,
+     "clip": 0,
+     "kanten": 63
+    },
+    "ohne": {
+     "hell": 129.7,
+     "kontrast": 67.09,
+     "warm": 45.36,
+     "farbe": 73.17,
+     "clip": 0,
+     "kanten": 63
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 10.57,
+    "mit": {
+     "hell": 136.3,
+     "kontrast": 70.33,
+     "warm": 50.4,
+     "farbe": 79.73,
+     "clip": 0,
+     "kanten": 67
+    },
+    "ohne": {
+     "hell": 130.5,
+     "kontrast": 65.45,
+     "warm": 46.27,
+     "farbe": 73.68,
+     "clip": 0,
+     "kanten": 67
+    },
+    "textDiff": 6.39
+   },
+   "spaeter": {
+    "t": 10.97,
+    "mit": {
+     "hell": 135.5,
+     "kontrast": 71.48,
+     "warm": 49.42,
+     "farbe": 78.96,
+     "clip": 0,
+     "kanten": 63
+    },
+    "ohne": {
+     "hell": 129.8,
+     "kontrast": 66.69,
+     "warm": 45.32,
+     "farbe": 73,
+     "clip": 0,
+     "kanten": 63
+    },
+    "textDiff": 6.32
+   },
+   "uebergang": null
+  },
+  "Jetzt für den Schnitt: hier eine Blende.": {
+   "vor": {
+    "t": 13.57,
+    "mit": {
+     "hell": 135.7,
+     "kontrast": 71.35,
+     "warm": 49.43,
+     "farbe": 79.36,
+     "clip": 0,
+     "kanten": 65
+    },
+    "ohne": {
+     "hell": 135.7,
+     "kontrast": 71.35,
+     "warm": 49.43,
+     "farbe": 79.36,
+     "clip": 0,
+     "kanten": 65
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 13.97,
+    "mit": {
+     "hell": 134.3,
+     "kontrast": 74.06,
+     "warm": 48.98,
+     "farbe": 76.67,
+     "clip": 0.01,
+     "kanten": 57
+    },
+    "ohne": {
+     "hell": 134.3,
+     "kontrast": 74.06,
+     "warm": 48.98,
+     "farbe": 76.67,
+     "clip": 0.01,
+     "kanten": 57
+    },
+    "textDiff": 0
+   },
+   "spaeter": {
+    "t": 14.37,
+    "mit": {
+     "hell": 134.6,
+     "kontrast": 73.82,
+     "warm": 49.2,
+     "farbe": 77.45,
+     "clip": 0,
+     "kanten": 58
+    },
+    "ohne": {
+     "hell": 134.6,
+     "kontrast": 73.82,
+     "warm": 49.2,
+     "farbe": 77.45,
+     "clip": 0,
+     "kanten": 58
+    },
+    "textDiff": 0
+   },
+   "uebergang": "ueber"
+  },
+  "Regie: Text: Drei Tipps für dich.": {
+   "vor": {
+    "t": 18.47,
+    "mit": {
+     "hell": 136.4,
+     "kontrast": 70.06,
+     "warm": 50.07,
+     "farbe": 79.32,
+     "clip": 0,
+     "kanten": 67
+    },
+    "ohne": {
+     "hell": 136.4,
+     "kontrast": 70.06,
+     "warm": 50.07,
+     "farbe": 79.32,
+     "clip": 0,
+     "kanten": 67
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 18.87,
+    "mit": {
+     "hell": 140.8,
+     "kontrast": 75.55,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.09,
+     "kanten": 61
+    },
+    "ohne": {
+     "hell": 140.8,
+     "kontrast": 75.55,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.09,
+     "kanten": 61
+    },
+    "textDiff": 16.37
+   },
+   "spaeter": {
+    "t": 19.27,
+    "mit": {
+     "hell": 140.3,
+     "kontrast": 75.43,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.45,
+     "kanten": 61
+    },
+    "ohne": {
+     "hell": 140.3,
+     "kontrast": 75.43,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.45,
+     "kanten": 61
+    },
+    "textDiff": 16.35
+   },
+   "uebergang": null
+  },
+  "Regie: ab hier Schwarzweiß.": {
+   "vor": {
+    "t": 18.47,
+    "mit": {
+     "hell": 136.4,
+     "kontrast": 70.06,
+     "warm": 50.07,
+     "farbe": 79.32,
+     "clip": 0,
+     "kanten": 67
+    },
+    "ohne": {
+     "hell": 136.4,
+     "kontrast": 70.06,
+     "warm": 50.07,
+     "farbe": 79.32,
+     "clip": 0,
+     "kanten": 67
+    },
+    "textDiff": 0
+   },
+   "nach": {
+    "t": 18.87,
+    "mit": {
+     "hell": 140.8,
+     "kontrast": 75.55,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.09,
+     "kanten": 61
+    },
+    "ohne": {
+     "hell": 135.3,
+     "kontrast": 72.48,
+     "warm": 49.27,
+     "farbe": 78.67,
+     "clip": 0,
+     "kanten": 61
+    },
+    "textDiff": 36.51
+   },
+   "spaeter": {
+    "t": 19.27,
+    "mit": {
+     "hell": 140.3,
+     "kontrast": 75.43,
+     "warm": 0,
+     "farbe": 0,
+     "clip": 13.45,
+     "kanten": 61
+    },
+    "ohne": {
+     "hell": 134.8,
+     "kontrast": 72.38,
+     "warm": 48.59,
+     "farbe": 77.68,
+     "clip": 0,
+     "kanten": 61
+    },
+    "textDiff": 36.57
+   },
+   "uebergang": null
+  }
+ }
+}

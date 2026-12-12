@@ -1,0 +1,295 @@
+{
+ "taps": 4,
+ "rechnen": 625.253,
+ "bericht": {
+  "before": 30.733333333333334,
+  "after": 26.900000000000002,
+  "slips": 1,
+  "fill": 0,
+  "pauses": 2,
+  "runs": 1,
+  "mode": "sprache"
+ },
+ "geholt": {
+  "drin": true,
+  "text": "Heute zeige ich dir, wie du aus einem...",
+  "frisch": true
+ },
+ "rows": [
+  {
+   "ok": true,
+   "what": "Die App startet im einfachen Modus",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 start: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 start: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 start: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 stil: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 stil: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 stil: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 arbeit: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "0 gelb, 1 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 arbeit: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 arbeit: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Automatik und Berechnen laufen bis „fertig“",
+   "info": "625 s"
+  },
+  {
+   "ok": true,
+   "what": "E2 fertig: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 fertig: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 fertig: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E1 vom ersten Öffnen bis zum gesicherten Video",
+   "info": "4 Taps, versprecher-clip.mp4 4376209 Bytes"
+  },
+  {
+   "ok": true,
+   "what": "E2 gesichert: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 gesichert: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 gesichert: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Teilen gibt das gesicherte Video an Android",
+   "info": "[{\"title\":\"Video teilen\",\"name\":\"versprecher-clip.mp4\"}]"
+  },
+  {
+   "ok": true,
+   "what": "E2 aendern: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 aendern: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 aendern: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück verwirft die Änderungen",
+   "info": "normal, kino"
+  },
+  {
+   "ok": true,
+   "what": "E2 raus: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 raus: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 raus: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 woerter: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 woerter: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 woerter: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "N1/N2 „Untertitel prüfen“ zeigt die Zeilen des Videos in seiner Reihenfolge",
+   "info": "27 Zeilen"
+  },
+  {
+   "ok": true,
+   "what": "N3 Zeile antippen, ein Wort berichtigen: nur dieses Wort ändert sich, alle Zeiten bleiben",
+   "info": "„Hallo und herzlich“ → „Prüfwort und herzlich“, 1 Wort geändert"
+  },
+  {
+   "ok": true,
+   "what": "N4 der Titel folgt der Berichtigung",
+   "info": "„Hallo“ steht nicht im Titel „“"
+  },
+  {
+   "ok": true,
+   "what": "N5 Schreibweise merken: gilt für die übrigen Stellen und künftige Videos; „nicht mehr merken“ nimmt es zurück",
+   "info": "„„Hallo“ immer als „Prüfwort“ schreiben?“ · künftig: „Prüfwort, bleibt“ · noch 0-mal alt"
+  },
+  {
+   "ok": true,
+   "what": "N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt",
+   "info": "2 → 3 Wörter in 1.52 bis 2.44 s"
+  },
+  {
+   "ok": true,
+   "what": "N3 Abbrechen lässt die Zeile, wie sie war",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 einzelne Stelle zurückgeholt und neu berechnet",
+   "info": "„Heute zeige ich dir, wie du aus einem...“"
+  },
+  {
+   "ok": true,
+   "what": "N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video",
+   "info": "Video ist auf dem Stand des Projekts · Endkontrolle ohne Meldung"
+  },
+  {
+   "ok": true,
+   "what": "E7 Original bleibt unberührt",
+   "info": "versprecher.mp4 (SHA-256 vorher und nachher gleich)"
+  },
+  {
+   "ok": true,
+   "what": "E2 start-weiter: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 start-weiter: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 start-weiter: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 sprache: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "0 gelb, 2 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 sprache: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 sprache: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück-Taste des Handys: ein Bildschirm zurück",
+   "info": "{\"a\":true,\"s\":\"stil\"}"
+  },
+  {
+   "ok": true,
+   "what": "E4 jeder benennbare Bereich im Quelltext hat eine Erklärung (70 Titel)",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E4 jede Werkzeug-Seite und jeder benannte Bereich mit „?“",
+   "info": "0 ohne: "
+  },
+  {
+   "ok": true,
+   "what": "E4 Fachwörter in den Erklärungen erklärt",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E5 Erklärungen: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7",
+   "info": "87 Erklärungen, Mittel 1.1, höchstens 6.2"
+  },
+  {
+   "ok": true,
+   "what": "E6 Profi-Werkzeuge: Tippflächen mindestens 44 × 44",
+   "info": "0"
+  },
+  {
+   "ok": true,
+   "what": "„?“ zeigt die Erklärung und verbirgt sie wieder",
+   "info": "Sendelautheit macht dein Video so laut wie andere im Netz. LUFS misst,"
+  },
+  {
+   "ok": true,
+   "what": "E7 aus den Profi-Werkzeugen mit einem Tipp zurück",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück-Taste in den Profi-Werkzeugen führt in den einfachen Modus",
+   "info": "{\"a\":true,\"an\":true}"
+  },
+  {
+   "ok": true,
+   "what": "Keine Fehler in der Seite",
+   "info": ""
+  }
+ ],
+ "ohne": [],
+ "fachOffen": [],
+ "klein": [],
+ "schwer": [],
+ "errors": []
+}

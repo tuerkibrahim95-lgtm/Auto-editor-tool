@@ -1,0 +1,185 @@
+{
+ "R1": {
+  "richtig": 244,
+  "gesamt": 244,
+  "anteil": 1,
+  "grenze": 0.95,
+  "ok": true
+ },
+ "R2": {
+  "fallen": 100,
+  "geschnitten": 0,
+  "vielleicht": 1,
+  "anteilVielleicht": 0.01,
+  "ok": true
+ },
+ "R7": {
+  "lokal": 240,
+  "moeglich": 240,
+  "anteil": 1,
+  "grenze": 0.9,
+  "ok": true
+ },
+ "R8": {
+  "woerter": 1473,
+  "ansagen": 18,
+  "ms": 1.9,
+  "grenze": 200,
+  "ok": true
+ },
+ "claude": {
+  "ok": true,
+  "woertlich": true,
+  "antwort": {
+   "0": [
+    {
+     "typ": "look",
+     "staerke": 2,
+     "umfang": null,
+     "d": {
+      "con": 1
+     }
+    }
+   ],
+   "1": [
+    {
+     "typ": "text",
+     "staerke": 2,
+     "umfang": null,
+     "text": "Hallo Welt"
+    },
+    {
+     "typ": "musik",
+     "staerke": 2,
+     "umfang": "alles",
+     "mal": 0.55
+    }
+   ]
+  }
+ },
+ "schalter": {
+  "ok": true
+ },
+ "richtung": {
+  "geprueft": 23,
+  "ok": true,
+  "fehler": []
+ },
+ "kontrolle": {
+  "R1": {
+   "richtig": 110,
+   "gesamt": 110,
+   "anteil": 1,
+   "ok": true
+  },
+  "R2": {
+   "fallen": 40,
+   "geschnitten": 0,
+   "vielleicht": 3,
+   "ok": true
+  },
+  "fehler": []
+ },
+ "kontrolle2": {
+  "R1": {
+   "richtig": 124,
+   "gesamt": 124,
+   "anteil": 1,
+   "ok": true
+  },
+  "R2": {
+   "fallen": 40,
+   "geschnitten": 0,
+   "vielleicht": 2,
+   "ok": true
+  },
+  "fehler": []
+ },
+ "stichprobe": {
+  "R1": {
+   "richtig": 56,
+   "gesamt": 62,
+   "anteil": 0.9032,
+   "ok": false
+  },
+  "R2": {
+   "fallen": 20,
+   "geschnitten": 0,
+   "vielleicht": 3,
+   "ok": false
+  },
+  "fehler": [
+   {
+    "auslöser": "Regie:",
+    "sag": "den Look wieder rausnehmen.",
+    "status": "vielleicht",
+    "aktionen": [],
+    "offen": []
+   },
+   {
+    "auslöser": "Regie.",
+    "sag": "den Look wieder rausnehmen.",
+    "status": "vielleicht",
+    "aktionen": [],
+    "offen": []
+   },
+   {
+    "auslöser": "Regie:",
+    "sag": "das eben auf jeden Fall behalten.",
+    "status": "vielleicht",
+    "aktionen": [],
+    "offen": []
+   },
+   {
+    "auslöser": "Regie.",
+    "sag": "das eben auf jeden Fall behalten.",
+    "status": "vielleicht",
+    "aktionen": [],
+    "offen": []
+   },
+   {
+    "auslöser": "Und Regie:",
+    "sag": "schneid das bitte etwas lockerer.",
+    "status": "unklar",
+    "aktionen": [],
+    "offen": [
+     "schneid das bitte etwas lockerer"
+    ]
+   },
+   {
+    "auslöser": "Okay, Regie:",
+    "sag": "schneid das bitte etwas lockerer.",
+    "status": "unklar",
+    "aktionen": [],
+    "offen": [
+     "schneid das bitte etwas lockerer"
+    ]
+   }
+  ]
+ },
+ "review": {
+  "richtig": 189,
+  "gesamt": 189,
+  "anteil": 1,
+  "fallen": 23,
+  "geschnitten": 0,
+  "vielleicht": 3,
+  "ohnePause": {
+   "richtig": 8,
+   "gesamt": 8
+  },
+  "ok": true,
+  "fehler": []
+ },
+ "fehler": [],
+ "fallen": [
+  {
+   "falle": "Jetzt für den Schnitt: hier bitte was Cooles.",
+   "geschnitten": false,
+   "vielleicht": true,
+   "liste": [
+    "vielleicht: Jetzt für den Schnitt: hier bitte was Cooles."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1186 @@
+{
+ "ergebnisse": [
+  {
+   "id": "U5",
+   "gruppe": "Untertitel",
+   "name": "Trefferquote",
+   "wert": "13.6 % Wortfehler bei 59 Wörtern (7 falsch, 0 fehlen, 1 zu viel)",
+   "grenze": "",
+   "ok": null,
+   "hinweis": "Fehler: „Beim“→„Mein“, „Beim“→„Mein“, „nichts“→„nicht“, „würdest“→„mögest“, „meine“ zu viel, „einer“→„Freunde“, „Freundin“→„net“, „etwas“→„was“",
+   "bekannt": false
+  },
+  {
+   "id": "U1",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Wörter",
+   "wert": "100 % von 52 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 47 ms, Mitte -5 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U6",
+   "gruppe": "Untertitel",
+   "name": "Untertitel-Datei richtig geschrieben",
+   "wert": "7 Untertitel, ohne Fehler",
+   "grenze": "Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U2",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Untertitel (Datei)",
+   "wert": "100 % von 5 Untertiteln höchstens 67 ms daneben, 90 % höchstens 9 ms, größte 9 ms, Mitte -9 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U3",
+   "gruppe": "Untertitel",
+   "name": "Standzeit eines Untertitels (Datei)",
+   "wert": "1.61 bis 3.44 s, 0 von 7 kürzer als 5/6 s",
+   "grenze": "mindestens 5/6 s, höchstens 7 s",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U4",
+   "gruppe": "Untertitel",
+   "name": "Lesetempo (Datei)",
+   "wert": "höchstens 21.1 Zeichen/s; über 17: 7 so schnell wie gesprochen, 0 zu schnell",
+   "grenze": "höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf",
+   "ok": true,
+   "hinweis": "Sprechtempo der Aufnahme 18.7 Zeichen/s",
+   "bekannt": false
+  },
+  {
+   "id": "U7",
+   "gruppe": "Untertitel",
+   "name": "Karten im Bild ohne verwaiste Wörter",
+   "wert": "23 Karten, 0 mit einem einzelnen Wort mitten im Satz",
+   "grenze": "ein Wort steht nur allein, wenn es allein eine Phrase ist",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "W1",
+   "gruppe": "Schnitt (Vergleichsaufnahme)",
+   "name": "Schnitt an der Wortgrenze",
+   "wert": "90 % von 50 Schnitten höchstens 30 ms daneben, 90 % höchstens 43 ms, größte 58 ms",
+   "grenze": "90 % höchstens 30 ms, keiner über 80 ms",
+   "ok": true,
+   "hinweis": "jedes Wort einzeln herausgeschnitten wie beim Löschen im Text",
+   "bekannt": false
+  }
+ ],
+ "einzeln": {
+  "woerter": [
+   {
+    "wort": "Wenige",
+    "soll": 0.6086,
+    "ist": 0.6,
+    "abweichung": -0.0086,
+    "nach_pause": true
+   },
+   {
+    "wort": "Dinge",
+    "soll": 0.927,
+    "ist": 0.95,
+    "abweichung": 0.023,
+    "nach_pause": false
+   },
+   {
+    "wort": "machen",
+    "soll": 1.142,
+    "ist": 1.16,
+    "abweichung": 0.018,
+    "nach_pause": false
+   },
+   {
+    "wort": "ein",
+    "soll": 1.412,
+    "ist": 1.4,
+    "abweichung": -0.012,
+    "nach_pause": false
+   },
+   {
+    "wort": "Video",
+    "soll": 1.535,
+    "ist": 1.52,
+    "abweichung": -0.015,
+    "nach_pause": false
+   },
+   {
+    "wort": "stark",
+    "soll": 1.885,
+    "ist": 1.91,
+    "abweichung": 0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "Licht",
+    "soll": 2.4145,
+    "ist": 2.4,
+    "abweichung": -0.0145,
+    "nach_pause": true
+   },
+   {
+    "wort": "Ton",
+    "soll": 2.821,
+    "ist": 2.85,
+    "abweichung": 0.029,
+    "nach_pause": false
+   },
+   {
+    "wort": "und",
+    "soll": 3.089,
+    "ist": 3.08,
+    "abweichung": -0.009,
+    "nach_pause": false
+   },
+   {
+    "wort": "Tempo",
+    "soll": 3.271,
+    "ist": 3.26,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "Licht",
+    "soll": 4.092,
+    "ist": 4.07,
+    "abweichung": -0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "reicht",
+    "soll": 4.309,
+    "ist": 4.31,
+    "abweichung": 0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "oft",
+    "soll": 4.588,
+    "ist": 4.58,
+    "abweichung": -0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "ein",
+    "soll": 4.806,
+    "ist": 4.82,
+    "abweichung": 0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "Fenster",
+    "soll": 4.94,
+    "ist": 4.97,
+    "abweichung": 0.03,
+    "nach_pause": false
+   },
+   {
+    "wort": "Ton",
+    "soll": 5.781,
+    "ist": 5.78,
+    "abweichung": -0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "hilft",
+    "soll": 6.049,
+    "ist": 6.08,
+    "abweichung": 0.031,
+    "nach_pause": false
+   },
+   {
+    "wort": "ein",
+    "soll": 6.38,
+    "ist": 6.38,
+    "abweichung": 0.0,
+    "nach_pause": false
+   },
+   {
+    "wort": "kleines",
+    "soll": 6.513,
+    "ist": 6.5,
+    "abweichung": -0.013,
+    "nach_pause": false
+   },
+   {
+    "wort": "Mikrofon",
+    "soll": 6.871,
+    "ist": 6.86,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "das",
+    "soll": 7.605,
+    "ist": 7.58,
+    "abweichung": -0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "du",
+    "soll": 7.737,
+    "ist": 7.73,
+    "abweichung": -0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "an",
+    "soll": 7.874,
+    "ist": 7.85,
+    "abweichung": -0.024,
+    "nach_pause": false
+   },
+   {
+    "wort": "die",
+    "soll": 7.989,
+    "ist": 8,
+    "abweichung": 0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "Kleidung",
+    "soll": 8.093,
+    "ist": 8.12,
+    "abweichung": 0.027,
+    "nach_pause": false
+   },
+   {
+    "wort": "steckst",
+    "soll": 8.489,
+    "ist": 8.51,
+    "abweichung": 0.021,
+    "nach_pause": false
+   },
+   {
+    "wort": "Und",
+    "soll": 9.1193,
+    "ist": 9.11,
+    "abweichung": -0.0093,
+    "nach_pause": true
+   },
+   {
+    "wort": "das",
+    "soll": 9.295,
+    "ist": 9.29,
+    "abweichung": -0.005,
+    "nach_pause": false
+   },
+   {
+    "wort": "Tempo",
+    "soll": 9.446,
+    "ist": 9.44,
+    "abweichung": -0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "Das",
+    "soll": 10.054,
+    "ist": 10.04,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "entsteht",
+    "soll": 10.216,
+    "ist": 10.22,
+    "abweichung": 0.004,
+    "nach_pause": false
+   },
+   {
+    "wort": "im",
+    "soll": 10.685,
+    "ist": 10.67,
+    "abweichung": -0.015,
+    "nach_pause": false
+   },
+   {
+    "wort": "Schnitt",
+    "soll": 10.801,
+    "ist": 10.82,
+    "abweichung": 0.019,
+    "nach_pause": false
+   },
+   {
+    "wort": "Lass",
+    "soll": 11.3592,
+    "ist": 11.35,
+    "abweichung": -0.0092,
+    "nach_pause": true
+   },
+   {
+    "wort": "jede",
+    "soll": 11.543,
+    "ist": 11.54,
+    "abweichung": -0.003,
+    "nach_pause": false
+   },
+   {
+    "wort": "Pause",
+    "soll": 11.786,
+    "ist": 11.81,
+    "abweichung": 0.024,
+    "nach_pause": false
+   },
+   {
+    "wort": "weg",
+    "soll": 12.065,
+    "ist": 12.08,
+    "abweichung": 0.015,
+    "nach_pause": false
+   },
+   {
+    "wort": "die",
+    "soll": 12.459,
+    "ist": 12.44,
+    "abweichung": -0.019,
+    "nach_pause": false
+   },
+   {
+    "wort": "erzählt",
+    "soll": 12.873,
+    "ist": 12.86,
+    "abweichung": -0.013,
+    "nach_pause": false
+   },
+   {
+    "wort": "Sprich",
+    "soll": 13.639,
+    "ist": 13.63,
+    "abweichung": -0.009,
+    "nach_pause": true
+   },
+   {
+    "wort": "als",
+    "soll": 14.107,
+    "ist": 14.06,
+    "abweichung": -0.047,
+    "nach_pause": false
+   },
+   {
+    "wort": "du",
+    "soll": 14.606,
+    "ist": 14.63,
+    "abweichung": 0.024,
+    "nach_pause": false
+   },
+   {
+    "wort": "zeigen",
+    "soll": 15.67,
+    "ist": 15.68,
+    "abweichung": 0.01,
+    "nach_pause": false
+   },
+   {
+    "wort": "Dann",
+    "soll": 16.3179,
+    "ist": 16.31,
+    "abweichung": -0.0079,
+    "nach_pause": true
+   },
+   {
+    "wort": "bleiben",
+    "soll": 16.448,
+    "ist": 16.46,
+    "abweichung": 0.012,
+    "nach_pause": false
+   },
+   {
+    "wort": "die",
+    "soll": 16.774,
+    "ist": 16.76,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "Leute",
+    "soll": 16.885,
+    "ist": 16.88,
+    "abweichung": -0.005,
+    "nach_pause": false
+   },
+   {
+    "wort": "dran",
+    "soll": 17.149,
+    "ist": 17.18,
+    "abweichung": 0.031,
+    "nach_pause": false
+   },
+   {
+    "wort": "bis",
+    "soll": 17.666,
+    "ist": 17.63,
+    "abweichung": -0.036,
+    "nach_pause": false
+   },
+   {
+    "wort": "zum",
+    "soll": 17.813,
+    "ist": 17.84,
+    "abweichung": 0.027,
+    "nach_pause": false
+   },
+   {
+    "wort": "letzten",
+    "soll": 18.023,
+    "ist": 18.05,
+    "abweichung": 0.027,
+    "nach_pause": false
+   },
+   {
+    "wort": "Satz",
+    "soll": 18.401,
+    "ist": 18.41,
+    "abweichung": 0.009,
+    "nach_pause": false
+   }
+  ],
+  "zeilen": [
+   {
+    "text": "Wenige Dinge machen ein Video stark, Licht, Ton und Tempo.",
+    "soll": 0.6086,
+    "ist": 0.6,
+    "abweichung": -0.0086
+   },
+   {
+    "text": "Und das Tempo, das entsteht im Schnitt.",
+    "soll": 9.1193,
+    "ist": 9.11,
+    "abweichung": -0.0093
+   },
+   {
+    "text": "Lass jede Pause weg, die nicht erzählt.",
+    "soll": 11.3592,
+    "ist": 11.35,
+    "abweichung": -0.0092
+   },
+   {
+    "text": "Sprich, als mögest du meine Freunde net was zeigen.",
+    "soll": 13.639,
+    "ist": 13.63,
+    "abweichung": -0.009
+   },
+   {
+    "text": "Dann bleiben die Leute dran, bis zum letzten Satz.",
+    "soll": 16.3179,
+    "ist": 16.31,
+    "abweichung": -0.0079
+   }
+  ],
+  "schnitte": [
+   {
+    "wort": "Dinge",
+    "von": 0.94,
+    "bis": 1.145,
+    "soll_von": [
+     0.927,
+     0.927
+    ],
+    "soll_bis": [
+     1.142,
+     1.142
+    ],
+    "abweichung": 0.013
+   },
+   {
+    "wort": "machen",
+    "von": 1.145,
+    "bis": 1.4,
+    "soll_von": [
+     1.142,
+     1.142
+    ],
+    "soll_bis": [
+     1.412,
+     1.412
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "ein",
+    "von": 1.4,
+    "bis": 1.535,
+    "soll_von": [
+     1.412,
+     1.412
+    ],
+    "soll_bis": [
+     1.535,
+     1.535
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "Video",
+    "von": 1.535,
+    "bis": 1.895,
+    "soll_von": [
+     1.535,
+     1.535
+    ],
+    "soll_bis": [
+     1.885,
+     1.885
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "stark",
+    "von": 1.895,
+    "bis": 2.3,
+    "soll_von": [
+     1.885,
+     1.885
+    ],
+    "soll_bis": [
+     2.2349,
+     2.4145
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "Licht",
+    "von": 2.38,
+    "bis": 2.76,
+    "soll_von": [
+     2.2349,
+     2.4145
+    ],
+    "soll_bis": [
+     2.7039,
+     2.821
+    ],
+    "abweichung": 0.0
+   },
+   {
+    "wort": "Ton",
+    "von": 2.76,
+    "bis": 3.08,
+    "soll_von": [
+     2.7039,
+     2.821
+    ],
+    "soll_bis": [
+     3.089,
+     3.089
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "und",
+    "von": 3.08,
+    "bis": 3.275,
+    "soll_von": [
+     3.089,
+     3.089
+    ],
+    "soll_bis": [
+     3.271,
+     3.271
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "Tempo",
+    "von": 3.275,
+    "bis": 3.86,
+    "soll_von": [
+     3.271,
+     3.271
+    ],
+    "soll_bis": [
+     3.7814,
+     3.9311
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "Licht",
+    "von": 4.08,
+    "bis": 4.295,
+    "soll_von": [
+     4.092,
+     4.092
+    ],
+    "soll_bis": [
+     4.309,
+     4.309
+    ],
+    "abweichung": 0.014
+   },
+   {
+    "wort": "reicht",
+    "von": 4.295,
+    "bis": 4.58,
+    "soll_von": [
+     4.309,
+     4.309
+    ],
+    "soll_bis": [
+     4.588,
+     4.588
+    ],
+    "abweichung": 0.014
+   },
+   {
+    "wort": "oft",
+    "von": 4.58,
+    "bis": 4.805,
+    "soll_von": [
+     4.588,
+     4.588
+    ],
+    "soll_bis": [
+     4.806,
+     4.806
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "ein",
+    "von": 4.805,
+    "bis": 4.97,
+    "soll_von": [
+     4.806,
+     4.806
+    ],
+    "soll_bis": [
+     4.94,
+     4.94
+    ],
+    "abweichung": 0.03
+   },
+   {
+    "wort": "Fenster",
+    "von": 4.97,
+    "bis": 5.51,
+    "soll_von": [
+     4.94,
+     4.94
+    ],
+    "soll_bis": [
+     5.4526,
+     5.6172
+    ],
+    "abweichung": 0.03
+   },
+   {
+    "wort": "Ton",
+    "von": 5.795,
+    "bis": 6.06,
+    "soll_von": [
+     5.781,
+     5.781
+    ],
+    "soll_bis": [
+     6.049,
+     6.049
+    ],
+    "abweichung": 0.014
+   },
+   {
+    "wort": "hilft",
+    "von": 6.06,
+    "bis": 6.365,
+    "soll_von": [
+     6.049,
+     6.049
+    ],
+    "soll_bis": [
+     6.38,
+     6.38
+    ],
+    "abweichung": 0.015
+   },
+   {
+    "wort": "ein",
+    "von": 6.365,
+    "bis": 6.515,
+    "soll_von": [
+     6.38,
+     6.38
+    ],
+    "soll_bis": [
+     6.513,
+     6.513
+    ],
+    "abweichung": 0.015
+   },
+   {
+    "wort": "kleines",
+    "von": 6.515,
+    "bis": 6.85,
+    "soll_von": [
+     6.513,
+     6.513
+    ],
+    "soll_bis": [
+     6.871,
+     6.871
+    ],
+    "abweichung": 0.021
+   },
+   {
+    "wort": "Mikrofon",
+    "von": 6.85,
+    "bis": 7.52,
+    "soll_von": [
+     6.871,
+     6.871
+    ],
+    "soll_bis": [
+     7.5778,
+     7.605
+    ],
+    "abweichung": 0.0578
+   },
+   {
+    "wort": "das",
+    "von": 7.52,
+    "bis": 7.74,
+    "soll_von": [
+     7.5778,
+     7.605
+    ],
+    "soll_bis": [
+     7.737,
+     7.737
+    ],
+    "abweichung": 0.0578
+   },
+   {
+    "wort": "du",
+    "von": 7.74,
+    "bis": 7.85,
+    "soll_von": [
+     7.737,
+     7.737
+    ],
+    "soll_bis": [
+     7.874,
+     7.874
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "an",
+    "von": 7.85,
+    "bis": 8,
+    "soll_von": [
+     7.874,
+     7.874
+    ],
+    "soll_bis": [
+     7.989,
+     7.989
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "die",
+    "von": 8,
+    "bis": 8.11,
+    "soll_von": [
+     7.989,
+     7.989
+    ],
+    "soll_bis": [
+     8.093,
+     8.093
+    ],
+    "abweichung": 0.017
+   },
+   {
+    "wort": "Kleidung",
+    "von": 8.11,
+    "bis": 8.495,
+    "soll_von": [
+     8.093,
+     8.093
+    ],
+    "soll_bis": [
+     8.489,
+     8.489
+    ],
+    "abweichung": 0.017
+   },
+   {
+    "wort": "steckst",
+    "von": 8.495,
+    "bis": 9,
+    "soll_von": [
+     8.489,
+     8.489
+    ],
+    "soll_bis": [
+     8.8748,
+     9.1193
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "Und",
+    "von": 9.012,
+    "bis": 9.3,
+    "soll_von": [
+     8.8748,
+     9.1193
+    ],
+    "soll_bis": [
+     9.295,
+     9.295
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "das",
+    "von": 9.3,
+    "bis": 9.44,
+    "soll_von": [
+     9.295,
+     9.295
+    ],
+    "soll_bis": [
+     9.446,
+     9.446
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "Tempo",
+    "von": 9.44,
+    "bis": 9.965,
+    "soll_von": [
+     9.446,
+     9.446
+    ],
+    "soll_bis": [
+     9.9274,
+     10.054
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "Das",
+    "von": 9.965,
+    "bis": 10.205,
+    "soll_von": [
+     9.9274,
+     10.054
+    ],
+    "soll_bis": [
+     10.216,
+     10.216
+    ],
+    "abweichung": 0.011
+   },
+   {
+    "wort": "entsteht",
+    "von": 10.205,
+    "bis": 10.66,
+    "soll_von": [
+     10.216,
+     10.216
+    ],
+    "soll_bis": [
+     10.685,
+     10.685
+    ],
+    "abweichung": 0.025
+   },
+   {
+    "wort": "im",
+    "von": 10.66,
+    "bis": 10.805,
+    "soll_von": [
+     10.685,
+     10.685
+    ],
+    "soll_bis": [
+     10.801,
+     10.801
+    ],
+    "abweichung": 0.025
+   },
+   {
+    "wort": "Schnitt",
+    "von": 10.805,
+    "bis": 11.24,
+    "soll_von": [
+     10.801,
+     10.801
+    ],
+    "soll_bis": [
+     11.1447,
+     11.3592
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "Lass",
+    "von": 11.282,
+    "bis": 11.525,
+    "soll_von": [
+     11.1447,
+     11.3592
+    ],
+    "soll_bis": [
+     11.543,
+     11.543
+    ],
+    "abweichung": 0.018
+   },
+   {
+    "wort": "jede",
+    "von": 11.525,
+    "bis": 11.81,
+    "soll_von": [
+     11.543,
+     11.543
+    ],
+    "soll_bis": [
+     11.786,
+     11.786
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "Pause",
+    "von": 11.81,
+    "bis": 12.07,
+    "soll_von": [
+     11.786,
+     11.786
+    ],
+    "soll_bis": [
+     12.065,
+     12.065
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "weg",
+    "von": 12.07,
+    "bis": 12.38,
+    "soll_von": [
+     12.065,
+     12.065
+    ],
+    "soll_bis": [
+     12.3669,
+     12.459
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "die",
+    "von": 12.38,
+    "bis": 12.545,
+    "soll_von": [
+     12.3669,
+     12.459
+    ],
+    "soll_bis": [
+     12.547,
+     12.547
+    ],
+    "abweichung": 0.002
+   },
+   {
+    "wort": "erzählt",
+    "von": 12.83,
+    "bis": 13.53,
+    "soll_von": [
+     12.873,
+     12.873
+    ],
+    "soll_bis": [
+     13.3896,
+     13.639
+    ],
+    "abweichung": 0.043
+   },
+   {
+    "wort": "Sprich",
+    "von": 13.532,
+    "bis": 14.03,
+    "soll_von": [
+     13.3896,
+     13.639
+    ],
+    "soll_bis": [
+     13.9982,
+     14.107
+    ],
+    "abweichung": 0.0
+   },
+   {
+    "wort": "als",
+    "von": 14.03,
+    "bis": 14.27,
+    "soll_von": [
+     13.9982,
+     14.107
+    ],
+    "soll_bis": [
+     14.264,
+     14.264
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "du",
+    "von": 14.61,
+    "bis": 14.7,
+    "soll_von": [
+     14.606,
+     14.606
+    ],
+    "soll_bis": [
+     14.717,
+     14.717
+    ],
+    "abweichung": 0.017
+   },
+   {
+    "wort": "zeigen",
+    "von": 15.68,
+    "bis": 16.2,
+    "soll_von": [
+     15.67,
+     15.67
+    ],
+    "soll_bis": [
+     16.1084,
+     16.3179
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "Dann",
+    "von": 16.242,
+    "bis": 16.45,
+    "soll_von": [
+     16.1084,
+     16.3179
+    ],
+    "soll_bis": [
+     16.448,
+     16.448
+    ],
+    "abweichung": 0.002
+   },
+   {
+    "wort": "bleiben",
+    "von": 16.45,
+    "bis": 16.775,
+    "soll_von": [
+     16.448,
+     16.448
+    ],
+    "soll_bis": [
+     16.774,
+     16.774
+    ],
+    "abweichung": 0.002
+   },
+   {
+    "wort": "die",
+    "von": 16.775,
+    "bis": 16.89,
+    "soll_von": [
+     16.774,
+     16.774
+    ],
+    "soll_bis": [
+     16.885,
+     16.885
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "Leute",
+    "von": 16.89,
+    "bis": 17.17,
+    "soll_von": [
+     16.885,
+     16.885
+    ],
+    "soll_bis": [
+     17.149,
+     17.149
+    ],
+    "abweichung": 0.021
+   },
+   {
+    "wort": "dran",
+    "von": 17.17,
+    "bis": 17.585,
+    "soll_von": [
+     17.149,
+     17.149
+    ],
+    "soll_bis": [
+     17.6349,
+     17.666
+    ],
+    "abweichung": 0.0499
+   },
+   {
+    "wort": "bis",
+    "von": 17.585,
+    "bis": 17.82,
+    "soll_von": [
+     17.6349,
+     17.666
+    ],
+    "soll_bis": [
+     17.813,
+     17.813
+    ],
+    "abweichung": 0.0499
+   },
+   {
+    "wort": "zum",
+    "von": 17.82,
+    "bis": 18.035,
+    "soll_von": [
+     17.813,
+     17.813
+    ],
+    "soll_bis": [
+     18.023,
+     18.023
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "letzten",
+    "von": 18.035,
+    "bis": 18.4,
+    "soll_von": [
+     18.023,
+     18.023
+    ],
+    "soll_bis": [
+     18.401,
+     18.401
+    ],
+    "abweichung": 0.012
+   }
+  ]
+ }
+}
