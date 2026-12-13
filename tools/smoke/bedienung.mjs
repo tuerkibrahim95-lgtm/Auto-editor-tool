@@ -177,6 +177,37 @@ check(shares.length === 1 && /\.mp4$/.test(shares[0].name || ''), 'Teilen gibt d
 await tap('#ef-aendern', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
 await simple('aendern');
+// Q6: Ton am Schnitt aussuchen (docs/ABNAHME.md). Antippen wählt und spielt vor, „Zurück, nichts ändern“ verwirft auch das.
+const tonLage = () => page.evaluate(() => {
+  const SP = window.SP, T = window.SP_TON, z = document.querySelector('#ef-schnittton .ef-zeile-t span + span');
+  return { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx, gespielt: T.stand.gespielt, zuletzt: T.stand.zuletzt, zeile: z ? z.textContent : '', merk: JSON.parse(localStorage.getItem('sp-einfach') || '{}').schnittton || '',
+    wahl: [...document.querySelectorAll('#einfach .ef-toene button')].map(b => ({ k: b.dataset.ton, an: b.getAttribute('aria-checked') === 'true', text: b.textContent })), lead: (document.querySelector('#einfach .ef-lead') || {}).textContent || '', stellen: T.stellen(SP) };
+});
+const q0 = await tonLage();
+await tap('#ef-schnittton', { extra: true });
+await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
+await simple('schnittton');
+const q1 = await tonLage(), qSoll = q0.sfx ? q0.cut : 'aus';
+check(/\S/.test(q0.zeile) && q1.wahl.length === 7 && q1.wahl.filter(w => w.an).length === 1 && q1.wahl.find(w => w.an).k === qSoll && /Tipp einen an/.test(q1.lead) && (q1.stellen === 0 ? /keinen Übergang/.test(q1.lead) : /an (einer Stelle|\d+ Stellen)/.test(q1.lead)),
+  'Q6 „Ton am Schnitt“ einen Tipp von „Was soll anders sein?“: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist', `${q0.zeile} · ${q1.lead}`);
+await page.locator('#einfach .ef-toene button[data-ton="kamera"]').tap(); await page.waitForTimeout(300);
+const q2 = await tonLage();
+check(q2.cut === 'kamera' && q2.sfx === true && q2.gespielt === q1.gespielt + 1 && q2.zuletzt === 'kamera' && q2.wahl.find(w => w.k === 'kamera').an && q2.wahl.filter(w => w.an).length === 1 && q2.merk === q0.merk,
+  'Q6 Antippen wählt den Ton und spielt ihn einmal vor; gemerkt wird erst mit „Übernehmen“', `${q2.cut}, ${q2.gespielt - q1.gespielt}-mal gespielt`);
+await page.locator('#einfach .ef-toene button[data-ton="aus"]').tap(); await page.waitForTimeout(200);
+const q3 = await tonLage();
+check(q3.cut === 'aus' && q3.gespielt === q2.gespielt && q3.wahl.find(w => w.k === 'aus').an, 'Q6 „Kein Ton“ wählt die Stille und spielt nichts vor');
+await page.locator('#einfach .ef-toene button[data-ton="wumms"]').tap(); await page.waitForTimeout(200);
+await tap('#einfach .ef-kopf .ef-ib', { extra: true });
+await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+const q4 = await tonLage();
+check(/^Wumms\./.test(q4.zeile) && q4.cut === 'wumms', 'Q6 zurück in „Was soll anders sein?“ steht der gewählte Ton in der Zeile', q4.zeile);
+await tap('#einfach .ef-kopf .ef-ib', { extra: true });                                  // Zurück, nichts ändern
+await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
+const q5 = await tonLage();
+check(q5.cut === q0.cut && q5.sfx === q0.sfx && q5.merk === q0.merk, 'Q6 „Zurück, nichts ändern“ verwirft auch den Ton', `${q5.cut}, Geräusche ${q5.sfx ? 'an' : 'aus'}`);
+await tap('#ef-aendern', { extra: true });
+await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
 // E7: Zurück verwirft (Wahl und Projekt wie vorher)
 const vorher = await page.evaluate(() => ({ p: JSON.stringify(window.SP.P), z: window.SP.einfach.zustand() }));
 await page.locator('#einfach .ef-seg button', { hasText: 'Mehr' }).first().tap();
@@ -251,11 +282,19 @@ if (bericht && bericht.runs) {
   check(JSON.stringify(W5.worte) === JSON.stringify(W4.worte), 'N3 Abbrechen lässt die Zeile, wie sie war');
   await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+  // Q6: Ton am Schnitt im selben Durchgang wählen
+  await tap('#ef-schnittton', { extra: true });
+  await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
+  await page.locator('#einfach .ef-toene button[data-ton="kamera"]').tap(); await page.waitForTimeout(200);
+  await tap('#einfach .ef-kopf .ef-ib', { extra: true });
+  await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   await tap('#ef-uebernehmen', { extra: true });
   // Wartezeit wie beim ersten Durchlauf: Das neue Berechnen dauert auf GitHub so lange wie der erste (490 bis über 600 s, je nach Rechner)
   await until(async () => (await screen()) === 'fertig', 900000, 'neu berechnet');
   geholt = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = k ? SP.wordsOf(k).filter(w => z.ids.includes(w.i)) : []; return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), text: z.text, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; }, ziel);
   check(geholt.drin && geholt.frisch, 'E7 einzelne Stelle zurückgeholt und neu berechnet', `„${geholt.text.slice(0, 40)}“`);
+  const q6 = await tonLage();
+  check(q6.cut === 'kamera' && q6.sfx === true && q6.merk === 'kamera' && geholt.frisch, 'Q6 „Übernehmen“ behält den Ton, rechnet das Video neu und merkt ihn sich für künftige Videos', `${q6.cut}, gemerkt: ${q6.merk}`);
   const wEnde = await page.evaluate(() => { const SP = window.SP; return { text: SP.cards().map(c => c.words.map(w => w.w.t).join(' ')).join(' '), frisch: SP.exportState.stand === JSON.stringify(SP.P), video: !!(SP.exportState.res && SP.exportState.res.blob && SP.exportState.res.blob.size > 1000), meldet: ((SP.exportState.res && SP.exportState.res.check) || []).filter(c => !c.ok).map(c => String(c.text || c.id || '').slice(0, 80)) }; });
   check(wEnde.text.includes('Prüfwort') && wEnde.text.includes('wirklich') && wEnde.frisch && wEnde.video, 'N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video', (wEnde.frisch ? 'Video ist auf dem Stand des Projekts' : 'Video ist älter als das Projekt') + (wEnde.meldet.length ? ' · Endkontrolle meldet: ' + wEnde.meldet.join(' | ') : ' · Endkontrolle ohne Meldung'));
 } else check(false, 'E7 einzelne Stelle zurückholen', 'die Automatik hat nichts herausgeschnitten');

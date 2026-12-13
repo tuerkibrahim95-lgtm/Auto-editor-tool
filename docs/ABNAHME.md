@@ -308,6 +308,19 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | höchstens 0,3 s neben dem Takt der Vorschau | E |
 | V11 | In einer Einblendung und an ihrem Ende wird hart geschnitten (im Übergang käme sonst kurz das Hauptvideo durch). Die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo per Ansage gilt | alle anderen Schnitte behalten ihren Übergang | E |
 
+### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
+
+Bisher kam an jedem Übergang derselbe Wisch. Jetzt stehen sieben Möglichkeiten zur Wahl (`web/app/schnittton.js`). Jeder Ton ist gerechnet: keine Datei, keine Lizenz. Zu hören ist er, wo das Video einen Übergang hat (Blende, Wisch, Zoom …); harte Schnitte bleiben still, sonst klickte es in jedem Satz.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| Q1 | Sieben Möglichkeiten: Wisch (wie bisher), Sanfter Wisch, Klick, Kamera, Plopp, Wumms, Kein Ton. Jeder neue Ton beginnt und endet bei null (kein Knacken), übersteuert nicht, sitzt mit der lautesten Stelle am Schnitt und ist ungefähr so laut wie der bisherige Wisch | lauteste 50 ms zwischen −25 und −15 dB (Wisch: −20,9 dB); lauteste Stelle höchstens 90 ms hinter dem Schnitt; Vorschau (44,1 kHz) und fertiges Video (48 kHz) auf 1,5 dB gleich; Wumms: mindestens ein Fünftel der Energie über 150 Hz (Handy-Lautsprecher) | E |
+| Q2 | An jedem Übergang steht der gewählte Ton mit seinem Vorlauf. „Kein Ton“ lässt die Geräusche zu Bildern und Titel stehen | jeder Übergang | E |
+| Q3 | Im fertigen Ton liegt der Unterschied zu „Kein Ton“ nur an den Schnitten | daneben unter 1 % der Energie; Beginn auf 30 ms | E |
+| Q4 | Die Wahl bleibt beim Speichern und Öffnen. Ein altes Projekt und ein unbekannter Wert bekommen den Wisch. Die Automatik nimmt den ausgesuchten Ton auch in einem Stil ohne Geräusche; ohne Wahl entscheidet der Stil | wie beschrieben | E |
+| Q5 | Werkzeuge für Profis: Ton → Effekte → „Ton am Schnitt“. Die Wahl ist sofort zu hören | sieben Möglichkeiten | E |
+| Q6 | Einfacher Modus: „Was soll anders sein?“ → „Ton am Schnitt“. Antippen wählt und spielt vor. Der Text sagt, an wie vielen Stellen der Ton in diesem Video kommt. „Zurück, nichts ändern“ verwirft auch den Ton, „Übernehmen“ merkt ihn sich für künftige Videos. E2, E3 und E6 gelten | ein Tipp von „Was soll anders sein?“ | dein Wunsch vom 13. Dezember |
+
 ### Härtung des Repos (13. Dezember 2026)
 
 Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden und vor allem Teuren (`tools/ci/haertung.py`).
@@ -344,6 +357,7 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H15 | Schneiden per Ansage am Handy: beim Filmen etwas sagen, das nicht ins Video soll, dann „Regie: die letzten zehn Sekunden raus“; später „Regie: ab hier raus“, etwas reden, „Regie: ab hier wieder“ | beide Stücke fehlen im fertigen Video, „Deine Ansagen“ nennt beide | E |
 | H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
+| H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
 
@@ -414,6 +428,17 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
 | V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen rund 0,1 s neben dem Takt, ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Ton am Schnitt (`tools/smoke/schnittton.mjs`, `tools/smoke/hintergrund.mjs`, `tools/smoke/bedienung.mjs`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| Q1 | 27 Prüfungen bestanden. Lauteste 50 ms: Sanfter Wisch −21,0 dB, Klick −22,9 dB, Kamera −23,2 dB, Wumms −16,5 dB (Wisch −20,9 dB, Plopp −19,8 dB). Lauteste Stelle: Sanfter Wisch 67 ms hinter dem Schnitt, die Schläge auf 2 ms am Schnitt. Vorschau und fertiges Video höchstens 0,3 dB auseinander. Wumms: 33 % der Energie über 150 Hz |
+| Q2 | zwei Übergänge, an beiden steht jeder der sechs Töne mit seinem Vorlauf; mit „Kein Ton“ bleiben die zwei anderen Geräusche (Foto) stehen |
+| Q3 | im fertigen Ton: daneben 0,00 % bei allen sechs; Beginn auf 0 bis 21 ms (der Sanfte Wisch schwillt an); Spitze 0,27 bis 0,55 von 1 |
+| Q4 | gespeichert und geöffnet: „Kamera“ bleibt, altes Projekt und unbekannter Wert werden zum Wisch. Automatik im Stil Podcast: mit Wahl „Wumms“ an, ohne Wahl aus (der Ton des Projekts bleibt), mit „Kein Ton“ aus |
+| Q5 | sieben Möglichkeiten, Auswahl „Klick“ gesetzt und einmal vorgespielt |
+| Q6 | sieben Möglichkeiten, die geltende markiert; Antippen wählt und spielt einmal vor, „Kein Ton“ spielt nichts; Zeile zeigt „Wumms.“; „Zurück, nichts ändern“ stellt Wisch wieder her; „Übernehmen“ behält „Kamera“ und merkt ihn. Bildschirm: 2 Bedienelemente, keine Fachwörter, Tippflächen ab 48 × 48 |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -613,6 +638,12 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
+### Ton am Schnitt: was offen bleibt
+
+- **Gehört hat die Töne noch niemand.** Gemessen sind Lautstärke, Anfang, Ende und Lage am Schnitt. Ob sie gefallen, zeigt H18.
+- **Ohne Übergang kein Ton.** Ein Video mit nur harten Schnitten bleibt still; der Bildschirm sagt das.
+- **Kein eigener Ton aus einer Datei.**
+
 ### Härtung: was offen bleibt
 
 - **Die Test-APK ist mit einem öffentlichen Schlüssel signiert.** Datei und Kennwort stehen im Repo ([SECURITY.md](../SECURITY.md)). Für Tests ist das gewollt. Geht die App an andere Leute, braucht die APK am Release einen privaten Schlüssel; der Wechsel verlangt einmal neu installieren (Projekte auf dem Handy gehen dabei verloren).
@@ -624,7 +655,7 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 ### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
 
 - **Echte Sprache.** Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „eingeblendet“ oder „rausschneiden“ an deiner Stimme richtig schreibt, zeigen erst H15 und H16.
-- **Fotos nur über die Profi-Werkzeuge.** „Video auswählen“ im einfachen Modus lädt Videos. Fotos kommen über „Alle Werkzeuge für Profis“ ins Projekt; dort gelten die Ansagen für Fotos (V8). Die Auswahl am Start auch für Fotos zu öffnen, würde den Dateidialog am Handy ändern und ist deshalb eine eigene Entscheidung.
+- **Fotos kommen im zweiten Schritt dazu.** „Video auswählen“ lädt Videos. Fotos lädst du danach unter „Musik oder Bilder dazu“ (oder in den Werkzeugen für Profis); für sie gelten die Ansagen für Fotos (V8). Berichtigt am 13. Dezember: Vorher stand hier, Fotos gingen nur über die Profi-Werkzeuge. Das war falsch.
 - **Einblendungen verschiebt man nicht von Hand.** Die Zeitleiste zeigt sie, anfassen lässt sich das Feld nicht. Ausschalten geht unter „Deine Ansagen“.
 - **Zusatzvideo heißt: darin wird (fast) nicht gesprochen** (weniger als 8 Wörter oder weniger als 12 % der Zeit). Ein zweites Video, in dem du sprichst, bleibt in der Reihe und lässt sich nicht per Ansage einblenden.
 - **Reihenfolge der Aufnahme** kommt aus der Zeit, die das Handy zur Datei liefert. Liefert es keine, gilt die Reihenfolge der Auswahl.

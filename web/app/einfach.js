@@ -69,10 +69,12 @@
     menge: ['weniger', 'normal', 'mehr'].includes(merk.menge) ? merk.menge : 'normal',
     schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
     musik: ['leiser', 'normal', 'lauter'].includes(merk.musik) ? merk.musik : 'normal',
+    // Ton am Schnitt (app/schnittton.js). Leer: noch nichts ausgesucht, dann entscheidet der Stil
+    schnittton: typeof merk.schnittton === 'string' && /^[a-z]{2,12}$/.test(merk.schnittton) ? merk.schnittton : '',
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -336,11 +338,31 @@
         mu ? [el('p', { class: 'ef-name' }, mu.name), el('div', { class: 'ef-reihe' }, seg('Musik', 'musik', [['leiser', 'Leiser'], ['normal', 'Normal'], ['lauter', 'Lauter']]), ib('weg', 'Musik entfernen', musikWeg, { cls: 'ef-weg' }))]
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
-      runs || worte ? el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
+      el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
+        TON() ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('schnittton'), id: 'ef-schnittton' }, icon('musik'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Ton am Schnitt'), el('span', null, TON().ARTEN[tonJetzt()].name + '. Such dir einen anderen aus.')), icon('rechts'))) : null,
         worte ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => { wortOffen = null; wortFrage = null; wortMax = 200; go('woerter'); }, id: 'ef-woerter' }, icon('stift'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Untertitel prüfen'), el('span', null, 'Ein Wort steht falsch da? Schreib es richtig.')), icon('rechts', 20, 2))) : null,
-        runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) : null,
+        runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) ,
       el('div', { class: 'ef-spacer' }),
       btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-uebernehmen' }));
+  };
+
+  /* ---------- Ton am Schnitt (docs/ABNAHME.md, Q1 bis Q6) ---------- */
+  const TON = () => window.SP_TON || null;
+  // Was gerade gilt: Sind die Geräusche aus (Stil ohne Geräusche), ist auch der Schnitt still
+  const tonJetzt = () => { const SP = SPx(), T = TON(); return SP.P.audio.sfx ? T.gueltig(SP.P.audio.cut) : 'aus'; };
+  function tonNehmen(k) {
+    const SP = SPx(), T = TON(), d = S.entwurf;
+    if (d) d.schnittton = k;                       // gemerkt wird mit „Übernehmen“; „Zurück, nichts ändern“ verwirft auch das
+    if (k !== tonJetzt()) SP.edit('Ton am Schnitt', P => { P.audio.cut = k; if (k !== 'aus') P.audio.sfx = true; });
+    haptik('tipp'); T.probe(SP, k); render();
+  }
+  SCREENS.schnittton = () => {
+    const SP = SPx(), T = TON(), jetzt = tonJetzt(), n = T.stellen(SP);
+    return el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Welcher Ton am Schnitt?')),
+      el('p', { class: 'ef-lead klein' }, 'Tipp einen an, dann hörst du ihn. ' + (n === 0 ? 'Dieses Video hat gerade keinen Übergang, es bleibt also still.' : n === 1 ? 'In diesem Video kommt er an einer Stelle.' : `In diesem Video kommt er an ${n} Stellen.`)),
+      el('div', { class: 'ef-wahl ef-toene', role: 'radiogroup', 'aria-label': 'Ton am Schnitt' }, T.LISTE.map(k => el('button', { type: 'button', role: 'radio', 'aria-checked': String(k === jetzt), 'data-ton': k, onclick: () => tonNehmen(k) },
+        el('span', { class: 'ef-zeile-t' }, el('span', null, T.ARTEN[k].name), el('span', null, T.ARTEN[k].text)), k === jetzt ? icon('haken', 22, 2.4) : null))));
   };
 
   /* ---------- Untertitel prüfen (docs/ABNAHME.md, N1 bis N7) ---------- */
@@ -513,7 +535,7 @@
       }
       if (o.auto) {
         // Das Beispiel ist gezeichnet und spricht mit Pieptönen: ohne feste Art hielte die Automatik es für Gesang
-        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto' });
+        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto', schnitt: S.schnittton || undefined });
         if (!res) { if (X.err) S.fehler = X.err; return; }
         S.bericht = res; S.projekt = SP.P.id; S.musikBasis = SP.P.music ? SP.P.music.vol : null;
         nachher();
@@ -611,7 +633,7 @@
 
   function aendern() {
     const SP = SPx();
-    S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
+    S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton };
     S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null; S.schnappRegie = RG() ? RG().stand(SP.P) : '';
     go('aendern');
   }
@@ -628,9 +650,9 @@
     const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik || regie;
     const sonst = d.schrift !== S.schrift || d.musik !== S.musik || JSON.stringify(SP.P) !== S.schnapp;
     const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
-    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik }); merken();
+    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik, schnittton: d.schnittton || '' }); merken();
     S.entwurf = null; S.schnapp = null;
-    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
+    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter', 'schnittton'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
     S.stack.pop();
     if (!auto && !sonst) { S.screen = 'fertig'; rueck = true; render(true); return; }
     rechnen({ auto, vorher });

@@ -24,7 +24,11 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 
 Beim Filmen sagst du einfach, was du willst: **„Regie: näher ran“**, **„Regie: ab hier mehr Kontrast“**, **„Regie: das eben raus“**, **„Regie: Text: Drei Tipps“** – oder „Jetzt für die Kamera: …“, „Jetzt für den Schnitt: …“. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still. Was die App noch nicht kann (Zeitlupe, Kapitel …), sagt sie. Mit eigenem Claude-Schlüssel und „Claude führt Regie“ versteht sie auch frei formulierte Ansagen.
 
-Schneiden geht auch nach der Uhr und in Bereichen: **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**. Weitere Videos (in denen nicht gesprochen wird) kommen per Ansage an ihre Stelle: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton). Fotos aus den Profi-Werkzeugen genauso: „Regie: Foto einblenden“. Ganz eindeutige Sätze versteht die App ohne „Regie“ („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste.
+Schneiden geht auch nach der Uhr und in Bereichen: **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**. Weitere Videos (in denen nicht gesprochen wird) kommen per Ansage an ihre Stelle: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton). Fotos (im zweiten Schritt unter „Musik oder Bilder dazu“ geladen) genauso: „Regie: Foto einblenden“. Ganz eindeutige Sätze versteht die App ohne „Regie“ („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste.
+
+### Ton am Schnitt
+
+Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Etwas ändern“ → **Ton am Schnitt** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
 
 ### Claude (freiwillig)
 

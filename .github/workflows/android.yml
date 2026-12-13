@@ -164,6 +164,8 @@ jobs:
           set -o pipefail
           node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           node tools/smoke/regie-schnitt.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Ton am Schnitt (Q1): die Töne selbst, ohne Browser. Q2 bis Q6 messen „Bedienung“ und „Hintergrund und Laden“.
+          node tools/smoke/schnittton.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
       - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
@@ -243,7 +245,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]

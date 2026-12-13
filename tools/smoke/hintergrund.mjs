@@ -371,7 +371,8 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
-/* ---------- V8 bis V11: Foto per Ansage, Satz ohne „Regie“, Schnitt nach der Uhr über eine stille Stelle, Einblendung in der Vorschau, Übergänge, Look ---------- */
+/* ---------- V8 bis V11: Foto per Ansage, Satz ohne „Regie“, Schnitt nach der Uhr über eine stille Stelle, Einblendung in der Vorschau, Übergänge, Look.
+   Danach im selben Projekt Q2 bis Q5: Ton am Schnitt. ---------- */
 {
   const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
   const HAUPT = ff('regie-haupt2.mp4', 'testsrc2=s=640x360:r=30', 18), ROT = ff('regie-rot2.mp4', 'color=c=0xC03018:s=640x360:r=30', 6);
@@ -379,7 +380,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await waehlen(page, [HAUPT, ROT]);
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 2, 90000, 'zwei Videos geladen');
   await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
-  // zwei Fotos (über die Werkzeuge für Profis geladen): erst „garten“, dann „kater“
+  // zwei Fotos (im einfachen Modus kämen sie über „Musik oder Bilder dazu“): erst „garten“, dann „kater“
   await page.evaluate(async () => {
     const SP = window.SP, foto = async (name, farbe, zeit) => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); x.fillStyle = farbe; x.fillRect(0, 0, 640, 480); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], name, { type: 'image/png', lastModified: zeit }); };
     await SP.addFiles([await foto('garten.png', '#2c8a3c', Date.now() - 2000), await foto('kater.png', '#d0a020', Date.now() - 1000)]);
@@ -442,7 +443,51 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     return { vorher, mitSchwarzweiss: await zeig() };
   }, ein);
   check(sw.vorher === 'rot' && sw.mitSchwarzweiss === 'grau', 'V11 die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo gilt', JSON.stringify(sw));
-  if (fails.length) console.log('     ' + JSON.stringify({ a, v, b }).slice(0, 2600));
+  // ---------- Q2 bis Q4: Ton am Schnitt (docs/ABNAHME.md). Das Projekt hat jetzt Übergänge an zwei Schnitten. ----------
+  const ton = await page.evaluate(async () => {
+    const SP = window.SP, T = window.SP_TON, out = { arten: {}, fehler: '' };
+    try {
+      SP.edit('Probe', P => { P.audio.sfx = true; P.audio.fx = 'leicht'; });
+      const schnitte = SP.tl.segs.filter(g => { const t = SP.transOf(g); return t && t !== 'keiner'; }).map(g => g.t0), sr = 48000;
+      out.schnitte = schnitte.map(t => +t.toFixed(3));
+      const mix = async k => { SP.edit('Probe', P => { P.audio.cut = k; }); const b = await SP.mixdown(); return b.getChannelData(0).slice(); };
+      const still = await mix('aus'), sonst = SP.fxEvents().length; out.sonst = sonst;
+      for (const k of T.LISTE) {
+        if (k === 'aus') continue;
+        const A = T.ARTEN[k], m = await mix(k), E = SP.fxEvents(), len = A.len || { wisch: 0.42, plopp: 0.16 }[k];
+        const treffer = schnitte.filter(t => E.some(e => e.kind === k && e.vol === A.vol && Math.abs(e.t - Math.max(0, t - A.vor)) < 0.0005)).length;
+        // Unterschied zum Video ohne Ton am Schnitt: Er darf nur dort liegen, wo ein Schnitt ist
+        let innen = 0, aussen = 0, erst = -1, pk = 0;
+        for (let i = 0; i < m.length; i++) { const d = m[i] - still[i]; if (!d) continue; const t = i / sr; if (schnitte.some(x => t >= x - A.vor - 0.012 && t <= x - A.vor + len + 0.03)) innen += d * d; else aussen += d * d; if (erst < 0 && Math.abs(d) > 2e-4) erst = t; if (Math.abs(d) > pk) pk = Math.abs(d); }
+        out.arten[k] = { treffer, mehr: E.length - sonst, innen: +innen.toFixed(4), aussen: +aussen.toFixed(6), erst: +erst.toFixed(3), soll: +Math.max(0, schnitte[0] - A.vor).toFixed(3), pk: +pk.toFixed(3) };
+      }
+      // Speichern und Öffnen: Die Wahl bleibt, Unbekanntes wird zum Wisch, alte Projekte ohne Wahl bekommen den Wisch
+      SP.edit('Probe', P => { P.audio.cut = 'kamera'; });
+      const roh = JSON.parse(JSON.stringify(SP.P)), alt = JSON.parse(JSON.stringify(SP.P)), falsch = JSON.parse(JSON.stringify(SP.P)); delete alt.audio.cut; falsch.audio.cut = 'quatsch';
+      out.oeffnen = [SP.cleanProject(roh).audio.cut, SP.cleanProject(alt).audio.cut, SP.cleanProject(falsch).audio.cut];
+      // Werkzeuge für Profis: Ton → Effekte → „Ton am Schnitt“, die Wahl ist sofort zu hören
+      SP.showTab('ton'); await SP.sleep(300);
+      const zeile = [...document.querySelectorAll('#panel .reg.sel')].find(r => (r.querySelector('label') || {}).textContent === 'Ton am Schnitt'), sel = zeile && zeile.querySelector('select'), vor = T.stand.gespielt;
+      if (sel) { sel.value = 'klick'; sel.dispatchEvent(new Event('change', { bubbles: true })); await SP.sleep(200); }
+      out.profi = { da: !!sel, wahl: sel ? [...sel.options].map(o => o.textContent) : [], cut: SP.P.audio.cut, gespielt: T.stand.gespielt - vor, zuletzt: T.stand.zuletzt };
+      // Automatik: Der ausgesuchte Ton gilt auch in einem Stil ohne Geräusche; ohne Wahl bleibt der Ton des Projekts, der Stil entscheidet nur über an oder aus
+      const start = o => SP.auto.start({ style: 'podcast', menge: 'normal', caps: true, export: false, mode: 'sprache', claude: false, imgs: false, ...o });
+      await start({ schnitt: 'wumms' }); out.auto1 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+      await start({}); out.auto2 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+      await start({ schnitt: 'aus' }); out.auto3 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+    } catch (e) { out.fehler = String(e && e.stack || e).slice(0, 400); }
+    return out;
+  });
+  const TA = Object.entries(ton.arten || {}), nS = (ton.schnitte || []).length;
+  check(!ton.fehler && nS >= 2 && TA.length === 6 && TA.every(([, x]) => x.treffer === nS && x.mehr === nS), 'Q2 an jedem Übergang steht der gewählte Ton, mit seinem Vorlauf und seiner Lautstärke; „Kein Ton“ lässt die übrigen Geräusche stehen',
+    `${nS} Übergänge, ${ton.sonst} andere Geräusche · ` + TA.map(([k, x]) => `${k} ${x.treffer}`).join(', ') + (ton.fehler ? ' · ' + ton.fehler : ''));
+  check(!ton.fehler && TA.length === 6 && TA.every(([, x]) => x.innen > 0.5 && x.aussen < x.innen * 0.01 && x.erst >= x.soll - 0.002 && x.erst <= x.soll + 0.03 && x.pk > 0.15 && x.pk < 0.7), 'Q3 im fertigen Ton: Der Unterschied zu „Kein Ton“ liegt nur an den Schnitten, beginnt zur richtigen Zeit (auf 30 ms, ein Wisch schwillt erst an) und übersteuert nicht',
+    TA.map(([k, x]) => `${k}: ab ${x.erst} s (soll ${x.soll}), Spitze ${x.pk}, daneben ${(100 * x.aussen / Math.max(1e-9, x.innen)).toFixed(2)} %`).join(' · '));
+  check(!ton.fehler && JSON.stringify(ton.oeffnen) === JSON.stringify(['kamera', 'wisch', 'wisch']), 'Q4 Speichern und Öffnen: Die Wahl bleibt; ein altes Projekt und ein unbekannter Wert bekommen den Wisch', JSON.stringify(ton.oeffnen));
+  check(!ton.fehler && ton.profi && ton.profi.da && ton.profi.wahl.length === 7 && ton.profi.cut === 'klick' && ton.profi.gespielt === 1 && ton.profi.zuletzt === 'klick', 'Q5 Werkzeuge für Profis: „Ton am Schnitt“ unter Ton → Effekte, sieben Möglichkeiten, die Wahl ist sofort zu hören', JSON.stringify(ton.profi));
+  check(!ton.fehler && ton.auto1 && ton.auto1.cut === 'wumms' && ton.auto1.sfx === true && ton.auto2.cut === 'wumms' && ton.auto2.sfx === false && ton.auto3.cut === 'aus' && ton.auto3.sfx === false && !errors.length,
+    'Q4 Automatik: Der ausgesuchte Ton gilt auch im Stil ohne Geräusche; ohne Wahl entscheidet der Stil, der Ton des Projekts bleibt', JSON.stringify([ton.auto1, ton.auto2, ton.auto3]) + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  if (fails.length) console.log('     ' + JSON.stringify({ a, v, b, ton }).slice(0, 3400));
   await ctx.close();
 }
 
