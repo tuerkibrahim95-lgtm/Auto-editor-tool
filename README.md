@@ -51,10 +51,11 @@ tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Clau
 tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege
 tools/smoke/hintergrund.mjs Misst Hintergrund und Laden: der einfache Weg bei verdeckter Seite, Meldungen an die App, Lesemenge
 tools/smoke/ladezeit.mjs   Misst von Hand, wie lange ein Video lädt und womit die Zeit vergeht (nicht im Bau)
+tools/ci/                  Für GitHub: ob ein Lauf misst (messplan.sh), gemessene Stände merken, Test-APKs im privaten Repo
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz),
                            dazu WorkService: der Dienst, der die App im Hintergrund am Arbeiten hält
 android/model/             Asset Pack für Google Play: die Sprachmodelle, Whisper und Vosk (Play erlaubt im Basis-Modul nur 200 MB)
-.github/workflows/         GitHub baut bei jedem Push: prüft, baut Bundle (AAB) und Test-APK, auf main ein Release
+.github/workflows/         GitHub baut bei jedem Push Bundle (AAB) und Test-APK, auf main ein Release, und misst nach tools/ci/messplan.sh
 ```
 
 Die Seite selbst kommt in der App nicht ins Netz: Die App liefert ihr nur die eigenen Inhalte, alles andere wird abgelehnt (Content-Security-Policy in `AssetServer`, zusätzlich `shouldInterceptRequest`). Nur die Anfrage an Claude geht hinaus, und die stellt die App, nicht die Seite.
@@ -76,7 +77,7 @@ Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAH
 - **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
 - **Untertitel und Schnitt:** Drei Vergleichsaufnahmen mit bekannten Wortzeiten (`tools/quality/referenz`, verschiedene Texte, Stimmen, Tempi) werden mit der echten Spracherkennung mitgeschrieben, die Wortgrenzen hört Vosk. `tools/quality/measure_captions.py` misst Trefferquote, Einsatz der Wörter, die Untertitel-Datei nach Netflix, Karten im Bild und Schnitte an Wortgrenzen. Werkbank für Arbeiten an den Wortzeiten: `node tools/smoke/wortzeiten.mjs a b c` (Erkennung zwischengespeichert, danach Sekunden; `SP_TEXT=1` für eingefügten Text, `SP_OHNE_VOSK=1` zum Vergleich ohne Vosk).
 
-Bei jedem Push läuft das alles in Chrome und wird genauso ausgewertet. Die Messdateien des letzten Laufs liegen im Zweig `messdateien`.
+Auf GitHub läuft das alles in Chrome und wird genauso ausgewertet: im öffentlichen Repo bei jedem Push, im privaten auf main, mit `[messen]` im Text des letzten Commits oder von Hand (siehe „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien`.
 
 ## Selbst bauen
 
@@ -95,6 +96,22 @@ Seite allein im Browser prüfen: `python tools/prepare_assets.py --no-model`, da
 Schlägt ein Bau auf GitHub fehl, liegt das Protokoll zusätzlich im Zweig `ci-logs`.
 
 Das Vosk-Modell kommt von alphacephei.com. Wo diese Seite nicht erreichbar ist, liegt dieselbe Datei (gleiche SHA-256) im Zweig `modell-vosk`: `git show origin/modell-vosk:vosk-model-small-de-0.15.zip > build/model-cache/vosk-model-small-de-0.15.zip`.
+
+### Öffentliches oder privates Repo
+
+Der Workflow merkt selbst, ob das Repo öffentlich oder privat ist (`tools/ci/messplan.sh`):
+
+| | Öffentlich | Privat |
+| --- | --- | --- |
+| Kosten auf GitHub | keine | Gratis-Tarif: 2.000 Minuten im Monat, danach je Minute |
+| Rechner | 4 Kerne | 2 Kerne |
+| Bundle und Test-APK | bei jedem Push | bei jedem Push |
+| Messsuite | bei jedem Push, 45 bis 80 Minuten (Stand Dezember 2026) | auf main, mit `[messen]` im Text des letzten Commits oder von Hand (Actions → Android-App → Run workflow; ohne Haken bei „Messsuite fahren“ wird nur gebaut). Auf 2 Kernen geschätzt anderthalb- bis zweimal so lang |
+| Test-APK eines Zweigs | Ergebnis des Laufs (Actions, 14 Tage) | Vorab-Version „Test-APKs der Zweige“, je Zweig die neueste. Der Actions-Speicher hat im Gratis-Tarif nur 500 MB, eine APK über 300 MB |
+
+In beiden Fällen wird ein Stand, der schon einmal vollständig gemessen wurde, nicht noch einmal gemessen (Zweig `gemessen`, eine Datei je Stand). Wird ein gemessener Zweig ohne weitere Änderung gemergt, baut main deshalb gleich das Release. Ein Release gibt es nur von einem gemessenen Stand.
+
+Vor dem Umstellen auf privat (Settings → General → Danger Zone → Change visibility): die Datenschutzerklärung auf eine öffentliche Seite legen ([docs/PLAY_STORE.md](docs/PLAY_STORE.md), Schritt 3). Ausprobieren, solange das Repo öffentlich ist: `[als-privat]` im Commit-Text spielt ein privates Repo vor.
 
 ## Google Play
 
