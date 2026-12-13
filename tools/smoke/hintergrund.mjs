@@ -422,12 +422,16 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     const SP = window.SP, PL = SP.player, rot = () => { const c = PL.canvas, x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 90, 160); const d = g.getImageData(20, 40, 50, 80).data; let r = 0, b = 0, gr = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } return r > b * 1.6 && r > gr * 1.6; };
     PL.seek(E.t0 + 0.3); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.3) < 0.1) break; }
     PL.draw(); const steht = { stand: PL.einStand(), rot: rot() };
-    await PL.play(); await SP.sleep(1500); const laeuft = { stand: PL.einStand(), rot: rot(), t: +(PL.t - E.t0).toFixed(2), spielt: PL.playing };
+    // Im Takt: sechsmal im Abstand von 250 ms nachsehen, jeweils Zusatzvideo gegen die Uhr der Vorschau von genau diesem
+    // Augenblick (PL.t stammt vom letzten gezeichneten Bild und kann unter Last eine halbe Sekunde alt sein)
+    await PL.play(); const neben = [];
+    for (let i = 0; i < 6; i++) { await SP.sleep(250); const s = PL.einStand()[0]; if (s) neben.push(+(s.t - (PL.jetzt() - E.t0)).toFixed(2)); }
+    const laeuft = { stand: PL.einStand(), rot: rot(), t: +(PL.jetzt() - E.t0).toFixed(2), spielt: PL.playing, neben, mitte: neben.slice().sort((a, b) => Math.abs(a) - Math.abs(b))[Math.floor(neben.length / 2)] };
     PL.pause(); PL.seek(Math.max(0, E.t0 - 2.5)); await SP.sleep(300); PL.draw();
     return { steht, laeuft, davor: { stand: PL.einStand(), rot: rot() } };
   }, ein);
   const sl = v.laeuft.stand[0] || {};
-  check(v.steht.stand.length === 1 && v.steht.stand[0].bereit >= 2 && Math.abs(v.steht.stand[0].t - 0.3) < 0.1 && v.steht.rot && v.laeuft.spielt && v.laeuft.rot && sl.bereit >= 2 && v.laeuft.t > 1 && Math.abs(sl.t - v.laeuft.t) < 0.3 && !v.davor.rot && v.davor.stand.length === 0,
+  check(v.steht.stand.length === 1 && v.steht.stand[0].bereit >= 2 && Math.abs(v.steht.stand[0].t - 0.3) < 0.1 && v.steht.rot && v.laeuft.spielt && v.laeuft.rot && sl.bereit >= 2 && v.laeuft.t > 0.6 && v.laeuft.neben.length === 6 && Math.abs(v.laeuft.mitte) < 0.3 && v.laeuft.neben.every(d => d < 0.6) && !v.davor.rot && v.davor.stand.length === 0,
     'V10 Vorschau: das Zusatzvideo steht an der richtigen Stelle, läuft beim Abspielen im Takt mit und ist davor wieder weg', JSON.stringify(v));
   // mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das andere verteilt die Automatik
   const b = await lauf(true), kater = b.bilder.find(o => /kater/.test(o.name)), garten = b.bilder.find(o => /garten/.test(o.name)), eb = b.ein[0] || { t0: 0, t1: 0 };

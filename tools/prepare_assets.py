@@ -685,13 +685,16 @@ PATCHES = [
     ('Einblendung in der Vorschau: das Zusatzvideo läuft mit',
      "    curSeg = g;\n    return { g, s };\n  }\n  function prefetch(g) {",
      "    curSeg = g; syncEin(PL.t);\n    return { g, s };\n  }\n"
-     "  let einAn = false;\n"
+     "  let einAn = false, einWache = 0;\n"
      "  function syncEin(t) {\n"
      "    const R = window.SP_REGIE, C = !SP.P.multi && SP.P.regie && SP.P.regie.clips, L = R && R.einblendungen && C && C.length ? R.einblendungen(SP) : [];\n"
      "    const soll = new Map(); for (const x of L) { const id = x.seg.take.id; if (t >= x.t0 && t < x.t1) soll.set(id, x); else if (x.t0 > t && x.t0 - t < 1.2 && !soll.has(id)) soll.set(id, x); }\n"
      "    if (!soll.size && !einAn) return;\n"
      "    for (const [id, e] of [...trk]) if (String(id).startsWith('ein-') && !soll.has(id)) { free(e.el); trk.delete(id); }\n"
      "    einAn = soll.size > 0;\n"
+     "    // Zwischen zwei Bildern der Vorschau (unter Last können das Zehntelsekunden sein) sieht ein Wächter nach, mit der\n"
+     "    // Uhr von jetzt: Sonst liefe das Zusatzvideo in dieser Zeit ungebremst weiter.\n"
+     "    if (einAn && PL.playing && !einWache) einWache = setInterval(() => { if (!PL.playing || !einAn) { clearInterval(einWache); einWache = 0; return; } syncEin(PL.jetzt()); }, 80);\n"
      "    for (const x of soll.values()) {\n"
      "      const e = trackEl(x.seg.take), A = SP.A.get(x.seg.asset); if (!e || !A) continue;\n"
      "      const s = t - x.t0, z = SP.clamp(s, 0, Math.max(0, A.dur - 0.04)), el = e.el;\n"
@@ -702,6 +705,7 @@ PATCHES = [
      "      else { if (!el.paused) el.pause(); if (Math.abs(el.currentTime - z) > 0.012) { if (el.seeking) e.want = z; else el.currentTime = z; } }\n"
      "    }\n"
      "  }\n"
+     "  PL.jetzt = () => (PL.playing ? Math.max(T0, now()) : PL.t);\n"
      "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.readyState }));\n"
      "  function prefetch(g) {", 1),
     # Fotos per Ansage („Regie: Foto einblenden“, „Jetzt wird mein Kater eingeblendet.“): Sie kommen zuerst an ihre Stelle,
