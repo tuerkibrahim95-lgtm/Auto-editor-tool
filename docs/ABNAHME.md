@@ -171,6 +171,8 @@ kräftiger, Schwarzweiß, Looks), Schnitt (das eben raus, das bleibt drin, Über
 Titel, Schlusstext, Untertitel), Ton und Stil (Musik, Stil, knapper oder lockerer schneiden). Stärke: „etwas“, ohne
 Angabe, „viel“. Umfang: „ab hier“ (ohne Angabe), „überall“, „nur kurz“ (der nächste Satz); ganz am Anfang gesagt gilt fürs
 ganze Video. Zeitlupe, Zeitraffer, Kapitel und „Musik ab hier“ kann die App noch nicht und sagt das.
+Seit dem 13. Dezember 2026 zeigt die Karte nur noch den Kern (Schneiden; Videos und Bilder); alles hier Genannte gilt
+weiter (siehe „Regie: der Kern“).
 
 Seit der Review-Runde gilt außerdem: Redest du nach der Ansage ohne Pause weiter („Regie näher ran und dann zeige ich
 euch den nächsten Schritt“), endet die Ansage nach dem letzten verstandenen Teil; der Rest bleibt im Video. Geschnitten
@@ -298,7 +300,7 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | Nr. | Kriterium | Grenze | Herkunft |
 |---|---|---|---|
 | V1 | Schneiden nach der Uhr und in Bereichen: „Regie: die letzten 20 Sekunden raus“ nimmt alles heraus, was in dieser Zeit vor der Ansage liegt. „Regie: ab hier raus“ (auch „ab hier kürzen“) nimmt alles bis „Regie: ab hier wieder“ heraus, ohne „wieder“ bis zum Ende dieser Aufnahme. „Regie: alles bis hier raus“ nimmt alles vom Anfang der Aufnahme | nie über eine Aufnahme hinaus; ein Wort zählt mit seiner Mitte; „das eben raus“ und „ab hier mehr Kontrast“ bedeuten dasselbe wie vorher | E |
-| V2 | Sätze ohne „Regie“: Ein ganzer Satz, der eindeutig vom Schneiden dieses Videos handelt („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“), wird umgesetzt und herausgeschnitten. Unklare („Das kommt raus.“) stehen nur als Vorschlag in „Deine Ansagen“; ein Tipp setzt sie um | 0 von 26 normalen Sätzen geschnitten, höchstens 2 als Vorschlag; mitten im Reden (kein Satzende) nie | E, deine Antwort „nur eindeutige“ |
+| V2 | Sätze ohne „Regie“ (seit V13 nur in einem Video mit mindestens einer Ansage mit „Regie“): Ein ganzer Satz, der eindeutig vom Schneiden dieses Videos handelt („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“), wird umgesetzt und herausgeschnitten. Unklare („Das kommt raus.“) stehen nur als Vorschlag in „Deine Ansagen“; ein Tipp setzt sie um | 0 von 26 normalen Sätzen geschnitten, höchstens 2 als Vorschlag; mitten im Reden (kein Satzende) nie | E, deine Antwort „nur eindeutige“ |
 | V3 | Videos und Fotos per Ansage verstehen: „einblenden“ (das Bild wechselt, deine Stimme läuft weiter) und „reinschneiden“ (das Video kommt mit eigenem Ton dazwischen); mit Nummer („Video zwei“) oder ohne (das Nächste, das noch nicht dran war); mit Dauer („zehn Sekunden“) oder ohne (etwa 4 Sekunden); „Regie: zurück“ beendet die Einblendung | jede Form in der Liste der Prüfung verstanden; „Bild heller“ bleibt eine Ansage über die Farbe | E, deine Antworten |
 | V4 | Zahlen als Ziffern und als Wörter | 1 bis 599 | E |
 | V5 | Einblenden auf der Seite: Für die Dauer der Einblendung kommt das Bild aus dem Zusatzvideo, Ton, Untertitel und Länge bleiben. Reinschneiden: Die Aufnahme wird an der Stelle geteilt, das Zusatzvideo steht dazwischen. Zusatzvideos sind die Videos, in denen (fast) nicht gesprochen wird; sie zählen in der Reihenfolge der Aufnahme | ein angesagtes Video steht nicht zusätzlich in der Reihe; eine Einblendung endet spätestens mit ihrem Video, mit der Aufnahme oder an der nächsten Einblendung; in der Liste steht, wie lange sie wirklich zu sehen ist | E |
@@ -308,6 +310,17 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | V9 | Schneiden nach der Uhr nimmt auch Stille heraus (dort wurde nichts gesprochen), aber nie ein Stück von einem Wort, das bleibt | in der stillen Stelle bleibt kein Stück stehen | E |
 | V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | in der Mitte von sechs Messungen höchstens 0,3 s neben dem Takt der Vorschau, nie mehr als 0,6 s voraus | E |
 | V11 | In einer Einblendung und an ihrem Ende wird hart geschnitten (im Übergang käme sonst kurz das Hauptvideo durch). Die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo per Ansage gilt | alle anderen Schnitte behalten ihren Übergang | E |
+
+### Regie: der Kern (2.0, fünfte Runde, 13. Dezember 2026)
+
+Entscheidung von Ibo am 13. Dezember: Die gesprochene Regie bleibt, aber nur ihr Kern wird verfeinert und gehärtet. **Kern** sind Schneiden („das eben raus“, „die letzten 20 Sekunden raus“, „ab hier raus“ … „ab hier wieder“) und Einblenden (Videos und Bilder an der Stelle, an der du sie ansagst, „zurück“). **Der Rest** (Kamera, Farbe, Text, Ton und Stil per Ansage) gilt unverändert weiter, steht aber nicht mehr auf der Regie-Karte und wird nicht ausgebaut (`web/app/regie.js`, `KARTE`, Feld `kern`). Dazu sein Wunsch: Bilder per Ansage, „Bild so und so“ muss an dieser Stelle kommen.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| V12 | Der Kern wird so verstanden, wie eine Spracherkennung ihn schreibt: „Regie“ mit Doppelpunkt, Komma, Punkt, Ausrufezeichen oder ganz ohne Zeichen, klein, als „Regi“, mit „Okay“ davor, ohne Pause davor oder danach; getrennt geschriebene Wörter („rein schneiden“, „ein blenden“, „raus nehmen“), verhörte („dass eben raus“, „das eben heraus“), ein Punkt mitten in der Ansage („die letzten zehn Sekunden. Raus.“). Redest du ohne Pause weiter, endet die Ansage an ihrem Tätigkeitswort oder an der Nummer; der Satz danach bleibt ganz. „Das eben raus“ nennt die Länge des Satzes und warnt ab 15 Sekunden | alle Kernsätze in allen 12 Schreibweisen; kein Rest der Ansage bleibt im Video; Sätze über die Regie („Regie, zurück in die Zukunft …“) werden nicht geschnitten | E |
+| V13 | Sätze ohne „Regie“ (V2) gelten nur in einem Video, in dem mindestens eine Ansage mit „Regie“ vorkommt. Sonst geschieht nichts, auch kein Vorschlag. Eine als „War keine Ansage“ markierte Ansage zählt nicht, eine ausgeschaltete oder nicht verstandene zählt | ohne Ansage mit „Regie“: 0 Schnitte, 0 Vorschläge | E |
+| V14 | Bilder per Ansage: „Regie: Bild zwei“ (auch „jetzt Bild zwei“, „Bild Nummer zwei“, „das zweite Bild“), „Regie: nächstes Bild“, mit Dauer („Bild zwei zehn Sekunden“), mit Namen („Bild Kater“, nur wenn ein geladenes Bild so heißt), mit Tätigkeitswort („einblenden“, „einschneiden“). Das Bild steht am ersten Wort nach der Ansage, etwa 4 Sekunden, so lange wie angesagt (bis 30 Sekunden) oder bis „Regie: zurück“. Mit „groß“ oder „reinschneiden“ füllt es das Bild. Das nächste angesagte Bild beendet das vorige. Dasselbe Bild darf mehrmals kommen. Schritt 2 zeigt die Bilder mit ihren Nummern (Reihenfolge der Aufnahme) | jedes Bild ist das angesagte und steht an der angesagten Stelle; die Ansagen sind heraus | E |
+| V15 | Die Regie-Karte zeigt nur den Kern, höchstens 10 Beispiele; jedes Beispiel auf der Karte versteht die App selbst | 2 Gruppen, 0 unverstandene Beispiele | E |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -358,6 +371,8 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H15 | Schneiden per Ansage am Handy: beim Filmen etwas sagen, das nicht ins Video soll, dann „Regie: die letzten zehn Sekunden raus“; später „Regie: ab hier raus“, etwas reden, „Regie: ab hier wieder“ | beide Stücke fehlen im fertigen Video, „Deine Ansagen“ nennt beide | E |
 | H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
+| H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
+| H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“) | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -429,6 +444,17 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
 | V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen höchstens 0,05 s neben dem Takt (sechs Messungen gegen die Uhr von jetzt), ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Regie: der Kern (`tools/smoke/regie-schnitt.mjs`, `tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am 13. Dezember 2026 an der Mitschrift (Text) und an der Seite (Chrome). Echte Sprache am Handy: H19 und H20, noch offen.
+
+| Nr. | Ergebnis |
+| --- | --- |
+| V12 | 34 Kernsätze in 12 Schreibweisen: 408 von 408 verstanden und sauber herausgeschnitten (vor dieser Runde 168 von 192 der damaligen Liste; die echte Lücke war „rein schneiden“). „ab hier raus“ in 12 von 12 Schreibweisen. Ohne Pause weitergeredet: 10 Fälle, die Ansage endet am Tätigkeitswort oder an der Nummer, der Satz danach bleibt ganz. 3 Sätze über die Regie: kein Schnitt. 20 weitere normale Sätze mit „Regie“: 1 geschnitten („Regie: das nächste Kapitel handelt vom Einblenden …“, Doppelpunkt am Satzanfang), genauso wie in 2.0.61 |
+| V13 | 7 Sätze ohne „Regie“ in einem Video ohne Ansage: 0 Schnitte, 0 Vorschläge. Mit einer Ansage irgendwo im Video gilt der Satz; mit „War keine Ansage“ nicht mehr; ausgeschaltet oder nicht verstanden: gilt |
+| V14 | Text: 15 Ansagen mit Tätigkeitswort, 7 mit Namen (mit geladenem Bild dieses Namens), 9 Gegenproben („Bild Kater“ ohne ein Bild dieses Namens, „Bild schärfer“, „Bild für Bild geplant“, „Bild heller“ …): keine Einblendung. Seite: drei Bilder über „Musik oder Bilder dazu“, in falscher Reihenfolge ausgewählt; Schritt 2 zeigt Bild 1 (grün), 2 (gelb), 3 (blau) nach Aufnahmezeit. Vier Ansagen und ein „zurück“: Bild 1 steht 2,2 s (das nächste beendet es), Bild 2 genau 7 s, „Bild Strand groß“ füllt das Bild 4,6 s bis zum ersten Wort nach „zurück“ (0,02 s daneben), „Bild eins“ kommt am Ende ein zweites Mal. Gegenprobe: Ohne „das nächste Bild beendet das vorige“ stand Bild 1 vier Sekunden und Bild 2 fand keinen Platz |
+| V15 | 2 Gruppen, 10 Beispiele, 0 unverstanden; die Karte sagt, wann Sätze ohne „Regie“ gelten |
 
 ### Studio-Look, Gegenprobe (`tools/smoke/hintergrund.mjs`)
 
@@ -659,6 +685,15 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 - **[PRIVACY.md](../PRIVACY.md) hat noch Platzhalter** für Name, Anschrift und E-Mail. Vor Google Play ausfüllen.
 - **npm und Gradle** hebt niemand automatisch an. Gradle steht auf 8.14.7 (Sicherheitskorrekturen seit 8.14.3).
 
+### Regie: der Kern, was offen bleibt
+
+- **Echte Sprache ist weiter nicht gemessen.** Alles oben prüft, was die App mit der Mitschrift macht. Die Schreibweisen in V12 sind solche, die eine Spracherkennung erfahrungsgemäß liefert, nicht mitgeschnittene. Ob Whisper „Regie“, „Bild zwei“ und „rausschneiden“ an Ibos Stimme richtig schreibt, zeigt erst H20. Die zehn Sätze: 1 „Regie: das eben raus.“ 2 „Regie: den letzten Satz raus.“ 3 „Regie: die letzten zehn Sekunden raus.“ 4 „Regie: ab hier raus.“ 5 „Regie: ab hier wieder.“ 6 „Regie: bitte die letzten fünf Sekunden rausschneiden.“ 7 „Regie: nächstes Video einblenden.“ 8 „Regie: zurück.“ 9 „Regie: Bild zwei.“ 10 „Jetzt wird mein Kater eingeblendet.“ Fällt das Ergebnis schlecht aus, ist der nächste Schritt ein Hörtest in der Messsuite (künstliche Stimme, echtes Whisper); gebaut ist er nicht.
+- **„Bild Kater“ geht nur, wenn die Datei so heißt.** Handys nennen Bilder meist „IMG_2041.jpg“. Verlässlich ist die Nummer. Die Nummern stehen in Schritt 2; ändern lässt sich die Reihenfolge dort nicht.
+- **Nummern der Videos stehen nirgends vor dem Rechnen.** Ob in einem Video gesprochen wird, weiß die App erst nach der Mitschrift. „Deine Ansagen“ nennt danach, welches Video es war.
+- **Ein Bild höchstens 30 Sekunden**, auch mit „zurück“. Zwei angesagte Bilder in weniger als 1,7 Sekunden: Das zweite findet keinen Platz und steht mit „ging hier nicht“ in der Liste.
+- **„Regie: das nächste Kapitel handelt vom Einblenden …“** (Doppelpunkt, dann ein normaler Satz mit einem Wort aus den Regeln) wird weiter als Ansage geschnitten. Unverändert seit 2.0.56; „Deine Ansagen“ zeigt es, „War keine Ansage“ holt die Wörter zurück.
+- **Der Rest ist eingefroren, nicht entfernt.** Kamera, Farbe, Text, Ton und Stil per Ansage laufen weiter durch dieselben Prüfungen (R1 bis R10), stehen aber nicht mehr auf der Karte.
+
 ### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
 
 - **Echte Sprache.** Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „eingeblendet“ oder „rausschneiden“ an deiner Stimme richtig schreibt, zeigen erst H15 und H16.
@@ -828,7 +863,21 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Härtung und Ton am Schnitt (13. Dezember 2026)
+### In dieser Runde: Regie, der Kern (13. Dezember 2026)
+
+Vor dem Bauen nachgemessen, was der Kern heute versteht, wenn die Mitschrift nicht wie im Lehrbuch aussieht. Gefunden und behoben:
+
+- **„Video zwei rein schneiden“ (getrennt geschrieben) wurde nicht verstanden.** Jetzt fügt die App solche Wörter zusammen („rein schneiden“, „ein blenden“, „raus nehmen“).
+- **„Regie, dass eben raus.“ und „Regie, das eben heraus.“ wurden nicht verstanden** (nur „Vielleicht?“ oder gar nicht gefunden). Jetzt gelten „dass“ und „heraus“ in einer Ansage wie „das“ und „raus“.
+- **Ein Punkt mitten in der Ansage** („Regie, die letzten zehn Sekunden. Raus.“): nicht gefunden. Jetzt gehört ein ganz kurzer Satz mit dem Tätigkeitswort noch dazu.
+- **Ohne Pause weitergeredet** („Regie, nächstes Video einblenden und so geht es weiter …“): Die App machte daraus einen Text und schnitt den ganzen folgenden Satz heraus. Jetzt endet die Ansage am Tätigkeitswort.
+- **Ein Satz ohne „Regie“ konnte in jedem Video schneiden**, auch bei jemandem, der nie Regie führt. Jetzt nur noch in Videos mit mindestens einer Ansage mit „Regie“ (V13).
+- **Zwei angesagte Bilder kurz nacheinander:** Das erste stand vier Sekunden, das zweite fand keinen Platz („ging hier nicht“). Jetzt beendet das nächste Bild das vorige.
+- **Angesagte Bilder standen höchstens 4,5 Sekunden**, auch mit „zehn Sekunden“; „Regie: zurück“ beendete nur Videos; jedes Bild konnte nur einmal kommen. Alle drei Grenzen sind für angesagte Bilder aufgehoben.
+- **In der Revisionsrunde gefunden:** „regie nächstes video ein blenden und so geht es weiter“ (getrennt geschrieben und ohne Pause) ließ „blenden und so geht es weiter“ im Video stehen, weil „ein“ als Zahl galt. Behoben, mit Prüfung und Gegenprobe (ohne die Korrektur schlägt sie fehl).
+- **Wortwahl:** Überall heißt es jetzt „Bild“ (vorher teils „Foto“), so wie in „Musik oder Bilder dazu“.
+
+### Runde davor: Härtung und Ton am Schnitt (13. Dezember 2026)
 
 Lauf 57 (Härtungsrunde, an der App nichts geändert) scheiterte an zwei Prüfungen, die vorher und danach bestanden. Beides waren echte Schwächen, die nur unter Last auffallen:
 

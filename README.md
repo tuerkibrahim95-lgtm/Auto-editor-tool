@@ -22,9 +22,15 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 
 ### Regie per Ansage
 
-Beim Filmen sagst du einfach, was du willst: **„Regie: näher ran“**, **„Regie: ab hier mehr Kontrast“**, **„Regie: das eben raus“**, **„Regie: Text: Drei Tipps“** – oder „Jetzt für die Kamera: …“, „Jetzt für den Schnitt: …“. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still. Was die App noch nicht kann (Zeitlupe, Kapitel …), sagt sie. Mit eigenem Claude-Schlüssel und „Claude führt Regie“ versteht sie auch frei formulierte Ansagen.
+Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
 
-Schneiden geht auch nach der Uhr und in Bereichen: **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**. Weitere Videos (in denen nicht gesprochen wird) kommen per Ansage an ihre Stelle: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton). Fotos (im zweiten Schritt unter „Musik oder Bilder dazu“ geladen) genauso: „Regie: Foto einblenden“. Ganz eindeutige Sätze versteht die App ohne „Regie“ („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste.
+Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.
+
+Bilder und Videos: Bilder lädst du im zweiten Schritt unter „Musik oder Bilder dazu“; dort stehen sie mit ihren Nummern. **„Regie: Bild zwei“** setzt genau dieses Bild an diese Stelle (etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis **„Regie: zurück“**). **„Regie: nächstes Bild“** nimmt das nächste. Heißt eine Datei „kater.jpg“, geht auch „Regie: Bild Kater“. Videos, in denen nicht gesprochen wird, genauso: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton).
+
+Führst du in einem Video Regie, versteht die App dort auch klare Sätze ohne das Wort („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste. In einem Video ganz ohne „Regie“ schneidet kein Satz etwas heraus.
+
+Weitere Ansagen gelten weiter, stehen aber nicht mehr auf der Karte und werden nicht ausgebaut: Kamera („näher ran“), Farbe („mehr Kontrast“), Text („Text: Drei Tipps“), Ton und Stil. Was die App noch nicht kann (Zeitlupe, Kapitel …), sagt sie. Mit eigenem Claude-Schlüssel und „Claude führt Regie“ versteht sie auch frei formulierte Ansagen.
 
 ### Ton am Schnitt
 

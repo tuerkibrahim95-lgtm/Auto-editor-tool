@@ -177,7 +177,8 @@
 
   // Regie-Karte: was man beim Filmen sagen kann
   SCREENS.karte = () => {
-    const K = (RG() && RG().KARTE) || [];
+    // Die Karte zeigt den Kern: Schneiden, Videos und Bilder. Die übrigen Ansagen gelten weiter (regie.js, KARTE)
+    const K = ((RG() && RG().KARTE) || []).filter(g => g.kern);
     return el('div', { class: 'ef-s' }, kopf(null, null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Beim Filmen Regie führen'),
       el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
@@ -186,7 +187,7 @@
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
         g.hinweis ? el('p', null, g.hinweis) : null))),
       el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
-      el('p', { class: 'ef-hinweis' }, 'Ganz eindeutige Sätze versteht die App auch ohne „Regie“, zum Beispiel „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“'),
+      el('p', { class: 'ef-hinweis' }, 'Sagst du in einem Video einmal „Regie“, versteht die App dort auch klare Sätze ohne das Wort. Zum Beispiel: „Jetzt wird mein Kater eingeblendet.“'),
       el('div', { class: 'ef-spacer' }),
       btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));
   };
@@ -245,6 +246,8 @@
     const titel = m.laedt ? 'Dein Video wird geladen … ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && mu.name, imgs && zahl(imgs, 'Bild', 'Bilder')].filter(Boolean); })() : [];
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
+    // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
+    const nummern = SP && SP.P && RG() && RG().bildNummern ? RG().bildNummern(SP).filter(b => !(SP.P.demoAssets || []).includes(b.asset)) : [];
     const kaputt = !m.laedt && !m.n;
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
@@ -252,6 +255,9 @@
       el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
       el('div', { class: 'ef-karte ef-uzl' },
         el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
+        nummern.length ? el('div', { class: 'ef-bildnr', id: 'ef-bildnr', role: 'group', 'aria-label': 'So zählen deine Bilder' },
+          nummern.slice(0, 8).map(b => el('span', { class: 'ef-bildnr-e' }, daumen(b.bitmap, 44, 44, 'ef-bildnr-d'), el('span', null, 'Bild ' + b.nr))),
+          nummern.length > 8 ? el('span', { class: 'ef-bildnr-e mehr' }, 'und ' + (nummern.length - 8) + ' mehr') : null) : null,
         el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
       el('div', { class: 'ef-spacer' }),
       kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null,
@@ -321,7 +327,7 @@
     // Studio-Look (app/studio.js): mehrere Szenen mit verschiedenem Licht, jede für sich gemessen
     const z = r.szenen > 1 ? ' ' + String(WORT[r.szenen - 2] || r.szenen).replace(/^./, c => c.toUpperCase()) + ' Szenen einzeln abgestimmt.' : '';
     // Videos und Fotos per Ansage (app/regie.js)
-    const v = r.videos || {}, ein = (v.ein || 0) + (v.fotos || 0), dazu = [v.ein && zahl(v.ein, 'Video', 'Videos'), v.fotos && zahl(v.fotos, 'Foto', 'Fotos')].filter(Boolean);
+    const v = r.videos || {}, ein = (v.ein || 0) + (v.fotos || 0), dazu = [v.ein && zahl(v.ein, 'Video', 'Videos'), v.fotos && zahl(v.fotos, 'Bild', 'Bilder')].filter(Boolean);
     const w = (ein ? ' ' + und(dazu).replace(/^./, c => c.toUpperCase()) + ' eingeblendet.' : '') + (v.rein ? ' ' + zahl(v.rein, 'Video', 'Videos').replace(/^./, c => c.toUpperCase()) + ' reingeschnitten.' : '');
     return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a + w + z;
   }
@@ -839,7 +845,10 @@
 /* Zeilen */
 .ef-uzl { margin-top: 16px; display: flex; flex-direction: column; }
 .ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
-.ef-zeile + .ef-zeile { border-top: 1px solid var(--b3); }
+.ef-zeile + .ef-zeile, .ef-bildnr + .ef-zeile { border-top: 1px solid var(--b3); }
+.ef-bildnr { display: flex; gap: 10px; padding: 0 14px 12px 50px; overflow-x: auto; }
+.ef-bildnr-e { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; line-height: 17px; color: var(--t2); } .ef-bildnr-e.mehr { justify-content: center; }
+.ef-bildnr-d { width: 44px; height: 44px; border-radius: 6px; background: var(--b2); }
 .ef-zeile > .ef-i { color: var(--gelb); display: inline-grid; }
 .ef-zeile-t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
 .ef-zeile-t > span:first-child { font-size: 16px; line-height: 21px; } .ef-zeile-t > span + span { font-size: 14px; line-height: 19px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

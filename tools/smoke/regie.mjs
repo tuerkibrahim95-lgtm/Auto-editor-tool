@@ -142,7 +142,7 @@ await bildschirm('start');
 await page.locator('#ef-karte').tap();
 await until(async () => (await screen()) === 'karte', 5000, 'Regie-Karte');
 const karte = await bildschirm('karte');
-check(/Regie: näher ran/.test(karte.text) && /Regie: mehr Kontrast/.test(karte.text), 'R10 Regie-Karte: ein Tipp vom Start, mit Beispielen', karte.text.split('\n').slice(0, 3).join(' · '));
+check(/Regie: das eben raus/.test(karte.text) && /Regie: Bild zwei/.test(karte.text), 'R10 Regie-Karte: ein Tipp vom Start, mit Beispielen', karte.text.split('\n').slice(0, 3).join(' · '));
 await page.locator('#ef-karte-ok').tap();
 await until(async () => (await screen()) === 'start', 5000, 'zurück zum Start');
 
