@@ -1,0 +1,17 @@
+# Schnittplatz – Hinweise für Claude
+
+- Arbeite auf einem eigenen Zweig und öffne einen Pull Request. Gemergt wird nur mit Ibos OK.
+- GitHub baut bei jedem Push Bundle und Test-APK. Die Messsuite in Chrome (docs/ABNAHME.md) dauert 45 bis 80
+  Minuten (im privaten Repo länger) und läuft nach `tools/ci/messplan.sh`: im öffentlichen Repo bei jedem Push, im
+  privaten nur auf main, mit `[messen]` im Text des letzten Commits eines Pushes oder von Hand.
+- Im privaten Repo: Zwischenstände ohne `[messen]` pushen. Bevor du Ibo um den Merge bittest, einmal mit `[messen]`
+  pushen und das Ergebnis berichten.
+- Ein Stand, der schon vollständig gemessen wurde, wird nicht noch einmal gemessen (Zweig `gemessen`). Ein Release
+  auf main gibt es nur von einem gemessenen Stand. Reine Doku (`*.md`, `docs/`) zählt nicht zum Stand und löst
+  keinen Lauf aus.
+- Nachsehen: Protokoll eines Fehlers im Zweig `ci-logs`, Messdateien des letzten Laufs im Zweig `messdateien`,
+  Läufe mit `gh api "repos/tuerkibrahim95-lgtm/auto-editor-tool/actions/runs?branch=<zweig>"`.
+- Härtung: `python3 tools/ci/haertung.py` muss bestehen (Kriterien C1 bis C8 in docs/ABNAHME.md). Neue Schritte im
+  Workflow mit festem Commit eintragen (`uses: name@<40 Zeichen> # vX.Y.Z`), Downloads mit Prüfsumme, Werte aus dem
+  Ereignis nur über `env:`. Ein neues Recht der App oder eine Lockerung der Web-Ansicht ist eine Entscheidung von Ibo.
+- Kein Force-Push, kein Löschen von Zweigen oder Releases ohne Ibos OK.

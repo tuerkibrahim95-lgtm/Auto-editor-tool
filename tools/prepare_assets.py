@@ -685,21 +685,27 @@ PATCHES = [
     ('Einblendung in der Vorschau: das Zusatzvideo läuft mit',
      "    curSeg = g;\n    return { g, s };\n  }\n  function prefetch(g) {",
      "    curSeg = g; syncEin(PL.t);\n    return { g, s };\n  }\n"
-     "  let einAn = false;\n"
+     "  let einAn = false, einWache = 0;\n"
      "  function syncEin(t) {\n"
      "    const R = window.SP_REGIE, C = !SP.P.multi && SP.P.regie && SP.P.regie.clips, L = R && R.einblendungen && C && C.length ? R.einblendungen(SP) : [];\n"
      "    const soll = new Map(); for (const x of L) { const id = x.seg.take.id; if (t >= x.t0 && t < x.t1) soll.set(id, x); else if (x.t0 > t && x.t0 - t < 1.2 && !soll.has(id)) soll.set(id, x); }\n"
      "    if (!soll.size && !einAn) return;\n"
      "    for (const [id, e] of [...trk]) if (String(id).startsWith('ein-') && !soll.has(id)) { free(e.el); trk.delete(id); }\n"
      "    einAn = soll.size > 0;\n"
+     "    // Zwischen zwei Bildern der Vorschau (unter Last können das Zehntelsekunden sein) sieht ein Wächter nach, mit der\n"
+     "    // Uhr von jetzt: Sonst liefe das Zusatzvideo in dieser Zeit ungebremst weiter.\n"
+     "    if (einAn && PL.playing && !einWache) einWache = setInterval(() => { if (!PL.playing || !einAn) { clearInterval(einWache); einWache = 0; return; } syncEin(PL.jetzt()); }, 80);\n"
      "    for (const x of soll.values()) {\n"
      "      const e = trackEl(x.seg.take), A = SP.A.get(x.seg.asset); if (!e || !A) continue;\n"
      "      const s = t - x.t0, z = SP.clamp(s, 0, Math.max(0, A.dur - 0.04)), el = e.el;\n"
      "      if (el.codec) { el.want(z); continue; }\n"
-     "      if (PL.playing && s >= 0) { if (el.paused && el.readyState >= 2) { if (Math.abs(el.currentTime - z) > 0.06 && !el.seeking) el.currentTime = z + 0.03; el.play().catch(() => {}); } if (!el.seeking) { const d = el.currentTime - z; if (Math.abs(d) > 0.22) el.currentTime = z + 0.05; else el.playbackRate = Math.abs(d) > 0.018 ? SP.clamp(1 - d * 1.8, 0.8, 1.25) : 1; } }\n"
+     "      // Wartet die Vorschau auf ihr Bild, bleibt ihre Uhr stehen. Das Zusatzvideo liefe sonst davon: Ist es mehr als\n"
+     "      // 0,1 s voraus, hält es an, bis die Vorschau aufgeholt hat.\n"
+     "      if (PL.playing && s >= 0) { const d = el.currentTime - z; if (d > 0.1) { if (!el.paused) el.pause(); } else { if (el.paused && el.readyState >= 2) { if (Math.abs(d) > 0.06 && !el.seeking) el.currentTime = z + 0.03; el.play().catch(() => {}); } if (!el.seeking) { if (d < -0.22) el.currentTime = z + 0.05; else el.playbackRate = Math.abs(d) > 0.018 ? SP.clamp(1 - d * 1.8, 0.8, 1.25) : 1; } } }\n"
      "      else { if (!el.paused) el.pause(); if (Math.abs(el.currentTime - z) > 0.012) { if (el.seeking) e.want = z; else el.currentTime = z; } }\n"
      "    }\n"
      "  }\n"
+     "  PL.jetzt = () => (PL.playing ? Math.max(T0, now()) : PL.t);\n"
      "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.readyState }));\n"
      "  function prefetch(g) {", 1),
     # Fotos per Ansage („Regie: Foto einblenden“, „Jetzt wird mein Kater eingeblendet.“): Sie kommen zuerst an ihre Stelle,
@@ -738,6 +744,32 @@ PATCHES = [
     ('Einblendung: Übergänge neu bestimmen, wenn sich die Einblendungen ändern',
      "RC = (SP.P.regie && SP.P.regie.cuts) || [], key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}|${RC.map(c => c.asset + c.s + c.art).join(',')}`;",
      "RC = (SP.P.regie && SP.P.regie.cuts) || [], EK = SP.P.multi ? '' : ((SP.P.regie && SP.P.regie.clips) || []).map(c => c.asset + c.take + c.s + c.dur + (c.s1 || '')).join(','), key = `${m.trans}|${m.transAll}|${plan ? plan.join(',') : ''}|${RC.map(c => c.asset + c.s + c.art).join(',')}|${EK}`;", 1),
+    # Ton am Schnitt zum Aussuchen (docs/ABNAHME.md, Q1 bis Q6): web/app/schnittton.js kennt die Töne und rechnet die neuen.
+    # Die Seite fragt dort nach, welcher Ton an einem Übergang erklingt (P.audio.cut), statt immer den Wisch zu nehmen.
+    ('Ton am Schnitt: Baustein laden',
+     '<script src="app/studio.js"></script>\n', '<script src="app/studio.js"></script>\n<script src="app/schnittton.js"></script>\n', 1),
+    ('Ton am Schnitt: Vorgabe im Projekt',
+     "vol: 1, sfx: false, fx: 'leicht' },", "vol: 1, sfx: false, fx: 'leicht', cut: 'wisch' },", 1),
+    ('Ton am Schnitt: bleibt beim Öffnen eines Projekts erhalten (unbekannte Werte werden zum Wisch)',
+     "sfx: bool(u.sfx, false), fx: u.fx === 'kino' ? 'kino' : 'leicht' };",
+     "sfx: bool(u.sfx, false), fx: u.fx === 'kino' ? 'kino' : 'leicht', cut: window.SP_TON ? window.SP_TON.gueltig(u.cut) : 'wisch' };", 1),
+    ('Ton am Schnitt: die neuen Töne rechnet der Baustein',
+     "    const key = kind + ctx.sampleRate; if (fx[key]) return fx[key];\n",
+     "    const key = kind + ctx.sampleRate; if (fx[key]) return fx[key];\n"
+     "    if (window.SP_TON && window.SP_TON.ARTEN[kind] && window.SP_TON.ARTEN[kind].eigen) return (fx[key] = window.SP_TON.puffer(ctx, kind));\n", 1),
+    ('Ton am Schnitt: an Übergängen erklingt der gewählte Ton (oder keiner)',
+     "    for (const g of SP.tl.segs) { const tr = SP.transOf(g); if (tr && tr !== 'keiner') out.push({ t: Math.max(0, g.t0 - 0.16), kind: 'wisch', vol: 0.5 }); }\n",
+     "    const ton = window.SP_TON ? window.SP_TON.amSchnitt(SP.P.audio.cut) : { kind: 'wisch', vor: 0.16, vol: 0.5 };\n"
+     "    if (ton) for (const g of SP.tl.segs) { const tr = SP.transOf(g); if (tr && tr !== 'keiner') out.push({ t: Math.max(0, g.t0 - ton.vor), kind: ton.kind, vol: ton.vol }); }\n", 1),
+    ('Ton am Schnitt: zum Anhören braucht der Baustein die Töne der Seite',
+     "  SP.fxEvents = () => {\n", "  SP.fxBuffer = fxBuffer;\n  SP.fxEvents = () => {\n", 1),
+    ('Ton am Schnitt: Auswahl in den Werkzeugen für Profis (Ton → Effekte), die Wahl ist sofort zu hören',
+     "options: { leicht: 'Leicht', kino: 'Kino' }, get: () => a.fx, set: (P, v) => { P.audio.fx = v; } })));",
+     "options: { leicht: 'Leicht', kino: 'Kino' }, get: () => a.fx, set: (P, v) => { P.audio.fx = v; } }),"
+     " a.sfx && window.SP_TON && U.select({ label: 'Ton am Schnitt', options: Object.fromEntries(window.SP_TON.LISTE.map(k => [k, window.SP_TON.ARTEN[k].name])), get: () => window.SP_TON.gueltig(a.cut), set: (P, v) => { P.audio.cut = window.SP_TON.gueltig(v); window.SP_TON.probe(SP, v); } })));", 1),
+    ('Ton am Schnitt: die Automatik nimmt den Ton, den du dir ausgesucht hast (einfacher Modus), der Stil überschreibt ihn nicht',
+     "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht';",
+     "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.schnitt && window.SP_TON && window.SP_TON.ARTEN[opt.schnitt]) { P.audio.cut = opt.schnitt; if (opt.schnitt !== 'aus') P.audio.sfx = true; }", 1),
 ]
 
 

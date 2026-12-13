@@ -5,7 +5,7 @@ auf ein Reel: Instagram will H.264 hochkant und spielt Ton um −14 LUFS ab. Üb
 mit Zahlen, gemessen von einem Werkzeug, das nicht zur App gehört, auf dem Gerät, auf dem es zählt. Diese Datei hält die
 Grenzen fest, sagt, woher sie kommen, wie gemessen wird, und was der letzte Stand ist.
 
-Ein Kriterium gilt erst als erfüllt, wenn es **am Handy** gemessen ist. Der Lauf in Chrome (bei jedem Push) fängt
+Ein Kriterium gilt erst als erfüllt, wenn es **am Handy** gemessen ist. Der Lauf in Chrome auf GitHub fängt
 Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Codec, andere Farbumrechnung.
 
 ## So wird gemessen
@@ -26,7 +26,7 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen. Danach zwei Aufnahmen (A und C) ohne Mitschreiben und ohne Video: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf |
 | Hintergrund und Laden | `node tools/smoke/hintergrund.mjs`: die Seite der App in Chrome mit Handy-Maßen. Der einfache Weg mit Vergleichsaufnahme A einmal sichtbar und einmal verdeckt. „Verdeckt“ ist nachgestellt, wie Chrome es mit verdeckten Seiten hält: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde, `visibilityState` „hidden“. Verglichen werden Schnitte, Wörter, Untertitel, Zahl der Bilder, Länge und Dauer. Die App-Brücke ist eine Attrappe und schreibt mit, was der App gemeldet wird. Zum Laden: ein Video von zwei Minuten (Bild und Ton im Sekundentakt abwechselnd wie vom Handy), gezählt wird, was aus der Datei gelesen wird. Für den Platz: fünf kleine Videos nacheinander, danach die Kopien im Speicher der Seite gezählt. `SP_NUR=laden`, `l3` oder `speicher` misst nur einen Teil |
 | Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
-| Bei jedem Push | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
+| Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
 Werkzeugs: Das Muster gegen sich selbst gemessen besteht alles (Versatz 0,1 ms, Farbe 1 von 255). Eine absichtlich
@@ -289,6 +289,7 @@ Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für 
 | A5 | Lässt sich kein Bild holen oder dauert es zu lange, bleibt es bei der einen Messung wie bisher | höchstens 110 Bilder und 25 s je Video; kein Fehler, kein Abbruch der Automatik | E |
 | A6 | Die Automatik misst die Szenen vor dem Schneiden und legt sie zur Korrektur des Videos; „Dein Clip ist fertig“ nennt ihre Zahl („Drei Szenen einzeln abgestimmt“). Ein wieder geöffnetes Projekt behält seine Szenen | nur bei gesprochenen Videos; Musikvideos mit mehreren Spuren werden als Ganzes gemessen; alle Videos eines Projekts zusammen höchstens 40 s | E |
 | A7 | Am ersten Testclip nachgerechnet (fertiges Video vom Handy, 887 Bilder, Untertitel im Bild): Die beiden Schnitte mit anderem Licht werden auf das Bild genau gefunden (17,767 und 27,584 s; Abstand 0,49 und 0,30). Innerhalb einer Szene ist der Abstand höchstens 0,18. Die drei Szenen liegen im selben Raum, ihre Korrekturen unterscheiden sich um höchstens 0,07: Sie gelten als eine, der Clip wird gemessen wie bisher | Schwelle für einen Schnitt 0,23; 51 Bilder geholt, 13 s am Rechner ohne Grafikkarte; am Handy nicht gemessen (H14) | M |
+| A8 | Gegenprobe: Ein Schnitt zählt nur, wenn dieselben zwei Bilder, noch einmal frisch geholt, denselben Sprung zeigen. Unter Last zeigt ein Videoelement nach dem Springen manchmal noch das alte Bild; daraus darf kein Schnitt werden | bleibt jeder vierte Sprung aus: kein Schnitt, wo keiner ist, und keiner an falscher Stelle. Lieber ein Schnitt zu wenig als ein Farbsprung mitten in einer Szene | Lauf 57 |
 
 ### Regie: schneiden und Videos per Ansage (2.0, dritte Runde)
 
@@ -305,8 +306,36 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | V7 | Ein zweiter Lauf der Automatik verdoppelt nichts. Ansage ausgeschaltet: ihr Video steht wieder wie vorher in der Reihe, die geteilte Aufnahme ist wieder ein Stück | Reihe und Länge wie vor den Ansagen | E |
 | V8 | Fotos: „Regie: Foto einblenden“ setzt das nächste Foto an das erste Wort nach der Ansage. Ohne das Wort „Video“ oder „Foto“ („Jetzt wird mein Kater eingeblendet.“) kommt, was in der Reihenfolge der Aufnahme als Nächstes dran ist; steht das gesagte Wort im Dateinamen (kater.png), kommt diese Datei. Fotos, die die Automatik selbst verteilt, liegen nie auf einem angesagten Video | ist „Bilder einsetzen“ aus, kommen nur die angesagten Fotos | E |
 | V9 | Schneiden nach der Uhr nimmt auch Stille heraus (dort wurde nichts gesprochen), aber nie ein Stück von einem Wort, das bleibt | in der stillen Stelle bleibt kein Stück stehen | E |
-| V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | höchstens 0,3 s neben dem Takt der Vorschau | E |
+| V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | in der Mitte von sechs Messungen höchstens 0,3 s neben dem Takt der Vorschau, nie mehr als 0,6 s voraus | E |
 | V11 | In einer Einblendung und an ihrem Ende wird hart geschnitten (im Übergang käme sonst kurz das Hauptvideo durch). Die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo per Ansage gilt | alle anderen Schnitte behalten ihren Übergang | E |
+
+### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
+
+Bisher kam an jedem Übergang derselbe Wisch. Jetzt stehen sieben Möglichkeiten zur Wahl (`web/app/schnittton.js`). Jeder Ton ist gerechnet: keine Datei, keine Lizenz. Zu hören ist er, wo das Video einen Übergang hat (Blende, Wisch, Zoom …); harte Schnitte bleiben still, sonst klickte es in jedem Satz.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| Q1 | Sieben Möglichkeiten: Wisch (wie bisher), Sanfter Wisch, Klick, Kamera, Plopp, Wumms, Kein Ton. Jeder neue Ton beginnt und endet bei null (kein Knacken), übersteuert nicht, sitzt mit der lautesten Stelle am Schnitt und ist ungefähr so laut wie der bisherige Wisch | lauteste 50 ms zwischen −25 und −15 dB (Wisch: −20,9 dB); lauteste Stelle höchstens 90 ms hinter dem Schnitt; Vorschau (44,1 kHz) und fertiges Video (48 kHz) auf 1,5 dB gleich; Wumms: mindestens ein Fünftel der Energie über 150 Hz (Handy-Lautsprecher) | E |
+| Q2 | An jedem Übergang steht der gewählte Ton mit seinem Vorlauf. „Kein Ton“ lässt die Geräusche zu Bildern und Titel stehen | jeder Übergang | E |
+| Q3 | Im fertigen Ton liegt der Unterschied zu „Kein Ton“ nur an den Schnitten | daneben unter 1 % der Energie; Beginn auf 30 ms | E |
+| Q4 | Die Wahl bleibt beim Speichern und Öffnen. Ein altes Projekt und ein unbekannter Wert bekommen den Wisch. Die Automatik nimmt den ausgesuchten Ton auch in einem Stil ohne Geräusche; ohne Wahl entscheidet der Stil | wie beschrieben | E |
+| Q5 | Werkzeuge für Profis: Ton → Effekte → „Ton am Schnitt“. Die Wahl ist sofort zu hören | sieben Möglichkeiten | E |
+| Q6 | Einfacher Modus: „Was soll anders sein?“ → „Ton am Schnitt“. Antippen wählt und spielt vor. Der Text sagt, an wie vielen Stellen der Ton in diesem Video kommt. „Zurück, nichts ändern“ verwirft auch den Ton, „Übernehmen“ merkt ihn sich für künftige Videos. E2, E3 und E6 gelten | ein Tipp von „Was soll anders sein?“ | dein Wunsch vom 13. Dezember |
+
+### Härtung des Repos (13. Dezember 2026)
+
+Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden und vor allem Teuren (`tools/ci/haertung.py`).
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| C1 | Workflow: Jeder fremde Schritt steht mit festem Commit da (nicht nur mit einem Namen wie „v7“). Oben stehen die Rechte auf „nur lesen“, schreiben darf allein der Bau. Der Zugang zum Repo bleibt nicht im ausgecheckten Ordner liegen. Kein Wert aus dem Ereignis (etwa der Text eines Commits) steht direkt in einem Befehl. Start nur bei Push und von Hand | 0 lose Schritte | E |
+| C2 | Downloads werden gegen Prüfsummen geprüft: Gradle, bundletool, Sprachmodelle und Laufzeit, Prüfwerkzeuge aus npm | jede Datei | E |
+| C3 | Die App verlangt genau die sechs bekannten Rechte. Von außen startbar ist nur der Startbildschirm. Keine Sicherung der App-Daten nach außen, kein unverschlüsselter Verkehr, kein Debug-Schalter | jede Abweichung ist ein Fehler | E |
+| C4 | Web-Ansicht: kein Dateizugriff, kein Netz für die Seite, Kamera und Mikrofon abgelehnt, genau eine Brücke zur App, fremde Adressen öffnen außerhalb. Der Claude-Schlüssel liegt verschlüsselt im Schlüsselspeicher des Handys | wie beschrieben | E |
+| C5 | Im Repo steht kein Zugangsschlüssel. Einzige Schlüsseldatei ist der öffentliche Test-Schlüssel | 0 Funde in allen Dateien und im ganzen Verlauf | E |
+| C6 | Das Kennwort des Upload-Schlüssels kommt nur aus den Secrets | im Repo steht allein das des Test-Schlüssels | E |
+| C7 | Die App bringt keine fremden Bibliotheken mit. Für die Schritte des Workflows schlägt GitHub einmal im Monat neue Fassungen vor (Dependabot, ein Pull Request) | 0 Bibliotheken | E |
+| C8 | Die gebaute Seite und ihre Bausteine laden nichts aus dem Netz | 0 Adressen | E |
 
 ### Am Handy
 
@@ -329,6 +358,7 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | H15 | Schneiden per Ansage am Handy: beim Filmen etwas sagen, das nicht ins Video soll, dann „Regie: die letzten zehn Sekunden raus“; später „Regie: ab hier raus“, etwas reden, „Regie: ab hier wieder“ | beide Stücke fehlen im fertigen Video, „Deine Ansagen“ nennt beide | E |
 | H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
+| H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
 
@@ -397,8 +427,39 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V7 | zweiter Lauf: Reihe und Länge gleich; Ansagen aus: „Hauptvideo 0–14 · Zusatzvideo 1 · Zusatzvideo 2“ wie vor den Ansagen |
 | V8 | „Jetzt wird mein Kater eingeblendet.“ holt kater.png (das zweite Foto) an das erste Wort danach; ohne „Bilder einsetzen“ steht nur dieses Foto im Video; mit „Bilder einsetzen“ weicht das verteilte Foto der Einblendung aus (0,6 bis 2,25 s, Einblendung 2,4 bis 6,4 s) |
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
-| V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen rund 0,1 s neben dem Takt, ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
+| V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen höchstens 0,05 s neben dem Takt (sechs Messungen gegen die Uhr von jetzt), ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Studio-Look, Gegenprobe (`tools/smoke/hintergrund.mjs`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| A8 | Jeder vierte Sprung bleibt aus (12 beim langsamen Wechsel): eine Szene, zwei falsche Schnitte verworfen. Drei Szenen: beide Schnitte gefunden (4,200 und 7,912 s), keiner an falscher Stelle. Derselbe Versuch mit dem Stand davor: ein falscher Schnitt im langsamen Wechsel, ein Schnitt bei 7,894 s (ein Bild zu früh) |
+
+### Ton am Schnitt (`tools/smoke/schnittton.mjs`, `tools/smoke/hintergrund.mjs`, `tools/smoke/bedienung.mjs`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| Q1 | 27 Prüfungen bestanden. Lauteste 50 ms: Sanfter Wisch −21,0 dB, Klick −22,9 dB, Kamera −23,2 dB, Wumms −16,5 dB (Wisch −20,9 dB, Plopp −19,8 dB). Lauteste Stelle: Sanfter Wisch 67 ms hinter dem Schnitt, die Schläge auf 2 ms am Schnitt. Vorschau und fertiges Video höchstens 0,3 dB auseinander. Wumms: 33 % der Energie über 150 Hz |
+| Q2 | zwei Übergänge, an beiden steht jeder der sechs Töne mit seinem Vorlauf; mit „Kein Ton“ bleiben die zwei anderen Geräusche (Foto) stehen |
+| Q3 | im fertigen Ton: daneben 0,00 % bei allen sechs; Beginn auf 0 bis 21 ms (der Sanfte Wisch schwillt an); Spitze 0,27 bis 0,55 von 1 |
+| Q4 | gespeichert und geöffnet: „Kamera“ bleibt, altes Projekt und unbekannter Wert werden zum Wisch. Automatik im Stil Podcast: mit Wahl „Wumms“ an, ohne Wahl aus (der Ton des Projekts bleibt), mit „Kein Ton“ aus |
+| Q5 | sieben Möglichkeiten, Auswahl „Klick“ gesetzt und einmal vorgespielt |
+| Q6 | sieben Möglichkeiten, die geltende markiert; Antippen wählt und spielt einmal vor, „Kein Ton“ spielt nichts; Zeile zeigt „Wumms.“; „Zurück, nichts ändern“ stellt Wisch wieder her; „Übernehmen“ behält „Kamera“ und merkt ihn. Bildschirm: 2 Bedienelemente, keine Fachwörter, Tippflächen ab 48 × 48 |
+
+### Härtung des Repos (`tools/ci/haertung.py`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| C1 | 6 fremde Schritte, alle mit festem Commit; Rechte oben „nur lesen“; ausgecheckt ohne gespeicherten Zugang; kein Wert aus dem Ereignis in einem Befehl; Start nur bei Push und von Hand |
+| C2 | Gradle 8.14.7 und bundletool 1.18.3 mit Prüfsumme; Sprachmodelle wie bisher; playwright-core mit fester Fassung und Prüfsumme. Die Startdatei von Gradle im Repo stimmt mit der amtlichen Prüfsumme überein |
+| C3 | sechs Rechte, eine Tür nach außen |
+| C4 | wie beschrieben |
+| C5 | 0 Funde in 160 Dateien; 0 Funde im Verlauf (75 Commits, einmalig durchsucht) |
+| C6, C7 | bestanden |
+| C8 | 0 Adressen in der gebauten Seite und ihren Bausteinen |
+
+Gegenprobe: 17 absichtlich eingebaute Fehler (loser Schritt, Commit-Text im Befehl, neues Recht, Dateizugriff an, Schlüssel in einer Datei, Schrift aus dem Netz und weitere) findet das Skript alle 17.
 
 ### Hintergrund, Laden, Platz (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
 
@@ -584,10 +645,24 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
+### Ton am Schnitt: was offen bleibt
+
+- **Gehört hat die Töne noch niemand.** Gemessen sind Lautstärke, Anfang, Ende und Lage am Schnitt. Ob sie gefallen, zeigt H18.
+- **Ohne Übergang kein Ton.** Ein Video mit nur harten Schnitten bleibt still; der Bildschirm sagt das.
+- **Kein eigener Ton aus einer Datei.**
+
+### Härtung: was offen bleibt
+
+- **Die Test-APK ist mit einem öffentlichen Schlüssel signiert.** Datei und Kennwort stehen im Repo ([SECURITY.md](../SECURITY.md)). Für Tests ist das gewollt. Geht die App an andere Leute, braucht die APK am Release einen privaten Schlüssel; der Wechsel verlangt einmal neu installieren (Projekte auf dem Handy gehen dabei verloren).
+- **Einstellungen am Repo** ändert kein Skript: Schutz für `main` (kein Überschreiben, kein Löschen), vertrauliches Melden von Lücken, zusammengeführte Zweige löschen. Stand 13. Dezember 2026: alle drei aus.
+- **Die Regeln der Seite (CSP) erlauben `unsafe-inline` und `unsafe-eval`.** Die Seite ist eine einzige Datei mit eingebettetem Skript, die Spracherkennung braucht WebAssembly. Enger ließe sich das nur am Handy prüfen. Der Schutz kommt von der Web-Ansicht: Sie lädt nichts aus dem Netz (C4, C8).
+- **[PRIVACY.md](../PRIVACY.md) hat noch Platzhalter** für Name, Anschrift und E-Mail. Vor Google Play ausfüllen.
+- **npm und Gradle** hebt niemand automatisch an. Gradle steht auf 8.14.7 (Sicherheitskorrekturen seit 8.14.3).
+
 ### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
 
 - **Echte Sprache.** Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „eingeblendet“ oder „rausschneiden“ an deiner Stimme richtig schreibt, zeigen erst H15 und H16.
-- **Fotos nur über die Profi-Werkzeuge.** „Video auswählen“ im einfachen Modus lädt Videos. Fotos kommen über „Alle Werkzeuge für Profis“ ins Projekt; dort gelten die Ansagen für Fotos (V8). Die Auswahl am Start auch für Fotos zu öffnen, würde den Dateidialog am Handy ändern und ist deshalb eine eigene Entscheidung.
+- **Fotos kommen im zweiten Schritt dazu.** „Video auswählen“ lädt Videos. Fotos lädst du danach unter „Musik oder Bilder dazu“ (oder in den Werkzeugen für Profis); für sie gelten die Ansagen für Fotos (V8). Berichtigt am 13. Dezember: Vorher stand hier, Fotos gingen nur über die Profi-Werkzeuge. Das war falsch.
 - **Einblendungen verschiebt man nicht von Hand.** Die Zeitleiste zeigt sie, anfassen lässt sich das Feld nicht. Ausschalten geht unter „Deine Ansagen“.
 - **Zusatzvideo heißt: darin wird (fast) nicht gesprochen** (weniger als 8 Wörter oder weniger als 12 % der Zeit). Ein zweites Video, in dem du sprichst, bleibt in der Reihe und lässt sich nicht per Ansage einblenden.
 - **Reihenfolge der Aufnahme** kommt aus der Zeit, die das Handy zur Datei liefert. Liefert es keine, gilt die Reihenfolge der Auswahl.
@@ -753,7 +828,16 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Regie, schneiden und Videos per Ansage (Revisionsrunde vom 12. Dezember 2026)
+### In dieser Runde: Härtung und Ton am Schnitt (13. Dezember 2026)
+
+Lauf 57 (Härtungsrunde, an der App nichts geändert) scheiterte an zwei Prüfungen, die vorher und danach bestanden. Beides waren echte Schwächen, die nur unter Last auffallen:
+
+- **Studio-Look: falscher Schnitt mitten in einem langsamen Wechsel (A4).** Beim Suchen der Schnitte holte die App ein Bild, das Videoelement zeigte aber noch das vorige. Zwei Nachbarbilder sahen dadurch grundverschieden aus, und die App teilte die Szene. Am Handy hätte das einen Farbsprung mitten in einer Szene gegeben. Jetzt wartet die App auf das wirklich neue Bild, und jeder Schnitt muss eine Gegenprobe bestehen: dieselben zwei Bilder noch einmal frisch geholt, derselbe Sprung (A8). Eine erste Fassung der Gegenprobe verlangte ein ruhiges Bild vor und nach dem Schnitt; sie verwarf am ersten Testclip den echten Schnitt bei 17,767 s (dort bewegt sich das Bild) und wurde ersetzt. Die neue Prüfung lässt absichtlich jeden vierten Sprung ausbleiben: Der alte Stand setzt dabei einen falschen Schnitt und einen an falscher Stelle, der neue keinen.
+- **Studio-Look: Ein Schnitt hinter dem letzten Vorschaubild blieb unentdeckt.** Gesucht wurde nur zwischen den Vorschaubildern. Waren noch nicht alle da, lag das Ende des Videos im Dunkeln (am ersten Testclip mit 8 statt 24 Vorschaubildern: der Schnitt bei 27,6 s fehlte). Jetzt gehören Anfang und Ende des Videos immer dazu. Nachgerechnet am ersten Testclip: Mit 8 wie mit 24 Vorschaubildern werden beide Schnitte gefunden und bestehen die Gegenprobe.
+- **Vorschau: Das eingeblendete Video lief der Vorschau davon (V10; Lauf 57: 0,32 s, Lauf 59: 0,72 s statt höchstens 0,3 s).** Die Uhr der Vorschau ist die Uhr des Tons; das Zusatzvideo läuft nach der Wanduhr. Nachgestellt wurde es nur, wenn die Vorschau ein Bild zeichnet. Zeichnet sie unter Last selten, lief es in der Zwischenzeit ungebremst. Erster Versuch (Lauf 59): anhalten, sobald es 0,1 s voraus ist. Das reichte nicht, weil auch das nur beim Zeichnen geschah. Jetzt sieht zusätzlich ein Wächter alle 80 ms nach, mit der Uhr von jetzt. Nachgestellt mit einer Vorschau, die nur alle 0,6 s zeichnet, und mit vier Dauerläufern auf zwei Kernen: höchstens 0,07 s daneben. Die Prüfung misst jetzt sechsmal gegen die Uhr von genau diesem Augenblick (vorher gegen die Zeit des letzten gezeichneten Bildes, die unter Last selbst veraltet ist).
+- **Berichtigt: Fotos im einfachen Modus.** Siehe „Regie, dritte Runde: was noch nicht gemessen oder gebaut ist“.
+
+### Runde davor: Regie, schneiden und Videos per Ansage (Revisionsrunde vom 12. Dezember 2026)
 
 Vor dem Zusammenführen gefunden und behoben:
 

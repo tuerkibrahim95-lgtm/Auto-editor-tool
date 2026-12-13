@@ -297,6 +297,17 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const ohne = [];
   for (const [name, datei] of [['langsam heller', RAMPE], ['Sprung im selben Licht', SPRUNG], ['drei helle Bilder (Blitz)', BLITZ]]) { await lade(datei); const r = await miss(); ohne.push({ name, szenen: r.sz ? r.sz.cuts.length + 1 : 1, griffe: r.z.griffe, ms: r.z.ms }); }
   check(ohne.every(x => x.szenen === 1), 'A4 kein Schnitt, wo keiner ist: langsamer Wechsel, Sprung im selben Licht, Blitz', ohne.map(x => `${x.name}: ${x.szenen} Szene${x.szenen > 1 ? 'n' : ''} (${x.griffe} Bilder, ${x.ms} ms)`).join(' · '));
+  // A8: Gegenprobe. Unter Last zeigt das Videoelement nach dem Springen manchmal noch das alte Bild (Lauf 57: ein Schnitt
+  // mitten im langsamen Wechsel). Hier bleibt absichtlich jeder vierte Sprung aus: Es darf trotzdem kein Schnitt entstehen,
+  // wo keiner ist, und im Video mit drei Szenen keiner an einer falschen Stelle.
+  const traege = async datei => { await lade(datei); return page.evaluate(async () => {
+    const SP = window.SP, echt = SP.seekVideo; let n = 0, aus = 0;
+    SP.seekVideo = async (v, t, ms) => { if (++n % 4 === 0) { aus++; return; } return echt(v, t, ms); };
+    try { const A = SP.A.get(SP.P.takes[0].asset), sz = await window.SP_STUDIO.messen(A); return { cuts: sz ? sz.cuts.map(c => c.t) : [], z: window.SP_STUDIO.messen.zuletzt, aus }; } finally { SP.seekVideo = echt; }
+  }); };
+  const tr = await traege(RAMPE), ts = await traege(DREI);
+  check(tr.cuts.length === 0 && tr.aus >= 5 && ts.cuts.every(t => imBild(t, 4.2) || imBild(t, 7.9)) && ts.aus >= 3, 'A8 bleibt jeder vierte Sprung aus (das Element zeigt noch das alte Bild), entsteht trotzdem kein falscher Schnitt',
+    `langsam heller: ${tr.cuts.length + 1} Szene${tr.cuts.length ? 'n' : ''}, ${tr.aus} Sprünge ausgeblieben, ${tr.z.verworfen || 0} verworfen · drei Szenen: Schnitte bei ${ts.cuts.map(t => t.toFixed(3)).join(' und ') || 'keiner'} s (erlaubt nur 4,200 und 7,900), ${ts.z.verworfen || 0} verworfen`);
   // A5: Geht das Holen der Bilder schief, bleibt es bei der einen Messung
   const kaputt = await page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), t0 = performance.now(); let r = 'x'; try { r = await window.SP_STUDIO.messen({ ...A, url: 'blob:' + location.origin + '/gibt-es-nicht', thumbs: [{ t: 1, c: Object.assign(document.createElement('canvas'), { width: 8, height: 8 }) }, { t: 9, c: A.thumbs[0].c }] }); } catch (e) { r = 'geworfen: ' + e.message; } return { r, ms: Math.round(performance.now() - t0), z: window.SP_STUDIO.messen.zuletzt }; });
   check(kaputt.r === null && kaputt.ms < 20000 && !errors.length, 'A5 lässt sich kein Bild holen, bleibt es bei der einen Messung wie bisher', `nach ${kaputt.ms} ms: ${kaputt.z && kaputt.z.fehler ? kaputt.z.fehler : 'ohne Fehler'}` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
@@ -371,7 +382,8 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
-/* ---------- V8 bis V11: Foto per Ansage, Satz ohne „Regie“, Schnitt nach der Uhr über eine stille Stelle, Einblendung in der Vorschau, Übergänge, Look ---------- */
+/* ---------- V8 bis V11: Foto per Ansage, Satz ohne „Regie“, Schnitt nach der Uhr über eine stille Stelle, Einblendung in der Vorschau, Übergänge, Look.
+   Danach im selben Projekt Q2 bis Q5: Ton am Schnitt. ---------- */
 {
   const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
   const HAUPT = ff('regie-haupt2.mp4', 'testsrc2=s=640x360:r=30', 18), ROT = ff('regie-rot2.mp4', 'color=c=0xC03018:s=640x360:r=30', 6);
@@ -379,7 +391,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await waehlen(page, [HAUPT, ROT]);
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 2, 90000, 'zwei Videos geladen');
   await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
-  // zwei Fotos (über die Werkzeuge für Profis geladen): erst „garten“, dann „kater“
+  // zwei Fotos (im einfachen Modus kämen sie über „Musik oder Bilder dazu“): erst „garten“, dann „kater“
   await page.evaluate(async () => {
     const SP = window.SP, foto = async (name, farbe, zeit) => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); x.fillStyle = farbe; x.fillRect(0, 0, 640, 480); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], name, { type: 'image/png', lastModified: zeit }); };
     await SP.addFiles([await foto('garten.png', '#2c8a3c', Date.now() - 2000), await foto('kater.png', '#d0a020', Date.now() - 1000)]);
@@ -410,12 +422,16 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     const SP = window.SP, PL = SP.player, rot = () => { const c = PL.canvas, x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 90, 160); const d = g.getImageData(20, 40, 50, 80).data; let r = 0, b = 0, gr = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } return r > b * 1.6 && r > gr * 1.6; };
     PL.seek(E.t0 + 0.3); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.3) < 0.1) break; }
     PL.draw(); const steht = { stand: PL.einStand(), rot: rot() };
-    await PL.play(); await SP.sleep(1500); const laeuft = { stand: PL.einStand(), rot: rot(), t: +(PL.t - E.t0).toFixed(2), spielt: PL.playing };
+    // Im Takt: sechsmal im Abstand von 250 ms nachsehen, jeweils Zusatzvideo gegen die Uhr der Vorschau von genau diesem
+    // Augenblick (PL.t stammt vom letzten gezeichneten Bild und kann unter Last eine halbe Sekunde alt sein)
+    await PL.play(); const neben = [];
+    for (let i = 0; i < 6; i++) { await SP.sleep(250); const s = PL.einStand()[0]; if (s) neben.push(+(s.t - (PL.jetzt() - E.t0)).toFixed(2)); }
+    const laeuft = { stand: PL.einStand(), rot: rot(), t: +(PL.jetzt() - E.t0).toFixed(2), spielt: PL.playing, neben, mitte: neben.slice().sort((a, b) => Math.abs(a) - Math.abs(b))[Math.floor(neben.length / 2)] };
     PL.pause(); PL.seek(Math.max(0, E.t0 - 2.5)); await SP.sleep(300); PL.draw();
     return { steht, laeuft, davor: { stand: PL.einStand(), rot: rot() } };
   }, ein);
   const sl = v.laeuft.stand[0] || {};
-  check(v.steht.stand.length === 1 && v.steht.stand[0].bereit >= 2 && Math.abs(v.steht.stand[0].t - 0.3) < 0.1 && v.steht.rot && v.laeuft.spielt && v.laeuft.rot && sl.bereit >= 2 && v.laeuft.t > 1 && Math.abs(sl.t - v.laeuft.t) < 0.3 && !v.davor.rot && v.davor.stand.length === 0,
+  check(v.steht.stand.length === 1 && v.steht.stand[0].bereit >= 2 && Math.abs(v.steht.stand[0].t - 0.3) < 0.1 && v.steht.rot && v.laeuft.spielt && v.laeuft.rot && sl.bereit >= 2 && v.laeuft.t > 0.6 && v.laeuft.neben.length === 6 && Math.abs(v.laeuft.mitte) < 0.3 && v.laeuft.neben.every(d => d < 0.6) && !v.davor.rot && v.davor.stand.length === 0,
     'V10 Vorschau: das Zusatzvideo steht an der richtigen Stelle, läuft beim Abspielen im Takt mit und ist davor wieder weg', JSON.stringify(v));
   // mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das andere verteilt die Automatik
   const b = await lauf(true), kater = b.bilder.find(o => /kater/.test(o.name)), garten = b.bilder.find(o => /garten/.test(o.name)), eb = b.ein[0] || { t0: 0, t1: 0 };
@@ -442,7 +458,51 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     return { vorher, mitSchwarzweiss: await zeig() };
   }, ein);
   check(sw.vorher === 'rot' && sw.mitSchwarzweiss === 'grau', 'V11 die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo gilt', JSON.stringify(sw));
-  if (fails.length) console.log('     ' + JSON.stringify({ a, v, b }).slice(0, 2600));
+  // ---------- Q2 bis Q4: Ton am Schnitt (docs/ABNAHME.md). Das Projekt hat jetzt Übergänge an zwei Schnitten. ----------
+  const ton = await page.evaluate(async () => {
+    const SP = window.SP, T = window.SP_TON, out = { arten: {}, fehler: '' };
+    try {
+      SP.edit('Probe', P => { P.audio.sfx = true; P.audio.fx = 'leicht'; });
+      const schnitte = SP.tl.segs.filter(g => { const t = SP.transOf(g); return t && t !== 'keiner'; }).map(g => g.t0), sr = 48000;
+      out.schnitte = schnitte.map(t => +t.toFixed(3));
+      const mix = async k => { SP.edit('Probe', P => { P.audio.cut = k; }); const b = await SP.mixdown(); return b.getChannelData(0).slice(); };
+      const still = await mix('aus'), sonst = SP.fxEvents().length; out.sonst = sonst;
+      for (const k of T.LISTE) {
+        if (k === 'aus') continue;
+        const A = T.ARTEN[k], m = await mix(k), E = SP.fxEvents(), len = A.len || { wisch: 0.42, plopp: 0.16 }[k];
+        const treffer = schnitte.filter(t => E.some(e => e.kind === k && e.vol === A.vol && Math.abs(e.t - Math.max(0, t - A.vor)) < 0.0005)).length;
+        // Unterschied zum Video ohne Ton am Schnitt: Er darf nur dort liegen, wo ein Schnitt ist
+        let innen = 0, aussen = 0, erst = -1, pk = 0;
+        for (let i = 0; i < m.length; i++) { const d = m[i] - still[i]; if (!d) continue; const t = i / sr; if (schnitte.some(x => t >= x - A.vor - 0.012 && t <= x - A.vor + len + 0.03)) innen += d * d; else aussen += d * d; if (erst < 0 && Math.abs(d) > 2e-4) erst = t; if (Math.abs(d) > pk) pk = Math.abs(d); }
+        out.arten[k] = { treffer, mehr: E.length - sonst, innen: +innen.toFixed(4), aussen: +aussen.toFixed(6), erst: +erst.toFixed(3), soll: +Math.max(0, schnitte[0] - A.vor).toFixed(3), pk: +pk.toFixed(3) };
+      }
+      // Speichern und Öffnen: Die Wahl bleibt, Unbekanntes wird zum Wisch, alte Projekte ohne Wahl bekommen den Wisch
+      SP.edit('Probe', P => { P.audio.cut = 'kamera'; });
+      const roh = JSON.parse(JSON.stringify(SP.P)), alt = JSON.parse(JSON.stringify(SP.P)), falsch = JSON.parse(JSON.stringify(SP.P)); delete alt.audio.cut; falsch.audio.cut = 'quatsch';
+      out.oeffnen = [SP.cleanProject(roh).audio.cut, SP.cleanProject(alt).audio.cut, SP.cleanProject(falsch).audio.cut];
+      // Werkzeuge für Profis: Ton → Effekte → „Ton am Schnitt“, die Wahl ist sofort zu hören
+      SP.showTab('ton'); await SP.sleep(300);
+      const zeile = [...document.querySelectorAll('#panel .reg.sel')].find(r => (r.querySelector('label') || {}).textContent === 'Ton am Schnitt'), sel = zeile && zeile.querySelector('select'), vor = T.stand.gespielt;
+      if (sel) { sel.value = 'klick'; sel.dispatchEvent(new Event('change', { bubbles: true })); await SP.sleep(200); }
+      out.profi = { da: !!sel, wahl: sel ? [...sel.options].map(o => o.textContent) : [], cut: SP.P.audio.cut, gespielt: T.stand.gespielt - vor, zuletzt: T.stand.zuletzt };
+      // Automatik: Der ausgesuchte Ton gilt auch in einem Stil ohne Geräusche; ohne Wahl bleibt der Ton des Projekts, der Stil entscheidet nur über an oder aus
+      const start = o => SP.auto.start({ style: 'podcast', menge: 'normal', caps: true, export: false, mode: 'sprache', claude: false, imgs: false, ...o });
+      await start({ schnitt: 'wumms' }); out.auto1 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+      await start({}); out.auto2 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+      await start({ schnitt: 'aus' }); out.auto3 = { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx };
+    } catch (e) { out.fehler = String(e && e.stack || e).slice(0, 400); }
+    return out;
+  });
+  const TA = Object.entries(ton.arten || {}), nS = (ton.schnitte || []).length;
+  check(!ton.fehler && nS >= 2 && TA.length === 6 && TA.every(([, x]) => x.treffer === nS && x.mehr === nS), 'Q2 an jedem Übergang steht der gewählte Ton, mit seinem Vorlauf und seiner Lautstärke; „Kein Ton“ lässt die übrigen Geräusche stehen',
+    `${nS} Übergänge, ${ton.sonst} andere Geräusche · ` + TA.map(([k, x]) => `${k} ${x.treffer}`).join(', ') + (ton.fehler ? ' · ' + ton.fehler : ''));
+  check(!ton.fehler && TA.length === 6 && TA.every(([, x]) => x.innen > 0.5 && x.aussen < x.innen * 0.01 && x.erst >= x.soll - 0.002 && x.erst <= x.soll + 0.03 && x.pk > 0.15 && x.pk < 0.7), 'Q3 im fertigen Ton: Der Unterschied zu „Kein Ton“ liegt nur an den Schnitten, beginnt zur richtigen Zeit (auf 30 ms, ein Wisch schwillt erst an) und übersteuert nicht',
+    TA.map(([k, x]) => `${k}: ab ${x.erst} s (soll ${x.soll}), Spitze ${x.pk}, daneben ${(100 * x.aussen / Math.max(1e-9, x.innen)).toFixed(2)} %`).join(' · '));
+  check(!ton.fehler && JSON.stringify(ton.oeffnen) === JSON.stringify(['kamera', 'wisch', 'wisch']), 'Q4 Speichern und Öffnen: Die Wahl bleibt; ein altes Projekt und ein unbekannter Wert bekommen den Wisch', JSON.stringify(ton.oeffnen));
+  check(!ton.fehler && ton.profi && ton.profi.da && ton.profi.wahl.length === 7 && ton.profi.cut === 'klick' && ton.profi.gespielt === 1 && ton.profi.zuletzt === 'klick', 'Q5 Werkzeuge für Profis: „Ton am Schnitt“ unter Ton → Effekte, sieben Möglichkeiten, die Wahl ist sofort zu hören', JSON.stringify(ton.profi));
+  check(!ton.fehler && ton.auto1 && ton.auto1.cut === 'wumms' && ton.auto1.sfx === true && ton.auto2.cut === 'wumms' && ton.auto2.sfx === false && ton.auto3.cut === 'aus' && ton.auto3.sfx === false && !errors.length,
+    'Q4 Automatik: Der ausgesuchte Ton gilt auch im Stil ohne Geräusche; ohne Wahl entscheidet der Stil, der Ton des Projekts bleibt', JSON.stringify([ton.auto1, ton.auto2, ton.auto3]) + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  if (fails.length) console.log('     ' + JSON.stringify({ a, v, b, ton }).slice(0, 3400));
   await ctx.close();
 }
 

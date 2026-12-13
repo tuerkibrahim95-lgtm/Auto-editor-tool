@@ -797,8 +797,8 @@
     { gruppe: 'Kamera', icon: 'kamera', bsp: ['Regie: näher ran', 'Regie: ganz nah', 'Regie: weiter weg', 'Regie: Zoom hier'] },
     { gruppe: 'Farbe', icon: 'farbe', bsp: ['Regie: mehr Kontrast', 'Regie: etwas wärmer', 'Regie: ab hier Schwarzweiß', 'Regie: Look Kino'] },
     { gruppe: 'Schnitt', icon: 'schere', bsp: ['Regie: das eben raus', 'Regie: die letzten 20 Sekunden raus', 'Regie: ab hier raus', 'Regie: ab hier wieder', 'Regie: das bleibt drin', 'Regie: hier eine Blende', 'Regie: das eben als Einstieg'] },
-    { gruppe: 'Weitere Videos', icon: 'kamera', bsp: ['Regie: nächstes Video einblenden', 'Regie: Video zwei zehn Sekunden einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden'],
-      hinweis: 'Gemeint sind deine Videos, in denen du nicht sprichst. Sie zählen in der Reihenfolge, in der du sie aufgenommen hast. Einblenden: Deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.' },
+    { gruppe: 'Videos und Fotos dazu', icon: 'kamera', bsp: ['Regie: nächstes Video einblenden', 'Regie: Video zwei zehn Sekunden einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden', 'Regie: Foto einblenden'],
+      hinweis: 'Gemeint sind deine Videos, in denen du nicht sprichst, und deine Fotos. Sie zählen in der Reihenfolge, in der du sie aufgenommen hast. Einblenden: Deine Stimme läuft weiter, etwa vier Sekunden oder bis „Regie: zurück“. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.' },
     { gruppe: 'Text', icon: 'text', bsp: ['Regie: Text: Drei Tipps', 'Regie: Titel: Mein Morgen', 'Regie: Untertitel größer'] },
     { gruppe: 'Ton und Stil', icon: 'musik', bsp: ['Regie: Musik leiser', 'Regie: Stil TikTok', 'Regie: knapper schneiden'] }
   ];

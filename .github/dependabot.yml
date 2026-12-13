@@ -1,0 +1,13 @@
+# Einmal im Monat schlägt GitHub neue Fassungen der Workflow-Schritte vor, alle zusammen in einem Pull Request.
+# Die Schritte stehen im Workflow mit festem Commit (docs/ABNAHME.md, C1); ohne diesen Vorschlag blieben sie stehen.
+# Gemergt wird wie alles andere nur mit Ibos OK. npm und Gradle werden bewusst von Hand angehoben (Prüfwerkzeug und Bau).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      workflow-schritte:
+        patterns: ['*']

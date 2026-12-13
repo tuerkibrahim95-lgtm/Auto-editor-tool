@@ -1,7 +1,10 @@
 name: Android-App
 
-# Baut bei jedem Push die App: Seite prüfen (Chrome, mit echter Spracherkennung), Bundle (AAB) für Google Play,
-# daraus eine Test-APK zum Installieren am Handy. Auf main entsteht zusätzlich ein Release mit der APK.
+# Baut bei jedem Push die App: Bundle (AAB) für Google Play, daraus eine Test-APK zum Installieren am Handy, auf main
+# zusätzlich ein Release mit der APK. Die Messsuite in Chrome (echte Spracherkennung, docs/ABNAHME.md) fährt im
+# öffentlichen Repo bei jedem Push, im privaten nur auf main, mit [messen] im Commit-Text oder von Hand. Ein Stand, der
+# schon vollständig gemessen wurde, wird nicht noch einmal gemessen (tools/ci/messplan.sh, README: „Öffentliches oder
+# privates Repo“).
 # Ein Pull Request löst keinen eigenen Lauf aus: Der Push auf den Zweig baut schon, und sein Ergebnis steht am Pull Request.
 on:
   push:
@@ -9,9 +12,16 @@ on:
     # Reine Text-Änderungen bauen nicht. Ausnahme: THIRD_PARTY_NOTICES.md steckt in der App (Zahnrad → Lizenzen).
     paths: ['**', '!**.md', '!docs/**', 'THIRD_PARTY_NOTICES.md']
   workflow_dispatch:
+    inputs:
+      messen:
+        description: 'Messsuite fahren (aus: nur bauen)'
+        type: boolean
+        default: true
 
+# Oben nur lesen. Schreiben darf allein der Bau unten: Er legt das Release an und schreibt die Zweige ci-logs,
+# messdateien und gemessen. Geprüft von tools/ci/haertung.py (docs/ABNAHME.md, C1).
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -25,27 +35,42 @@ env:
   SP_MODEL_CACHE: ${{ github.workspace }}/.model-cache
   # Feste Fassung statt „die neueste“: Ein Bau von heute soll in einem halben Jahr genauso laufen.
   BUNDLETOOL: '1.18.3'
+  # Prüfsumme (SHA-256) von bundletool-all-1.18.3.jar. Bei einer neuen Fassung beides zusammen ändern.
+  BUNDLETOOL_SHA256: 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
 
 jobs:
   build:
     name: APK und Bundle bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    permissions:
+      contents: write
+    # Im privaten Repo rechnen 2 statt 4 Kerne, die Messsuite dauert dort länger
+    timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v7
+      # Fremde Schritte stehen mit ihrem Commit da, nicht nur mit einem Namen wie v7: Ein Name lässt sich nachträglich auf
+      # anderen Code umhängen, ein Commit nicht. Der Zugang zum Repo bleibt nicht im ausgecheckten Ordner liegen; die
+      # Schritte, die schreiben, bekommen ihn einzeln.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
 
+      # Vor dem ersten Gradle-Aufruf, damit schon der frühe Test aus dem Zwischenspeicher baut
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic   # der offene Zwischenspeicher (MIT) reicht hier
+
       - name: Sprachmodell aus dem Zwischenspeicher
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .model-cache
           key: model-whisper-small-q8-36050c4-ort-1.22.0-vosk-de-0.15-vb-0.0.8-v2
@@ -53,16 +78,37 @@ jobs:
       - name: Seite und Sprachmodelle vorbereiten (Whisper, Vosk)
         run: python3 tools/prepare_assets.py 2>&1 | tee -a ci.log
 
+      # Härtung (docs/ABNAHME.md, C1 bis C8): feste Fassungen, Prüfsummen, Rechte der App, Web-Ansicht, keine Schlüssel im
+      # Repo, die Seite lädt nichts aus dem Netz. Sekunden, bei jedem Lauf.
+      - name: Härtung prüfen (Workflow, Rechte der App, Schlüssel, Netz)
+        run: python3 tools/ci/haertung.py 2>&1 | tee -a ci.log
+
       # Früh übersetzen: Ein Fehler im App-Teil (Java) soll nach Minuten auffallen, nicht erst nach allen Messungen.
+      # Gradle lädt hier seine Teile aus dem Netz. Antwortet das Netz nicht (Lauf 42), einmal neu versuchen.
       - name: App-Teil übersetzen (früher Test)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:compileReleaseJavaWithJavac 2>&1 | tee -a ../ci.log
+          for versuch in 1 2; do
+            if ./gradlew --no-daemon --stacktrace :app:compileReleaseJavaWithJavac 2>&1 | tee -a ../ci.log; then exit 0; fi
+            [ "$versuch" = 1 ] && { echo "Erster Versuch hat nicht geklappt, in 30 Sekunden noch einmal."; sleep 30; }
+          done
+          exit 1
+
+      # Messen oder nur bauen? Die Entscheidung steht samt Grund oben im Lauf (tools/ci/messplan.sh).
+      - name: Messplan (messen oder nur bauen)
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SP_PRIVAT: ${{ github.event.repository.private }}
+          SP_COMMIT_TEXT: ${{ github.event.head_commit.message }}
+          SP_HAND_MESSEN: ${{ inputs.messen }}
+        run: bash tools/ci/messplan.sh
 
       # Die Paketquellen von GitHub antworten gelegentlich nicht (Lauf 30: „Unable to locate package ffmpeg“): bis zu
       # dreimal versuchen und am Ende prüfen, dass beides wirklich da ist.
       - name: Werkzeuge für die Messung (ffmpeg, numpy)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           for versuch in 1 2 3; do
             if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null; then break; fi
@@ -73,6 +119,7 @@ jobs:
           python3 -c "import numpy; print('numpy', numpy.__version__)"
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           npm ci --prefix tools/smoke --no-audit --no-fund
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
@@ -80,6 +127,7 @@ jobs:
       # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
       # Chrome unter Linux schreibt kein AAC: Opus ist hier erlaubt. Alle anderen Grenzen gelten streng.
       - name: Export und Untertitel messen (Abnahmekriterien)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           python3 tools/quality/measure.py tools/smoke/out/beispiel.mp4 --opus-erlaubt \
             --name "Export des Beispiels (Chrome ohne Grafikkarte)" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
@@ -103,6 +151,7 @@ jobs:
       # Bedienung (docs/ABNAHME.md, E1 bis E7): der einfache Weg mit einer Aufnahme samt Versprecher (Taps, Bedienelemente,
       # Fachwörter, Rückwege), dazu jede Seite der Profi-Werkzeuge (Erklärungen, Lesbarkeit, Tippflächen)
       - name: Bedienung messen (einfacher Modus, Erklärungen, Tippflächen)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/bedienung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): erst Finden und Verstehen am Text (Korpus mit Fallen und Kontrolle),
@@ -110,21 +159,34 @@ jobs:
       # Schneiden nach der Uhr und in Bereichen, Sätze ohne „Regie“, Videos und Fotos per Ansage (V1 bis V4) am Text;
       # V5 bis V11 auf der Seite misst der Schritt „Hintergrund und Laden“.
       - name: Regie verstehen (Korpus, Fallen, Tempo)
+        if: steps.plan.outputs.messen == 'true'
         run: |
           set -o pipefail
           node tools/smoke/regie-korpus.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           node tools/smoke/regie-schnitt.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          # Ton am Schnitt (Q1): die Töne selbst, ohne Browser. Q2 bis Q6 messen „Bedienung“ und „Hintergrund und Laden“.
+          node tools/smoke/schnittton.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
       - name: Regie messen (schneiden, Wirkung am Bild, Schalter)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Arbeiten im Hintergrund und Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3, P1): der einfache Weg bei verdeckter Seite
       - name: Hintergrund und Laden messen (verdeckte Seite, Meldungen an die App, Kopien)
+        if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/hintergrund.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
+      # Alles bestanden: Diesen Stand nicht noch einmal messen (Zweig gemessen, tools/ci/gemessen_merken.sh)
+      - name: Gemessenen Stand merken
+        if: steps.plan.outputs.messen == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SP_SCHLUESSEL: ${{ steps.plan.outputs.schluessel }}
+        run: bash tools/ci/gemessen_merken.sh
 
       # Was gemessen wurde, zum Nachsehen (auch im Browser): erkannte Wörter, .srt, jede einzelne Abweichung,
       # Ergebnis des Messlaufs, Messberichte. Immer nur der letzte Lauf, als einzelner Commit ohne Verlauf (wie ci-logs).
       - name: Messdateien in den Zweig messdateien
-        if: always()
+        if: always() && steps.plan.outputs.messen == 'true' && github.actor != 'dependabot[bot]'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -141,10 +203,6 @@ jobs:
           git add -A
           git commit -q -m "Messdateien von Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" messdateien
-
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic   # der offene Zwischenspeicher (MIT) reicht hier
 
       - name: Upload-Schlüssel für Google Play (nur wenn als Secret hinterlegt)
         env:
@@ -177,6 +235,7 @@ jobs:
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           mkdir -p out
           gh release download "$BUNDLETOOL" --repo google/bundletool --pattern "bundletool-all-$BUNDLETOOL.jar" --output bundletool.jar --clobber
+          echo "$BUNDLETOOL_SHA256  bundletool.jar" | sha256sum -c - | tee -a ci.log
           java -jar bundletool.jar build-apks --bundle="$AAB" --output=out/universal.apks --mode=universal \
             --ks=android/keystore/test.jks --ks-pass=pass:schnittplatz-test --ks-key-alias=test --key-pass=pass:schnittplatz-test 2>&1 | tee -a ci.log
           unzip -p out/universal.apks universal.apk > "out/Schnittplatz-$V.apk"
@@ -186,7 +245,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]
@@ -206,8 +265,10 @@ jobs:
           ls -la out | tee -a ci.log
           echo "SP_VERSION=$V" >> "$GITHUB_ENV"
 
+      # Im privaten Repo nicht: Der Actions-Speicher hat dort 500 MB, eine APK über 300 MB (dafür der nächste Schritt)
       - name: APK als Ergebnis des Laufs
-        uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.privat != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Schnittplatz-${{ env.SP_VERSION }}-apk
           path: out/Schnittplatz-*.apk
@@ -215,8 +276,15 @@ jobs:
           retention-days: 14
           compression-level: 0
 
+      - name: Test-APK in die Vorab-Version „Test-APKs der Zweige“ (privates Repo, außer Release auf main)
+        if: steps.plan.outputs.privat == 'true' && (github.ref != 'refs/heads/main' || steps.plan.outputs.freigabe != 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/test_apk_privat.sh "out/Schnittplatz-$SP_VERSION.apk" "$SP_VERSION"
+
+      # Nur von einem gemessenen Stand: Dieser Lauf hat gemessen, oder genau dieser Stand wurde schon gemessen
       - name: Release mit APK (nur main)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.plan.outputs.freigabe == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
