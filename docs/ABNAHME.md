@@ -289,6 +289,7 @@ Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für 
 | A5 | Lässt sich kein Bild holen oder dauert es zu lange, bleibt es bei der einen Messung wie bisher | höchstens 110 Bilder und 25 s je Video; kein Fehler, kein Abbruch der Automatik | E |
 | A6 | Die Automatik misst die Szenen vor dem Schneiden und legt sie zur Korrektur des Videos; „Dein Clip ist fertig“ nennt ihre Zahl („Drei Szenen einzeln abgestimmt“). Ein wieder geöffnetes Projekt behält seine Szenen | nur bei gesprochenen Videos; Musikvideos mit mehreren Spuren werden als Ganzes gemessen; alle Videos eines Projekts zusammen höchstens 40 s | E |
 | A7 | Am ersten Testclip nachgerechnet (fertiges Video vom Handy, 887 Bilder, Untertitel im Bild): Die beiden Schnitte mit anderem Licht werden auf das Bild genau gefunden (17,767 und 27,584 s; Abstand 0,49 und 0,30). Innerhalb einer Szene ist der Abstand höchstens 0,18. Die drei Szenen liegen im selben Raum, ihre Korrekturen unterscheiden sich um höchstens 0,07: Sie gelten als eine, der Clip wird gemessen wie bisher | Schwelle für einen Schnitt 0,23; 51 Bilder geholt, 13 s am Rechner ohne Grafikkarte; am Handy nicht gemessen (H14) | M |
+| A8 | Gegenprobe: Ein Schnitt zählt nur, wenn dieselben zwei Bilder, noch einmal frisch geholt, denselben Sprung zeigen. Unter Last zeigt ein Videoelement nach dem Springen manchmal noch das alte Bild; daraus darf kein Schnitt werden | bleibt jeder vierte Sprung aus: kein Schnitt, wo keiner ist, und keiner an falscher Stelle. Lieber ein Schnitt zu wenig als ein Farbsprung mitten in einer Szene | Lauf 57 |
 
 ### Regie: schneiden und Videos per Ansage (2.0, dritte Runde)
 
@@ -428,6 +429,12 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
 | V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen rund 0,1 s neben dem Takt, ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Studio-Look, Gegenprobe (`tools/smoke/hintergrund.mjs`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| A8 | Jeder vierte Sprung bleibt aus (12 beim langsamen Wechsel): eine Szene, zwei falsche Schnitte verworfen. Drei Szenen: beide Schnitte gefunden (4,200 und 7,912 s), keiner an falscher Stelle. Derselbe Versuch mit dem Stand davor: ein falscher Schnitt im langsamen Wechsel, ein Schnitt bei 7,894 s (ein Bild zu früh) |
 
 ### Ton am Schnitt (`tools/smoke/schnittton.mjs`, `tools/smoke/hintergrund.mjs`, `tools/smoke/bedienung.mjs`)
 
@@ -821,7 +828,16 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Regie, schneiden und Videos per Ansage (Revisionsrunde vom 12. Dezember 2026)
+### In dieser Runde: Härtung und Ton am Schnitt (13. Dezember 2026)
+
+Lauf 57 (Härtungsrunde, an der App nichts geändert) scheiterte an zwei Prüfungen, die vorher und danach bestanden. Beides waren echte Schwächen, die nur unter Last auffallen:
+
+- **Studio-Look: falscher Schnitt mitten in einem langsamen Wechsel (A4).** Beim Suchen der Schnitte holte die App ein Bild, das Videoelement zeigte aber noch das vorige. Zwei Nachbarbilder sahen dadurch grundverschieden aus, und die App teilte die Szene. Am Handy hätte das einen Farbsprung mitten in einer Szene gegeben. Jetzt wartet die App auf das wirklich neue Bild, und jeder Schnitt muss eine Gegenprobe bestehen: dieselben zwei Bilder noch einmal frisch geholt, derselbe Sprung (A8). Eine erste Fassung der Gegenprobe verlangte ein ruhiges Bild vor und nach dem Schnitt; sie verwarf am ersten Testclip den echten Schnitt bei 17,767 s (dort bewegt sich das Bild) und wurde ersetzt. Die neue Prüfung lässt absichtlich jeden vierten Sprung ausbleiben: Der alte Stand setzt dabei einen falschen Schnitt und einen an falscher Stelle, der neue keinen.
+- **Studio-Look: Ein Schnitt hinter dem letzten Vorschaubild blieb unentdeckt.** Gesucht wurde nur zwischen den Vorschaubildern. Waren noch nicht alle da, lag das Ende des Videos im Dunkeln (am ersten Testclip mit 8 statt 24 Vorschaubildern: der Schnitt bei 27,6 s fehlte). Jetzt gehören Anfang und Ende des Videos immer dazu. Nachgerechnet am ersten Testclip: Mit 8 wie mit 24 Vorschaubildern werden beide Schnitte gefunden und bestehen die Gegenprobe.
+- **Vorschau: Das eingeblendete Video lief der Vorschau davon (V10, 0,32 s statt höchstens 0,3 s).** Wartet die Vorschau auf ihr Bild, bleibt ihre Uhr stehen, das Zusatzvideo lief weiter. Jetzt hält es an, sobald es mehr als 0,1 s voraus ist.
+- **Berichtigt: Fotos im einfachen Modus.** Siehe „Regie, dritte Runde: was noch nicht gemessen oder gebaut ist“.
+
+### Runde davor: Regie, schneiden und Videos per Ansage (Revisionsrunde vom 12. Dezember 2026)
 
 Vor dem Zusammenführen gefunden und behoben:
 

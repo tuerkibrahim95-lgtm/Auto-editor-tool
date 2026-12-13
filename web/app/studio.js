@@ -16,6 +16,7 @@
   'use strict';
   const HART = 0.23;       // so verschieden müssen zwei aufeinanderfolgende Bilder sein (erster Testclip: Schnitte 0,30 und 0,48; im selben Bild höchstens 0,18)
   const KAND = 0.2;        // ab diesem Abstand zweier Stichproben lohnt das Nachsehen
+  const SELBES = 0.05;     // Gegenprobe: so nah muss ein noch einmal geholtes Bild am ersten sein, um dasselbe Bild zu sein
   const KURZ = 1.5;        // Szenen unter 1,5 s gehen im Nachbarn auf (ein Blitz, ein Zwischenbild)
   const MEHR = 12;         // höchstens so viele Szenen je Video
   const RASTER = 5;        // Stichproben höchstens so viele Sekunden auseinander
@@ -51,7 +52,19 @@
     }
     const v = SP.makeVideo(A.url);
     if (v.readyState < 2) await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('zu langsam')), 15000), aus = f => () => { clearTimeout(t); f(); }; v.addEventListener('loadeddata', aus(ok), { once: true }); v.addEventListener('error', aus(() => no(new Error('kein Bild'))), { once: true }); });
-    return { at: async t => { await SP.seekVideo(v, Math.max(0, Math.min(A.dur - 0.02, t))); return v; }, zu: () => { try { v.removeAttribute('src'); v.load(); } catch (e) { /* schon zu */ } } };
+    // Nach dem Springen meldet das Element „angekommen“, zeigt unter Last aber manchmal noch das alte Bild. Erst das
+    // gemeldete neue Bild zählt (requestVideoFrameCallback). Meldet das Gerät dreimal nichts (verdeckte Seite, altes
+    // Gerät), gilt wieder „angekommen“ wie bisher; falsche Schnitte fängt dann die Gegenprobe in schnitte() ab.
+    let meldet = typeof v.requestVideoFrameCallback === 'function', stumm = 0;
+    const at = async t => {
+      const z = Math.max(0, Math.min(A.dur - 0.02, t));
+      if (Math.abs(v.currentTime - z) < 0.002 && v.readyState >= 2) return v;
+      const neu = meldet ? new Promise(ok => { let fertig = false; const ja = w => { if (!fertig) { fertig = true; ok(w); } }; v.requestVideoFrameCallback(() => ja(true)); setTimeout(() => ja(false), 200); }) : null;
+      await SP.seekVideo(v, z);
+      if (neu) { if (await neu) stumm = 0; else if (++stumm >= 3) meldet = false; }
+      return v;
+    };
+    return { at, zu: () => { try { v.removeAttribute('src'); v.load(); } catch (e) { /* schon zu */ } } };
   }
 
   // Harte Schnitte mit anderem Licht finden: [{ t, vor, nach }], t ist die Stelle des ersten Bildes der neuen Szene
@@ -64,14 +77,29 @@
     if (P.length < 2) return out;
     const raster = Math.max(RASTER, A.dur / 60);      // lange Videos: höchstens rund 60 Stichproben nachholen
     try {
-    for (let i = 0; i + 1 < P.length; i++) { const l = P[i + 1].t - P[i].t; if (l > raster * 1.2) { const m = Math.ceil(l / raster); for (let j = 1; j < m; j++) { const t = P[i].t + l * j / m; P.splice(i + j, 0, { t, k: await hole(t) }); } i += m - 1; } }
+    // Anfang und Ende gehören dazu: Sind die Vorschaubilder noch nicht alle da, läge ein Schnitt hinter dem letzten sonst im Dunkeln
+    if (P[0].t > 1) P.unshift({ t: 0.02, k: await hole(0.02), geholt: true });
+    if (A.dur - P[P.length - 1].t > 1) { const t = Math.max(0, A.dur - 0.06); P.push({ t, k: await hole(t), geholt: true }); }
+    for (let i = 0; i + 1 < P.length; i++) { const l = P[i + 1].t - P[i].t; if (l > raster * 1.2) { const m = Math.ceil(l / raster); for (let j = 1; j < m; j++) { const t = P[i].t + l * j / m; P.splice(i + j, 0, { t, k: await hole(t), geholt: true }); } i += m - 1; } }
     // Zwischen zwei verschiedenen Stichproben halbieren, bis zwei Nachbarbilder übrig sind
     const suche = async (a, b, tiefe) => {
       if (out.length >= MEHR - 1 || abstand(a.k, b.k) < KAND || b.t - a.t <= bild * 1.01) return;
       let l = a, r = b;
-      while (r.t - l.t > bild * 1.01) { const t = (l.t + r.t) / 2, m = { t, k: await hole(t) }; if (abstand(l.k, m.k) <= abstand(m.k, r.k)) l = m; else r = m; }
+      while (r.t - l.t > bild * 1.01) { const t = (l.t + r.t) / 2, m = { t, k: await hole(t), geholt: true }; if (abstand(l.k, m.k) <= abstand(m.k, r.k)) l = m; else r = m; }
+      // Spur zum Nachsehen (messen.zuletzt.spur): zwischen welchen Stichproben gesucht wurde, wo die Suche endete, wie groß der Sprung dort ist
+      const spur = { von: +a.t.toFixed(2), bis: +b.t.toFixed(2), t: +r.t.toFixed(3), sprung: +abstand(l.k, r.k).toFixed(2) }; if ((zaehler.spur = zaehler.spur || []).length < 16) zaehler.spur.push(spur);
       if (abstand(l.k, r.k) < HART) return;              // langsamer Wechsel: kein Schnitt
-      out.push({ t: +r.t.toFixed(4), vor: l.k, nach: r.k });
+      // Gegenprobe: dieselben zwei Bilder noch einmal frisch holen (vorher woandershin springen, damit wirklich gesprungen
+      // wird). Ein echter Schnitt zeigt dieselben Bilder und denselben Sprung wieder. Hatte das Element beim Suchen noch
+      // ein altes Bild gezeigt, sind es jetzt andere Bilder, und der Sprung ist weg. Was direkt neben dem Schnitt passiert
+      // (Bewegung, ein Übergang im fertigen Video), spielt keine Rolle. Lieber ein Schnitt zu wenig (dann gilt eine
+      // Korrektur für beide Szenen, wie vor dem Studio-Look) als ein Farbsprung mitten in einer Szene.
+      await hole(Math.max(0, l.t - bild * 3));
+      const l1 = await hole(l.t), r1 = await hole(r.t);
+      spur.probe = [+abstand(l.k, l1).toFixed(2), +abstand(l1, r1).toFixed(2), +abstand(r.k, r1).toFixed(2)];
+      // „dasselbe Bild“ lässt sich nur prüfen, wo das erste auch aus dem Video geholt war (ein Vorschaubild ist anders verkleinert)
+      if (abstand(l1, r1) < HART || (l.geholt && abstand(l.k, l1) > SELBES) || (r.geholt && abstand(r.k, r1) > SELBES)) { zaehler.verworfen = (zaehler.verworfen || 0) + 1; return; }
+      out.push({ t: +r.t.toFixed(4), vor: l1, nach: r1 });
       if (tiefe < 3) { await suche(a, l, tiefe + 1); await suche(r, b, tiefe + 1); }      // zwei Schnitte zwischen zwei Stichproben
     };
     for (let i = 0; i + 1 < P.length; i++) await suche(P[i], P[i + 1], 0);
@@ -99,7 +127,8 @@
       L = await leser(A);
       const C = await schnitte(A, L, zaehler, stop);
       if (stop && stop()) return null;
-      if (!C.length) { messen.zuletzt = { szenen: 1, griffe: zaehler.n, ms: Math.round(performance.now() - t0) }; return null; }
+      if (!C.length) { messen.zuletzt = { szenen: 1, schnitte: 0, griffe: zaehler.n, ms: Math.round(performance.now() - t0), ...(zaehler.verworfen ? { verworfen: zaehler.verworfen } : {}), spur: zaehler.spur || [] }; return null; }
+      const gefunden = C.map(c => +c.t.toFixed(3));      // vor dem Zusammenlegen gleicher Szenen (zum Nachsehen)
       // Je Szene messen: ihre Vorschaubilder; hat sie weniger als drei, drei eigene Bilder holen
       const H = 96, W = Math.max(24, Math.round(H * A.w / A.h)), g = [0, ...C.map(c => c.t), A.dur], teile = [];
       for (let i = 0; i + 1 < g.length; i++) {
@@ -110,7 +139,7 @@
       // Gleiche Korrektur links und rechts eines Schnitts: dieselbe Szene. Der Schnitt fällt weg, gemessen wird gemeinsam.
       const gleich = (a, b) => !a || !b || Object.keys({ ...a, ...b }).every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < GLEICH);
       for (let i = 0; i + 1 < teile.length; i++) if (gleich(teile[i].a, teile[i + 1].a)) { const T = [...teile[i].T, ...teile[i + 1].T]; teile.splice(i, 2, { T, a: SP.autoCorr(A, T) }); C.splice(i, 1); i--; }
-      messen.zuletzt = { szenen: teile.length, griffe: zaehler.n, ms: Math.round(performance.now() - t0), ...(zaehler.voll ? { voll: true } : {}) };
+      messen.zuletzt = { szenen: teile.length, schnitte: gefunden.length, stellen: gefunden, spur: zaehler.spur || [], griffe: zaehler.n, ms: Math.round(performance.now() - t0), ...(zaehler.voll ? { voll: true } : {}), ...(zaehler.verworfen ? { verworfen: zaehler.verworfen } : {}) };
       if (!C.length || teile.some(x => !x.a)) return null;
       return { id: A.id, a0: teile[0].a, cuts: C.map((c, i) => ({ t: c.t, a: teile[i + 1].a, vor: c.vor, nach: c.nach })) };
     } catch (e) {

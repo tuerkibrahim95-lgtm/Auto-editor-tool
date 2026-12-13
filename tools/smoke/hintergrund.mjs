@@ -297,6 +297,17 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const ohne = [];
   for (const [name, datei] of [['langsam heller', RAMPE], ['Sprung im selben Licht', SPRUNG], ['drei helle Bilder (Blitz)', BLITZ]]) { await lade(datei); const r = await miss(); ohne.push({ name, szenen: r.sz ? r.sz.cuts.length + 1 : 1, griffe: r.z.griffe, ms: r.z.ms }); }
   check(ohne.every(x => x.szenen === 1), 'A4 kein Schnitt, wo keiner ist: langsamer Wechsel, Sprung im selben Licht, Blitz', ohne.map(x => `${x.name}: ${x.szenen} Szene${x.szenen > 1 ? 'n' : ''} (${x.griffe} Bilder, ${x.ms} ms)`).join(' · '));
+  // A8: Gegenprobe. Unter Last zeigt das Videoelement nach dem Springen manchmal noch das alte Bild (Lauf 57: ein Schnitt
+  // mitten im langsamen Wechsel). Hier bleibt absichtlich jeder vierte Sprung aus: Es darf trotzdem kein Schnitt entstehen,
+  // wo keiner ist, und im Video mit drei Szenen keiner an einer falschen Stelle.
+  const traege = async datei => { await lade(datei); return page.evaluate(async () => {
+    const SP = window.SP, echt = SP.seekVideo; let n = 0, aus = 0;
+    SP.seekVideo = async (v, t, ms) => { if (++n % 4 === 0) { aus++; return; } return echt(v, t, ms); };
+    try { const A = SP.A.get(SP.P.takes[0].asset), sz = await window.SP_STUDIO.messen(A); return { cuts: sz ? sz.cuts.map(c => c.t) : [], z: window.SP_STUDIO.messen.zuletzt, aus }; } finally { SP.seekVideo = echt; }
+  }); };
+  const tr = await traege(RAMPE), ts = await traege(DREI);
+  check(tr.cuts.length === 0 && tr.aus >= 5 && ts.cuts.every(t => imBild(t, 4.2) || imBild(t, 7.9)) && ts.aus >= 3, 'A8 bleibt jeder vierte Sprung aus (das Element zeigt noch das alte Bild), entsteht trotzdem kein falscher Schnitt',
+    `langsam heller: ${tr.cuts.length + 1} Szene${tr.cuts.length ? 'n' : ''}, ${tr.aus} Sprünge ausgeblieben, ${tr.z.verworfen || 0} verworfen · drei Szenen: Schnitte bei ${ts.cuts.map(t => t.toFixed(3)).join(' und ') || 'keiner'} s (erlaubt nur 4,200 und 7,900), ${ts.z.verworfen || 0} verworfen`);
   // A5: Geht das Holen der Bilder schief, bleibt es bei der einen Messung
   const kaputt = await page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), t0 = performance.now(); let r = 'x'; try { r = await window.SP_STUDIO.messen({ ...A, url: 'blob:' + location.origin + '/gibt-es-nicht', thumbs: [{ t: 1, c: Object.assign(document.createElement('canvas'), { width: 8, height: 8 }) }, { t: 9, c: A.thumbs[0].c }] }); } catch (e) { r = 'geworfen: ' + e.message; } return { r, ms: Math.round(performance.now() - t0), z: window.SP_STUDIO.messen.zuletzt }; });
   check(kaputt.r === null && kaputt.ms < 20000 && !errors.length, 'A5 lässt sich kein Bild holen, bleibt es bei der einen Messung wie bisher', `nach ${kaputt.ms} ms: ${kaputt.z && kaputt.z.fehler ? kaputt.z.fehler : 'ohne Fehler'}` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
