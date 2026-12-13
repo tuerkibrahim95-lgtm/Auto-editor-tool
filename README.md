@@ -113,6 +113,10 @@ In beiden Fällen wird ein Stand, der schon einmal vollständig gemessen wurde, 
 
 Vor dem Umstellen auf privat (Settings → General → Danger Zone → Change visibility): die Datenschutzerklärung auf eine öffentliche Seite legen ([docs/PLAY_STORE.md](docs/PLAY_STORE.md), Schritt 3). Ausprobieren, solange das Repo öffentlich ist: `[als-privat]` im Commit-Text spielt ein privates Repo vor.
 
+### Sicherheit
+
+`python3 tools/ci/haertung.py` prüft bei jedem Lauf, was sich leise verschlechtern kann: fremde Schritte im Workflow ohne festen Commit, Downloads ohne Prüfsumme, neue Rechte der App, eine gelockerte Web-Ansicht, Schlüssel im Repo, eine Seite, die etwas aus dem Netz lädt (Kriterien C1 bis C8 in [docs/ABNAHME.md](docs/ABNAHME.md)). Was die App schützt, wie man eine Lücke meldet und was der öffentliche Test-Schlüssel bedeutet, steht in [SECURITY.md](SECURITY.md).
+
 ## Google Play
 
 Schritt für Schritt in [docs/PLAY_STORE.md](docs/PLAY_STORE.md), Datenschutzerklärung in [PRIVACY.md](PRIVACY.md).

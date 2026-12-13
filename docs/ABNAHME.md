@@ -308,6 +308,21 @@ Bisher nahm „Regie: das eben raus“ genau den Satz davor heraus. Was fehlte: 
 | V10 | Vorschau: Während der Einblendung läuft das Zusatzvideo mit (eigenes Videoelement, kurz vorher bereitgelegt), kein Standbild. Die Zeitleiste der Profi-Werkzeuge zeigt die Einblendung als Feld | höchstens 0,3 s neben dem Takt der Vorschau | E |
 | V11 | In einer Einblendung und an ihrem Ende wird hart geschnitten (im Übergang käme sonst kurz das Hauptvideo durch). Die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo per Ansage gilt | alle anderen Schnitte behalten ihren Übergang | E |
 
+### Härtung des Repos (13. Dezember 2026)
+
+Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden und vor allem Teuren (`tools/ci/haertung.py`).
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| C1 | Workflow: Jeder fremde Schritt steht mit festem Commit da (nicht nur mit einem Namen wie „v7“). Oben stehen die Rechte auf „nur lesen“, schreiben darf allein der Bau. Der Zugang zum Repo bleibt nicht im ausgecheckten Ordner liegen. Kein Wert aus dem Ereignis (etwa der Text eines Commits) steht direkt in einem Befehl. Start nur bei Push und von Hand | 0 lose Schritte | E |
+| C2 | Downloads werden gegen Prüfsummen geprüft: Gradle, bundletool, Sprachmodelle und Laufzeit, Prüfwerkzeuge aus npm | jede Datei | E |
+| C3 | Die App verlangt genau die sechs bekannten Rechte. Von außen startbar ist nur der Startbildschirm. Keine Sicherung der App-Daten nach außen, kein unverschlüsselter Verkehr, kein Debug-Schalter | jede Abweichung ist ein Fehler | E |
+| C4 | Web-Ansicht: kein Dateizugriff, kein Netz für die Seite, Kamera und Mikrofon abgelehnt, genau eine Brücke zur App, fremde Adressen öffnen außerhalb. Der Claude-Schlüssel liegt verschlüsselt im Schlüsselspeicher des Handys | wie beschrieben | E |
+| C5 | Im Repo steht kein Zugangsschlüssel. Einzige Schlüsseldatei ist der öffentliche Test-Schlüssel | 0 Funde in allen Dateien und im ganzen Verlauf | E |
+| C6 | Das Kennwort des Upload-Schlüssels kommt nur aus den Secrets | im Repo steht allein das des Test-Schlüssels | E |
+| C7 | Die App bringt keine fremden Bibliotheken mit. Für die Schritte des Workflows schlägt GitHub einmal im Monat neue Fassungen vor (Dependabot, ein Pull Request) | 0 Bibliotheken | E |
+| C8 | Die gebaute Seite und ihre Bausteine laden nichts aus dem Netz | 0 Adressen | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -399,6 +414,20 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
 | V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen rund 0,1 s neben dem Takt, ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Härtung des Repos (`tools/ci/haertung.py`)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| C1 | 6 fremde Schritte, alle mit festem Commit; Rechte oben „nur lesen“; ausgecheckt ohne gespeicherten Zugang; kein Wert aus dem Ereignis in einem Befehl; Start nur bei Push und von Hand |
+| C2 | Gradle 8.14.7 und bundletool 1.18.3 mit Prüfsumme; Sprachmodelle wie bisher; playwright-core mit fester Fassung und Prüfsumme. Die Startdatei von Gradle im Repo stimmt mit der amtlichen Prüfsumme überein |
+| C3 | sechs Rechte, eine Tür nach außen |
+| C4 | wie beschrieben |
+| C5 | 0 Funde in 160 Dateien; 0 Funde im Verlauf (75 Commits, einmalig durchsucht) |
+| C6, C7 | bestanden |
+| C8 | 0 Adressen in der gebauten Seite und ihren Bausteinen |
+
+Gegenprobe: 17 absichtlich eingebaute Fehler (loser Schritt, Commit-Text im Befehl, neues Recht, Dateizugriff an, Schlüssel in einer Datei, Schrift aus dem Netz und weitere) findet das Skript alle 17.
 
 ### Hintergrund, Laden, Platz (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
 
@@ -583,6 +612,14 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
+
+### Härtung: was offen bleibt
+
+- **Die Test-APK ist mit einem öffentlichen Schlüssel signiert.** Datei und Kennwort stehen im Repo ([SECURITY.md](../SECURITY.md)). Für Tests ist das gewollt. Geht die App an andere Leute, braucht die APK am Release einen privaten Schlüssel; der Wechsel verlangt einmal neu installieren (Projekte auf dem Handy gehen dabei verloren).
+- **Einstellungen am Repo** ändert kein Skript: Schutz für `main` (kein Überschreiben, kein Löschen), vertrauliches Melden von Lücken, zusammengeführte Zweige löschen. Stand 13. Dezember 2026: alle drei aus.
+- **Die Regeln der Seite (CSP) erlauben `unsafe-inline` und `unsafe-eval`.** Die Seite ist eine einzige Datei mit eingebettetem Skript, die Spracherkennung braucht WebAssembly. Enger ließe sich das nur am Handy prüfen. Der Schutz kommt von der Web-Ansicht: Sie lädt nichts aus dem Netz (C4, C8).
+- **[PRIVACY.md](../PRIVACY.md) hat noch Platzhalter** für Name, Anschrift und E-Mail. Vor Google Play ausfüllen.
+- **npm und Gradle** hebt niemand automatisch an. Gradle steht auf 8.14.7 (Sicherheitskorrekturen seit 8.14.3).
 
 ### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
 

@@ -15,7 +15,7 @@
 # Ein Release auf main gibt es nur von einem gemessenen Stand (freigabe): Entweder misst dieser Lauf, oder genau dieser
 # Stand wurde schon gemessen. Wer main von Hand „nur bauen“ lässt, bekommt die APK ohne Release.
 #
-# Eingaben (Umgebung): SP_PRIVAT (true/false), SP_COMMIT_TEXT, SP_HAND_MESSEN (nur beim Start von Hand),
+# Eingaben (Umgebung): SP_PRIVAT (true/false), SP_COMMIT_TEXT, SP_HAND_MESSEN (nur beim Start von Hand), GH_TOKEN,
 # dazu GITHUB_EVENT_NAME und GITHUB_REF. Ausgaben nach $GITHUB_OUTPUT: privat, messen, freigabe, schluessel, grund.
 set -euo pipefail
 
@@ -34,8 +34,13 @@ privat=false
 if [ "${SP_PRIVAT:-false}" = "true" ]; then privat=true; fi
 case "${SP_COMMIT_TEXT:-}" in *"[als-privat]"*) privat=true ;; esac
 
+# Der ausgecheckte Ordner trägt keinen Zugang mehr (persist-credentials: false). Im öffentlichen Repo liest git den Zweig
+# ohne; im privaten braucht es den Zugang des Laufs. SP_GEMESSEN_URL ersetzt die Adresse (nur zum Ausprobieren).
+quelle=origin
+if [ -n "${SP_GEMESSEN_URL:-}" ]; then quelle=$SP_GEMESSEN_URL
+elif [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then quelle="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; fi
 schon=""
-if git fetch -q --depth=1 origin gemessen 2> /dev/null && git cat-file -e "FETCH_HEAD:$schluessel" 2> /dev/null; then
+if git fetch -q --depth=1 "$quelle" gemessen 2> /dev/null && git cat-file -e "FETCH_HEAD:$schluessel" 2> /dev/null; then
   schon=$(git show "FETCH_HEAD:$schluessel" | head -n 1)
 fi
 

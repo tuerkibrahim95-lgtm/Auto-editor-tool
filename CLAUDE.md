@@ -11,3 +11,7 @@
   keinen Lauf aus.
 - Nachsehen: Protokoll eines Fehlers im Zweig `ci-logs`, Messdateien des letzten Laufs im Zweig `messdateien`,
   Läufe mit `gh api "repos/tuerkibrahim95-lgtm/auto-editor-tool/actions/runs?branch=<zweig>"`.
+- Härtung: `python3 tools/ci/haertung.py` muss bestehen (Kriterien C1 bis C8 in docs/ABNAHME.md). Neue Schritte im
+  Workflow mit festem Commit eintragen (`uses: name@<40 Zeichen> # vX.Y.Z`), Downloads mit Prüfsumme, Werte aus dem
+  Ereignis nur über `env:`. Ein neues Recht der App oder eine Lockerung der Web-Ansicht ist eine Entscheidung von Ibo.
+- Kein Force-Push, kein Löschen von Zweigen oder Releases ohne Ibos OK.
