@@ -3,6 +3,9 @@
 //   V2  Sätze ohne „Regie“: eindeutige werden umgesetzt und geschnitten, unklare nur vorgeschlagen, normale Sätze bleiben
 //   V3  Videos und Fotos: „einblenden“ (Stimme läuft weiter), „reinschneiden“ (eigener Ton), Nummer oder das nächste, Dauer, „zurück“
 //   V4  Zahlen: Ziffern und Zahlwörter bis 599
+//   V12 Der Kern in den Schreibweisen einer Spracherkennung (ohne Doppelpunkt, klein, verhört, getrennt, ohne Pause, Punkt mittendrin)
+//   V13 Sätze ohne „Regie“ gelten nur in einem Video, in dem auch eine Ansage mit „Regie“ vorkommt
+//   V14 Bilder per Ansage: einblenden, einschneiden, groß, Dauer
 // Aufruf: node tools/smoke/regie-schnitt.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -65,7 +68,10 @@ for (const [sag, typ] of [['das eben raus', 'raus'], ['die letzten zwei Sätze r
 
 /* V2: Sätze ohne „Regie“ */
 const VOR = 'Heute zeige ich dir etwas. Das ist ganz einfach.', NACH = 'Und so geht es dann weiter.';
-const satz = (s, o) => { const W = woerter(`${VOR} / ${s} / ${NACH}`), F = R.finden(W, o || {}); return { W, F, e: F.liste[0], ist: bild(W, F) }; };
+// Sätze ohne „Regie“ gelten nur in einem Video, in dem auch Regie geführt wird (V13): Eine zweite Aufnahme bringt die echte Ansage mit.
+// Geprüft wird die erste Aufnahme.
+const ECHT = '|| Noch eine Aufnahme hier. / Regie: mehr Kontrast. / Und Schluss.';
+const satz = (s, o) => { const W = woerter(`${VOR} / ${s} / ${NACH} ${ECHT}`), F0 = R.finden(W, o || {}), n1 = W.filter(w => w.k === 't1').length, F = { ...F0, liste: F0.liste.filter(e => e.k === 't1') }; return { W, F, e: F.liste[0], ist: bild(W, F0).slice(0, n1) }; };
 const nV = VOR.split(' ').length, nN = NACH.split(' ').length;
 for (const [s, typ, mehr] of [
   ['Jetzt wird mein Kater eingeblendet.', 'video', x => x.art === 'ein' && /Kater/.test(x.name)],
@@ -108,8 +114,8 @@ const FALLEN = ['Jetzt wird es richtig spannend.', 'Jetzt wird der Teig eingerü
 }
 // mitten im Reden (kein Satzende danach) ist es keine Ansage
 {
-  const W = woerter(`${VOR} Jetzt wird mein Kater eingeblendet und dann erzähle ich weiter von ihm. ${NACH}`), F = R.finden(W);
-  check(!F.liste.length, 'V2 mitten im Satz weitergeredet: keine Ansage');
+  const W = woerter(`${VOR} Jetzt wird mein Kater eingeblendet und dann erzähle ich weiter von ihm. ${NACH} ${ECHT}`), F = R.finden(W);
+  check(F.liste.length === 1 && F.liste[0].art !== 'frei', 'V2 mitten im Satz weitergeredet: keine Ansage');
 }
 
 /* V3: Videos */
@@ -137,6 +143,116 @@ for (const sag of ['zurück', 'wieder zurück', 'zurück zu mir', 'und zurück z
   const { F } = soll('Das ist mein Kater. / Regie: nächstes Video einblenden. / Er schläft den ganzen Tag. / Regie: zurück. / Und weiter im Text.', '.... AAAA ..... AA ....', 'V3 Einblenden und „zurück“: nur die Ansagen sind weg, was du dazwischen sagst, bleibt');
   check(F.liste.length === 2 && F.liste[0].aktionen[0].typ === 'video' && F.liste[1].aktionen[0].typ === 'zurueck', 'V3 … beide stehen als Ansagen in der Liste');
 }
+
+/* V12: der Kern, so wie eine Spracherkennung ihn schreibt */
+{
+  const KERN = [
+    ['das eben raus', x => x.typ === 'raus' && x.n === 1], ['den letzten Satz raus', x => x.typ === 'raus' && x.n === 1], ['dass eben raus', x => x.typ === 'raus' && x.n === 1], ['das eben heraus', x => x.typ === 'raus' && x.n === 1],
+    ['das eben rausnehmen', x => x.typ === 'raus' && x.n === 1], ['das eben raus nehmen', x => x.typ === 'raus' && x.n === 1],
+    ['die letzten zehn Sekunden raus', x => x.typ === 'raus' && x.sek === 10], ['die letzten 10 Sekunden raus', x => x.typ === 'raus' && x.sek === 10], ['bitte die letzten fünf Sekunden rausschneiden', x => x.typ === 'raus' && x.sek === 5],
+    ['bitte die letzten 5 Sekunden raus schneiden', x => x.typ === 'raus' && x.sek === 5], ['bitte die letzten fünf Sekunden herausschneiden', x => x.typ === 'raus' && x.sek === 5], ['die letzten zehn Sekunden. Raus', x => x.typ === 'raus' && x.sek === 10],
+    ['ab hier wieder', x => x.typ === 'rein'], ['ab hier wieder rein', x => x.typ === 'rein'],
+    ['nächstes Video einblenden', x => x.typ === 'video' && x.art === 'ein' && x.was === 'video'], ['das nächste Video einblenden', x => x.typ === 'video' && x.art === 'ein'], ['nächstes Video ein blenden', x => x.typ === 'video' && x.art === 'ein'],
+    ['nächstes Video. Einblenden', x => x.typ === 'video' && x.art === 'ein'], ['zurück', x => x.typ === 'zurueck'],
+    ['Video zwei reinschneiden', x => x.typ === 'video' && x.art === 'rein' && x.nr === 2], ['Video 2 reinschneiden', x => x.typ === 'video' && x.art === 'rein' && x.nr === 2], ['Video zwei rein schneiden', x => x.typ === 'video' && x.art === 'rein' && x.nr === 2],
+    ['Bild einblenden', x => x.typ === 'video' && x.was === 'foto' && x.art === 'ein'], ['das Bild ein blenden', x => x.typ === 'video' && x.was === 'foto' && x.art === 'ein'], ['Foto zwei einblenden', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2],
+    ['Bild 2 zehn Sekunden einblenden', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2 && x.sek === 10], ['nächstes Bild einschneiden', x => x.typ === 'video' && x.was === 'foto' && x.art === 'rein'],
+    ['das Bild ein schneiden', x => x.typ === 'video' && x.was === 'foto' && x.art === 'rein'],
+    ['Bild zwei', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2 && !x.sek], ['Bild 2', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2], ['jetzt Bild zwei', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2],
+    ['nächstes Bild', x => x.typ === 'video' && x.was === 'foto' && x.nr === null], ['Bild zwei zehn Sekunden', x => x.typ === 'video' && x.was === 'foto' && x.nr === 2 && x.sek === 10], ['Bild Nummer drei', x => x.typ === 'video' && x.was === 'foto' && x.nr === 3]];
+  const gross = s => s[0].toUpperCase() + s.slice(1), DAVOR = 'Das war der Satz davor.', DANACH = 'Und so geht es weiter.';
+  const FORMEN = [
+    ['„Regie:“ mit Pausen', s => `${DAVOR} / Regie: ${s}. / ${DANACH}`], ['„Regie,“ mit Pausen', s => `${DAVOR} / Regie, ${s}. / ${DANACH}`], ['„Regie.“ als eigener Satz', s => `${DAVOR} / Regie. ${gross(s)}. / ${DANACH}`],
+    ['„Regie“ ohne Zeichen', s => `${DAVOR} / Regie ${s}. / ${DANACH}`], ['ohne Pause davor', s => `${DAVOR} Regie, ${s}. / ${DANACH}`], ['ohne Pause danach', s => `${DAVOR} / Regie, ${s}. ${DANACH}`], ['ohne jede Pause', s => `${DAVOR} Regie, ${s}. ${DANACH}`],
+    ['klein und ohne Punkte', s => `Das war der Satz davor / regie ${s.toLowerCase().replace('. ', ' ')} / und so geht es weiter`], ['„Regi“ (verhört)', s => `${DAVOR} / Regi, ${s}. / ${DANACH}`],
+    ['„Regie!“ als Ausruf', s => `${DAVOR} / Regie! ${gross(s)}! / ${DANACH}`], ['„Okay, Regie, …“', s => `${DAVOR} / Okay, Regie, ${s}. / ${DANACH}`], ['„Regie bitte …“', s => `${DAVOR} / Regie bitte ${s.replace(/^bitte /, '')}. / ${DANACH}`]];
+  let gut = 0, alle = 0; const fehl = [];
+  for (const [name, form] of FORMEN) for (const [sag, pruef] of KERN) {
+    const W = woerter(form(sag)), F = R.finden(W), e = F.liste[0], x = e && e.aktionen[0], rest = W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' ');
+    // verstanden, die Ansage ist ganz heraus (kein „Regie“, kein Rest der Ansage bleibt stehen), der Satz danach ist ganz da
+    const ok = F.liste.length === 1 && e.status === 'ok' && x && pruef(x) && /so geht es weiter\.?$/i.test(rest) && !/regi|raus|blenden|schneiden|sekunden|zurück|wieder|bild|video/i.test(rest);
+    alle++; if (ok) gut++; else fehl.push(`${name}: „${sag}“ → ${e ? e.status + ' ' + (e.aktionen || []).map(a => a.typ).join('+') : 'nicht gefunden'} · bleibt: ${rest}`);
+  }
+  check(gut === alle, `V12 der Kern in ${FORMEN.length} Schreibweisen: ${gut} von ${alle} verstanden und sauber herausgeschnitten`, fehl.slice(0, 6).join(' | '));
+  // „ab hier raus“ nimmt alles danach mit: eigene Prüfung
+  let ab = 0; for (const [, form] of FORMEN) { const W = woerter(form('ab hier raus')), F = R.finden(W), x = F.liste[0] && F.liste[0].aktionen[0], rest = W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' '); if (F.liste.length === 1 && x && x.typ === 'raus' && x.ab && /^Das war der Satz davor\.?$/.test(rest)) ab++; }
+  check(ab === FORMEN.length, `V12 „ab hier raus“ in ${FORMEN.length} Schreibweisen: alles danach ist weg, der Satz davor bleibt`, `${ab} von ${FORMEN.length}`);
+  // ohne Pause weitergeredet: Die Ansage endet an ihrem Tätigkeitswort, der Satz danach bleibt ganz
+  for (const [text, typ, bleibt] of [
+    ['Das war der Satz davor. Dann kam der verpatzte Satz hier. regie das eben raus und so geht es weiter mit dem nächsten Gedanken.', 'raus', 'Das war der Satz davor. und so geht es weiter mit dem nächsten Gedanken.'],
+    ['Das war der Satz davor. / Regie, nächstes Video einblenden und so geht es weiter mit dem nächsten Gedanken hier.', 'video', 'Das war der Satz davor. und so geht es weiter mit dem nächsten Gedanken hier.'],
+    ['Das war der Satz davor. / Regie, Bild zwei einblenden hier seht ihr meinen Kater auf dem Sofa.', 'video', 'Das war der Satz davor. hier seht ihr meinen Kater auf dem Sofa.'],
+    ['Das war der Satz davor. / Regie, Bild zwei und hier seht ihr meinen Kater auf dem Sofa.', 'video', 'Das war der Satz davor. und hier seht ihr meinen Kater auf dem Sofa.'],
+    ['Das war der Satz davor. / Regie, nächstes Bild das ist mein Kater auf dem Sofa.', 'video', 'Das war der Satz davor. das ist mein Kater auf dem Sofa.'],
+    ['Das war der Satz davor / regie nächstes video ein blenden und so geht es weiter mit dem text', 'video', 'Das war der Satz davor und so geht es weiter mit dem text'],
+    ['Das war der Satz davor / regie video zwei rein schneiden und so geht es weiter mit dem text', 'video', 'Das war der Satz davor und so geht es weiter mit dem text'],
+    ['Das war der Satz davor. / Regie, nächstes Bild von meinem süßen Kater einblenden. / Und weiter.', 'video', 'Das war der Satz davor. Und weiter.'],
+    ['Das ist mein Kater. / Regie: nächstes Video einblenden. / Er schläft viel. / Regie: zurück und jetzt erzähle ich von etwas ganz anderem.', 'video', 'Das ist mein Kater. Er schläft viel. und jetzt erzähle ich von etwas ganz anderem.']]) {
+    const W = woerter(text), F = R.finden(W), e = F.liste[0], rest = W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' ');
+    check(e && e.status === 'ok' && e.aktionen.length === 1 && e.aktionen[0].typ === typ && rest === bleibt, `V12 ohne Pause weitergeredet: „${text.slice(text.search(/regie/i), text.search(/regie/i) + 44)}…“ endet am Tätigkeitswort`, `${e ? e.status + ' ' + e.aktionen.map(a => a.typ).join('+') : 'nicht gefunden'} · bleibt: ${rest}`);
+  }
+  {
+    const W = woerter('Das war der Satz davor. / Regie: ab hier raus. / Quatsch eins. Quatsch zwei. / Regie: ab hier wieder und jetzt erzähle ich weiter von meinem Kater.'), F = R.finden(W), rest = W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' ');
+    check(F.liste.length === 2 && F.liste[1].aktionen[0].typ === 'rein' && rest === 'Das war der Satz davor. und jetzt erzähle ich weiter von meinem Kater.', 'V12 ohne Pause weitergeredet: „Regie: ab hier wieder und jetzt …“ endet nach „wieder“', rest);
+    // „weiter geht es mit …“ wird nicht mitten im Satz abgeschnitten (ganz oder gar nicht)
+    const W2 = woerter('Das war der Satz davor. / Regie: weiter geht es mit dem nächsten Punkt hier. / Und dann kommt der Schluss.'), F2 = R.finden(W2), rest2 = W2.map((w, i) => (F2.tot[i] ? null : w.raw)).filter(Boolean).join(' ');
+    check(!/^Das war der Satz davor\. (mit|dem|nächsten|Punkt)/.test(rest2), 'V12 kein halber Satz: „Regie: weiter geht es mit dem nächsten Punkt hier.“ wird nicht nach drei Wörtern abgeschnitten', rest2);
+  }
+  // ein Satz über das Schneiden ist keine Ansage, auch wenn er wie eine anfängt
+  for (const text of ['Die Regie, das Video einblenden war eine gute Idee von ihr.', 'Regie, zurück in die Zukunft ist mein Lieblingsfilm.', 'Die Regie hat die letzten zehn Sekunden rausgeschnitten und das war gut so.']) {
+    const W = woerter(`Das war der Satz davor. ${text} Und so geht es weiter.`), F = R.finden(W), weg = F.tot.filter(Boolean).length;
+    check(weg === 0, `V12 kein Schnitt: „${text}“`, F.liste.map(e => e.status + ' ' + e.aktionen.map(a => a.typ).join('+')).join(' | '));
+  }
+  // „das eben raus“ nennt, wie viel das war, und warnt bei einem auffällig langen Satz (verschluckter Punkt)
+  {
+    const lang = Array.from({ length: 45 }, (_, i) => 'wort' + i).join(' ');
+    const k = R.finden(woerter('Ein kurzer Satz davor. Der verpatzte Satz. / Regie: das eben raus. / Weiter.')).liste[0].aktionen[0], l = R.finden(woerter(`${lang} / Regie: das eben raus. / Weiter.`)).liste[0].aktionen[0];
+    check(/^Den Satz davor herausgeschnitten \([^,)]+ Sekunden?\)$/.test(R.beschreiben(k)) && /ungewöhnlich lang: bitte ansehen/.test(R.beschreiben(l)), 'V12 „das eben raus“ sagt, wie lang der Satz war, und warnt bei einem auffällig langen', `${R.beschreiben(k)} · ${R.beschreiben(l)}`);
+  }
+}
+
+/* V13: Sätze ohne „Regie“ nur in einem Video, in dem auch Regie geführt wird */
+{
+  const ohne = s => { const W = woerter(`${VOR} / ${s} / ${NACH}`), F = R.finden(W); return F.liste.length === 0 && !F.tot.some(Boolean); };
+  const S = ['Jetzt wird mein Kater eingeblendet.', 'Hier bitte das zweite Video einblenden.', 'Das schneiden wir später raus.', 'Das war nichts, nochmal.', 'Die letzten zwei Sekunden bitte rausschneiden.', 'Das schneiden wir raus.', 'Das kommt raus.'];
+  const durch = S.filter(s => !ohne(s));
+  check(!durch.length, `V13 ohne eine einzige Ansage mit „Regie“ im Video: ${S.length} Sätze, kein Schnitt, kein Vorschlag`, durch.join(' | '));
+  // eine Ansage, die du als „Keine Ansage“ markiert hast, zählt nicht; eine ausgeschaltete oder nicht verstandene zählt
+  const text = `${VOR} / Jetzt wird mein Kater eingeblendet. / ${NACH} || Noch eine Aufnahme. / Regie: mehr Kontrast. / Schluss.`, W = woerter(text), F = R.finden(W), echt = F.liste.find(e => e.art !== 'frei');
+  check(F.liste.length === 2 && F.liste.some(e => e.art === 'frei' && e.status === 'ok'), 'V13 mit einer Ansage mit „Regie“ irgendwo im Video gilt der Satz');
+  const k = R.finden(W, { keine: new Set([echt.key]) }), a = R.finden(W, { aus: new Set([echt.key]) });
+  check(k.liste.length === 1 && k.liste[0].status === 'keine' && k.tot.filter(Boolean).length === 0, 'V13 … als „Keine Ansage“ markiert: dann gilt auch der Satz nicht mehr', k.liste.map(e => e.status).join(','));
+  check(a.liste.length === 2 && a.liste.some(e => e.art === 'frei' && e.status === 'ok'), 'V13 … nur ausgeschaltet: Der Satz gilt weiter', a.liste.map(e => e.status).join(','));
+  const u = R.finden(woerter(`${VOR} / Jetzt wird mein Kater eingeblendet. / ${NACH} || Noch eine Aufnahme. / Regie: mach das bitte irgendwie schöner. / Schluss.`));
+  check(u.liste.some(e => e.art === 'frei' && e.status === 'ok'), 'V13 … nicht verstandene Ansage mit „Regie“: Der Satz gilt (du führst Regie)', u.liste.map(e => e.status).join(','));
+}
+
+/* V14: Bilder per Ansage */
+for (const [sag, art, nr, sek, gross] of [
+  ['Bild einblenden', 'ein', null, null, false], ['das Bild hier einblenden', 'ein', null, null, false], ['Bild zwei einblenden', 'ein', 2, null, false], ['das zweite Foto einblenden', 'ein', 2, null, false],
+  ['Bild drei zehn Sekunden einblenden', 'ein', 3, 10, false], ['nächstes Bild für zwanzig Sekunden einblenden', 'ein', null, 20, false], ['Bild einschneiden', 'rein', null, null, false], ['das nächste Foto einschneiden', 'rein', null, null, false],
+  ['Bild zwei reinschneiden', 'rein', 2, null, false], ['Bild groß einblenden', 'ein', null, null, true], ['das große Bild einblenden', 'ein', null, null, true], ['Bild zwei als Vollbild einblenden', 'ein', 2, null, true], ['Foto bildfüllend einblenden', 'ein', null, null, true],
+  ['Bild ein schneiden', 'rein', null, null, false], ['nächstes Bild eingeschnitten', 'rein', null, null, false]]) {
+  const v = R.verstehen(sag.split(' ')).aktionen, x = v[0] || {};
+  check(v.length === 1 && x.typ === 'video' && x.was === 'foto' && x.art === art && x.nr === nr && x.sek === sek && !!x.gross === gross && !x.name, `V14 verstanden: „${sag}“`, x.typ ? `${x.was}, ${x.art}, Nummer ${x.nr}, ${x.sek} s, groß ${!!x.gross}, „${x.name}“` : 'nicht verstanden');
+}
+// „Bild so und so“: die kurze Form mit Nummer geht immer, mit Namen nur, wenn ein geladenes Bild so heißt
+{
+  const NAMEN = ['kater', 'strand_sommer', 'img_2041'], v = (sag, namen) => R.verstehen(sag.split(' '), { namen }).aktionen;
+  for (const [sag, name, sek] of [['Bild Kater', 'Kater', null], ['jetzt Bild Kater', 'Kater', null], ['Bild vom Strand', 'Strand', null], ['Foto Strand', 'Strand', null], ['jetzt kommt das Bild vom Kater', 'Kater', null], ['Bild Kater zehn Sekunden', 'Kater', 10], ['jetzt Bild Strand groß', 'Strand', null]]) {
+    const a = v(sag, NAMEN), x = a[0] || {};
+    check(a.length === 1 && x.typ === 'video' && x.was === 'foto' && x.name === name && x.sek === sek && x.nr === null, `V14 „${sag}“ mit einem geladenen Bild dieses Namens`, x.typ ? `${x.was}, „${x.name}“, ${x.sek} s` : 'nicht verstanden');
+  }
+  for (const [sag, namen] of [['Bild Kater', ['garten']], ['Bild Kater', undefined], ['Bild schärfer', NAMEN], ['Bild ist schön geworden', NAMEN], ['Bild für Bild geplant', NAMEN]]) {
+    const a = v(sag, namen); check(!a.some(x => x.typ === 'video'), `V14 keine Einblendung: „${sag}“${namen ? ' (kein Bild heißt so)' : ' (ohne geladene Bilder)'}`, a.map(x => x.typ).join(', '));
+  }
+  { const a = v('Bild heller', ['heller']); check(a.length === 1 && a[0].typ === 'look', 'V14 ein Wort aus den Regeln gewinnt gegen einen Dateinamen: „Bild heller“ bleibt die Farbe'); }
+  const text = 'Das ist mein Kater. / Regie: jetzt Bild Kater. / Er schläft den ganzen Tag.', mit = R.finden(woerter(text), { namen: NAMEN }), ohne = R.finden(woerter(text), {});
+  check(mit.liste.length === 1 && mit.liste[0].status === 'ok' && mit.liste[0].aktionen[0].typ === 'video' && bild(woerter(text), mit) === '....AAAA.....', 'V14 „Regie: jetzt Bild Kater.“ im Video: verstanden und herausgeschnitten', bild(woerter(text), mit));
+  check(!ohne.liste.some(e => e.aktionen.some(x => x.typ === 'video')), 'V14 … ohne ein Bild dieses Namens: keine Einblendung', ohne.liste.map(e => e.status).join(','));
+}
+// ein Wort wie „groß“ ändert nichts an Ansagen, die kein Bild meinen
+for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['großer Zoom']]) { const v = R.verstehen(sag.split(' ')).aktionen; check(v.length >= 1 && v[0].typ !== 'video', `V14 keine Einblendung: „${sag}“`, v.map(x => x.typ).join(', ')); }
 
 /* V4: Zahlen */
 {

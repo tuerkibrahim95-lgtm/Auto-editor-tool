@@ -770,6 +770,18 @@ PATCHES = [
     ('Ton am Schnitt: die Automatik nimmt den Ton, den du dir ausgesucht hast (einfacher Modus), der Stil überschreibt ihn nicht',
      "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht';",
      "P.audio.sfx = !!st.sfx; P.audio.fx = st.sfx || 'leicht'; if (opt.schnitt && window.SP_TON && window.SP_TON.ARTEN[opt.schnitt]) { P.audio.cut = opt.schnitt; if (opt.schnitt !== 'aus') P.audio.sfx = true; }", 1),
+    # Bilder per Ansage dürfen so lange stehen, wie angesagt („zehn Sekunden“, bis „Regie: zurück“): Die Grenze von 4,5 Sekunden
+    # gilt weiter für alle Bilder, die die Automatik von sich aus verteilt.
+    ('Bilder per Ansage: so lange wie angesagt (1)',
+     "put = (id, word, dur, layout) => {",
+     "put = (id, word, dur, layout, max) => {", 1),
+    ('Bilder per Ansage: so lange wie angesagt (2)',
+     "let d = SP.clamp(dur, 1.3, 4.5);",
+     "let d = SP.clamp(dur, 1.3, max || 4.5);", 1),
+    ('Bilder per Ansage: so lange wie angesagt (3)',
+     "if (left.has(q.id) && (put(q.id, q.word, q.dur || durAt(q.word), q.layout) || put(q.id, q.word, 1.5, q.layout)))",
+     # q.wieder: Ein angesagtes Bild darf auch ein zweites Mal kommen („Regie: Bild eins“ am Anfang und am Ende)
+     "if ((left.has(q.id) || q.wieder) && (put(q.id, q.word, q.dur || durAt(q.word), q.layout, q.max) || put(q.id, q.word, 1.5, q.layout)))", 1),
 ]
 
 

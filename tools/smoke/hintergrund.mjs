@@ -410,7 +410,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
       still: k ? k.kept.filter(([x, y]) => y > 11.7 && x < 13.5).length : -1, text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') };
   }, [WORTE, imgs]);
   const a = await lauf(false), w = i => (a.liste[i] && a.liste[i].was[0]) || '';
-  check(a.lief && a.liste.length === 3 && a.liste.every(e => e.status === 'ok') && /^Video 1 eingeblendet, deine Stimme läuft weiter \(\d/.test(w(0)) && /^Foto 2 \(„Kater“\) eingeblendet \(\d/.test(w(1)) && /^Die 2 Sekunden davor herausgeschnitten$/.test(w(2)) && !errors.length,
+  check(a.lief && a.liste.length === 3 && a.liste.every(e => e.status === 'ok') && /^Video 1 eingeblendet, deine Stimme läuft weiter \(\d/.test(w(0)) && /^Bild 2 \(„Kater“\) eingeblendet \(\d/.test(w(1)) && /^Die 2 Sekunden davor herausgeschnitten$/.test(w(2)) && !errors.length,
     'V8 drei Ansagen: Video eingeblendet; der Satz ohne „Regie“ holt das Foto, das „Kater“ heißt; Schnitt nach der Uhr', a.liste.map(e => e.was.join('; ')).join(' · ') + (a.fehler ? ' · ' + a.fehler : '') + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
   check(a.bilder.length === 1 && /kater/.test(a.bilder[0].name) && Math.abs(a.bilder[0].s - 10.0) < 0.01 && a.videos && a.videos.ein === 1 && a.videos.fotos === 1 && a.videos.rein === 0,
     'V8 das Foto steht am ersten Wort nach dem Satz; ohne „Bilder einsetzen“ kommt nur das angesagte Foto', JSON.stringify(a.bilder) + ' ' + JSON.stringify(a.videos));
@@ -503,6 +503,61 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   check(!ton.fehler && ton.auto1 && ton.auto1.cut === 'wumms' && ton.auto1.sfx === true && ton.auto2.cut === 'wumms' && ton.auto2.sfx === false && ton.auto3.cut === 'aus' && ton.auto3.sfx === false && !errors.length,
     'Q4 Automatik: Der ausgesuchte Ton gilt auch im Stil ohne Geräusche; ohne Wahl entscheidet der Stil, der Ton des Projekts bleibt', JSON.stringify([ton.auto1, ton.auto2, ton.auto3]) + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
   if (fails.length) console.log('     ' + JSON.stringify({ a, v, b, ton }).slice(0, 3400));
+  await ctx.close();
+}
+
+/* ---------- V15, V14: Die Karte zeigt den Kern. Bilder per Ansage („Bild zwei“, „Bild Strand“): an ihrer Stelle, so lange wie
+   angesagt, bis „zurück“, bildfüllend mit „groß“, das nächste Bild beendet das vorige, dasselbe Bild auch zweimal.
+   Die Bilder kommen über „Musik oder Bilder dazu“; Schritt 2 zeigt ihre Nummern. ---------- */
+{
+  const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
+  // drei Bilder als Dateien; aufgenommen in der Reihenfolge Garten, Kater, Strand (Zeit der Datei), ausgewählt wird anders herum
+  const png = (name, farbe, alter) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=${farbe}:s=640x480`, '-frames:v', '1', f]); const t = Date.now() / 1000 - alter; fs.utimesSync(f, t, t); return f; };
+  const HAUPT = ff('regie-haupt3.mp4', 'testsrc2=s=640x360:r=30', 38), GARTEN = png('garten.png', '0x18a030', 3000), KATER = png('kater.png', '0xe0c000', 2000), STRAND = png('strand.png', '0x1030e0', 1000);
+  const { ctx, page, errors } = await seite();
+  const karte = await page.evaluate(async () => {
+    const root = document.getElementById('einfach'), R = window.SP_REGIE; root.querySelector('#ef-karte').click(); await window.SP.sleep(500);
+    const k = root.querySelector('.ef-regie'), bsp = [...k.querySelectorAll('q')].map(q => q.textContent);
+    const out = { gruppen: [...k.querySelectorAll('h2')].map(h => h.textContent.trim()), bsp, unverstanden: bsp.filter(b => { const v = R.verstehen(b.replace(/^Regie: /, '').split(' ')).aktionen; return v.length !== 1 || !['raus', 'rein', 'video', 'zurueck'].includes(v[0].typ); }), alle: R.KARTE.length, hinweis: [...root.querySelectorAll('.ef-hinweis')].map(p => p.textContent).join(' ') };
+    root.querySelector('#ef-karte-ok').click(); await window.SP.sleep(500); return out;
+  });
+  check(karte.gruppen.length === 2 && /Schneiden/.test(karte.gruppen[0]) && /Videos und Bilder/.test(karte.gruppen[1]) && karte.bsp.length >= 6 && karte.bsp.length <= 10 && karte.bsp.includes('Regie: Bild zwei') && !karte.unverstanden.length && karte.alle > 2 && /einmal „Regie“/.test(karte.hinweis),
+    'V15 die Karte zeigt nur den Kern (Schneiden; Videos und Bilder), jedes Beispiel darauf wird verstanden, und sie sagt, wann Sätze ohne „Regie“ gelten', JSON.stringify(karte));
+  await waehlen(page, [HAUPT]);
+  await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 90000, 'ein Video geladen');
+  await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
+  // Bilder über „Musik oder Bilder dazu“ (Schritt 2), in der falschen Reihenfolge ausgewählt
+  { const chooser = page.waitForEvent('filechooser'); await page.locator('#einfach .ef-uzl .ef-zeile button.ef-klein').first().tap(); await (await chooser).setFiles([STRAND, GARTEN, KATER]); }
+  await until(page, () => Object.values(window.SP.P.assets).filter(m => m.kind === 'image').length === 3 && document.querySelectorAll('#ef-bildnr .ef-bildnr-e').length === 3, 30000, 'drei Bilder geladen und in Schritt 2 gezeigt');
+  const reihe = await page.evaluate(() => [...document.querySelectorAll('#ef-bildnr .ef-bildnr-e')].map(e => { const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return { text: e.textContent.trim(), farbe: d[1] > 120 && d[0] < 90 ? 'grün' : d[0] > 170 && d[1] > 140 ? 'gelb' : d[2] > 150 ? 'blau' : [...d].join(',') }; }));
+  check(JSON.stringify(reihe) === JSON.stringify([{ text: 'Bild 1', farbe: 'grün' }, { text: 'Bild 2', farbe: 'gelb' }, { text: 'Bild 3', farbe: 'blau' }]), 'V14 Schritt 2 zeigt deine Bilder mit ihren Nummern, in der Reihenfolge der Aufnahme (nicht der Auswahl)', JSON.stringify(reihe));
+  const SATZ = [[0.4, 'Das ist mein erster Satz hier.'], [2.6, 'Regie: Bild einblenden.'], [4.4, 'Hier seht ihr meinen Garten.'], [6.6, 'Regie: Bild zwei sieben Sekunden.'], [9.8, 'Das ist mein Kater auf dem Sofa.'],
+    [12.2, 'Er schläft dort fast den ganzen Tag lang.'], [15.0, 'Und er frisst auch wirklich sehr gerne Fisch.'], [18.0, 'Am Abend spielt er dann noch eine Weile.'], [21.5, 'Regie: jetzt Bild Strand groß.'], [24.0, 'Und hier waren wir am Meer.'],
+    [26.2, 'Das war ein schöner Tag dort.'], [28.4, 'Regie: zurück.'], [29.6, 'Jetzt ist bald Schluss damit.'], [32.0, 'Regie: Bild eins.'], [33.4, 'Zuletzt noch einmal mein Garten im Sommer.']];
+  const WORTE = []; for (const [t0, satz] of SATZ) { let t = t0; for (const w of satz.split(' ')) { const d = 0.12 + w.length * 0.035; WORTE.push({ s: +t.toFixed(3), e: +(t + d).toFixed(3), t: w }); t += d + 0.06; } }
+  const a = await page.evaluate(async W => {
+    const SP = window.SP, PL = SP.player, namen = id => (SP.P.assets[id] || {}).name || '', haupt = Object.keys(SP.P.assets).find(id => /haupt/.test(namen(id)));
+    SP.setWords(haupt, W, 'json');
+    const r = await SP.auto.start({ style: 'kino', menge: 'normal', caps: true, export: false, mode: 'sprache', claude: false, imgs: false });
+    const L = SP.tlWords().filter(x => !x.hide), bei = t => { const x = L.find(x => x.w.t === t); return x ? +x.t0.toFixed(2) : -1; };
+    const bilder = SP.P.images.filter(o => o.auto).map(o => { const z = SP.itemTime(o) || {}; return { name: namen(o.asset), dur: o.dur, layout: o.layout, t0: +(z.t0 || 0).toFixed(2), t1: +(z.t1 || 0).toFixed(2) }; }).sort((p, q) => p.t0 - q.t0);
+    // gezeichnet: Mitten in jedem Bild die Farbe oben links in der Ecke (bildfüllend: die Farbe des Bildes; als Karte: das Hauptvideo)
+    const ecke = async t => { PL.seek(t); await SP.sleep(350); PL.draw(); const x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(PL.canvas, 0, 0, 90, 160); const d = g.getImageData(3, 4, 16, 16).data; let R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } const n = d.length / 4; return [Math.round(R / n), Math.round(G / n), Math.round(B / n)]; };
+    const farben = []; for (const b of bilder) farben.push(await ecke((b.t0 + b.t1) / 2));
+    return { lief: !!r, fehler: SP.auto.err || '', liste: ((SP.P.regie || {}).liste || []).map(e => ({ status: e.status, was: e.was })), videos: r && r.videos, bilder, farben, jetzt: bei('Jetzt'), zuletzt: bei('Zuletzt'), text: L.map(x => x.w.t).join(' ') };
+  }, WORTE);
+  const leer = { name: '', t0: 0, t1: 0, dur: 0 }, [garten, kater, strand, garten2] = [0, 1, 2, 3].map(i => a.bilder[i] || leer), w = i => (a.liste[i] && a.liste[i].was[0]) || '';
+  check(a.lief && a.liste.length === 5 && a.liste.every(e => e.status === 'ok' && !/ging hier nicht/.test(e.was.join(' '))) && a.bilder.length === 4 && a.bilder.map(b => b.name.replace('.png', '')).join(' ') === 'garten kater strand garten' && a.videos && a.videos.fotos === 4
+    && !/Regie|Bild|zurück/.test(a.text) && /Hier seht ihr meinen Garten\./.test(a.text) && /Jetzt ist bald Schluss damit\./.test(a.text) && !errors.length,
+    'V14 vier Ansagen für Bilder und ein „zurück“: alle umgesetzt, jedes Bild ist das angesagte, die Ansagen sind heraus, was du dazwischen sagst, bleibt', a.liste.map(e => e.status + ': ' + e.was.join('; ')).join(' · ') + (a.fehler ? ' · ' + a.fehler : '') + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
+  check(garten.dur >= 1.3 && garten.t1 <= kater.t0 - 0.3 && kater.t0 - garten.t1 < 0.6 && garten.dur < 3.9, 'V14 das nächste angesagte Bild beendet das vorige (sonst stünde das erste vier Sekunden und das zweite fände keinen Platz)', JSON.stringify([garten, kater]));
+  check(Math.abs(kater.dur - 7) < 0.05 && /^Bild 2 eingeblendet \(7 Sekunden\)$/.test(w(1)), 'V14 „Bild zwei sieben Sekunden“: Das zweite Bild steht sieben Sekunden (die Automatik selbst zeigt Bilder höchstens 4,5)', `${kater.dur} s · ${w(1)}`);
+  check(strand.layout === 'voll' && Math.abs(strand.t1 - a.jetzt) < 0.2 && strand.dur > 2 && /^Bild 3 \(„Strand“\) bildfüllend eingeblendet \(bis „zurück“/.test(w(2)) && kater.layout !== 'voll',
+    'V14 „jetzt Bild Strand groß“ … „Regie: zurück“: Das Bild mit diesem Namen füllt das Bild und endet am ersten Wort nach „zurück“', `${JSON.stringify(strand)} · erstes Wort danach bei ${a.jetzt} s · ${w(2)}`);
+  check(garten2.name === 'garten.png' && Math.abs(garten2.t0 + 0.12 - a.zuletzt) < 0.15 && garten2.dur >= 0.9 && /^Bild 1 eingeblendet/.test(w(4)), 'V14 „Regie: Bild eins“ am Ende: Dasselbe Bild kommt ein zweites Mal, am ersten Wort danach', `${JSON.stringify(garten2)} · Wort bei ${a.zuletzt} s · ${w(4)}`);
+  const blau = c => c && c[2] > 150 && c[0] < 90 && c[1] < 110, gelb = c => c && c[0] > 170 && c[1] > 140 && c[2] < 90;
+  check(blau(a.farben[2]) && !gelb(a.farben[1]), 'V14 gezeichnet: Das große Bild reicht bis in die Ecke, das Bild ohne „groß“ liegt als Karte auf dem Video', JSON.stringify(a.farben));
+  if (fails.length) console.log('     ' + JSON.stringify(a).slice(0, 2600));
   await ctx.close();
 }
 

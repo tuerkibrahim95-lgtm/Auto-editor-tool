@@ -4,11 +4,15 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Bilder per Ansage.** Lade deine Bilder im zweiten Schritt unter „Musik oder Bilder dazu“. Dort stehen sie mit ihren Nummern. Sag beim Filmen „Regie: Bild zwei“, und genau dieses Bild kommt an dieser Stelle ins Video: etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis „Regie: zurück“. „Regie: nächstes Bild“ nimmt das nächste.
+
+**Regie: der Kern, gehärtet.** Die Regie-Karte zeigt nur noch Schneiden und Einblenden. Die App versteht diese Sätze jetzt auch, wenn die Spracherkennung sie anders schreibt („rein schneiden“, „dass eben raus“, „Regie“ ohne Doppelpunkt) oder wenn du ohne Pause weiterredest. Sätze ohne „Regie“ gelten nur noch in Videos, in denen du auch Regie führst.
+
 **Neu: Ton am Schnitt zum Aussuchen.** Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder kein Ton. Unter „Etwas ändern“ → „Ton am Schnitt“ antippen, dann hörst du ihn. Die App merkt sich deine Wahl.
 
-**Neu: Regie führen beim Schneiden.** „Regie: die letzten 20 Sekunden raus“ nimmt genau dieses Stück heraus. „Regie: ab hier raus“ schneidet, bis du „Regie: ab hier wieder“ sagst. Ganz eindeutige Sätze gehen auch ohne „Regie“: „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“ Unklare Sätze bleiben im Video und stehen unter „Deine Ansagen“ als Vorschlag.
+**Neu: Regie führen beim Schneiden.** „Regie: die letzten 20 Sekunden raus“ nimmt genau dieses Stück heraus. „Regie: ab hier raus“ schneidet, bis du „Regie: ab hier wieder“ sagst. Führst du in einem Video Regie, gehen klare Sätze dort auch ohne das Wort: „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“ Unklare Sätze bleiben im Video und stehen unter „Deine Ansagen“ als Vorschlag.
 
-**Neu: weitere Videos per Ansage.** Wähle dein Video und dazu Videos, in denen du nicht sprichst. „Regie: nächstes Video einblenden“ legt es etwa vier Sekunden über deine Stimme (länger mit „zehn Sekunden“ oder bis „Regie: zurück“). „Regie: Video zwei reinschneiden“ setzt es mit eigenem Ton an diese Stelle. Mehrere Videos stehen jetzt in der Reihenfolge, in der du sie aufgenommen hast. Fotos, die du unter „Musik oder Bilder dazu“ lädst, kommen mit „Regie: Foto einblenden“ an ihre Stelle. Die Regie-Karte am Start zeigt alle Sätze.
+**Neu: weitere Videos per Ansage.** Wähle dein Video und dazu Videos, in denen du nicht sprichst. „Regie: nächstes Video einblenden“ legt es etwa vier Sekunden über deine Stimme (länger mit „zehn Sekunden“ oder bis „Regie: zurück“). „Regie: Video zwei reinschneiden“ setzt es mit eigenem Ton an diese Stelle. Mehrere Videos stehen jetzt in der Reihenfolge, in der du sie aufgenommen hast. Die Regie-Karte am Start zeigt die Sätze.
 
 **Neu: Studio-Look.** Stecken in einem Video mehrere Szenen mit verschiedenem Licht (drinnen, dann draußen), misst Schnittplatz jede einzeln und stimmt Belichtung und Farbe für jede ab. Der Look sitzt dann überall gleich. „Dein Clip ist fertig“ sagt, wie viele Szenen es waren.
 

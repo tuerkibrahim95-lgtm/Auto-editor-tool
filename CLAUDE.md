@@ -14,4 +14,6 @@
 - Härtung: `python3 tools/ci/haertung.py` muss bestehen (Kriterien C1 bis C8 in docs/ABNAHME.md). Neue Schritte im
   Workflow mit festem Commit eintragen (`uses: name@<40 Zeichen> # vX.Y.Z`), Downloads mit Prüfsumme, Werte aus dem
   Ereignis nur über `env:`. Ein neues Recht der App oder eine Lockerung der Web-Ansicht ist eine Entscheidung von Ibo.
+- Regie per Ansage: Ausgebaut wird nur der Kern (Schneiden; Videos und Bilder einblenden; `KARTE` mit `kern: true` in
+  `web/app/regie.js`). Die übrigen Ansagen bleiben, wie sie sind (Entscheidung vom 13. Dezember 2026, docs/ABNAHME.md).
 - Kein Force-Push, kein Löschen von Zweigen oder Releases ohne Ibos OK.
