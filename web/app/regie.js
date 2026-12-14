@@ -40,11 +40,17 @@
   // „Und Regie: …“, „So, Regie: …“, „Kurze Regieanweisung: …“: höchstens zwei solche Wörter davor gehören zum Auslöser
   const VORWORT = new Set(['und', 'so', 'also', 'okay', 'ok', 'jetzt', 'nun', 'dann', 'ach', 'äh', 'ähm', 'noch', 'eine', 'kurze', 'kleine', 'kurz', 'moment']);
 
+  // Klingt wie „Regie“: Die Spracherkennung schreibt das Wort nicht immer richtig („Regi“, „Reggie“, „Reschi“, im Hörtest mit
+  // künstlicher Stimme auch „Egi“, „Engie“, „Beggy“). Das Muster: höchstens zwei Laute davor, „e“, ein weiches „g/sch/j“, „i“.
+  // So ein Wort löst allein nichts aus: Es gilt nur deutlich abgesetzt und mit einer ganz verstandenen Ansage aus dem Kern
+  // dahinter („Egi, Bild 2.“, „Engie, die letzten 10 Sekunden raus.“). Das prüft finden.
+  const WIE_REGIE = /^[a-zäöüß]{0,2}en?(?:gg?|sch|sh|j|dsch|ch)(?:ie?h?|y|ee|ey)e?$/u;
+  const klingtWieRegie = t => !!t && t.length >= 3 && t.length <= 8 && WIE_REGIE.test(t);
   const istRegie = t => REGIE.includes(t) || REGIE_UNSCHARF.includes(t) || (t.length >= 12 && REGIE.some(r => r.length >= 12 && gleich(t, r)));
   // Nur genau: „Schritt“ ist nicht „Schnitt“, „Kamerad“ nicht „Kamera“ (die üblichen Schreibweisen stehen in ZIEL)
   const zielVon = t => ZIEL[t] || null;
 
-  // Passt an Stelle i ein Auslöser? → { len, art: 'regie' | 'satz' | 'kurz', ziel, jetzt }
+  // Passt an Stelle i ein Auslöser? → { len, art: 'regie' | 'satz' | 'kurz' | 'aehnlich', ziel, jetzt }
   function ausloeser(W, T, i) {
     const t = T[i];
     let r = i; while (r - i < 2 && VORWORT.has(T[r]) && T[r + 1] !== undefined && !/[.!?…:]["“”»)]*$/.test(W[r].raw) && W[r + 1].gap < 0.7 && W[r + 1].k === W[i].k) r++;
@@ -57,6 +63,7 @@
       if (z && z !== 'regie' && !satzEnde(W[r + 1].raw) && (/[:,;–—-]["“”»)]*$/.test(W[r + 1].raw) || (W[r + 2] && W[r + 2].gap >= 0.25))) return { len: v + 2, art: 'regie', ziel: z };
       return { len: v + 1, art: 'regie', ziel: 'regie' };
     }
+    if (klingtWieRegie(T[r]) && T[r + 1] !== undefined && W[r + 1].k === W[r].k && (trenner(W[r].raw) || W[r + 1].gap >= 0.25)) return { len: r - i + 1, art: 'aehnlich', ziel: 'regie' };
     // [und] [jetzt|so] (für|an) [die|den] Ziel   ·   (Notiz|Hinweis) (für|an) [die|den] Ziel
     let j = i, jetzt = false, notiz = false;
     if (T[j] === 'und' && (LOS.has(T[j + 1]) || FUER.has(T[j + 1]))) j++;
@@ -165,6 +172,18 @@
   const BIS_HIER = /(^| )(bis (hier|hierhin|hierher|jetzt|dahin)|alles (davor|vorher|bisher|bis hier|bis hierhin|bis jetzt))( |$)/u;
   // Ganze Ansagen, die die Regeln für Teilsätze nicht fassen: Schneiden nach der Uhr, Bereiche, Videos
   // namen: die Dateinamen der geladenen Bilder und Zusatzvideos (klein), für die kurze Form „Bild Kater“
+  // Die Spracherkennung verschluckt das „r“ von „raus“ („das eben aus“, „die letzten 10 Sekunden aus“, „ab hier aus“). Nur wenn
+  // die Ansage sonst nichts enthält: „Untertitel aus“ und „ab hier Untertitel aus“ bleiben, was sie sind.
+  function ausAlsRaus(T) {
+    const k = T.filter(t => t !== 'bitte' && t !== 'danke' && t !== 'mal');
+    if (k.length < 2 || k[k.length - 1] !== 'aus') return T;
+    const kopf = k.slice(0, -1), ks = kopf.join(' '), sp = spanne(kopf);
+    const abHier = kopf.every(t => ['ab', 'hier', 'jetzt', 'von', 'an', 'da'].includes(t)) && AB_HIER.test(ks);
+    const zeit = !!sp && sp.rueck && !kopf.some((t, i) => !(i >= sp.a && i <= sp.b) && !['die', 'der', 'den', 'das', 'letzten', 'letzte', 'vorigen', 'vorherigen'].includes(t));
+    const satz = /^(das|den|die) (eben|gerade)$/u.test(ks) || /^(den|das|die) (letzten?|vorigen?|vorherigen?)( satz| teil| abschnitt| take)?$/u.test(ks);
+    if (!abHier && !zeit && !satz) return T;
+    const j = T.lastIndexOf('aus'); return T.map((t, i) => (i === j ? 'raus' : t));
+  }
   function sonder(T, raw, namen) {
     // „rein schneiden“ → „reinschneiden“. Die Schreibweise (raw) läuft mit, damit Namen ihre Großbuchstaben behalten
     if (T.some((t, i) => i + 1 < T.length && FUGE.has(t + T[i + 1]))) { const R2 = []; for (let i = 0; i < T.length; i++) { if (i + 1 < T.length && FUGE.has(T[i] + T[i + 1])) { R2.push(raw ? raw[i] + raw[i + 1] : null); i++; } else R2.push(raw ? raw[i] : null); } T = fuge(T); raw = raw ? R2 : raw; }
@@ -483,7 +502,7 @@
     for (const e of ENDE) if (T.length > e.length && e.every((w, q) => T[T.length - e.length + q] === w)) { T = T.slice(0, -e.length); raw = raw.slice(0, -e.length); break; }
     const aktionen = [], offen = [];
     if (!T.length) return { aktionen, offen, unbekannt: 0 };
-    T = T.map(t => VERHOERT[t] || t);
+    T = ausAlsRaus(T.map(t => VERHOERT[t] || t));
     // Ohne Pause weitergeredet („Regie, nächstes Video einblenden und so geht es weiter …“): Die Ansage endet an ihrem ersten
     // Tätigkeitswort (im Deutschen steht es am Ende), wenn danach mindestens zwei Wörter kommen, von denen keines mehr zur
     // Ansage gehört (Zahl, Einheit, „bitte“, „als Vollbild“). Zuerst geprüft: Sonst gälte der Rest als Name des Videos.
@@ -616,7 +635,7 @@
       while (b < n && b - z0 < 18 && W[b].k === W[a].k) {
         if (b > z0 && W[b].gap >= 0.7) break;
         if (b === z0 && W[b].gap >= 3) break;
-        if (b > z0 && blockAnfang(b) && ausloeser(W, T, b)) break;
+        if (b > z0 && blockAnfang(b)) { const nx = ausloeser(W, T, b); if (nx && nx.art !== 'aehnlich') break; }
         b++;
         if (satzEnde(W[b - 1].raw)) {
           // „Text: Drei Tipps. Für dich.“ endet am ersten Satzende. Ein angehängtes „Und bitte.“ / „Danke.“ gehört noch dazu
@@ -671,6 +690,13 @@
       else if (m.art === 'regie' && sicher && !stark && erzaehlt && (v.offen.length || fremdWoerter > 0)) stufe = komma ? 'vielleicht' : 'nein';
       else if (m.art === 'regie') stufe = sicher && fremdWoerter <= 4 ? 'ja' : stark && fremdWoerter <= 3 && bef ? 'ja' : doppel && fremdWoerter <= 4 ? 'vielleicht' : (punkt || komma) && fremdWoerter <= 4 && bef ? 'vielleicht' : 'nein';
       else if (m.art === 'satz') stufe = sicher && fremdWoerter <= 2 ? 'ja' : stark && fremdWoerter <= 3 && !erzaehlt ? 'vielleicht' : 'nein';
+      // Klingt nur wie „Regie“ („Egi, Bild 2.“): allein mit einer ganz verstandenen Ansage aus dem Kern, die bis zur Pause oder
+      // zum Satzende reicht und mindestens zwei Wörter hat. „zurück“ allein nur, solange eine Einblendung läuft.
+      else if (m.art === 'aehnlich') {
+        const laeuft = () => { for (let q = liste.length - 1; q >= 0; q--) { const e = liste[q]; if (e.k !== W[a].k) break; if (e.status === 'keine' || e.status === 'vielleicht') continue; if (e.aktionen.some(x => x.typ === 'zurueck')) return false; if (e.aktionen.some(x => x.typ === 'video')) return true; } return false; };
+        const kern = sicher && !v.offen.length && fremdWoerter === 0 && v.bis == null && !v.claude && !erzaehlt && v.aktionen.every(x => ['raus', 'rein', 'video', 'zurueck'].includes(x.typ));
+        stufe = kern && (raw.map(tok).filter(Boolean).length >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuft())) ? 'ja' : 'nein';
+      }
       // „Kamera: näher ran“: nur ganz sicher. „Schnitt. Nochmal …“ bleibt die alte Marke für einen Neuanfang (Versprecher-Suche)
       // Wer dabei von sich erzählt („Schnitt. Ich war zu dunkel angezogen.“), gibt keine Anweisung
       else stufe = sicher && stark && !erzaehlt && !v.offen.length && fremdWoerter <= 1 && v.aktionen.every(x => x.typ !== 'nochnicht' && !(m.ziel === 'schnitt' && x.typ === 'raus')) ? 'ja' : 'nein';
@@ -862,7 +888,8 @@
     { gruppe: 'Farbe', icon: 'farbe', bsp: ['Regie: mehr Kontrast', 'Regie: etwas wärmer', 'Regie: ab hier Schwarzweiß', 'Regie: Look Kino'] },
     { kern: true, gruppe: 'Schneiden', icon: 'schere', bsp: ['Regie: das eben raus', 'Regie: die letzten 20 Sekunden raus', 'Regie: ab hier raus', 'Regie: ab hier wieder'] },
     { kern: true, gruppe: 'Videos und Bilder dazu', icon: 'kamera', bsp: ['Regie: Bild zwei', 'Regie: nächstes Bild', 'Regie: Bild zwei zehn Sekunden', 'Regie: nächstes Video einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden'],
-      hinweis: 'Bild eins ist das Bild, das du zuerst aufgenommen hast. Die Nummern siehst du in Schritt 2. Bei Videos zählen die, in denen du nicht sprichst. Das Bild oder Video kommt genau an der Stelle, an der du es ansagst, und bleibt etwa vier Sekunden oder bis „Regie: zurück“. Deine Stimme läuft weiter. Mit „groß“ füllt ein Bild alles aus. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.' },
+      hinweis: ['Bild eins ist das Bild, das du zuerst aufgenommen hast. Die Nummern stehen in Schritt 2. Es kommt genau dort, wo du es ansagst, und bleibt etwa vier Sekunden oder bis „Regie: zurück“. Mit „groß“ füllt es alles aus.',
+        'Bei Videos zählen die, in denen du nicht sprichst. Einblenden: Deine Stimme läuft weiter. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.'] },
     { gruppe: 'Text', icon: 'text', bsp: ['Regie: Text: Drei Tipps', 'Regie: Titel: Mein Morgen', 'Regie: Untertitel größer'] },
     { gruppe: 'Ton und Stil', icon: 'musik', bsp: ['Regie: Musik leiser', 'Regie: Stil TikTok', 'Regie: knapper schneiden'] }
   ];

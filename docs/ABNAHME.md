@@ -322,6 +322,19 @@ Entscheidung von Ibo am 13. Dezember: Die gesprochene Regie bleibt, aber nur ihr
 | V14 | Bilder per Ansage: „Regie: Bild zwei“ (auch „jetzt Bild zwei“, „Bild Nummer zwei“, „das zweite Bild“), „Regie: nächstes Bild“, mit Dauer („Bild zwei zehn Sekunden“), mit Namen („Bild Kater“, nur wenn ein geladenes Bild so heißt), mit Tätigkeitswort („einblenden“, „einschneiden“). Das Bild steht am ersten Wort nach der Ansage, etwa 4 Sekunden, so lange wie angesagt (bis 30 Sekunden) oder bis „Regie: zurück“. Mit „groß“ oder „reinschneiden“ füllt es das Bild. Das nächste angesagte Bild beendet das vorige. Dasselbe Bild darf mehrmals kommen. Schritt 2 zeigt die Bilder mit ihren Nummern (Reihenfolge der Aufnahme) | jedes Bild ist das angesagte und steht an der angesagten Stelle; die Ansagen sind heraus | E |
 | V15 | Die Regie-Karte zeigt nur den Kern, höchstens 10 Beispiele; jedes Beispiel auf der Karte versteht die App selbst | 2 Gruppen, 0 unverstandene Beispiele | E |
 
+### Hörtest der Regie und Abschluss (2.0, sechste Runde, 14. Dezember 2026)
+
+Bis hierher prüfte alles nur, was die App mit einer sauber geschriebenen Mitschrift macht. Der Hörtest schließt die Lücke davor, so weit das ohne Ibos Stimme geht: Eine künstliche Stimme (espeak-ng) spricht einen Film von gut anderthalb Minuten mit den zehn Sätzen des Kerns, die Spracherkennung der App schreibt mit, die Automatik setzt um (`tools/quality/make_hoertest.py`, `tools/smoke/hoertest.mjs`). Gemessen wird am Ergebnis: Ist der verpatzte Satz heraus, steht das Bild an der Stelle, endet die Einblendung bei „zurück“? Zwei Aufnahmen: A mit 0,9 s Pause um jede Ansage (wie auf der Regie-Karte), B mit anderer Stimme, schneller und mit 0,6 s.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| O1 | Gegenprobe ohne Ohr: die richtige Mitschrift an den Zeiten der Aufnahme. Jeder Fehler in O2 und O3 geht damit auf das Hören, nicht auf die Prüfung. Gegenprobe der Gegenprobe: mit „Rede“ statt „Regie“ ist nichts umgesetzt | A und B: 10 von 10, kein Schaden | E |
+| O2 | Nachspiel: die Mitschrift, die Whisper im Messlauf 64 wirklich geschrieben hat (`tools/smoke/hoertest-gehoert.json`), an den Zeiten der Aufnahme. Ohne Erkennung, also jedes Mal gleich | A mindestens 8, B mindestens 6 von 10, kein Schaden | E |
+| O3 | Echte Erkennung in jedem Messlauf: Bericht, wie viele der zehn umgesetzt sind und was Whisper geschrieben hat. Ohne Grenze, weil die künstliche Stimme „R“ und stimmhaftes „S“ so spricht, dass Whisper sie oft verliert | Bericht; die Automatik läuft ohne Fehler | E |
+| V16 | Was die Spracherkennung wirklich schreibt: Ein Wort, das nur wie „Regie“ klingt („Egi“, „Engie“, „Beggy“, „Reggie“, „Reschi“), gilt als Auslöser, wenn es deutlich abgesetzt ist und dahinter eine ganz verstandene Ansage aus dem Kern mit mindestens zwei Wörtern steht, die bis zur Pause oder zum Satzende reicht („zurück“ allein nur, solange eine Einblendung läuft). „aus“ gilt als „raus“, wenn die Ansage sonst nichts enthält („das eben aus“, „ab hier aus“, „die letzten 10 Sekunden aus“) | alle Beispiele verstanden; 14 Gegenbeispiele („Egi, mehr Kontrast.“, „Peggy, komm mal bitte her.“, „Regen, Bild zwei.“ …) ohne Schnitt; „Untertitel aus“ bleibt, was es ist | E |
+
+Kein Schaden heißt: Jeder Satz, der bleiben soll, ist zu mindestens 80 % im Video; kein gewöhnlicher Satz steht als Ansage in der Liste.
+
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
 Bisher kam an jedem Übergang derselbe Wisch. Jetzt stehen sieben Möglichkeiten zur Wahl (`web/app/schnittton.js`). Jeder Ton ist gerechnet: keine Datei, keine Lizenz. Zu hören ist er, wo das Video einen Übergang hat (Blende, Wisch, Zoom …); harte Schnitte bleiben still, sonst klickte es in jedem Satz.
@@ -372,7 +385,7 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
 | H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
-| H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“) | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
+| H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -444,6 +457,20 @@ Stand nach der Review-Runde vom 10. Dezember 2026 (Commit 50a33eb): alle 47 Prü
 | V9 | „die letzten zwei Sekunden raus“ nach zwei Sekunden Stille: kein Stück der Stelle bleibt; die Sätze davor und danach sind zu hören |
 | V10 | Vorschau: Zusatzvideo steht nach dem Springen auf 0,3 s, läuft beim Abspielen höchstens 0,05 s neben dem Takt (sechs Messungen gegen die Uhr von jetzt), ist davor wieder freigegeben; Zeitleiste der Profi-Werkzeuge zeichnet das Feld ohne Fehler |
 | V11 | mit „an jedem Schnitt überblenden“: der Schnitt in der Einblendung bleibt hart, die beiden anderen blenden über; mit „Schwarzweiß“ an der Stelle im Hauptvideo ist die Einblendung grau |
+
+### Hörtest der Regie (`tools/smoke/hoertest.mjs`)
+
+Messlauf 64 vom 14. Dezember 2026 (Chrome auf GitHub, whisper-small, espeak-ng). Die Erkennung brauchte 73 s und 71 s für 103 s und 92 s Aufnahme.
+
+| Nr. | Ergebnis |
+| --- | --- |
+| O1 | A und B: 10 von 10, 12 von 12 Sätzen bleiben, 0 Ansagen hörbar, 0 fälschlich. Mit „Rede“ statt „Regie“: 0 von 10, alle zehn hörbar |
+| O3, vor der Härtung | **A: 1 von 10. B: 0 von 10.** Whisper schrieb „Regie“ in A dreimal richtig, sonst „Egi“ (3) und „Beggy“ (3), in B „Engie“ (8) und „Egi“ (1); „raus“ jedes Mal als „aus“; dazu „Satz“ → „Latz“, „Sommer“ → „Lommer“, „rausschneiden“ → „auscheiden“, „einblenden“ → „einglinden“ (B). Auch die gewöhnlichen Sätze sind betroffen: Die Stimme verliert für Whisper das „R“ und das stimmhafte „S“ am Wortanfang (in den Vergleichsaufnahmen genauso: „Rad“ → „Art“, „Reiher“ → „Eier“). Was richtig gehört wurde, setzte die App um („Regie, ab hier wieder.“, der Satz ohne „Regie“ in A). Kein Schaden: 12 von 12 Sätzen bleiben, kein Satz fälschlich als Ansage |
+| O2, nach der Härtung (V16) | Dieselbe Mitschrift: **A 8 von 10, B 6 von 10**, kein Schaden. Offen bleiben „den letzten Latz aus“ (A, B), „auscheiden“ und „ausscheiden“ für „rausschneiden“ (A, B), „einglinden“ für „einblenden“ und das „zurück“ danach (B). Diese Schreibweisen stammen von der Kunststimme; sie nachzubauen hieße, die App auf den Test zuzuschneiden |
+| O3, nach der Härtung | Messlauf 65, neu gehört: **A 8 von 10, B 8 von 10**, kein Schaden (12 von 12 Sätzen bleiben, kein Satz fälschlich als Ansage). Erkennung in 57 s und 55 s. Nicht umgesetzt in beiden: Nr. 2 („den letzten Latz aus“, in B „den letzten Nase aus“) und Nr. 6 („auscheiden“, „ausscheiden“). B schrieb diesmal „einglenden“ statt „einglinden“, das die App als „einblenden“ liest; die Erkennung ist also von Lauf zu Lauf nicht ganz gleich. Deshalb bleibt O3 ein Bericht, und die feste Grenze liegt auf O2 |
+| V16 | 10 Ansagen mit einem Wort, das nur wie „Regie“ klingt: umgesetzt. 14 Gegenbeispiele: kein Schnitt. 8 Ansagen mit „aus“: die fünf zum Schneiden verstanden, „Untertitel aus“, „ab hier Untertitel aus“ und „Musik aus“ unverändert. Fallen-Korpus unverändert (R2: 0 von 100 geschnitten) |
+
+**Was das für echte Stimmen heißt.** Die Kunststimme ist für Whisper schwerer als ein Mensch, gerade bei den beiden Wörtern, an denen die Regie hängt. 1 von 10 ist deshalb keine Vorhersage für Ibos Stimme. Zwei Dinge waren aber echte Schwächen der App und sind behoben: Sie verlangte „Regie“ und „raus“ buchstabengenau. Die Antwort für echte Stimmen gibt nur H20.
 
 ### Regie: der Kern (`tools/smoke/regie-schnitt.mjs`, `tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
 
@@ -685,6 +712,17 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 - **[PRIVACY.md](../PRIVACY.md) hat noch Platzhalter** für Name, Anschrift und E-Mail. Vor Google Play ausfüllen.
 - **npm und Gradle** hebt niemand automatisch an. Gradle steht auf 8.14.7 (Sicherheitskorrekturen seit 8.14.3).
 
+### Abschluss: was offen bleibt (14. Dezember 2026)
+
+Gebaut wird nichts Neues mehr. Offen ist, was sich nur am Handy oder nur durch Ibo klären lässt:
+
+- **Echte Stimme am Handy (H20, dazu H7, H15, H16, H19).** Der Hörtest mit künstlicher Stimme zeigt, dass die Kette aus Ton, Mitschrift, Pausen und Umsetzen trägt, wenn die Wörter stimmen. Wie oft Whisper „Regie“ und „raus“ bei Ibos Stimme richtig schreibt, misst er nicht.
+- **Die übrigen Handy-Tests (H1 bis H19)** sind beschrieben, aber nicht protokolliert. Ibo nutzt die App am Handy; ein Protokoll nach dieser Liste gibt es nicht.
+- **Ein Hörtest mit natürlicher Stimme** (eine neuronale Stimme statt espeak-ng) wäre ein fairerer Maßstab als O3. Nicht gebaut: Er bräuchte ein weiteres Sprachmodell im Messlauf, und H20 beantwortet dieselbe Frage in fünf Minuten genauer.
+- **Ein Wort, das wie „Regie“ klingt, kann ein Name sein** („Peggy, Bild zwei.“ würde als Ansage gelten). Verlangt sind Absetzen und eine ganze Ansage aus dem Kern dahinter; „Deine Ansagen“ zeigt es, „War keine Ansage“ holt die Wörter zurück.
+- **Entscheidungen von Ibo:** die Hauptversion auf GitHub schützen (Settings → Branches), ein eigener Schlüssel statt des öffentlichen Test-Schlüssels (kostet einmal neu installieren), die Platzhalter in PRIVACY.md, das Löschen der alten Zweige. Nichts davon kann diese Sitzung selbst tun.
+- **Unverändert aus früheren Runden:** die Regeln der Seite erlauben eingebettete Skripte (CSP), Einblendungen lassen sich nicht ziehen, nur Videos ohne Sprache zählen als Zusatzvideo, niemand hat die Töne am Schnitt am Handy gehört (H18).
+
 ### Regie: der Kern, was offen bleibt
 
 - **Echte Sprache ist weiter nicht gemessen.** Alles oben prüft, was die App mit der Mitschrift macht. Die Schreibweisen in V12 sind solche, die eine Spracherkennung erfahrungsgemäß liefert, nicht mitgeschnittene. Ob Whisper „Regie“, „Bild zwei“ und „rausschneiden“ an Ibos Stimme richtig schreibt, zeigt erst H20. Die zehn Sätze: 1 „Regie: das eben raus.“ 2 „Regie: den letzten Satz raus.“ 3 „Regie: die letzten zehn Sekunden raus.“ 4 „Regie: ab hier raus.“ 5 „Regie: ab hier wieder.“ 6 „Regie: bitte die letzten fünf Sekunden rausschneiden.“ 7 „Regie: nächstes Video einblenden.“ 8 „Regie: zurück.“ 9 „Regie: Bild zwei.“ 10 „Jetzt wird mein Kater eingeblendet.“ Fällt das Ergebnis schlecht aus, ist der nächste Schritt ein Hörtest in der Messsuite (künstliche Stimme, echtes Whisper); gebaut ist er nicht.
@@ -863,7 +901,15 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Regie, der Kern (13. Dezember 2026)
+### In dieser Runde: Hörtest und Abschluss (14. Dezember 2026)
+
+- **Die Regie verlangte „Regie“ buchstabengenau.** Im Hörtest schrieb Whisper sechsmal von neun etwas anderes („Egi“, „Beggy“, in B „Engie“), und die App fand keine Ansage. Jetzt gilt ein Wort, das wie „Regie“ klingt, wenn dahinter eine ganze Ansage aus dem Kern steht (V16).
+- **Die Regie verlangte „raus“ buchstabengenau.** Whisper schrieb jedes Mal „aus“; „Regie, die letzten zehn Sekunden aus.“ blieb unverstanden, obwohl das Wort „Regie“ stimmte. Jetzt gilt „aus“ dort als „raus“, wo die Ansage sonst nichts enthält.
+- **Unter dem fertigen Video stand „Es musste nichts raus“**, direkt unter „0:38 → 0:23“, wenn nur die Ansagen etwas herausgeschnitten hatten. Der Satz entfällt jetzt, sobald Ansagen umgesetzt sind (Prüfung in `tools/smoke/regie.mjs`).
+- **Regie-Karte:** Der Hinweis zu Bildern und Videos war ein Absatz mit sieben Sätzen; jetzt zwei kurze. Der Satz über „Jetzt für die Kamera: …“ steht nicht mehr auf der Karte (die Ansagen gelten weiter).
+- **Rundgang:** Start, Regie-Karte, Schritt 2 mit Bildern, Arbeit, Fertig und „Deine Ansagen“ in Handy-Größe angesehen (412 × 915), mit einem Video, drei Bildern und sechs Ansagen. Außer den zwei Punkten oben nichts gefunden.
+
+### Runde davor: Regie, der Kern (13. Dezember 2026)
 
 Vor dem Bauen nachgemessen, was der Kern heute versteht, wenn die Mitschrift nicht wie im Lehrbuch aussieht. Gefunden und behoben:
 

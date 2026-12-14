@@ -106,17 +106,18 @@ jobs:
         run: bash tools/ci/messplan.sh
 
       # Die Paketquellen von GitHub antworten gelegentlich nicht (Lauf 30: „Unable to locate package ffmpeg“): bis zu
-      # dreimal versuchen und am Ende prüfen, dass beides wirklich da ist.
-      - name: Werkzeuge für die Messung (ffmpeg, numpy)
+      # dreimal versuchen und am Ende prüfen, dass alles wirklich da ist. espeak-ng spricht die Aufnahmen für den Hörtest.
+      - name: Werkzeuge für die Messung (ffmpeg, numpy, espeak-ng)
         if: steps.plan.outputs.messen == 'true'
         run: |
           for versuch in 1 2 3; do
-            if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null; then break; fi
+            if sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy espeak-ng > /dev/null; then break; fi
             echo "Versuch $versuch hat nicht geklappt, gleich noch einmal."
             sleep 20
           done
           ffmpeg -version > "$RUNNER_TEMP/ffmpeg.txt" && head -1 "$RUNNER_TEMP/ffmpeg.txt"
           python3 -c "import numpy; print('numpy', numpy.__version__)"
+          espeak-ng --version
 
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         if: steps.plan.outputs.messen == 'true'
@@ -170,6 +171,18 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Hörtest der Regie (docs/ABNAHME.md, O1 bis O3): Eine künstliche Stimme (espeak-ng) spricht die zehn Sätze des Kerns.
+      # O1: mit der richtigen Mitschrift (muss 10 von 10 ergeben). O2: mit der Mitschrift, die Whisper im Messlauf 64 wirklich
+      # geschrieben hat (feste Datei, Grenze 8 und 6). O3: mit dem, was Whisper heute hört (Bericht, ohne Grenze).
+      - name: Hörtest der Regie (künstliche Stimme, echte Spracherkennung)
+        if: steps.plan.outputs.messen == 'true'
+        run: |
+          set -o pipefail
+          python3 tools/quality/make_hoertest.py tools/smoke/out 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          SP_HOERTEST_PROBE=1 node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          SP_HOERTEST_PROBE=gehoert node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Arbeiten im Hintergrund und Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3, P1): der einfache Weg bei verdeckter Seite
       - name: Hintergrund und Laden messen (verdeckte Seite, Meldungen an die App, Kopien)
         if: steps.plan.outputs.messen == 'true'
@@ -191,7 +204,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
+          for f in hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }

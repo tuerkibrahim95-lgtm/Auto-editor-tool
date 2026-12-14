@@ -159,6 +159,9 @@ const t0 = Date.now();
 await until(async () => (await screen()) === 'fertig', 900000, 'fertig');
 check((await screen()) === 'fertig', 'Automatik mit Ansagen und Berechnen laufen bis „fertig“', `${((Date.now() - t0) / 1000).toFixed(0)} s`);
 const fertig = await bildschirm('fertig');
+// Die Zeile unter dem Video widerspricht sich nicht: Haben Ansagen etwas herausgeschnitten, steht dort nicht „Es musste nichts raus“
+{ const summe = await page.evaluate(() => { const e = document.querySelector('#einfach .ef-summe'); return e ? e.textContent.trim() : ''; });
+  check(/Ansagen? umgesetzt/.test(summe) && !/musste nichts raus/.test(summe), 'R5 die Zeile unter dem fertigen Video nennt die Ansagen und behauptet nicht „Es musste nichts raus“', summe); }
 check(/Ansagen/.test(fertig.text), 'R10 „Fertig“ zeigt „Deine Ansagen“', fertig.text.match(/Deine[^\n]*Ansagen[^\n]*\n?[^\n]*/) ? fertig.text.match(/Deine[^\n]*Ansagen[^\n]*\n?[^\n]*/)[0].replace(/\n/g, ' · ') : '');
 
 // Zustand nach dem ersten Lauf: Liste, Zonen, behaltene Wörter

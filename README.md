@@ -30,6 +30,8 @@ Bilder und Videos: Bilder lädst du im zweiten Schritt unter „Musik oder Bilde
 
 Führst du in einem Video Regie, versteht die App dort auch klare Sätze ohne das Wort („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste. In einem Video ganz ohne „Regie“ schneidet kein Satz etwas heraus.
 
+Die Spracherkennung schreibt nicht immer, was du sagst. Deshalb gilt auch ein Wort, das nur wie „Regie“ klingt, wenn dahinter eine klare Ansage steht, und „aus“ gilt als „raus“ („Regie, die letzten zehn Sekunden aus“). Ein Hörtest im Messlauf prüft das mit künstlicher Stimme und echter Erkennung.
+
 Weitere Ansagen gelten weiter, stehen aber nicht mehr auf der Karte und werden nicht ausgebaut: Kamera („näher ran“), Farbe („mehr Kontrast“), Text („Text: Drei Tipps“), Ton und Stil. Was die App noch nicht kann (Zeitlupe, Kapitel …), sagt sie. Mit eigenem Claude-Schlüssel und „Claude führt Regie“ versteht sie auch frei formulierte Ansagen.
 
 ### Ton am Schnitt
