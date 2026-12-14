@@ -782,6 +782,32 @@ PATCHES = [
      "if (left.has(q.id) && (put(q.id, q.word, q.dur || durAt(q.word), q.layout) || put(q.id, q.word, 1.5, q.layout)))",
      # q.wieder: Ein angesagtes Bild darf auch ein zweites Mal kommen („Regie: Bild eins“ am Anfang und am Ende)
      "if ((left.has(q.id) || q.wieder) && (put(q.id, q.word, q.dur || durAt(q.word), q.layout, q.max) || put(q.id, q.word, 1.5, q.layout)))", 1),
+    # Pegel ausgleichen: Ein Video ohne Sprecher (gleichmäßiges Geräusch, oder laut Mitschrift weniger als 8 Wörter) wird nicht
+    # angeglichen. Vorher galt sein Hintergrundgeräusch als sehr leise Stimme und wurde um bis zu 14 dB aufgedreht (gemessen am
+    # 14. Dezember 2026: Rauschen bei −50 dBFS kam mit −32 dBFS heraus, die Stimme daneben mit −16).
+    ('Pegel ausgleichen: Videos ohne Sprecher bleiben, wie sie sind (1)',
+     "  SP.speechLevel = A => {\n    if (A.spLevel !== undefined) return A.spLevel; const v = [];",
+     "  SP.hasSpeaker = A => {\n"
+     "    if (!A || !A.env) return false;\n"
+     "    const W = SP.P.words || {}, n = (W[A.id] || []).length, irgendwo = Object.keys(W).some(id => (W[id] || []).length >= 8), key = n + (irgendwo ? '|m' : '|o');\n"
+     "    if (A._spk && A._spk.key === key) return A._spk.v;\n"
+     "    // gleichmäßig laut (weniger als 9 dB zwischen leise und laut): Rauschen, Wind, Raumton. Mit Mitschrift im Projekt zählt sie.\n"
+     "    const v = SP.pct(A.env, 0.97) - SP.pct(A.env, 0.08) >= 9 && !(irgendwo && n < 8);\n"
+     "    A._spk = { key, v }; return v;\n"
+     "  };\n"
+     "  SP.speechLevel = A => {\n    if (!SP.hasSpeaker(A)) return null;\n    if (A.spLevel !== undefined) return A.spLevel; const v = [];", 1),
+    # Die Stimmbearbeitung (Klang, Zischlaute, Kompressor) gilt nur Videos mit Sprecher. Der Kompressor hebt alles Leise um
+    # etwa 7 dB an; bei einem Video ohne Sprecher ist das nur das Geräusch. Ein solches Video wartet wie Musik und Geräusche
+    # die 6 ms des Kompressors ab (late), sonst käme sein Ton früher als die Stimme.
+    ('Stimmbearbeitung: nur für Videos mit Sprecher (1)',
+     "  function voiceChain(ctx, out, A) {\n    const o = SP.P.audio, inn = ctx.createGain(); if (!o.clean || SP.audioRaw) { inn.connect(out); return { inn }; }",
+     "  function voiceChain(ctx, out, A, late) {\n    const o = SP.P.audio, inn = ctx.createGain(); if (!o.clean || SP.audioRaw) { inn.connect(out); return { inn }; }\n    if (!SP.hasSpeaker(A)) { inn.connect(late || out); return { inn }; }", 1),
+    ('Stimmbearbeitung: nur für Videos mit Sprecher (2)',
+     "if (!c) { c = voiceChain(ctx, out, A); voices.set(A, c); } return c; }; let nextSeg = 0;",
+     "if (!c) { c = voiceChain(ctx, out, A, late); voices.set(A, c); } return c; }; let nextSeg = 0;", 1),
+    ('Pegel ausgleichen: Videos ohne Sprecher bleiben, wie sie sind (2)',
+     "  SP.levelCurve = A => {\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;",
+     "  SP.levelCurve = A => {\n    if (!SP.hasSpeaker(A)) return null;\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;", 1),
 ]
 
 
