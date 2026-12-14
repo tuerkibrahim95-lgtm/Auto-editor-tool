@@ -6,6 +6,7 @@
 //   V12 Der Kern in den Schreibweisen einer Spracherkennung (ohne Doppelpunkt, klein, verhört, getrennt, ohne Pause, Punkt mittendrin)
 //   V13 Sätze ohne „Regie“ gelten nur in einem Video, in dem auch eine Ansage mit „Regie“ vorkommt
 //   V14 Bilder per Ansage: einblenden, einschneiden, groß, Dauer
+//   V16 Was die Spracherkennung wirklich schreibt (Hörtest, Messlauf 64): ein Wort, das nur wie „Regie“ klingt, und „aus“ statt „raus“
 // Aufruf: node tools/smoke/regie-schnitt.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -253,6 +254,38 @@ for (const [sag, art, nr, sek, gross] of [
 }
 // ein Wort wie „groß“ ändert nichts an Ansagen, die kein Bild meinen
 for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['großer Zoom']]) { const v = R.verstehen(sag.split(' ')).aktionen; check(v.length >= 1 && v[0].typ !== 'video', `V14 keine Einblendung: „${sag}“`, v.map(x => x.typ).join(', ')); }
+
+/* V16: was die Spracherkennung wirklich schreibt (Hörtest, Messlauf 64) */
+{
+  const lauf = text => { const W = woerter(text), F = R.finden(W); return { F, e: F.liste[0], weg: W.map((w, i) => (F.tot[i] ? w.raw : null)).filter(Boolean).join(' '), rest: W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' ') }; };
+  // ein Wort, das wie „Regie“ klingt, deutlich abgesetzt, dahinter eine ganze Ansage aus dem Kern
+  for (const [sag, typ] of [['Egi, Bild 2.', 'video'], ['Engie, die letzten 10 Sekunden aus.', 'raus'], ['Beggy, nächstes Video einblenden.', 'video'], ['Reggie, das eben raus.', 'raus'], ['Reschi, die letzten fünf Sekunden raus.', 'raus'],
+    ['Engie, ab hier wieder.', 'rein'], ['Regi, Video zwei reinschneiden.', 'video'], ['Egi: nächstes Bild.', 'video'], ['Okay, Egi, Bild zwei.', 'video'], ['Reji, den letzten Satz raus.', 'raus']]) {
+    const r = lauf(`Das war der Satz davor. / ${sag} / Und so geht es weiter.`), x = r.e && r.e.aktionen[0];
+    check(r.F.liste.length === 1 && r.e.status === 'ok' && x && x.typ === typ && /geht es weiter\.$/.test(r.rest) && !/Egi|Engie|Beggy|Reggie|Reschi|Regi|Reji|Bild|Video|Sekunden/.test(r.rest), `V16 klingt wie „Regie“, dahinter der Kern: „${sag}“`, `${r.e ? r.e.status + ' ' + r.e.aktionen.map(a => a.typ).join('+') : 'nicht gefunden'} · bleibt: ${r.rest}`);
+  }
+  // „zurück“ allein gilt so nur, solange eine Einblendung läuft
+  { const mit = lauf('Das ist mein Beet. / Regie: nächstes Video einblenden. / Hier seht ihr es von oben. / Beggy, zurück. / Und weiter im Text.'), ohne = lauf('Das ist mein Beet. / Hier seht ihr es von oben. / Beggy, zurück. / Und weiter im Text.');
+    check(mit.F.liste.length === 2 && mit.F.liste[1].aktionen[0].typ === 'zurueck' && !/Beggy|zurück/.test(mit.rest), 'V16 „Beggy, zurück.“ beendet eine laufende Einblendung', mit.rest);
+    check(!ohne.F.liste.length && !ohne.weg, 'V16 „Beggy, zurück.“ ohne laufende Einblendung: nichts', ohne.weg); }
+  // … aber nichts anderes: kein Kern dahinter, nicht abgesetzt, weitergeredet, oder das Wort klingt nicht so
+  for (const text of ['Egi, mehr Kontrast.', 'Egi, näher ran.', 'Peggy, komm mal bitte her.', 'Egi, Bild zwei ist wirklich schön geworden.', 'Engie, Bild 2 und dann erzähle ich einfach weiter davon.', 'Beggy Bild zwei',
+    'Regen, Bild zwei.', 'Serie, Bild zwei.', 'Eddie, Bild zwei.', 'Steffi, nächstes Video einblenden.', 'Regel, die letzten zehn Sekunden raus.', 'Reise, ab hier raus.', 'Energie, das eben raus.', 'Egi, Text: Bild zwei.']) {
+    const r = lauf(`Das war der Satz davor. / ${text} / Und so geht es weiter.`);
+    check(!r.weg && !r.F.liste.some(e => e.status === 'ok'), `V16 keine Ansage: „${text}“`, `weg: ${r.weg} · ${r.F.liste.map(e => e.status).join(',')}`);
+  }
+  // „aus“ statt „raus“: nur, wenn die Ansage sonst nichts enthält
+  for (const [sag, pruef] of [['das eben aus', x => x.typ === 'raus' && x.n === 1], ['den letzten Satz aus', x => x.typ === 'raus' && x.n === 1], ['ab hier aus', x => x.typ === 'raus' && x.ab], ['die letzten zehn Sekunden aus', x => x.typ === 'raus' && x.sek === 10],
+    ['die letzten 10 Sekunden bitte aus', x => x.typ === 'raus' && x.sek === 10], ['Untertitel aus', x => x.typ === 'untertitel'], ['ab hier Untertitel aus', x => x.typ === 'untertitel'], ['Musik aus', x => x.typ === 'musik']]) {
+    const v = R.verstehen(sag.split(' ')).aktionen; check(v.length === 1 && pruef(v[0]), `V16 „aus“: „${sag}“ → ${v.map(x => x.typ).join(', ') || 'nichts'}`);
+  }
+  // die echten Sätze aus dem Messlauf, im Zusammenhang
+  { const r = lauf('Das hier war ein schlimmer Versprecher. / Egi, das eben aus. / Im Sommer wachsen hier Tomaten.');
+    check(r.rest === 'Im Sommer wachsen hier Tomaten.', 'V16 „Egi, das eben aus.“ (so gehört im Messlauf 64): Der Satz davor und die Ansage sind heraus', r.rest); }
+  // V13 gilt weiter: Eine Ansage, die nur wie „Regie“ klingt und umgesetzt ist, zählt als geführte Regie
+  { const r = lauf('Ein Satz hier vorne. / Jetzt wird mein Kater eingeblendet. / Noch ein Satz. || Zweite Aufnahme. / Egi, Bild 2. / Schluss.');
+    check(r.F.liste.length === 2 && r.F.liste.every(e => e.status === 'ok'), 'V16 … und macht Sätze ohne „Regie“ im selben Video gültig (V13)', r.F.liste.map(e => e.status).join(',')); }
+}
 
 /* V4: Zahlen */
 {

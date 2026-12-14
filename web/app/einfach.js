@@ -185,8 +185,8 @@
       el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
-        g.hinweis ? el('p', null, g.hinweis) : null))),
-      el('p', { class: 'ef-hinweis' }, 'Es geht auch „Jetzt für die Kamera: …“ oder „Jetzt für den Schnitt: …“. Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
+        [].concat(g.hinweis || []).map(h => el('p', null, h))))),
+      el('p', { class: 'ef-hinweis' }, 'Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
       el('p', { class: 'ef-hinweis' }, 'Sagst du in einem Video einmal „Regie“, versteht die App dort auch klare Sätze ohne das Wort. Zum Beispiel: „Jetzt wird mein Kater eingeblendet.“'),
       el('div', { class: 'ef-spacer' }),
       btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));
@@ -322,14 +322,15 @@
     if (!r) return '';
     if (r.mode && r.mode !== 'sprache') { const SP = SPx(); return 'Als ' + ((SP.MODES || {})[r.mode] || 'Musik') + ' geschnitten, Ton abgemischt.'; }
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
-    const s = l.length ? und(l) + ' raus' : 'Es musste nichts raus';
+    // ohne eigene Funde der Automatik: „Es musste nichts raus“, aber nicht, wenn deine Ansagen etwas herausgeschnitten haben
+    const s = l.length ? und(l) + ' raus' : r.ansagenOk ? '' : 'Es musste nichts raus';
     const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + r.ansagenOk + ' Ansagen umgesetzt.') : '';
     // Studio-Look (app/studio.js): mehrere Szenen mit verschiedenem Licht, jede für sich gemessen
     const z = r.szenen > 1 ? ' ' + String(WORT[r.szenen - 2] || r.szenen).replace(/^./, c => c.toUpperCase()) + ' Szenen einzeln abgestimmt.' : '';
     // Videos und Fotos per Ansage (app/regie.js)
     const v = r.videos || {}, ein = (v.ein || 0) + (v.fotos || 0), dazu = [v.ein && zahl(v.ein, 'Video', 'Videos'), v.fotos && zahl(v.fotos, 'Bild', 'Bilder')].filter(Boolean);
     const w = (ein ? ' ' + und(dazu).replace(/^./, c => c.toUpperCase()) + ' eingeblendet.' : '') + (v.rein ? ' ' + zahl(v.rein, 'Video', 'Videos').replace(/^./, c => c.toUpperCase()) + ' reingeschnitten.' : '');
-    return s.charAt(0).toUpperCase() + s.slice(1) + '.' + a + w + z;
+    return ((s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '') + a + w + z).trim();
   }
 
   SCREENS.aendern = () => {

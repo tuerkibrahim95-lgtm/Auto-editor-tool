@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Regie versteht auch, was die Spracherkennung falsch schreibt.** Ein Hörtest mit künstlicher Stimme hat gezeigt: Aus „Regie“ wird beim Mitschreiben manchmal „Egi“ oder „Reggie“, aus „raus“ wird „aus“. Beides versteht die App jetzt, wenn dahinter eine klare Ansage zum Schneiden oder Einblenden steht.
+
 **Neu: Bilder per Ansage.** Lade deine Bilder im zweiten Schritt unter „Musik oder Bilder dazu“. Dort stehen sie mit ihren Nummern. Sag beim Filmen „Regie: Bild zwei“, und genau dieses Bild kommt an dieser Stelle ins Video: etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis „Regie: zurück“. „Regie: nächstes Bild“ nimmt das nächste.
 
 **Regie: der Kern, gehärtet.** Die Regie-Karte zeigt nur noch Schneiden und Einblenden. Die App versteht diese Sätze jetzt auch, wenn die Spracherkennung sie anders schreibt („rein schneiden“, „dass eben raus“, „Regie“ ohne Doppelpunkt) oder wenn du ohne Pause weiterredest. Sätze ohne „Regie“ gelten nur noch in Videos, in denen du auch Regie führst.
