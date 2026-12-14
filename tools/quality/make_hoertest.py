@@ -182,6 +182,16 @@ def main():
             sys.exit('--piper braucht den Pfad der Stimme (.onnx); daneben liegt ihre .onnx.json')
         PIPER['modell'] = os.path.abspath(args[i + 1])
         args = args[:i] + args[i + 2:]
+    if '--probe' in args:
+        # ein Satz zur Probe, früh im Messlauf: Spricht Piper überhaupt?
+        if not PIPER['modell']:
+            sys.exit('--probe braucht --piper <Stimme.onnx>')
+        with tempfile.TemporaryDirectory() as tmp:
+            s = sprechen('Regie: Bild zwei.', 'piper', 0, tmp, 'probe', False)
+        print(f'Piper spricht: „Regie: Bild zwei.“ dauert {len(s) / RATE:.2f} s')
+        if not 0.6 < len(s) / RATE < 4:
+            sys.exit('Die Dauer ist unglaubwürdig')
+        return
     args = [x for x in args if x != '--ohne-stimme']
     if len(args) != 1:
         sys.exit(__doc__)
