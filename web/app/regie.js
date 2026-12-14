@@ -46,8 +46,16 @@
   // der Laut in der Mitte auch „d“, „s“ oder „z“ sein. So ein Wort löst allein nichts aus: Es gilt nur deutlich abgesetzt und
   // mit einer ganz verstandenen Ansage aus dem Kern dahinter („Regdie, das eben raus.“, „Predi, Bild 2“). Das prüft finden.
   const WIE_REGIE_A = /^[b-df-hj-np-tv-xz]{0,2}en?(?:gg?|gd|dg|sch|sh|j|dsch)(?:ie?|y|ee|ey)e?$/u;
-  const WIE_REGIE_R = /^[bdfgkpt]?re(?:gg?|gd|dg|sch|sh|j|dsch|tsch|ch|dd?|ss?|z)(?:ie?|y|ee|ey)e?$/u;
+  const WIE_REGIE_R = /^[bdfgkpt]?re(?:gg?h?|gd|dg|sch|sh|j|dsch|tsch|ch|dd?|ss?|z)(?:ie?|y|ee|ey)e?$/u;
   const klingtWieRegie = t => { if (!t || t.length < 3 || t.length > 8) return false; const k = t.replace(/[éèê]/gu, 'e').replace(/[sh]$/u, ''); return WIE_REGIE_A.test(k) || WIE_REGIE_R.test(k); };
+  // Nach der Stelle statt nach der Schreibweise (Hörtest, Messlauf 69: schnell gesprochen schrieb Whisper „Red“, „Redie“ und
+  // „Preghi“, in jedem Lauf etwas anderes). Was allen Schreibweisen der natürlichen Stimme gemeinsam ist: Das Wort beginnt mit
+  // „Re“ oder „Pre“. So ein Wort gilt als Auslöser nur am Anfang einer Äußerung, abgesetzt, und nur vor einer ganz verstandenen
+  // Ansage zum Schneiden oder mit einem Tätigkeitswort („Red, ab hier raus“, „Preghi, nächstes Video einblenden“), nicht vor
+  // der kurzen Form „Bild zwei“ (die steht auch in gewöhnlichen Sätzen: „Rechts: Bild zwei.“). Gängige Wörter sind ausgenommen.
+  const KEIN_RE = new Set(('rechts recht rechte rest reste rein reine regel regeln regen rede reden redet reise reisen reihe rente respekt reich reif reis rennen retten rezept regal region register reklame rekord'
+    + ' religion reparatur republik reserve resultat reaktion real relativ preis preise presse premiere predigt prellen pressen redaktion regisseur regierung reichlich reizend rennt renne rettung').split(' '));
+  const reWort = t => !!t && t.length >= 3 && t.length <= 7 && /^p?r[eéä]\p{L}+$/u.test(t) && !KEIN_RE.has(t);
   const istRegie = t => REGIE.includes(t) || REGIE_UNSCHARF.includes(t) || (t.length >= 12 && REGIE.some(r => r.length >= 12 && gleich(t, r)));
   // Nur genau: „Schritt“ ist nicht „Schnitt“, „Kamerad“ nicht „Kamera“ (die üblichen Schreibweisen stehen in ZIEL)
   const zielVon = t => ZIEL[t] || null;
@@ -65,7 +73,7 @@
       if (z && z !== 'regie' && !satzEnde(W[r + 1].raw) && (/[:,;–—-]["“”»)]*$/.test(W[r + 1].raw) || (W[r + 2] && W[r + 2].gap >= 0.25))) return { len: v + 2, art: 'regie', ziel: z };
       return { len: v + 1, art: 'regie', ziel: 'regie' };
     }
-    if (klingtWieRegie(T[r]) && T[r + 1] !== undefined && W[r + 1].k === W[r].k && (trenner(W[r].raw) || W[r + 1].gap >= 0.25)) return { len: r - i + 1, art: 'aehnlich', ziel: 'regie' };
+    if ((klingtWieRegie(T[r]) || reWort(T[r])) && T[r + 1] !== undefined && W[r + 1].k === W[r].k && (trenner(W[r].raw) || W[r + 1].gap >= 0.25)) return { len: r - i + 1, art: 'aehnlich', ziel: 'regie', weit: !klingtWieRegie(T[r]) };
     // [und] [jetzt|so] (für|an) [die|den] Ziel   ·   (Notiz|Hinweis) (für|an) [die|den] Ziel
     let j = i, jetzt = false, notiz = false;
     if (T[j] === 'und' && (LOS.has(T[j + 1]) || FUER.has(T[j + 1]))) j++;
@@ -531,10 +539,12 @@
     // die Zukunft …“ ein normaler Satz
     // Ebenso, wenn gerade etwas offen ist: Läuft ein „ab hier raus“, wird „ab hier wieder“ auch ohne deutliches Absetzen
     // erkannt (sonst fehlt der Rest der Aufnahme); läuft eine Einblendung, ebenso „zurück“.
-    if (o.stark || o.offen || o.laeuft) for (let L = 1; L <= 5 && L < T.length - 1; L++) {
+    // Nicht, wenn danach selbst eine Ansage steht („ab hier wieder mehr Kontrast“: Das ist die Farbe ab hier, kein „wieder rein“).
+    // Und nur, wenn danach wirklich ein Satz weitergeht (mindestens vier Wörter): „ab hier wieder mit Musik“ ist eine Ansage.
+    if (!o.rest) for (let L = 1; L <= 5 && L < T.length - 3; L++) {
       const kurz = sonder(T.slice(0, L), raw.slice(0, L));
       // („weiter geht es mit …“ ist ein Satz: Für „wieder rein“ muss „wieder“ oder „ab hier“ dabei sein)
-      if (kurz && ((kurz[0].typ === 'zurueck' && (o.stark || o.laeuft)) || (kurz[0].typ === 'rein' && (o.stark || o.offen) && T.slice(0, L).some(t => t === 'wieder' || t === 'ab'))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) return { aktionen: kurz, offen: [], unbekannt: 0, bis: L };
+      if (kurz && ((kurz[0].typ === 'zurueck' && (o.stark || o.laeuft)) || (kurz[0].typ === 'rein' && (o.stark || o.offen || (T.slice(0, L).includes('wieder') && (T[0] === 'ab' || T[0] === 'von'))) && T.slice(0, L).some(t => t === 'wieder' || t === 'ab'))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) { if (verstehen(raw.slice(L), { namen: o.namen, rest: true }).aktionen.length) break; return { aktionen: kurz, offen: [], unbekannt: 0, bis: L }; }
     }
     // Text: alles nach dem Textwort ist der Inhalt, auch „und“ und Kommas. Nur mit deutlichem Zeichen („Text:“,
     // „Text einblenden …“ oder abgesetzter Ansage), sonst ist „Text und Bild passen“ ein normaler Satz
@@ -718,7 +728,9 @@
         // Spracherkennung setzt dort oft nur ein Komma („Predi, Bild 2 und das ist mein Kater …“).
         const kern = sicher && !v.offen.length && fremdWoerter === 0 && !v.claude && !erzaehlt && v.aktionen.every(x => ['raus', 'rein', 'video', 'zurueck'].includes(x.typ));
         const laenge = v.bis != null ? v.bis : raw.map(tok).filter(Boolean).length;
-        stufe = kern && (laenge >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuftIn(W[a].k))) ? 'ja' : 'nein';
+        // nur nach der Stelle erkannt (weit): nicht vor der kurzen Form ohne Tätigkeitswort („Bild zwei“)
+        const kurzform = v.aktionen[0] && v.aktionen[0].typ === 'video' && !fuge(raw.map(tok).filter(Boolean).slice(0, laenge)).some(t => V_EIN.has(t) || V_REIN.has(t));
+        stufe = kern && !(m.weit && kurzform) && (laenge >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuftIn(W[a].k))) ? 'ja' : 'nein';
       }
       // „Kamera: näher ran“: nur ganz sicher. „Schnitt. Nochmal …“ bleibt die alte Marke für einen Neuanfang (Versprecher-Suche)
       // Wer dabei von sich erzählt („Schnitt. Ich war zu dunkel angezogen.“), gibt keine Anweisung
