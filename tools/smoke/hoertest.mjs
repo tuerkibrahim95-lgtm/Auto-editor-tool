@@ -6,6 +6,7 @@
 //       Jeder Fehler der anderen Läufe geht also auf das Hören, nicht auf die Prüfung.
 //   O2  Nachspiel (SP_HOERTEST_PROBE=gehoert): die Mitschrift, die Whisper im Messlauf 64 wirklich geschrieben hat
 //       (tools/smoke/hoertest-gehoert.json). Mindestens 8 (A) und 6 (B) von 10, kein Schaden. Ohne Erkennung, jedes Mal gleich.
+//   O4  Echte Erkennung mit natürlicher Stimme (Aufnahmen C und D, Piper): wie O3, aber die Stimme klingt wie ein Mensch.
 //   O3  Echte Erkennung (ohne Schalter): in jedem Messlauf neu gehört. Ein Bericht ohne Grenze, weil die künstliche Stimme „R“
 //       und stimmhaftes „S“ so spricht, dass Whisper sie oft verliert („Egi“ statt „Regie“, „aus“ statt „raus“).
 // Kein Schaden heißt: Sätze, die bleiben sollen, bleiben ganz; kein gewöhnlicher Satz wird als Ansage genommen.
@@ -121,6 +122,8 @@ const auswerten = ({ ref, r }) => {
     for (let q = i - 1; q >= 0 && S[q].rolle === 'weg'; q--) davor.unshift(S[q]);
     const stelle = danach ? imVideo(danach.s) : null;                                                           // dort soll eine Einblendung beginnen oder enden
     let ok = false, warum = '';
+    // „die letzten zehn Sekunden“: verlangt sind die Sätze, die ganz in diesem Fenster liegen
+    if (x.fenster) { const drin = davor.filter(y => y.s >= x.s - x.fenster - 0.05); davor.length = 0; davor.push(...drin); }
     if ([1, 2, 3, 6].includes(nr)) { ok = davor.length > 0 && davor.every(weg); warum = ok ? '' : `davor noch im Video: ${davor.filter(y => !weg(y)).map(y => '„' + y.text.slice(0, 28) + '…“').join(', ')}`; }
     else if (nr === 4) { const zw = []; for (let q = i + 1; q < S.length && !/^A/.test(S[q].rolle); q++) zw.push(S[q]); ok = zw.length > 0 && zw.every(weg); warum = ok ? '' : 'der Teil danach ist noch im Video'; }
     else if (nr === 5) { ok = !!e && e.status === 'ok' && !!danach && da(danach) && davor.every(weg); warum = ok ? '' : !e ? 'nicht als Ansage gefunden' : !danach || !da(danach) ? 'der Satz danach fehlt im Video' : 'der Teil davor ist noch im Video'; }
@@ -135,19 +138,21 @@ const auswerten = ({ ref, r }) => {
 };
 
 const bericht = {};
-for (const name of ['a', 'b']) {
-  if (!fs.existsSync(path.join(OUT, `hoertest-${name}.json`))) { check(false, `Aufnahme ${name.toUpperCase()} fehlt`, 'vorher: python3 tools/quality/make_hoertest.py tools/smoke/out'); continue; }
+// A und B: espeak-ng (müssen da sein). C und D: die natürliche Stimme (Piper), wenn der Messlauf sie erzeugt hat.
+for (const name of ['a', 'b', 'c', 'd']) {
+  if (GEHOERT && !GEHOERT[name]) continue;
+  if (!fs.existsSync(path.join(OUT, `hoertest-${name}.json`))) { if (name < 'c') check(false, `Aufnahme ${name.toUpperCase()} fehlt`, 'vorher: python3 tools/quality/make_hoertest.py tools/smoke/out'); continue; }
   const L = await lauf(name), N = name.toUpperCase(), art = GEHOERT ? 'Nachspiel: Mitschrift aus Messlauf 64' : PROBE ? 'Gegenprobe ohne Ohr' : 'echte Erkennung';
   if (!L.r.ok) { check(false, `Hörtest ${N}: die App hat die Aufnahme verarbeitet`, L.r.why); continue; }
   const A = auswerten(L);
-  console.log(`\nHörtest, Aufnahme ${N} (${art}; Stimme ${L.ref.stimme}, ${L.ref.tempo} Wörter je Minute, ${L.ref.pause} s Pause um jede Ansage${PROBE ? '' : `; Erkennung in ${L.r.sek.toFixed(0)} s`})`);
+  console.log(`\nHörtest, Aufnahme ${N} (${art}; ${L.ref.stimme === 'piper' ? 'natürliche Stimme (Piper, Thorsten)' : 'Stimme ' + L.ref.stimme}, ${L.ref.stimme === 'piper' ? 'etwa ' : ''}${L.ref.tempo} Wörter je Minute, ${L.ref.pause} s Pause um jede Ansage${PROBE ? '' : `; Erkennung in ${L.r.sek.toFixed(0)} s`})`);
   for (const z of A.zeilen) console.log(`  ${z.ok ? 'umgesetzt' : 'NICHT    '} ${String(z.nr).padStart(2)}  gesagt: „${z.soll}“\n               gehört: „${z.gehoert}“${z.status ? `\n               App:    ${z.status}${z.was ? ', ' + z.was : ''}` : '\n               App:    nicht als Ansage gefunden'}${z.warum ? `\n               fehlt:  ${z.warum}` : ''}`);
   // was die App sonst noch als Ansage genommen hat (nicht an der Stelle einer der zehn)
   const fremd = L.r.liste.filter(e => !L.ref.saetze.some(x => /^A/.test(x.rolle) && e.s != null && e.s >= x.s - 1.2 && e.s <= x.e + 0.3));
   if (fremd.length) console.log(`  außerdem als Ansage genommen: ${fremd.map(e => `„${e.said}“ (${e.status})`).join(', ')}`);
   bericht[name] = { stimme: L.ref.stimme, tempo: L.ref.tempo, pause: L.ref.pause, sekunden: L.r.sek, umgesetzt: A.umgesetzt, zeilen: A.zeilen, fehlen: A.fehlen.map(x => x.text), fremd: fremd.map(e => e.said), mitschrift: L.r.gehoert.map(w => w.t).join(' ') };
   const grenze = TAUB ? 0 : GEHOERT ? NACHSPIEL[name] : PROBE ? 10 : GRENZE[name];
-  const O = GEHOERT ? 'O2' : PROBE ? 'O1' : 'O3';
+  const O = GEHOERT ? 'O2' : PROBE ? 'O1' : name < 'c' ? 'O3' : 'O4';
   check(TAUB ? A.umgesetzt === 0 : A.umgesetzt >= grenze, `${O} Aufnahme ${N} (${art}): ${A.umgesetzt} von 10 Ansagen umgesetzt${TAUB ? ' (mit „Rede“ statt „Regie“ darf es keine sein)' : grenze ? ` (Grenze ${grenze})` : ' (Bericht, ohne Grenze)'}`, A.zeilen.filter(z => !z.ok).map(z => z.nr).join(', ') ? 'nicht umgesetzt: Nr. ' + A.zeilen.filter(z => !z.ok).map(z => z.nr).join(', ') : '');
   const schaden = A.fehlen.length + A.hoerbar.length + fremd.length;
   check(GEHOERT ? A.fehlen.length + fremd.length === 0 : PROBE && !TAUB ? schaden === 0 : true, `${O} Aufnahme ${N}, kein Schaden: ${A.bleiben - A.fehlen.length} von ${A.bleiben} Sätzen, die bleiben sollen, sind ganz im Video; ${A.hoerbar.length} Ansagen noch hörbar; ${fremd.length} Sätze fälschlich als Ansage`,
