@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Behoben: laute Störgeräusche bei Videos ohne Sprache.** Ein Video, in dem niemand spricht, wurde im fertigen Video viel zu laut: Die App hielt sein Hintergrundgeräusch für eine sehr leise Stimme und drehte es auf, bis es fast so laut war wie du. Außerdem stellte sie deswegen das Entrauschen für alle Videos auf die höchste Stufe. Jetzt bleibt ein solches Video so laut, wie es aufgenommen wurde, und deine Stimme wird behandelt wie ohne es. Das betrifft nur Projekte mit einem Video ohne Sprache; Rauschen in einem einzelnen Video mit deiner Stimme ist damit noch nicht behoben.
+
 **Regie versteht auch, was die Spracherkennung falsch schreibt.** Ein Hörtest mit einer Stimme, die wie ein Mensch klingt, hat gezeigt: Das Wort „Regie“ wird beim Mitschreiben fast immer falsch geschrieben, meist als „Reggie“, manchmal als „Regis“ oder „Regdie“. Deshalb achtet die App jetzt auf die Stelle statt auf die Schreibweise: Ein einzelnes Wort mit „Re…“ am Anfang gilt als „Regie“, wenn dahinter eine klare Ansage zum Schneiden oder Einblenden steht. Und „ab hier wieder“ erkennt sie besonders großzügig, damit nach „ab hier raus“ nicht der Rest des Videos fehlt.
 
 **Neu: Bilder per Ansage.** Lade deine Bilder im zweiten Schritt unter „Musik oder Bilder dazu“. Dort stehen sie mit ihren Nummern. Sag beim Filmen „Regie: Bild zwei“, und genau dieses Bild kommt an dieser Stelle ins Video: etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis „Regie: zurück“. „Regie: nächstes Bild“ nimmt das nächste.

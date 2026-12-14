@@ -74,6 +74,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | --- | --- | --- | --- |
 | T1 | Lautheit (gesamt, ITU-R BS.1770) | −14 LUFS ± 1 | N: üblicher Zielwert für Instagram und andere Plattformen |
 | T2 | Spitze (True Peak) | höchstens −1 dBTP | N: üblicher Wert, damit nach dem Neukodieren nichts übersteuert |
+| T4 | Ein Video ohne Sprecher (nur Umgebungsgeräusch) bleibt in der Mischung so laut, wie es aufgenommen wurde. Lauter wird es nur durch den letzten Schritt, der das ganze Video auf −14 LUFS hebt. Die Automatik entrauscht seinetwegen nicht alle Videos | Mischung gegen Aufnahme höchstens 0,5 dB; Abstand zur Stimme mindestens wie in den Aufnahmen (1 dB Spielraum); Ton höchstens 1 Abtastwert gegen das Bild verschoben; Entrauschen aus, wenn die Stimme es nicht braucht. Gegenprobe: ohne die Erkennung zeigt dieselbe Messung mindestens 10 dB zu viel | E: gefunden am 14. Dezember 2026 beim Nachmessen von Ibos Befund („extreme Störgeräusche im Hintergrund“). T3 heißt im Messprotokoll schon der Lautheitsumfang (nur zur Information) |
 
 ### Ton zu Bild
 
@@ -391,6 +392,7 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
 | H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
 | H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
+| H21 | Ton mit einem Video ohne Sprache: ein Video, in dem du sprichst, und ein zweites ohne Sprache (nur Umgebung) wählen, fertig machen und mit Kopfhörern anhören | das Geräusch des zweiten Videos ist nicht lauter als beim Abspielen des Originals in der Galerie und liegt klar unter deiner Stimme; deine Stimme klingt wie in einem Video ohne das zweite | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -511,6 +513,25 @@ Gemessen am 13. Dezember 2026 an der Mitschrift (Text) und an der Seite (Chrome)
 | Q4 | gespeichert und geöffnet: „Kamera“ bleibt, altes Projekt und unbekannter Wert werden zum Wisch. Automatik im Stil Podcast: mit Wahl „Wumms“ an, ohne Wahl aus (der Ton des Projekts bleibt), mit „Kein Ton“ aus |
 | Q5 | sieben Möglichkeiten, Auswahl „Klick“ gesetzt und einmal vorgespielt |
 | Q6 | sieben Möglichkeiten, die geltende markiert; Antippen wählt und spielt einmal vor, „Kein Ton“ spielt nichts; Zeile zeigt „Wumms.“; „Zurück, nichts ändern“ stellt Wisch wieder her; „Übernehmen“ behält „Kamera“ und merkt ihn. Bildschirm: 2 Bedienelemente, keine Fachwörter, Tippflächen ab 48 × 48 |
+
+### Ton: Videos ohne Sprecher (`tools/smoke/ton-ohne-sprecher.mjs`, Chrome)
+
+Anlass: Ibo meldete am 14. Dezember 2026 extreme Störgeräusche im Hintergrund und vermutete die Regie. Nachgemessen: Die Schnitte der Regie ändern am Ton nichts (kein Knacken an den Schnittstellen, gleiche Lautstärke der übrigen Stellen mit und ohne Ansagen, kein Ton am Schnitt). Beim Nachmessen fiel ein anderer Fehler im Ton der Automatik auf: Er tritt mit jedem Video ohne Sprache auf, mit und ohne Regie. **Ibos eigenen Fall erklärt er nicht** (ein einzelnes Video mit seiner Stimme, siehe „Ton ohne Sprecher: was offen bleibt“).
+
+Drei Fehler, eine Ursache: Die App hielt das Geräusch eines Videos ohne Sprache für eine sehr leise Stimme.
+
+1. „Pegel ausgleichen“ zog es an die lauteste Stimme heran, um bis zu 14 dB.
+2. Die Stimmbearbeitung (Kompressor) hob es um weitere rund 7 dB.
+3. Die Automatik stellte das Entrauschen auf die höchste Stufe (0,75), für alle Videos, auch für die Stimme.
+
+Jetzt gilt ein Video als „ohne Sprecher“, wenn sein Ton gleichmäßig laut ist (weniger als 9 dB zwischen leisen und lauten Stellen) oder wenn die Mitschrift darin weniger als 8 Wörter gefunden hat, während ein anderes Video im Projekt welche hat. Ein solches Video wird nicht angeglichen, läuft nicht durch die Stimmbearbeitung und zählt nicht mit, wenn die Automatik über das Entrauschen entscheidet.
+
+Gemessen am 14. Dezember 2026 am Rechner und auf GitHub (Lauf 73, dieselben Zahlen; Chrome, Vergleichsaufnahme A als Stimme, ein Video mit gleichmäßigem Rauschen, eines mit an- und abschwellendem Geräusch; gemischt wie der Export):
+
+| Nr. | Ergebnis |
+| --- | --- |
+| T4 | 14 Prüfungen bestanden. Gleichmäßiges Rauschen: Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS, fertig −45,0 dBFS (der letzte Schritt hebt das ganze Video um 6,6 dB); Abstand zur Stimme 28,6 dB (in den Aufnahmen 27,6 dB). An- und abschwellendes Geräusch: −31,1 dBFS, −31,1 dBFS, fertig −24,5 dBFS. Versatz gegen das Bild 0,00 ms. Entrauschen aus, die Stimme geht unverändert in die Mischung |
+| T4, Gegenprobe | derselbe Lauf mit ausgeschalteter Erkennung (Stand vor der Korrektur): Rauschen 14,3 dB zu laut (fertig −32,8 dBFS), an- und abschwellendes Geräusch 11,2 dB zu laut (fertig −15,5 dBFS, fast so laut wie die Stimme bei −16,4 dBFS); Entrauschen auf Stufe 0,75 für alle Videos |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -709,6 +730,16 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
+
+### Ton ohne Sprecher: was offen bleibt
+
+- **Ibos Störgeräusche sind damit nicht behoben.** Sein fertiges Video vom 14. Dezember (108 s) ist ein einzelnes Video mit seiner Stimme; T4 greift dort nicht. Gemessen an diesem Video: In den Sprechpausen liegt durchgehend ein gleichmäßiges Geräusch bis etwa 2,8 kHz, leise Stellen bei rund −35 dBFS, Sprache bei −15 dBFS, also nur etwa 20 dB Abstand, in allen zehn 10-Sekunden-Abschnitten. Ein durchgehendes Geräusch kann die Regie nicht erzeugen, sie schneidet nur. Offen ist, ob es so laut in der Aufnahme steckt oder ob die Stimmbearbeitung es anhebt (bei Ibos erstem Testclip hob sie die leisen Stellen um etwa 7 dB). Dazu fehlt die Originalaufnahme.
+- **Was Stufe 0,75 beim Entrauschen mit einer echten Handy-Aufnahme macht, ist nicht gemessen.** An der sauberen Vergleichsaufnahme änderte sie fast nichts (Unterschied 60 dB unter der Stimme). In einem Raum mit Grundrauschen greift sie stärker ein.
+- **Ohne Mitschrift erkennt die App nur gleichmäßiges Geräusch.** Musik oder Brandung in einem Video ohne Sprache gilt dann weiter als Sprecher (Untertitel aus, oder das Sprachmodell fehlt). Mit Mitschrift ist der Fall gedeckt.
+- **Sehr kurze Aufnahmen mit weniger als acht Wörtern** gelten neben einem längeren Video als „ohne Sprecher“: Sie werden nicht angeglichen und nicht als Stimme bearbeitet. Das ist die sichere Seite; der umgekehrte Fehler dreht Geräusche auf.
+- **Die Spracherkennung kann in Geräuschen Wörter hören.** Bekannte Floskeln filtert die App. Acht oder mehr erfundene Wörter in einem Video mit unruhigem Geräusch würden es wieder zum Sprecher machen.
+- **Der letzte Schritt hebt jedes Video auf −14 LUFS,** auch eines, in dem niemand spricht: Leise Umgebung wird dann laut (bis +24 dB). Das ist die übliche Ziel-Lautheit und unverändert.
+- **Projekte mit Stimme und Musik auf mehreren Spuren** (Profi-Werkzeuge) gehen einen eigenen Weg und sind hier nicht untersucht.
 
 ### Ton am Schnitt: was offen bleibt
 
