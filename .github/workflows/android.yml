@@ -212,7 +212,7 @@ jobs:
           SP_HOERTEST_PROBE=gehoert node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
-      # Ton (docs/ABNAHME.md, T3): Ein Video ohne Sprecher bleibt so laut wie aufgenommen. Zwei Läufe, der zweite als Gegenprobe.
+      # Ton (docs/ABNAHME.md, T4): Ein Video ohne Sprecher bleibt so laut wie aufgenommen. Zwei Läufe, der zweite als Gegenprobe.
       - name: Ton messen (Videos ohne Sprecher)
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/ton-ohne-sprecher.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt

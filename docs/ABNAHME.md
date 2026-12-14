@@ -74,7 +74,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | --- | --- | --- | --- |
 | T1 | Lautheit (gesamt, ITU-R BS.1770) | −14 LUFS ± 1 | N: üblicher Zielwert für Instagram und andere Plattformen |
 | T2 | Spitze (True Peak) | höchstens −1 dBTP | N: üblicher Wert, damit nach dem Neukodieren nichts übersteuert |
-| T3 | Ein Video ohne Sprecher (nur Umgebungsgeräusch) bleibt in der Mischung so laut, wie es aufgenommen wurde. Lauter wird es nur durch den letzten Schritt, der das ganze Video auf −14 LUFS hebt. Die Automatik entrauscht seinetwegen nicht alle Videos | Mischung gegen Aufnahme höchstens 0,5 dB; Abstand zur Stimme mindestens wie in den Aufnahmen (1 dB Spielraum); Ton höchstens 1 Abtastwert gegen das Bild verschoben; Entrauschen aus, wenn die Stimme es nicht braucht. Gegenprobe: ohne die Erkennung zeigt dieselbe Messung mindestens 10 dB zu viel | E: Ibos Befund vom 14. Dezember 2026 („extreme Störgeräusche im Hintergrund“) |
+| T4 | Ein Video ohne Sprecher (nur Umgebungsgeräusch) bleibt in der Mischung so laut, wie es aufgenommen wurde. Lauter wird es nur durch den letzten Schritt, der das ganze Video auf −14 LUFS hebt. Die Automatik entrauscht seinetwegen nicht alle Videos | Mischung gegen Aufnahme höchstens 0,5 dB; Abstand zur Stimme mindestens wie in den Aufnahmen (1 dB Spielraum); Ton höchstens 1 Abtastwert gegen das Bild verschoben; Entrauschen aus, wenn die Stimme es nicht braucht. Gegenprobe: ohne die Erkennung zeigt dieselbe Messung mindestens 10 dB zu viel | E: gefunden am 14. Dezember 2026 beim Nachmessen von Ibos Befund („extreme Störgeräusche im Hintergrund“). T3 heißt im Messprotokoll schon der Lautheitsumfang (nur zur Information) |
 
 ### Ton zu Bild
 
@@ -516,7 +516,7 @@ Gemessen am 13. Dezember 2026 an der Mitschrift (Text) und an der Seite (Chrome)
 
 ### Ton: Videos ohne Sprecher (`tools/smoke/ton-ohne-sprecher.mjs`, Chrome)
 
-Anlass: Ibo meldete am 14. Dezember 2026 extreme Störgeräusche im Hintergrund und vermutete die Regie. Nachgemessen: Die Schnitte der Regie ändern am Ton nichts (kein Knacken an den Schnittstellen, gleiche Lautstärke der übrigen Stellen mit und ohne Ansagen, kein Ton am Schnitt). Der Fehler lag im Ton der Automatik und trat mit jedem Video ohne Sprache auf, mit und ohne Regie. Für den Regie-Test lädt man solche Videos dazu; deshalb fiel er dort auf.
+Anlass: Ibo meldete am 14. Dezember 2026 extreme Störgeräusche im Hintergrund und vermutete die Regie. Nachgemessen: Die Schnitte der Regie ändern am Ton nichts (kein Knacken an den Schnittstellen, gleiche Lautstärke der übrigen Stellen mit und ohne Ansagen, kein Ton am Schnitt). Beim Nachmessen fiel ein anderer Fehler im Ton der Automatik auf: Er tritt mit jedem Video ohne Sprache auf, mit und ohne Regie. **Ibos eigenen Fall erklärt er nicht** (ein einzelnes Video mit seiner Stimme, siehe „Ton ohne Sprecher: was offen bleibt“).
 
 Drei Fehler, eine Ursache: Die App hielt das Geräusch eines Videos ohne Sprache für eine sehr leise Stimme.
 
@@ -526,12 +526,12 @@ Drei Fehler, eine Ursache: Die App hielt das Geräusch eines Videos ohne Sprache
 
 Jetzt gilt ein Video als „ohne Sprecher“, wenn sein Ton gleichmäßig laut ist (weniger als 9 dB zwischen leisen und lauten Stellen) oder wenn die Mitschrift darin weniger als 8 Wörter gefunden hat, während ein anderes Video im Projekt welche hat. Ein solches Video wird nicht angeglichen, läuft nicht durch die Stimmbearbeitung und zählt nicht mit, wenn die Automatik über das Entrauschen entscheidet.
 
-Gemessen am 14. Dezember 2026 am Rechner (Chrome, Vergleichsaufnahme A als Stimme, ein Video mit gleichmäßigem Rauschen, eines mit an- und abschwellendem Geräusch; gemischt wie der Export):
+Gemessen am 14. Dezember 2026 am Rechner und auf GitHub (Lauf 73, dieselben Zahlen; Chrome, Vergleichsaufnahme A als Stimme, ein Video mit gleichmäßigem Rauschen, eines mit an- und abschwellendem Geräusch; gemischt wie der Export):
 
 | Nr. | Ergebnis |
 | --- | --- |
-| T3 | 14 Prüfungen bestanden. Gleichmäßiges Rauschen: Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS, fertig −45,0 dBFS (der letzte Schritt hebt das ganze Video um 6,6 dB); Abstand zur Stimme 28,6 dB (in den Aufnahmen 27,6 dB). An- und abschwellendes Geräusch: −31,1 dBFS, −31,1 dBFS, fertig −24,5 dBFS. Versatz gegen das Bild 0,00 ms. Entrauschen aus, die Stimme geht unverändert in die Mischung |
-| T3, Gegenprobe | derselbe Lauf mit ausgeschalteter Erkennung (Stand vor der Korrektur): Rauschen 14,3 dB zu laut (fertig −32,8 dBFS), an- und abschwellendes Geräusch 11,2 dB zu laut (fertig −15,5 dBFS, fast so laut wie die Stimme bei −16,4 dBFS); Entrauschen auf Stufe 0,75 für alle Videos |
+| T4 | 14 Prüfungen bestanden. Gleichmäßiges Rauschen: Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS, fertig −45,0 dBFS (der letzte Schritt hebt das ganze Video um 6,6 dB); Abstand zur Stimme 28,6 dB (in den Aufnahmen 27,6 dB). An- und abschwellendes Geräusch: −31,1 dBFS, −31,1 dBFS, fertig −24,5 dBFS. Versatz gegen das Bild 0,00 ms. Entrauschen aus, die Stimme geht unverändert in die Mischung |
+| T4, Gegenprobe | derselbe Lauf mit ausgeschalteter Erkennung (Stand vor der Korrektur): Rauschen 14,3 dB zu laut (fertig −32,8 dBFS), an- und abschwellendes Geräusch 11,2 dB zu laut (fertig −15,5 dBFS, fast so laut wie die Stimme bei −16,4 dBFS); Entrauschen auf Stufe 0,75 für alle Videos |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -733,7 +733,7 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 
 ### Ton ohne Sprecher: was offen bleibt
 
-- **Ibos Video selbst ist nicht gemessen.** Der Fall ist nachgebaut (ein Video mit Stimme, dazu Videos ohne Sprache). Hatte er nur ein einziges Video mit seiner Stimme geladen, erklärt T3 die Geräusche nicht; dann fehlt diese Aufnahme zum Nachmessen. H21 prüft es am Handy.
+- **Ibos Störgeräusche sind damit nicht behoben.** Sein fertiges Video vom 14. Dezember (108 s) ist ein einzelnes Video mit seiner Stimme; T4 greift dort nicht. Gemessen an diesem Video: In den Sprechpausen liegt durchgehend ein gleichmäßiges Geräusch bis etwa 2,8 kHz, leise Stellen bei rund −35 dBFS, Sprache bei −15 dBFS, also nur etwa 20 dB Abstand, in allen zehn 10-Sekunden-Abschnitten. Ein durchgehendes Geräusch kann die Regie nicht erzeugen, sie schneidet nur. Offen ist, ob es so laut in der Aufnahme steckt oder ob die Stimmbearbeitung es anhebt (bei Ibos erstem Testclip hob sie die leisen Stellen um etwa 7 dB). Dazu fehlt die Originalaufnahme.
 - **Was Stufe 0,75 beim Entrauschen mit einer echten Handy-Aufnahme macht, ist nicht gemessen.** An der sauberen Vergleichsaufnahme änderte sie fast nichts (Unterschied 60 dB unter der Stimme). In einem Raum mit Grundrauschen greift sie stärker ein.
 - **Ohne Mitschrift erkennt die App nur gleichmäßiges Geräusch.** Musik oder Brandung in einem Video ohne Sprache gilt dann weiter als Sprecher (Untertitel aus, oder das Sprachmodell fehlt). Mit Mitschrift ist der Fall gedeckt.
 - **Sehr kurze Aufnahmen mit weniger als acht Wörtern** gelten neben einem längeren Video als „ohne Sprecher“: Sie werden nicht angeglichen und nicht als Stimme bearbeitet. Das ist die sichere Seite; der umgekehrte Fehler dreht Geräusche auf.

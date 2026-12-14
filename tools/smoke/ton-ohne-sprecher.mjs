@@ -1,4 +1,4 @@
-// Misst, ob ein Video ohne Sprecher im fertigen Ton so laut bleibt, wie es aufgenommen wurde (docs/ABNAHME.md, T3):
+// Misst, ob ein Video ohne Sprecher im fertigen Ton so laut bleibt, wie es aufgenommen wurde (docs/ABNAHME.md, T4):
 //   node tools/smoke/ton-ohne-sprecher.mjs
 // Anlass (14. Dezember 2026): „Pegel ausgleichen“ hielt das Hintergrundgeräusch eines Videos ohne Sprache für eine sehr
 // leise Stimme und drehte es um bis zu 14 dB auf; die Stimmbearbeitung legte noch einmal etwa 7 dB dazu. Und die Automatik
@@ -101,24 +101,24 @@ const mittel = (M, was, feld) => { const L = M.segs.filter(g => g.was === was); 
 const bild = M => { const o = {}; for (const w of ['stimme', 'rauschen', 'unruhig']) { const q = mittel(M, w, 'quelle'), m = mittel(M, w, 'mischung'), f = mittel(M, w, 'fertig'); o[w] = q === null ? null : { quelle: q, mischung: m, fertig: f, plus: m - q, schluss: f - m }; } return o; };
 const neu = bild(N), alt = bild(G);
 
-check(N.lief && G.lief && !N.fehler && !G.fehler && !N.errors.length && !G.errors.length && N.ton.level && N.ton.clean && N.ton.loud, 'T3 Aufbau: die Automatik lief mit „Pegel ausgleichen“ und Stimmbearbeitung', N.fehler || G.fehler || N.errors.concat(G.errors).join(' | ') || `${z(N.dauer)} s, Lautheit ${z(N.vorher)} → ${z(N.nachher)} LUFS`);
-check(neu.stimme && neu.rauschen && neu.unruhig, 'T3 Aufbau: alle drei Videos kommen im fertigen Video vor', N.segs.map(g => `${g.was} ${z(g.dauer)} s`).join(', '));
+check(N.lief && G.lief && !N.fehler && !G.fehler && !N.errors.length && !G.errors.length && N.ton.level && N.ton.clean && N.ton.loud, 'T4 Aufbau: die Automatik lief mit „Pegel ausgleichen“ und Stimmbearbeitung', N.fehler || G.fehler || N.errors.concat(G.errors).join(' | ') || `${z(N.dauer)} s, Lautheit ${z(N.vorher)} → ${z(N.nachher)} LUFS`);
+check(neu.stimme && neu.rauschen && neu.unruhig, 'T4 Aufbau: alle drei Videos kommen im fertigen Video vor', N.segs.map(g => `${g.was} ${z(g.dauer)} s`).join(', '));
 if (neu.stimme && neu.rauschen && neu.unruhig && alt.rauschen && alt.unruhig) {
   const t = N.mitText;
   check(t.stimme.sprecher && !t.rauschen.sprecher && !t.unruhig.sprecher && t.rauschen.ausgleich === 0 && t.unruhig.ausgleich === 0 && !t.rauschen.kurve && !t.unruhig.kurve && t.stimme.kurve,
-    'T3 Die App erkennt die zwei Videos ohne Sprecher und gleicht sie nicht an', `Ausgleich Rauschen ${z(t.rauschen.ausgleich, 0)} dB, unruhiges Geräusch ${z(t.unruhig.ausgleich, 0)} dB (Gegenprobe: ${z(G.mitText.rauschen.ausgleich, 0)} und ${z(G.mitText.unruhig.ausgleich, 0)} dB)`);
-  check(N.ton.nr === 0 && N.rest === null && G.ton.nr > 0, 'T3 Die Automatik entrauscht nicht alle Videos, nur weil eines ohne Sprecher dabei ist: die Stimme geht unverändert in die Mischung', `Entrauschen aus (Gegenprobe: Stufe ${z(G.ton.nr, 2)} von höchstens 0,75 für alle Videos${G.rest === null ? '' : G.rest > -3 ? ', Stimme deutlich verändert' : `, Stimme verändert: Unterschied zur Aufnahme ${z(-G.rest)} dB unter der Stimme`})`);
+    'T4 Die App erkennt die zwei Videos ohne Sprecher und gleicht sie nicht an', `Ausgleich Rauschen ${z(t.rauschen.ausgleich, 0)} dB, unruhiges Geräusch ${z(t.unruhig.ausgleich, 0)} dB (Gegenprobe: ${z(G.mitText.rauschen.ausgleich, 0)} und ${z(G.mitText.unruhig.ausgleich, 0)} dB)`);
+  check(N.ton.nr === 0 && N.rest === null && G.ton.nr > 0, 'T4 Die Automatik entrauscht nicht alle Videos, nur weil eines ohne Sprecher dabei ist: die Stimme geht unverändert in die Mischung', `Entrauschen aus (Gegenprobe: Stufe ${z(G.ton.nr, 2)} von höchstens 0,75 für alle Videos${G.rest === null ? '' : G.rest > -3 ? ', Stimme deutlich verändert' : `, Stimme verändert: Unterschied zur Aufnahme ${z(-G.rest)} dB unter der Stimme`})`);
   for (const [w, name] of [['rauschen', 'Gleichmäßiges Rauschen'], ['unruhig', 'Unruhiges Geräusch']]) {
-    check(Math.abs(neu[w].plus) <= 0.5, `T3 ${name}: die Mischung lässt es so laut, wie es aufgenommen wurde (höchstens 0,5 dB Abweichung)`, `Aufnahme ${z(neu[w].quelle)} dBFS, in der Mischung ${z(neu[w].mischung)} dBFS; der letzte Schritt hebt das ganze Video um ${z(neu[w].schluss)} dB, fertig ${z(neu[w].fertig)} dBFS`);
+    check(Math.abs(neu[w].plus) <= 0.5, `T4 ${name}: die Mischung lässt es so laut, wie es aufgenommen wurde (höchstens 0,5 dB Abweichung)`, `Aufnahme ${z(neu[w].quelle)} dBFS, in der Mischung ${z(neu[w].mischung)} dBFS; der letzte Schritt hebt das ganze Video um ${z(neu[w].schluss)} dB, fertig ${z(neu[w].fertig)} dBFS`);
     const a0 = neu.stimme.quelle - neu[w].quelle, a1 = neu.stimme.fertig - neu[w].fertig;
-    check(a1 >= a0 - 1, `T3 ${name}: bleibt mindestens so weit unter der Stimme wie in den Aufnahmen`, `Abstand in den Aufnahmen ${z(a0)} dB, im fertigen Video ${z(a1)} dB`);
+    check(a1 >= a0 - 1, `T4 ${name}: bleibt mindestens so weit unter der Stimme wie in den Aufnahmen`, `Abstand in den Aufnahmen ${z(a0)} dB, im fertigen Video ${z(a1)} dB`);
     const lags = N.segs.filter(g => g.was === w).map(g => g.lag);
-    check(lags.length && lags.every(d => Math.abs(d) <= 1), `T3 ${name}: Ton nicht gegen das Bild verschoben`, `Versatz ${lags.map(d => (d / 48).toFixed(2).replace('.', ',')).join(', ')} ms`);
-    check(alt[w].plus >= 10, `T3 Gegenprobe ${name}: ohne die Erkennung zeigt dieselbe Messung den alten Fehler (mindestens 10 dB zu laut)`, `${z(alt[w].plus)} dB zu laut, fertig bei ${z(alt[w].fertig)} dBFS`);
+    check(lags.length && lags.every(d => Math.abs(d) <= 1), `T4 ${name}: Ton nicht gegen das Bild verschoben`, `Versatz ${lags.map(d => (d / 48).toFixed(2).replace('.', ',')).join(', ')} ms`);
+    check(alt[w].plus >= 10, `T4 Gegenprobe ${name}: ohne die Erkennung zeigt dieselbe Messung den alten Fehler (mindestens 10 dB zu laut)`, `${z(alt[w].plus)} dB zu laut, fertig bei ${z(alt[w].fertig)} dBFS`);
   }
-  check(Math.abs(neu.stimme.mischung - alt.stimme.mischung) <= 0.5, 'T3 Die Stimme bleibt so laut wie vor der Korrektur (in der Mischung höchstens 0,5 dB Unterschied)', `Stimme in der Mischung ${z(neu.stimme.mischung, 2)} dBFS, ohne die Erkennung ${z(alt.stimme.mischung, 2)} dBFS; fertig ${z(neu.stimme.fertig)} dBFS`);
+  check(Math.abs(neu.stimme.mischung - alt.stimme.mischung) <= 0.5, 'T4 Die Stimme bleibt so laut wie vor der Korrektur (in der Mischung höchstens 0,5 dB Unterschied)', `Stimme in der Mischung ${z(neu.stimme.mischung, 2)} dBFS, ohne die Erkennung ${z(alt.stimme.mischung, 2)} dBFS; fertig ${z(neu.stimme.fertig)} dBFS`);
   const o = N.ohneText;
-  check(o.stimme.sprecher && !o.rauschen.sprecher, 'T3 Ohne Mitschrift: gleichmäßiges Rauschen gilt trotzdem nicht als Sprecher, die Stimme schon', `unruhiges Geräusch ohne Mitschrift: ${o.unruhig.sprecher ? 'gilt als Sprecher (bekannte Grenze, siehe docs/ABNAHME.md)' : 'gilt nicht als Sprecher'}`);
+  check(o.stimme.sprecher && !o.rauschen.sprecher, 'T4 Ohne Mitschrift: gleichmäßiges Rauschen gilt trotzdem nicht als Sprecher, die Stimme schon', `unruhiges Geräusch ohne Mitschrift: ${o.unruhig.sprecher ? 'gilt als Sprecher (bekannte Grenze, siehe docs/ABNAHME.md)' : 'gilt nicht als Sprecher'}`);
 }
 console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden:\n  ` + fails.join('\n  ') : '\nTon ohne Sprecher: alle Prüfungen bestanden.');
 process.exit(fails.length ? 1 : 0);
