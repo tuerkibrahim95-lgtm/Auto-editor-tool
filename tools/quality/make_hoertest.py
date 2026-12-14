@@ -13,15 +13,19 @@ Anders als bei tools/quality/make_speech.py wird hier nichts eingefroren: Jeder 
 Stille dazwischen aneinandergehängt. Damit sind Beginn und Ende jedes Satzes genau bekannt, ohne die Bibliothek zu
 fragen. Die Aufnahme entsteht in jedem Messlauf neu (einige Sekunden).
 
-Zwei Aufnahmen:
+Zwei Aufnahmen mit espeak-ng (klingt nach Roboter; Whisper verliert bei ihr oft „R“ und stimmhaftes „S“):
   A  Stimme de, 160 Wörter je Minute, 0,9 s Pause vor und nach jeder Ansage (wie auf der Karte)
   B  Stimme de+f3, 175 Wörter je Minute, nur 0,6 s Pause (nachlässiger gesprochen). B ist die Kontrolle.
+Zwei Aufnahmen mit Piper (--piper <Stimme.onnx>; eine neuronale Stimme, die wie ein Mensch klingt: Thorsten, mittel):
+  C  gewöhnliches Tempo, 0,9 s Pause um jede Ansage
+  D  15 % schneller, 0,6 s Pause. D ist die Kontrolle.
+Piper kommt aus tools/quality/stimme-requirements.txt (im Messlauf in einen eigenen Ordner, PYTHONPATH zeigt dorthin).
 
 Schreibt in den Ordner:
-  hoertest-a.mp4, hoertest-b.mp4      H.264 und AAC in MP4, wie eine Aufnahme vom Handy
-  hoertest-a.json, hoertest-b.json    jeder Satz mit Rolle, Beginn und Ende in Sekunden
+  hoertest-a.mp4 … hoertest-d.mp4      H.264 und AAC in MP4, wie eine Aufnahme vom Handy
+  hoertest-a.json … hoertest-d.json    jeder Satz mit Rolle, Beginn und Ende in Sekunden
 
-Braucht espeak-ng (Ubuntu: apt install espeak-ng) und ffmpeg.
+Braucht espeak-ng (Ubuntu: apt install espeak-ng) und ffmpeg, für C und D dazu Piper und die Stimme.
 """
 import array
 import json
@@ -71,19 +75,42 @@ FENSTER = {'A3': 10.0, 'A6': 5.0}
 AUFNAHMEN = {
     'a': {'stimme': 'de', 'tempo': 160, 'pause': 0.9},
     'b': {'stimme': 'de+f3', 'tempo': 175, 'pause': 0.6},
+    # Piper: tempo ist hier nur die Angabe für den Bericht und für --ohne-stimme; schneller = Faktor nach dem Sprechen
+    'c': {'stimme': 'piper', 'tempo': 150, 'pause': 0.9, 'schneller': 1.0},
+    'd': {'stimme': 'piper', 'tempo': 172, 'pause': 0.6, 'schneller': 1.15},
 }
+PIPER = {'modell': None}     # Pfad der Stimme (.onnx), gesetzt mit --piper
 SATZPAUSE = 0.45      # zwischen zwei gewöhnlichen Sätzen
 RATE = 22050          # so liefert espeak-ng
 
 
-def sprechen(text, stimme, tempo, ordner, nr, ohne_stimme):
+def piper_sprechen(text, datei, ordner, nr, schneller):
+    """Einen Satz mit Piper sprechen und auf das Format der übrigen Aufnahmen bringen (22050 Hz, mono, 16 Bit)."""
+    roh = os.path.join(ordner, f'piper-{nr}.wav')
+    kopf = [sys.executable, '-m', 'piper', '-m', PIPER['modell'], '-f', roh]
+    # der Text über die Eingabe; falls diese Fassung ihn nur als Argument nimmt, so
+    for befehl, eingabe in ((kopf, text + '\n'), (kopf + ['--', text], None)):
+        lauf = subprocess.run(befehl, input=eingabe, text=True, capture_output=True)
+        if lauf.returncode == 0 and os.path.exists(roh) and os.path.getsize(roh) > 2000:
+            break
+        letzter = (lauf.stderr or lauf.stdout or '').strip()[-600:]
+    else:
+        sys.exit(f'Piper hat „{text}“ nicht gesprochen: {letzter}')
+    filter_ = ['-af', f'atempo={schneller}'] if schneller and abs(schneller - 1) > 0.001 else []
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', roh, *filter_, '-ar', str(RATE), '-ac', '1', '-c:a', 'pcm_s16le', datei], check=True)
+
+
+def sprechen(text, stimme, tempo, ordner, nr, ohne_stimme, schneller=1.0):
     """Einen Satz sprechen. Zurück: die Abtastwerte (16 Bit, mono), Stille am Anfang und Ende abgeschnitten."""
     if ohne_stimme:
         # kein Sprecher: ein leiser Ton, so lang wie der Satz etwa dauert (15 Zeichen je Sekunde bei 160 Wörtern je Minute)
         n = int(len(text) / 15 * 160 / tempo * RATE)
         return array.array('h', [int(2500 * math.sin(2 * math.pi * 220 * i / RATE) * min(1, i / 600, (n - i) / 600)) for i in range(n)])
     datei = os.path.join(ordner, f'satz-{nr}.wav')
-    subprocess.run(['espeak-ng', '-v', stimme, '-s', str(tempo), '-w', datei, text], check=True)
+    if stimme == 'piper':
+        piper_sprechen(text, datei, ordner, nr, schneller)
+    else:
+        subprocess.run(['espeak-ng', '-v', stimme, '-s', str(tempo), '-w', datei, text], check=True)
     with wave.open(datei, 'rb') as w:
         if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != RATE:
             sys.exit(f'espeak-ng liefert ein unerwartetes Format: {w.getnchannels()} Kanäle, {w.getsampwidth() * 8} Bit, {w.getframerate()} Hz')
@@ -109,15 +136,15 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
                 if block is None:
                     sys.exit(f'{rolle}: davor fehlt ein Satz mit der Rolle weg')
                 bis_hier = len(ton) / RATE - block
-                if bis_hier + cfg['pause'] > FENSTER[rolle] - 0.25:
-                    sys.exit(f'{rolle}: Die Sätze davor dauern {bis_hier:.1f} s und passen nicht in {FENSTER[rolle]:.0f} Sekunden')
-                pause = FENSTER[rolle] - 0.25 - bis_hier
+                # Passen die Sätze nicht ganz hinein (eine langsamere Stimme), bleibt die gewöhnliche Pause: Dann ragt der erste
+                # Satz aus dem Fenster, und die Auswertung verlangt nur die Sätze, die ganz darin liegen.
+                pause = max(cfg['pause'], FENSTER[rolle] - 0.25 - bis_hier)
             ton.extend([0] * int(pause * RATE))
         if rolle == 'weg' and block is None:
             block = len(ton) / RATE
         if rolle != 'weg':
             block = None if not ansage else block
-        s = sprechen(text, cfg['stimme'], cfg['tempo'], tmp, f'{name}-{i}', ohne_stimme)
+        s = sprechen(text, cfg['stimme'], cfg['tempo'], tmp, f'{name}-{i}', ohne_stimme, cfg.get('schneller', 1.0))
         satz = {'rolle': rolle, 'text': text, 's': round(len(ton) / RATE, 3), 'e': round((len(ton) + len(s)) / RATE, 3)}
         if rolle in FENSTER:
             satz['fenster'] = FENSTER[rolle]
@@ -137,7 +164,8 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'testsrc2=size=720x1280:rate=30:duration={dauer:.3f}', '-i', wav,
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-g', '30',
                     '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-shortest', '-movflags', '+faststart', mp4], check=True)
-    version = 'ohne Stimme' if ohne_stimme else subprocess.run(['espeak-ng', '--version'], capture_output=True, text=True).stdout.strip().split('\n')[0]
+    version = ('ohne Stimme' if ohne_stimme else f'Piper, {os.path.basename(PIPER["modell"])}' if cfg['stimme'] == 'piper'
+               else subprocess.run(['espeak-ng', '--version'], capture_output=True, text=True).stdout.strip().split('\n')[0])
     with open(os.path.join(ziel, f'hoertest-{name}.json'), 'w', encoding='utf-8') as f:
         json.dump({'aufnahme': name.upper(), 'stimme': cfg['stimme'], 'tempo': cfg['tempo'], 'pause': cfg['pause'], 'dauer': round(dauer, 3),
                    'espeak': version, 'saetze': saetze}, f, ensure_ascii=False, indent=1)
@@ -146,8 +174,25 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
 
 
 def main():
-    args = [x for x in sys.argv[1:] if x != '--ohne-stimme']
-    ohne_stimme = '--ohne-stimme' in sys.argv[1:]
+    args = sys.argv[1:]
+    ohne_stimme = '--ohne-stimme' in args
+    if '--piper' in args:
+        i = args.index('--piper')
+        if i + 1 >= len(args) or not os.path.exists(args[i + 1]):
+            sys.exit('--piper braucht den Pfad der Stimme (.onnx); daneben liegt ihre .onnx.json')
+        PIPER['modell'] = os.path.abspath(args[i + 1])
+        args = args[:i] + args[i + 2:]
+    if '--probe' in args:
+        # ein Satz zur Probe, früh im Messlauf: Spricht Piper überhaupt?
+        if not PIPER['modell']:
+            sys.exit('--probe braucht --piper <Stimme.onnx>')
+        with tempfile.TemporaryDirectory() as tmp:
+            s = sprechen('Regie: Bild zwei.', 'piper', 0, tmp, 'probe', False)
+        print(f'Piper spricht: „Regie: Bild zwei.“ dauert {len(s) / RATE:.2f} s')
+        if not 0.6 < len(s) / RATE < 4:
+            sys.exit('Die Dauer ist unglaubwürdig')
+        return
+    args = [x for x in args if x != '--ohne-stimme']
     if len(args) != 1:
         sys.exit(__doc__)
     for werkzeug in (('ffmpeg',) if ohne_stimme else ('espeak-ng', 'ffmpeg')):
@@ -157,6 +202,9 @@ def main():
     os.makedirs(ziel, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for name, cfg in AUFNAHMEN.items():
+            # C und D nur mit Piper (oder ganz ohne Stimme, für die Gegenprobe)
+            if cfg['stimme'] == 'piper' and not ohne_stimme and not PIPER['modell']:
+                continue
             aufnahme(name, cfg, ziel, tmp, ohne_stimme)
 
 

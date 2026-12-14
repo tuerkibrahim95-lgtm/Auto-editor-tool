@@ -83,6 +83,12 @@ check('Prüfsumme passt nicht' in prep and 'hashlib.sha256' in prep, 'C2 Sprachm
 paket = text('tools/smoke/package.json')
 lose_npm = re.findall(r'"([^"]+)":\s*"([\^~*>][^"]*|latest)"', paket)
 check(not lose_npm and '"integrity"' in text('tools/smoke/package-lock.json'), 'C2 Prüfwerkzeuge aus npm: feste Fassungen mit Prüfsumme', ', '.join(a for a, _ in lose_npm))
+# die natürliche Stimme für den Hörtest: Piper aus pip nur mit Prüfsummen, die Stimme gegen ihre Prüfsumme
+stimme = [z.strip() for z in text('tools/quality/stimme-requirements.txt').replace('\\\n', ' ').split('\n') if z.strip() and not z.strip().startswith('#')]
+lose_pip = [z.split()[0] for z in stimme if not re.match(r'^[A-Za-z0-9_.-]+==[0-9][^ ]*(\s+--hash=sha256:[0-9a-f]{64})+$', z)]
+check(stimme and not lose_pip and '--require-hashes' in wf_text and '--only-binary=:all:' in wf_text, 'C2 Piper (Stimme für den Hörtest) aus pip: feste Fassungen mit Prüfsumme', ', '.join(lose_pip))
+check(bool(re.search(r"STIMME_SHA256:\s*'?[0-9a-f]{64}", wf_text)) and bool(re.search(r"STIMME_JSON_GIT:\s*'?[0-9a-f]{40}", wf_text)) and 'git hash-object' in wf_text,
+      'C2 die Stimme für den Hörtest wird nach dem Laden gegen ihre Prüfsummen geprüft')
 
 # ---------- C3: Rechte und Türen der App ----------
 manifest = text('android/app/src/main/AndroidManifest.xml')

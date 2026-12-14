@@ -1,0 +1,21 @@
+# Die natürliche Stimme für den Hörtest der Regie (docs/ABNAHME.md, O4): Piper, nur im Messlauf, nicht in der App.
+# Feste Fassungen mit Prüfsummen für Linux x86_64 (GitHub, ubuntu-latest). onnxruntime und numpy haben je Python-Fassung
+# eine eigene Datei: Prüfsummen für 3.12, 3.13 und 3.14 (der Messlauf 67 lief mit 3.14). Eingerichtet in einen eigenen
+# Ordner (pip install --target), damit numpy hier nicht das numpy der übrigen Messungen ersetzt.
+#   pip install --target "$RUNNER_TEMP/stimme" --only-binary=:all: --require-hashes -r tools/quality/stimme-requirements.txt
+piper-tts==1.3.0 \
+    --hash=sha256:234c25474655b26f3418b84522c815c43e9b1bc8a1fdb13c2b28514290c165f0
+onnxruntime==1.32.0 \
+    --hash=sha256:99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8 \
+    --hash=sha256:02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba \
+    --hash=sha256:48b878f9551d465aa79ee94ecaf49a1f6b5d27f2975efa775ded374db14d0af1
+numpy==2.5.5 \
+    --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507 \
+    --hash=sha256:824025655df929268bfe6b47ed91a00d14209a6f760847cf150be446829e1ce4 \
+    --hash=sha256:c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe
+protobuf==7.37.0 \
+    --hash=sha256:b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7
+flatbuffers==26.12.11 \
+    --hash=sha256:d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2

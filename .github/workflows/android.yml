@@ -119,6 +119,34 @@ jobs:
           python3 -c "import numpy; print('numpy', numpy.__version__)"
           espeak-ng --version
 
+      # Die natürliche Stimme für den Hörtest (O4): Piper mit der Stimme „Thorsten“. Nur für die Messung, nicht in der App.
+      # Piper in festen Fassungen mit Prüfsummen (tools/quality/stimme-requirements.txt), in einen eigenen Ordner, damit das
+      # numpy der übrigen Messungen bleibt. Die Stimme kommt von Hugging Face (fester Stand v1.0.0) und wird gegen ihre
+      # Prüfsumme geprüft, ihre Beschreibung gegen ihre Git-Prüfsumme. Früh im Lauf, mit einem Satz zur Probe: Ein Fehler
+      # hier zeigt sich nach Minuten, nicht erst nach den langen Messungen.
+      - name: Natürliche Stimme für den Hörtest (Piper, Thorsten)
+        if: steps.plan.outputs.messen == 'true'
+        env:
+          STIMME_URL: 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx'
+          STIMME_SHA256: '7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819'
+          STIMME_JSON_GIT: '71e11587184e86ebf875c9e449cee0f8df691496'
+        run: |
+          set -eo pipefail
+          mkdir -p "$RUNNER_TEMP/stimme-modell"
+          cd "$RUNNER_TEMP/stimme-modell"
+          for i in 1 2 3; do
+            if curl -fsSL -o de_DE-thorsten-medium.onnx "$STIMME_URL" && curl -fsSL -o de_DE-thorsten-medium.onnx.json "$STIMME_URL.json"; then break; fi
+            echo "Versuch $i gescheitert, warte 20 s"; sleep 20
+          done
+          echo "$STIMME_SHA256  de_DE-thorsten-medium.onnx" | sha256sum -c - | tee -a "$GITHUB_WORKSPACE/ci.log"
+          if [ "$(git hash-object de_DE-thorsten-medium.onnx.json)" != "$STIMME_JSON_GIT" ]; then
+            echo "Die Beschreibung der Stimme passt nicht zu ihrer Prüfsumme" | tee -a "$GITHUB_WORKSPACE/ci.log"; exit 1
+          fi
+          cd "$GITHUB_WORKSPACE"
+          python3 --version | tee -a ci.log
+          python3 -m pip install --quiet --target "$RUNNER_TEMP/stimme" --only-binary=:all: --require-hashes -r tools/quality/stimme-requirements.txt 2>&1 | tee -a ci.log
+          PYTHONPATH="$RUNNER_TEMP/stimme" python3 tools/quality/make_hoertest.py --piper "$RUNNER_TEMP/stimme-modell/de_DE-thorsten-medium.onnx" --probe 2>&1 | tee -a ci.log
+
       - name: Seite in Chrome prüfen (Selbsttest, Sichern, Claude-Weg, Export, Messlauf, Mitschreiben)
         if: steps.plan.outputs.messen == 'true'
         run: |
@@ -171,14 +199,15 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/regie.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
-      # Hörtest der Regie (docs/ABNAHME.md, O1 bis O3): Eine künstliche Stimme (espeak-ng) spricht die zehn Sätze des Kerns.
+      # Hörtest der Regie (docs/ABNAHME.md, O1 bis O4): Eine künstliche Stimme spricht die zehn Sätze des Kerns. Aufnahmen A und
+      # B mit espeak-ng (Roboterstimme), C und D mit Piper (klingt wie ein Mensch).
       # O1: mit der richtigen Mitschrift (muss 10 von 10 ergeben). O2: mit der Mitschrift, die Whisper im Messlauf 64 wirklich
-      # geschrieben hat (feste Datei, Grenze 8 und 6). O3: mit dem, was Whisper heute hört (Bericht, ohne Grenze).
-      - name: Hörtest der Regie (künstliche Stimme, echte Spracherkennung)
+      # geschrieben hat (feste Datei, Grenze 8 und 6). O3 und O4: mit dem, was Whisper heute hört.
+      - name: Hörtest der Regie (künstliche Stimmen, echte Spracherkennung)
         if: steps.plan.outputs.messen == 'true'
         run: |
           set -o pipefail
-          python3 tools/quality/make_hoertest.py tools/smoke/out 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          PYTHONPATH="$RUNNER_TEMP/stimme" python3 tools/quality/make_hoertest.py tools/smoke/out --piper "$RUNNER_TEMP/stimme-modell/de_DE-thorsten-medium.onnx" 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           SP_HOERTEST_PROBE=1 node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           SP_HOERTEST_PROBE=gehoert node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
           node tools/smoke/hoertest.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
