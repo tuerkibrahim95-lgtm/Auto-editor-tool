@@ -8,6 +8,7 @@
 //   V14 Bilder per Ansage: einblenden, einschneiden, groß, Dauer
 //   V16 Was die Spracherkennung wirklich schreibt (Hörtest, Messlauf 64): ein Wort, das nur wie „Regie“ klingt, und „aus“ statt „raus“
 //   V17 … mit natürlicher Stimme (Messlauf 68): „Regdie“, „Regis“, „Predi“; Komma statt Punkt; schließen, was offen ist
+//   V18 Der Auslöser nach der Stelle statt nach der Schreibweise (Messlauf 69: „Red“, „Redie“, „Preghi“)
 // Aufruf: node tools/smoke/regie-schnitt.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -322,8 +323,41 @@ for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['g
   // das Wortende verschluckt
   { const r = lauf('Der Satz davor. / Jetzt wird mein Kater eingeblend. / Er schläft den ganzen Tag. / Regie: mehr Kontrast. / Schluss.'); check(r.F.liste.length === 2 && r.F.liste[0].art === 'frei' && r.F.liste[0].status === 'ok' && r.F.liste[0].aktionen[0].typ === 'video', 'V17 „Jetzt wird mein Kater eingeblend.“ (Wortende verschluckt): verstanden', r.typ); }
   // … und nichts anderes: kein Kern dahinter, ein Satz darüber, oder das Wort klingt nicht so
-  for (const text of ['Resi, komm mal bitte her.', 'Freddy, das war wirklich super.', 'Predi, Bild 2 ist wirklich das schönste.', 'Regis, mehr Kontrast.', 'Rede, Bild zwei.', 'Teddy, Bild zwei.', 'Rita, Bild zwei.', 'Reni, das eben raus.', 'Heidi, das eben raus.', 'Rettich, Bild zwei.', 'Regen, zehn Sekunden raus.']) {
+  for (const text of ['Resi, komm mal bitte her.', 'Freddy, das war wirklich super.', 'Predi, Bild 2 ist wirklich das schönste.', 'Regis, mehr Kontrast.', 'Rede, Bild zwei.', 'Teddy, Bild zwei.', 'Rita, Bild zwei.', 'Heidi, das eben raus.', 'Rettich, Bild zwei.', 'Regen, zehn Sekunden raus.']) {
     const r = lauf(`Der Satz davor. / ${text} / Und so geht es weiter.`); check(!r.weg && !r.F.liste.some(e => e.status === 'ok'), `V17 keine Ansage: „${text}“`, `weg: ${r.weg} · ${r.typ}`);
+  }
+}
+
+/* V18: der Auslöser nach der Stelle (Hörtest, Messlauf 69) */
+{
+  const W2 = text => { const out = []; let t = 0, gap = 9, n = 0; for (const raw of text.split(/\s+/).filter(Boolean)) { if (raw === '/') { gap = 0.8; continue; } if (raw === '//') { gap = 0.6; continue; } const d = 0.08 + raw.length * 0.045, w = { raw, gap, k: 't1', asset: 'a1', s: t + gap, e: t + gap + d, w: { i: 'w' + n } }; t = w.e; out.push(w); n++; gap = /[.!?…:]$/.test(raw) ? 0.35 : /,$/.test(raw) ? 0.2 : 0.08; } return out; };
+  const lauf = text => { const W = W2(text), F = R.finden(W); return { F, weg: W.map((w, i) => (F.tot[i] ? w.raw : null)).filter(Boolean).join(' '), rest: W.map((w, i) => (F.tot[i] ? null : w.raw)).filter(Boolean).join(' '), typ: F.liste.map(e => e.status + ' ' + e.aktionen.map(a => a.typ).join('+')).join(' | ') }; };
+  // irgendein Wort mit „Re…“ oder „Pre…“, abgesetzt, vor einer ganzen Ansage zum Schneiden oder mit Tätigkeitswort
+  for (const [sag, typ, bleibt] of [['Preghi, bitte die letzten 5 Sekunden rausschneiden.', 'raus', 'Und so geht es weiter.'], ['Preghi, nächstes Video einblenden.', 'video', 'Der Satz davor. Und so geht es weiter.'], ['Red, das eben raus.', 'raus', 'Und so geht es weiter.'],
+    ['Reni, das eben raus.', 'raus', 'Und so geht es weiter.'], ['Rexi: die letzten zehn Sekunden raus.', 'raus', 'Und so geht es weiter.'], ['Retsche, Video zwei reinschneiden.', 'video', 'Der Satz davor. Und so geht es weiter.'], ['Preghi, Bild 2.', 'video', 'Der Satz davor. Und so geht es weiter.'],
+    ['Redie, Bild zwei einblenden.', 'video', 'Der Satz davor. Und so geht es weiter.']]) {
+    const r = lauf(`Der Satz davor. / ${sag} / Und so geht es weiter.`), x = r.F.liste[0] && r.F.liste[0].aktionen[0];
+    check(r.F.liste.length === 1 && r.F.liste[0].status === 'ok' && x.typ === typ && r.rest === bleibt, `V18 nach der Stelle: „${sag}“`, `${r.typ} · bleibt: ${r.rest}`);
+  }
+  // der Ablauf aus Aufnahme D im Messlauf 69: „Red, ab hier raus,“ … „Redie, ab hier wieder, ge gossen wird …“ (0,6 s Pausen, Kommas)
+  { const r = lauf('Der Satz davor. // Red, ab hier raus, // das hier soll niemand sehen. // Redie, ab hier wieder, // ge gossen wird bei mir immer am abend // und noch ein Satz der bleiben soll.');
+    check(r.F.liste.length === 2 && r.F.liste[0].aktionen[0].ab && r.F.liste[1].aktionen[0].typ === 'rein' && r.rest === 'Der Satz davor. ge gossen wird bei mir immer am abend und noch ein Satz der bleiben soll.', 'V18 „Red, ab hier raus,“ … „Redie, ab hier wieder, ge gossen …“: beide erkannt, der Rest bleibt', `${r.typ} · bleibt: ${r.rest}`); }
+  { const r = lauf('Das ist mein Beet. / Preghi, nächstes Video einblenden. / Hier seht ihr es von oben. / Preghi, zurück. / Und weiter im Text.');
+    check(r.F.liste.length === 2 && r.F.liste[1].aktionen[0].typ === 'zurueck' && r.rest === 'Das ist mein Beet. Hier seht ihr es von oben. Und weiter im Text.', 'V18 „Preghi, zurück.“ beendet die Einblendung von „Preghi, nächstes Video einblenden.“', `${r.typ} · bleibt: ${r.rest}`); }
+  // „ab hier wieder“ ohne Pause weiter, auch wenn das „ab hier raus“ davor nicht erkannt wurde: Die Ansage bleibt nicht hörbar stehen
+  { const r = lauf('Der Satz davor. // Redie, ab hier wieder, // ge gossen wird bei mir immer am abend.');
+    check(r.F.liste.length === 1 && r.rest === 'Der Satz davor. ge gossen wird bei mir immer am abend.', 'V18 „Redie, ab hier wieder, ge gossen …“ ohne offenes „ab hier raus“: Die Ansage ist heraus, sonst nichts', `${r.typ} · bleibt: ${r.rest}`); }
+  // „ab hier wieder“ vor einer anderen Ansage bleibt diese Ansage (in der Revision gefunden: Mit Komma wurde daraus ein „wieder rein“
+  // und „mehr Kontrast.“ blieb hörbar; mit Doppelpunkt war das schon seit der Kern-Runde so)
+  for (const [sag, typ] of [['Regie, ab hier wieder mehr Kontrast.', 'look'], ['Regie: ab hier wieder mehr Kontrast.', 'look'], ['Regie, ab hier wieder ohne Untertitel.', 'untertitel'], ['Regie, ab hier wieder näher ran.', 'zoom'], ['Regie: ab hier wieder in Farbe.', 'look']]) {
+    const r = lauf(`Der Satz davor. / ${sag} / Und so geht es weiter.`), x = r.F.liste[0] && r.F.liste[0].aktionen[0];
+    check(r.F.liste.length === 1 && x && x.typ === typ && r.rest === 'Der Satz davor. Und so geht es weiter.', `V18 „${sag}“ bleibt, was es ist, und nichts davon bleibt hörbar`, `${r.typ} · bleibt: ${r.rest}`);
+  }
+  { const r = lauf('Der Satz davor. / Regie, ab hier wieder mit Musik. / Und so geht es weiter.'); check(!/^Der Satz davor\. (mit|Musik)/.test(r.rest), 'V18 „Regie, ab hier wieder mit Musik.“: kein halber Rest („mit Musik.“) bleibt hörbar', `${r.typ} · bleibt: ${r.rest}`); }
+  // … und nichts anderes: die kurze Form ohne Tätigkeitswort, gängige Wörter, kein Kern, ein Satz darüber, andere Anfänge
+  for (const text of ['Red, Bild 2.', 'Renate, Bild zwei.', 'Rechts, nächstes Video einblenden.', 'Rechts: Bild zwei.', 'Rede, das eben raus.', 'Rest, ab hier raus.', 'Preis, die letzten zehn Sekunden raus.', 'Regisseur, das eben raus.', 'Retro, mehr Kontrast.',
+    'Renate, komm mal bitte her.', 'Reni, das eben raus war wirklich knapp.', 'Frei, das eben raus.', 'Drei, zwei, eins, ab hier raus.', 'Reden wir über das Video, das eben raus kam.', 'Radio, das eben raus.', 'Rudi, das eben raus.']) {
+    const r = lauf(`Der Satz davor. / ${text} / Und so geht es weiter.`); check(!r.weg && !r.F.liste.some(e => e.status === 'ok'), `V18 keine Ansage: „${text}“`, `weg: ${r.weg} · ${r.typ}`);
   }
 }
 
