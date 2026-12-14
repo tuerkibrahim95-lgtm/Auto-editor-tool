@@ -40,12 +40,14 @@
   // „Und Regie: …“, „So, Regie: …“, „Kurze Regieanweisung: …“: höchstens zwei solche Wörter davor gehören zum Auslöser
   const VORWORT = new Set(['und', 'so', 'also', 'okay', 'ok', 'jetzt', 'nun', 'dann', 'ach', 'äh', 'ähm', 'noch', 'eine', 'kurze', 'kleine', 'kurz', 'moment']);
 
-  // Klingt wie „Regie“: Die Spracherkennung schreibt das Wort nicht immer richtig („Regi“, „Reggie“, „Reschi“, im Hörtest mit
-  // künstlicher Stimme auch „Egi“, „Engie“, „Beggy“). Das Muster: höchstens zwei Laute davor, „e“, ein weiches „g/sch/j“, „i“.
-  // So ein Wort löst allein nichts aus: Es gilt nur deutlich abgesetzt und mit einer ganz verstandenen Ansage aus dem Kern
-  // dahinter („Egi, Bild 2.“, „Engie, die letzten 10 Sekunden raus.“). Das prüft finden.
-  const WIE_REGIE = /^[a-zäöüß]{0,2}en?(?:gg?|sch|sh|j|dsch|ch)(?:ie?h?|y|ee|ey)e?$/u;
-  const klingtWieRegie = t => !!t && t.length >= 3 && t.length <= 8 && WIE_REGIE.test(t);
+  // Klingt wie „Regie“: Die Spracherkennung schreibt das Wort oft anders. Mit natürlicher Stimme (Hörtest, Messlauf 68) schrieb
+  // Whisper „Reggie“, „Regdie“, „Regis“ und „Predi“, mit der Roboterstimme „Egi“, „Engie“ und „Beggy“. Zwei Muster, nach einem
+  // „s“ oder „h“ am Ende abgeschnitten: (A) höchstens zwei Laute davor, „e“, ein weiches „g/sch/j“, „i“; (R) mit „r“ vorn darf
+  // der Laut in der Mitte auch „d“, „s“ oder „z“ sein. So ein Wort löst allein nichts aus: Es gilt nur deutlich abgesetzt und
+  // mit einer ganz verstandenen Ansage aus dem Kern dahinter („Regdie, das eben raus.“, „Predi, Bild 2“). Das prüft finden.
+  const WIE_REGIE_A = /^[b-df-hj-np-tv-xz]{0,2}en?(?:gg?|gd|dg|sch|sh|j|dsch)(?:ie?|y|ee|ey)e?$/u;
+  const WIE_REGIE_R = /^[bdfgkpt]?re(?:gg?|gd|dg|sch|sh|j|dsch|tsch|ch|dd?|ss?|z)(?:ie?|y|ee|ey)e?$/u;
+  const klingtWieRegie = t => { if (!t || t.length < 3 || t.length > 8) return false; const k = t.replace(/[éèê]/gu, 'e').replace(/[sh]$/u, ''); return WIE_REGIE_A.test(k) || WIE_REGIE_R.test(k); };
   const istRegie = t => REGIE.includes(t) || REGIE_UNSCHARF.includes(t) || (t.length >= 12 && REGIE.some(r => r.length >= 12 && gleich(t, r)));
   // Nur genau: „Schritt“ ist nicht „Schnitt“, „Kamerad“ nicht „Kamera“ (die üblichen Schreibweisen stehen in ZIEL)
   const zielVon = t => ZIEL[t] || null;
@@ -179,7 +181,7 @@
     if (k.length < 2 || k[k.length - 1] !== 'aus') return T;
     const kopf = k.slice(0, -1), ks = kopf.join(' '), sp = spanne(kopf);
     const abHier = kopf.every(t => ['ab', 'hier', 'jetzt', 'von', 'an', 'da'].includes(t)) && AB_HIER.test(ks);
-    const zeit = !!sp && sp.rueck && !kopf.some((t, i) => !(i >= sp.a && i <= sp.b) && !['die', 'der', 'den', 'das', 'letzten', 'letzte', 'vorigen', 'vorherigen'].includes(t));
+    const zeit = !!sp && !kopf.some((t, i) => !(i >= sp.a && i <= sp.b) && !['die', 'der', 'den', 'das', 'letzten', 'letzte', 'vorigen', 'vorherigen'].includes(t));
     const satz = /^(das|den|die) (eben|gerade)$/u.test(ks) || /^(den|das|die) (letzten?|vorigen?|vorherigen?)( satz| teil| abschnitt| take)?$/u.test(ks);
     if (!abHier && !zeit && !satz) return T;
     const j = T.lastIndexOf('aus'); return T.map((t, i) => (i === j ? 'raus' : t));
@@ -198,7 +200,9 @@
     const schneid = T.some(t => SCHNEID.has(t)), sp = spanne(T);
     const rest = (weg, fuell) => T.filter((t, i) => !weg(t, i) && !fuell.has(t));
     // „die letzten 20 Sekunden raus“
-    if (sp && sp.rueck && schneid && !rest((t, i) => (i >= sp.a && i <= sp.b) || SCHNEID.has(t), SCHNEID_FUELL).length) return [{ typ: 'raus', sek: sp.sek, umfang: null, staerke: 2 }];
+    // auch ohne „letzten“ („zehn Sekunden raus“): Gemeint ist das eben Gesagte, außer es heißt ausdrücklich „die nächsten“
+    const vor = T.some(t => /^(nächst|folgend|kommend)/u.test(t));
+    if (sp && (sp.rueck || !vor) && schneid && !rest((t, i) => (i >= sp.a && i <= sp.b) || SCHNEID.has(t), SCHNEID_FUELL).length) return [{ typ: 'raus', sek: sp.sek, umfang: null, staerke: 2 }];
     // „alles bis hier raus“ (vor „ab hier“ prüfen: „alles bis hier“ enthält es nicht)
     if (BIS_HIER.test(s) && schneid && !AB_HIER.test(s) && !rest(t => SCHNEID.has(t) || ['bis', 'hier', 'hierhin', 'hierher', 'jetzt', 'dahin', 'davor', 'vorher', 'bisher'].includes(t), SCHNEID_FUELL).length) return [{ typ: 'raus', bis: true, umfang: null, staerke: 2 }];
     // „ab hier raus“, „ab hier bitte kürzen“
@@ -259,7 +263,8 @@
     // Der Satz muss zu Ende sein: Satzzeichen, Pause oder Ende der Aufnahme. Mitten im Reden ist es keine Ansage
     if (b - i < 2 || !(satzEnde(W[b - 1].raw) || b >= n || W[b].k !== W[i].k || W[b].gap >= 0.7)) return null;
     const idx = []; for (let q = i; q < b; q++) if (T[q]) idx.push(q);
-    const t = idx.map(q => T[q]), s = t.join(' ');
+    // die Spracherkennung verschluckt manchmal das Wortende („Jetzt wird mein Kater eingeblend.“)
+    const t = idx.map(q => (/^eingeblend\p{L}{0,2}$/u.test(T[q]) ? 'eingeblendet' : T[q])), s = t.join(' ');
     if (t.length < 2 || t.length > 14) return null;
     for (const [re, verb] of FREI_VIDEO) {
       const m = re.exec(s); if (!m) continue;
@@ -524,10 +529,12 @@
     const sv = sonder(T, raw, o.namen); if (sv) return { aktionen: sv, offen: [], unbekannt: 0, bis: null };
     // „Regie: zurück und so geht es weiter“: nur deutlich abgesetzt (Doppelpunkt, Punkt, Pause), sonst ist „Regie, zurück in
     // die Zukunft …“ ein normaler Satz
-    if (o.stark) for (let L = 1; L <= 5 && L < T.length - 1; L++) {
+    // Ebenso, wenn gerade etwas offen ist: Läuft ein „ab hier raus“, wird „ab hier wieder“ auch ohne deutliches Absetzen
+    // erkannt (sonst fehlt der Rest der Aufnahme); läuft eine Einblendung, ebenso „zurück“.
+    if (o.stark || o.offen || o.laeuft) for (let L = 1; L <= 5 && L < T.length - 1; L++) {
       const kurz = sonder(T.slice(0, L), raw.slice(0, L));
       // („weiter geht es mit …“ ist ein Satz: Für „wieder rein“ muss „wieder“ oder „ab hier“ dabei sein)
-      if (kurz && (kurz[0].typ === 'zurueck' || (kurz[0].typ === 'rein' && T.slice(0, L).some(t => t === 'wieder' || t === 'ab'))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) return { aktionen: kurz, offen: [], unbekannt: 0, bis: L };
+      if (kurz && ((kurz[0].typ === 'zurueck' && (o.stark || o.laeuft)) || (kurz[0].typ === 'rein' && (o.stark || o.offen) && T.slice(0, L).some(t => t === 'wieder' || t === 'ab'))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) return { aktionen: kurz, offen: [], unbekannt: 0, bis: L };
     }
     // Text: alles nach dem Textwort ist der Inhalt, auch „und“ und Kommas. Nur mit deutlichem Zeichen („Text:“,
     // „Text einblenden …“ oder abgesetzter Ansage), sonst ist „Text und Bild passen“ ein normaler Satz
@@ -615,11 +622,25 @@
     const blockAnfang = i => i === 0 || W[i].k !== W[i - 1].k || W[i].gap >= 0.25 || /[.!?…:;,]["“”»)]*$/.test(W[i - 1].raw);
     const satzAnfang = i => i === 0 || W[i].k !== W[i - 1].k || W[i].gap >= 0.7 || satzEnde(W[i - 1].raw);
     let i = 0;
+    // Was ist in dieser Aufnahme gerade offen? Ein „ab hier raus“ ohne „wieder“; eine Einblendung ohne „zurück“.
+    const gilt = e => e.status !== 'keine' && e.status !== 'vielleicht' && e.status !== 'aus';
+    const offenIn = k => { for (let q = liste.length - 1; q >= 0; q--) { const e = liste[q]; if (e.k !== k) break; if (!gilt(e)) continue; if (e.aktionen.some(x => x.typ === 'rein')) return false; if (e.aktionen.some(x => x.typ === 'raus' && x.ab)) return true; } return false; };
+    const laeuftIn = k => { for (let q = liste.length - 1; q >= 0; q--) { const e = liste[q]; if (e.k !== k) break; if (!gilt(e)) continue; if (e.aktionen.some(x => x.typ === 'zurueck')) return false; if (e.aktionen.some(x => x.typ === 'video')) return true; } return false; };
+    // Ganz ohne Auslöser (die Spracherkennung hat „Regie“ verschluckt): „Ab hier wieder“ am Satzanfang, solange ein „ab hier
+    // raus“ offen ist, und „Zurück.“ als ganzer Satz, solange eine Einblendung läuft. Lieber einmal zu früh wieder drin als
+    // der Rest der Aufnahme weg.
+    const schliesst = i => {
+      const k = W[i].k, t = []; let b = i;
+      while (b < n && t.length < 4 && W[b].k === k && (b === i || W[b].gap < 0.7)) { if (T[b]) t.push(T[b]); b++; if (satzEnde(W[b - 1].raw)) break; }
+      if (offenIn(k)) for (let L = Math.min(4, t.length); L >= 3; L--) { const s = t.slice(0, L).join(' '); if (/^(ab|von) (hier|jetzt|da) (an )?wieder( rein| drin)?$/u.test(s)) { let e = i, c = 0; while (c < L) { if (T[e]) c++; e++; } return { b: e, aktionen: [{ typ: 'rein' }], stufe: 'ja' }; } }
+      if (laeuftIn(k) && t.length === 1 && t[0] === 'zurück' && (b >= n || W[b].k !== k || satzEnde(W[b - 1].raw) || W[b].gap >= 0.7)) return { b, aktionen: [{ typ: 'zurueck' }], stufe: 'ja' };
+      return null;
+    };
     while (i < n) {
       const m = blockAnfang(i) ? ausloeser(W, T, i) : null;
       if (!m) {
         // Ohne Auslöser: ein ganzer Satz, der eindeutig vom Schneiden handelt („Jetzt wird mein Kater eingeblendet.“)
-        const f = satzAnfang(i) ? frei(W, T, i) : null;
+        const f = satzAnfang(i) ? schliesst(i) || frei(W, T, i) : null;
         if (f) {
           const key = W[i].asset + '|' + W[i].w.i, said = W.slice(i, f.b).map(w => w.raw).join(' ');
           let status = f.stufe === 'vielleicht' ? 'vielleicht' : 'ok';
@@ -659,7 +680,7 @@
       // Abgesetzt: Doppelpunkt, Punkt oder Pause nach dem Auslöser (stark), Komma (schwach)
       // Ein Fragezeichen setzt nicht ab: „Regie? Brauche ich nicht.“
       const doppel = /:["“”»)]*$/.test(W[z0 - 1].raw) || (b > z0 && W[z0].gap >= 0.25), punkt = /[.!…]["“”»)]*$/.test(W[z0 - 1].raw), stark = doppel || punkt, komma = /[,;–—-]["“”»)]*$/.test(W[z0 - 1].raw);
-      let v = verstehen(raw, { stark, namen: o.namen });
+      let v = verstehen(raw, { stark, namen: o.namen, offen: offenIn(W[a].k), laeuft: laeuftIn(W[a].k) });
       const vonClaude = gedeutet[key];
       // Nur ein Alltagswort („Film“) verstanden, nicht deutlich abgesetzt und der Satz geht weiter („Regie, Film und Fernsehen
       // sind zwei Welten.“): keine Ansage
@@ -690,12 +711,14 @@
       else if (m.art === 'regie' && sicher && !stark && erzaehlt && (v.offen.length || fremdWoerter > 0)) stufe = komma ? 'vielleicht' : 'nein';
       else if (m.art === 'regie') stufe = sicher && fremdWoerter <= 4 ? 'ja' : stark && fremdWoerter <= 3 && bef ? 'ja' : doppel && fremdWoerter <= 4 ? 'vielleicht' : (punkt || komma) && fremdWoerter <= 4 && bef ? 'vielleicht' : 'nein';
       else if (m.art === 'satz') stufe = sicher && fremdWoerter <= 2 ? 'ja' : stark && fremdWoerter <= 3 && !erzaehlt ? 'vielleicht' : 'nein';
-      // Klingt nur wie „Regie“ („Egi, Bild 2.“): allein mit einer ganz verstandenen Ansage aus dem Kern, die bis zur Pause oder
-      // zum Satzende reicht und mindestens zwei Wörter hat. „zurück“ allein nur, solange eine Einblendung läuft.
+      // Klingt nur wie „Regie“ („Egi, Bild 2.“): allein mit einer ganz verstandenen Ansage aus dem Kern mit mindestens zwei
+      // Wörtern. „zurück“ allein nur, solange eine Einblendung läuft.
       else if (m.art === 'aehnlich') {
-        const laeuft = () => { for (let q = liste.length - 1; q >= 0; q--) { const e = liste[q]; if (e.k !== W[a].k) break; if (e.status === 'keine' || e.status === 'vielleicht') continue; if (e.aktionen.some(x => x.typ === 'zurueck')) return false; if (e.aktionen.some(x => x.typ === 'video')) return true; } return false; };
-        const kern = sicher && !v.offen.length && fremdWoerter === 0 && v.bis == null && !v.claude && !erzaehlt && v.aktionen.every(x => ['raus', 'rein', 'video', 'zurueck'].includes(x.typ));
-        stufe = kern && (raw.map(tok).filter(Boolean).length >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuft())) ? 'ja' : 'nein';
+        // v.bis: Die Ansage endet an ihrem Tätigkeitswort oder an der Nummer, danach geht ein gewöhnlicher Satz weiter. Die
+        // Spracherkennung setzt dort oft nur ein Komma („Predi, Bild 2 und das ist mein Kater …“).
+        const kern = sicher && !v.offen.length && fremdWoerter === 0 && !v.claude && !erzaehlt && v.aktionen.every(x => ['raus', 'rein', 'video', 'zurueck'].includes(x.typ));
+        const laenge = v.bis != null ? v.bis : raw.map(tok).filter(Boolean).length;
+        stufe = kern && (laenge >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuftIn(W[a].k))) ? 'ja' : 'nein';
       }
       // „Kamera: näher ran“: nur ganz sicher. „Schnitt. Nochmal …“ bleibt die alte Marke für einen Neuanfang (Versprecher-Suche)
       // Wer dabei von sich erzählt („Schnitt. Ich war zu dunkel angezogen.“), gibt keine Anweisung

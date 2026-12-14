@@ -5,7 +5,8 @@
 //   O1  Gegenprobe ohne Ohr (SP_HOERTEST_PROBE=1): die richtige Mitschrift an den Zeiten der Aufnahme. 10 von 10, kein Schaden.
 //       Jeder Fehler der anderen Läufe geht also auf das Hören, nicht auf die Prüfung.
 //   O2  Nachspiel (SP_HOERTEST_PROBE=gehoert): die Mitschrift, die Whisper im Messlauf 64 wirklich geschrieben hat
-//       (tools/smoke/hoertest-gehoert.json). Mindestens 8 (A) und 6 (B) von 10, kein Schaden. Ohne Erkennung, jedes Mal gleich.
+//       und im Messlauf 68 (natürliche Stimme) wirklich geschrieben hat (tools/smoke/hoertest-gehoert.json). Mindestens 8 (A),
+//       6 (B), 10 (C) und 9 (D) von 10, kein Schaden. Ohne Erkennung, jedes Mal gleich.
 //   O4  Echte Erkennung mit natürlicher Stimme (Aufnahmen C und D, Piper): wie O3, aber die Stimme klingt wie ein Mensch.
 //   O3  Echte Erkennung (ohne Schalter): in jedem Messlauf neu gehört. Ein Bericht ohne Grenze, weil die künstliche Stimme „R“
 //       und stimmhaftes „S“ so spricht, dass Whisper sie oft verliert („Egi“ statt „Regie“, „aus“ statt „raus“).
@@ -31,9 +32,9 @@ const TAUB = process.env.SP_HOERTEST_PROBE === 'taub';
 // (tools/smoke/hoertest-gehoert.json), Satz für Satz an die Zeiten der Aufnahme gelegt. Ohne Erkennung, also jedes Mal gleich.
 const GEHOERT = process.env.SP_HOERTEST_PROBE === 'gehoert' ? JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/smoke/hoertest-gehoert.json'), 'utf8')) : null;
 // So viele Ansagen muss die App aus dieser echten Mitschrift umsetzen (Stand nach der Härtung vom 14. Dezember 2026)
-const NACHSPIEL = { a: 8, b: 6 };
+const NACHSPIEL = { a: 8, b: 6, c: 10, d: 9 };
 // O3 hat keine Grenze (Bericht). Wer eine setzen will: SP_HOERTEST_A, SP_HOERTEST_B.
-const GRENZE = { a: +(process.env.SP_HOERTEST_A || 0), b: +(process.env.SP_HOERTEST_B || 0) };
+const GRENZE = { a: +(process.env.SP_HOERTEST_A || 0), b: +(process.env.SP_HOERTEST_B || 0), c: +(process.env.SP_HOERTEST_C || 0), d: +(process.env.SP_HOERTEST_D || 0) };
 
 const fails = [];
 const check = (ok, name, detail) => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${name}${detail ? ': ' + detail : ''}`); if (!ok) fails.push(name); };
@@ -142,7 +143,7 @@ const bericht = {};
 for (const name of ['a', 'b', 'c', 'd']) {
   if (GEHOERT && !GEHOERT[name]) continue;
   if (!fs.existsSync(path.join(OUT, `hoertest-${name}.json`))) { if (name < 'c') check(false, `Aufnahme ${name.toUpperCase()} fehlt`, 'vorher: python3 tools/quality/make_hoertest.py tools/smoke/out'); continue; }
-  const L = await lauf(name), N = name.toUpperCase(), art = GEHOERT ? 'Nachspiel: Mitschrift aus Messlauf 64' : PROBE ? 'Gegenprobe ohne Ohr' : 'echte Erkennung';
+  const L = await lauf(name), N = name.toUpperCase(), art = GEHOERT ? `Nachspiel: Mitschrift aus Messlauf ${name < 'c' ? 64 : 68}` : PROBE ? 'Gegenprobe ohne Ohr' : 'echte Erkennung';
   if (!L.r.ok) { check(false, `Hörtest ${N}: die App hat die Aufnahme verarbeitet`, L.r.why); continue; }
   const A = auswerten(L);
   console.log(`\nHörtest, Aufnahme ${N} (${art}; ${L.ref.stimme === 'piper' ? 'natürliche Stimme (Piper, Thorsten)' : 'Stimme ' + L.ref.stimme}, ${L.ref.stimme === 'piper' ? 'etwa ' : ''}${L.ref.tempo} Wörter je Minute, ${L.ref.pause} s Pause um jede Ansage${PROBE ? '' : `; Erkennung in ${L.r.sek.toFixed(0)} s`})`);
@@ -150,7 +151,7 @@ for (const name of ['a', 'b', 'c', 'd']) {
   // was die App sonst noch als Ansage genommen hat (nicht an der Stelle einer der zehn)
   const fremd = L.r.liste.filter(e => !L.ref.saetze.some(x => /^A/.test(x.rolle) && e.s != null && e.s >= x.s - 1.2 && e.s <= x.e + 0.3));
   if (fremd.length) console.log(`  außerdem als Ansage genommen: ${fremd.map(e => `„${e.said}“ (${e.status})`).join(', ')}`);
-  bericht[name] = { stimme: L.ref.stimme, tempo: L.ref.tempo, pause: L.ref.pause, sekunden: L.r.sek, umgesetzt: A.umgesetzt, zeilen: A.zeilen, fehlen: A.fehlen.map(x => x.text), fremd: fremd.map(e => e.said), mitschrift: L.r.gehoert.map(w => w.t).join(' ') };
+  bericht[name] = { stimme: L.ref.stimme, tempo: L.ref.tempo, pause: L.ref.pause, sekunden: L.r.sek, umgesetzt: A.umgesetzt, zeilen: A.zeilen, fehlen: A.fehlen.map(x => x.text), fremd: fremd.map(e => e.said), mitschrift: L.r.gehoert.map(w => w.t).join(' '), woerter: L.r.gehoert.map(w => [w.t, w.s, w.e]), saetze: L.ref.saetze };
   const grenze = TAUB ? 0 : GEHOERT ? NACHSPIEL[name] : PROBE ? 10 : GRENZE[name];
   const O = GEHOERT ? 'O2' : PROBE ? 'O1' : name < 'c' ? 'O3' : 'O4';
   check(TAUB ? A.umgesetzt === 0 : A.umgesetzt >= grenze, `${O} Aufnahme ${N} (${art}): ${A.umgesetzt} von 10 Ansagen umgesetzt${TAUB ? ' (mit „Rede“ statt „Regie“ darf es keine sein)' : grenze ? ` (Grenze ${grenze})` : ' (Bericht, ohne Grenze)'}`, A.zeilen.filter(z => !z.ok).map(z => z.nr).join(', ') ? 'nicht umgesetzt: Nr. ' + A.zeilen.filter(z => !z.ok).map(z => z.nr).join(', ') : '');
