@@ -16,6 +16,6 @@
   Ereignis nur über `env:`. Ein neues Recht der App oder eine Lockerung der Web-Ansicht ist eine Entscheidung von Ibo.
 - Regie per Ansage: Ausgebaut wird nur der Kern (Schneiden; Videos und Bilder einblenden; `KARTE` mit `kern: true` in
   `web/app/regie.js`). Die übrigen Ansagen bleiben, wie sie sind (Entscheidung vom 13. Dezember 2026, docs/ABNAHME.md).
-- Im einfachen Weg ist die Regie per Ansage ausgeschaltet, bis man sie auf der Regie-Karte einschaltet (seit 15. Dezember 2026,
-  M2 in docs/ABNAHME.md). Mehrere Videos ordnet man in Schritt 2 (M1). Messungen der Regie laufen mit eingeschalteter Regie.
+- Im einfachen Weg ist die Regie per Ansage an (Ibos Entscheidung vom 15. Dezember 2026) und lässt sich auf der Regie-Karte
+  ausschalten (M2 in docs/ABNAHME.md). Mehrere Videos ordnet und entfernt man in Schritt 2 (M1, M4).
 - Kein Force-Push, kein Löschen von Zweigen oder Releases ohne Ibos OK.

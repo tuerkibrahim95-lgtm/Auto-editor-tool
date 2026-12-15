@@ -4,9 +4,9 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Du bestimmst die Reihenfolge.** Wählst du mehrere Videos, zeigt Schritt 2 sie als Liste 1, 2, 3. Mit den Pfeilen schiebst du sie zurecht. Die App schneidet jedes für sich und hängt sie in dieser Reihenfolge aneinander.
+**Du bestimmst die Reihenfolge.** Wählst du mehrere Videos, zeigt Schritt 2 sie als Liste 1, 2, 3. Mit den Pfeilen schiebst du sie zurecht. Die App schneidet jedes für sich und hängt sie in dieser Reihenfolge aneinander. Ein falsch ausgewähltes Video nimmst du mit dem Kreuz wieder heraus; „Rückgängig“ holt es zurück.
 
-**Regie per Ansage ist jetzt ausgeschaltet.** Die App hört nicht mehr auf Ansagen im Video, solange du es nicht willst. So bleibt alles drin, was du sagst, und nichts fehlt mitten im Satz, weil die App eine Ansage vermutet. Einschalten: Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: An“.
+**Regie per Ansage ist wieder an.** In Fassung 2.0.78 war sie ausgeschaltet; jetzt hört die App wieder auf Ansagen im Video. Sie kann nur, was auf der Regie-Karte steht. Willst du, dass alles Gesagte im Video bleibt: Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: Aus“.
 
 **Behoben: laute Störgeräusche bei Videos ohne Sprache.** Ein Video, in dem niemand spricht, wurde im fertigen Video viel zu laut: Die App hielt sein Hintergrundgeräusch für eine sehr leise Stimme und drehte es auf, bis es fast so laut war wie du. Außerdem stellte sie deswegen das Entrauschen für alle Videos auf die höchste Stufe. Jetzt bleibt ein solches Video so laut, wie es aufgenommen wurde, und deine Stimme wird behandelt wie ohne es. Das betrifft nur Projekte mit einem Video ohne Sprache; Rauschen in einem einzelnen Video mit deiner Stimme ist damit noch nicht behoben.
 

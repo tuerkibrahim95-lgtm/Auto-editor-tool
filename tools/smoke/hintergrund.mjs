@@ -516,7 +516,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   // drei Bilder als Dateien; aufgenommen in der Reihenfolge Garten, Kater, Strand (Zeit der Datei), ausgewählt wird anders herum
   const png = (name, farbe, alter) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=${farbe}:s=640x480`, '-frames:v', '1', f]); const t = Date.now() / 1000 - alter; fs.utimesSync(f, t, t); return f; };
   const HAUPT = ff('regie-haupt3.mp4', 'testsrc2=s=640x360:r=30', 38), GARTEN = png('garten.png', '0x18a030', 3000), KATER = png('kater.png', '0xe0c000', 2000), STRAND = png('strand.png', '0x1030e0', 1000);
-  const { ctx, page, errors } = await seite({ regie: 'an' });   // die Bildnummern in Schritt 2 gibt es nur mit eingeschalteter Regie
+  const { ctx, page, errors } = await seite();   // Regie ist an (M2): Schritt 2 zeigt die Bildnummern
   const karte = await page.evaluate(async () => {
     const root = document.getElementById('einfach'), R = window.SP_REGIE; root.querySelector('#ef-karte').click(); await window.SP.sleep(500);
     const k = root.querySelector('.ef-regie'), bsp = [...k.querySelectorAll('q')].map(q => q.textContent);
@@ -563,8 +563,9 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
-/* ---------- M1 bis M3: Zurück zum Kern (15. Dezember 2026). Mehrere Videos: die Reihenfolge legt man in Schritt 2 fest.
-   Regie per Ansage ist aus, bis man sie auf der Karte einschaltet: Dann bleibt alles Gesagte im Video.
+/* ---------- M1 bis M4: Zurück zum Kern (15. Dezember 2026). Mehrere Videos: die Reihenfolge legt man in Schritt 2 fest;
+   ein falsch ausgewähltes nimmt man dort wieder heraus (M4).
+   Regie per Ansage ist an und lässt sich auf der Karte ausschalten (M2): Ausgeschaltet bleibt alles Gesagte im Video.
    Drei Videos, ausgewählt in falscher Reihenfolge; in der Mitschrift der Aufnahme steht eine Ansage („Regie: das eben raus.“).
    Mitgeschrieben wird hier nicht (die Mitschrift ist gesetzt), damit der Lauf überall dasselbe ergibt. ---------- */
 {
@@ -577,24 +578,38 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const W = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/quality/referenz/sprache-woerter.json'), 'utf8')).woerter.map(w => ({ s: w.s, e: w.e, t: w.t }));
   const d = W.findIndex(w => w.t === 'Danach'); ['Regie:', 'das', 'eben', 'raus.'].forEach((t, i) => { W[d + i].t = t; }); W[d - 1].t += '.'; W[W.findIndex(w => w.t === 'Zuerst') - 1].t += '.';   // der Satz davor: „Zuerst … gibt.“
   const { ctx, page, errors } = await seite();
+  // Fassung 2.0.78 hatte „regie: aus“ gemerkt, ohne dass es jemand gewählt hatte: Das zählt nicht mehr
+  { const alt = await seite({ regie: 'aus', stil: 'kino' }); const z = await alt.page.evaluate(() => window.SP.einfach.zustand().regie); await alt.ctx.close();
+    check(z === 'an', 'M2 Das gemerkte „aus“ aus Fassung 2.0.78 gilt nicht: Die Regie ist an, solange sie niemand auf der Karte ausschaltet', `Regie ${z}`); }
   const karte = await page.evaluate(async () => {
     const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); await window.SP.sleep(500);
     const an = () => [...root.querySelectorAll('#ef-regie-schalter .ef-seg button')].map(b => `${b.textContent.trim()}:${b.getAttribute('aria-pressed')}`).join(' ');
-    const out = { zuerst: an(), text: (root.querySelector('#ef-regie-schalter p') || {}).textContent || '', merk: window.SP.einfach.zustand().regie };
+    const out = { zuerst: an(), merk: window.SP.einfach.zustand().regie };
+    [...root.querySelectorAll('#ef-regie-schalter .ef-seg button')][0].click(); await window.SP.sleep(300);          // ausschalten
+    Object.assign(out, { danach: an(), text: (root.querySelector('#ef-regie-schalter p') || {}).textContent || '', aus: window.SP.einfach.zustand().regie, gemerkt: JSON.parse(localStorage.getItem('sp-einfach') || '{}').regieWahl });
     root.querySelector('#ef-karte-ok').click(); await window.SP.sleep(500); return out;
   });
-  check(karte.zuerst === 'Aus:true An:false' && karte.merk === 'aus' && /bleibt im Video/.test(karte.text), 'M2 Regie per Ansage ist beim ersten Öffnen aus; die Karte hat den Schalter „Auf Ansagen hören“ und sagt, was „Aus“ heißt', JSON.stringify(karte));
+  check(karte.zuerst === 'Aus:false An:true' && karte.merk === 'an' && karte.danach === 'Aus:true An:false' && karte.aus === 'aus' && karte.gemerkt === 'aus' && /bleibt im Video/.test(karte.text),
+    'M2 Regie per Ansage ist beim ersten Öffnen an; auf der Karte schaltet man sie mit „Auf Ansagen hören“ aus, und die Karte sagt, was „Aus“ heißt', JSON.stringify(karte));
   await waehlen(page, [BLAU, ROT, SPRACHE]);                       // falsch herum ausgewählt
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 3 && document.querySelectorAll('#ef-folge .ef-folge-e').length === 3, 120000, 'drei Videos geladen, Reihenfolge in Schritt 2 gezeigt');
   const liste = () => page.evaluate(() => ({ zeilen: [...document.querySelectorAll('#ef-folge .ef-folge-e')].map(e => `${e.querySelector('.ef-folge-nr').textContent} ${e.querySelector('b').textContent}`),
     takes: window.SP.P.takes.map(k => (window.SP.P.assets[k.asset].name || '').replace(/\.[^.]+$/, '')), aus: [...document.querySelectorAll('#ef-folge .ef-ib')].map(b => (b.disabled ? '0' : '1')).join(''), bildnr: !!document.getElementById('ef-bildnr') }));
   const vor = await liste();
-  check(vor.zeilen.join(' | ') === '1 folge-sprache | 2 folge-rot | 3 folge-blau' && vor.takes.join(' ') === 'folge-sprache folge-rot folge-blau' && vor.aus === '011110' && !vor.bildnr,
+  check(vor.zeilen.join(' | ') === '1 folge-sprache | 2 folge-rot | 3 folge-blau' && vor.takes.join(' ') === 'folge-sprache folge-rot folge-blau' && vor.aus === '011111101' && !vor.bildnr,
     'M1 Schritt 2 zeigt mehrere Videos als Liste 1, 2, 3 in der Reihenfolge der Aufnahme; das erste lässt sich nicht nach vorn, das letzte nicht nach hinten schieben', JSON.stringify(vor));
   // das dritte nach ganz vorn: zweimal „nach vorn“
   for (let i = 0; i < 2; i++) { await page.locator('#ef-folge .ef-folge-e').filter({ hasText: 'folge-blau' }).locator('.ef-ib').first().tap(); await page.waitForTimeout(250); }
   const nach = await liste();
   check(nach.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && nach.takes.join(' ') === 'folge-blau folge-sprache folge-rot', 'M1 „nach vorn“ stellt um: Liste und Projekt haben die neue Reihenfolge', JSON.stringify(nach));
+  // M4: ein falsch ausgewähltes Video wieder herausnehmen, und zurückholen
+  await page.locator('#ef-folge .ef-folge-e').filter({ hasText: 'folge-rot' }).locator('.ef-folge-weg').tap(); await page.waitForTimeout(300);
+  const weg = await liste(), meldung = await page.evaluate(() => { const t = [...document.querySelectorAll('#toasts .toast')].pop(); return t ? { text: t.querySelector('span').textContent, knopf: (t.querySelector('.toast-btn') || {}).textContent || '' } : null; });
+  check(weg.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache' && weg.takes.join(' ') === 'folge-blau folge-sprache' && !!meldung && meldung.text === 'Video entfernt.' && meldung.knopf === 'Rückgängig',
+    'M4 Das Kreuz nimmt ein Video aus der Liste und aus dem Projekt; eine Meldung bietet „Rückgängig“ an', JSON.stringify({ zeilen: weg.zeilen, takes: weg.takes, meldung }));
+  await page.locator('#toasts .toast-btn').last().tap(); await page.waitForTimeout(300);
+  const wieder = await liste(), da = await page.evaluate(() => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-rot/.test(SP.P.assets[x].name)), A = id && SP.A.get(id); return !!(A && A.env && A.env.length); });
+  check(wieder.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && wieder.takes.join(' ') === 'folge-blau folge-sprache folge-rot' && da, 'M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton', JSON.stringify({ zeilen: wieder.zeilen, da }));
   // „Los geht’s“ mit gesetzter Mitschrift
   await page.evaluate(W => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-sprache/.test(SP.P.assets[x].name)); SP.setWords(id, W, 'json'); if (SP.asr) SP.asr.start = async () => false; }, W);
   await page.locator('#ef-los').first().tap();
@@ -605,9 +620,9 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const fertig = await lage();
   if (await page.evaluate(() => window.SP.einfach.bildschirm() !== 'fertig')) { await page.locator('#ef-abbrechen').first().tap(); await until(page, () => !window.SP.einfach.arbeit(), 60000, 'Schreiben abgebrochen'); }
   check(fertig.durch && fertig.folge.join(' ') === 'folge-blau folge-sprache folge-rot', 'M1 Das fertige Video hängt die Videos in der festgelegten Reihenfolge aneinander', `${fertig.folge.join(', ')}; ${fertig.dauer} s`);
-  check(/Kurzvideo machst\. Zuerst .* Längen gibt\. Regie: das eben raus\. Wort für Wort/.test(fertig.text) && fertig.ansagen === 0 && !fertig.zeile && !errors.length, 'M2 Mit ausgeschalteter Regie bleibt alles Gesagte im Video: die Ansage und der Satz davor stehen drin, es gibt keine Zeile „Deine Ansagen“',
+  check(/Kurzvideo machst\. Zuerst .* Längen gibt\. Regie: das eben raus\. Wort für Wort/.test(fertig.text) && fertig.ansagen === 0 && !fertig.zeile && !errors.length, 'M2 Ausgeschaltet bleibt alles Gesagte im Video: die Ansage und der Satz davor stehen drin, es gibt keine Zeile „Deine Ansagen“',
     `Ansagen ${fertig.ansagen}; … ${(fertig.text.match(/Pausen heraus.{0,70}/) || [''])[0]} …${errors.length ? ' Fehler: ' + errors.join(' | ') : ''}`);
-  // Gegenprobe: dasselbe Projekt mit eingeschalteter Regie (so startet der einfache Weg die Automatik, wenn der Schalter auf „An“ steht)
+  // Gegenprobe: dasselbe Projekt mit eingeschalteter Regie (so startet der einfache Weg die Automatik, solange der Schalter auf „An“ steht)
   const an = await page.evaluate(async () => { const SP = window.SP, r = await SP.auto.start({ style: 'kino', menge: 'normal', caps: true, export: false, mode: 'auto', regie: true });
     return { lief: !!r, text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' '), liste: ((SP.P.regie || {}).liste || []).map(e => e.status) }; });
   check(an.lief && !/Regie|Zuerst|Längen gibt/.test(an.text) && /Kurzvideo machst\. Wort für Wort/.test(an.text) && an.liste.join(' ') === 'ok', 'M3 Gegenprobe mit eingeschalteter Regie: dieselbe Ansage wird umgesetzt (der Satz davor und die Ansage sind heraus)', `${an.liste.join(' ')}; … ${(an.text.match(/Kurzvideo machst.{0,60}/) || [''])[0]} …`);

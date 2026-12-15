@@ -71,13 +71,17 @@
     menge: ['weniger', 'normal', 'mehr'].includes(merk.menge) ? merk.menge : 'normal',
     schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
     musik: ['leiser', 'normal', 'lauter'].includes(merk.musik) ? merk.musik : 'normal',
-    regie: merk.regie === 'an' ? 'an' : 'aus',     // Regie per Ansage: aus, bis man sie auf der Karte einschaltet (15. Dezember 2026)
+    // Regie per Ansage: an (Ibos Entscheidung vom 15. Dezember 2026: „lass Regie drinnen“). Auf der Karte lässt sie sich ausschalten;
+    // gemerkt wird nur, was man dort selbst gewählt hat (regieWahl). Das Feld „regie“ aus Fassung 2.0.78 zählt nicht: Dort stand
+    // „aus“, ohne dass es jemand gewählt hatte.
+    regieWahl: merk.regieWahl === 'an' || merk.regieWahl === 'aus' ? merk.regieWahl : undefined,
+    regie: merk.regieWahl === 'aus' ? 'aus' : 'an',
     // Ton am Schnitt (app/schnittton.js). Leer: noch nichts ausgesucht, dann entscheidet der Stil
     schnittton: typeof merk.schnittton === 'string' && /^[a-z]{2,12}$/.test(merk.schnittton) ? merk.schnittton : '',
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regie: S.regie })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -187,7 +191,7 @@
       el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
       el('section', { class: 'ef-abschnitt', id: 'ef-regie-schalter' }, el('h2', null, 'Auf Ansagen hören'),
         el('p', null, S.regie === 'an' ? 'An: Die App sucht in deinem Video nach Ansagen und setzt um, was auf dieser Karte steht. Anderes kann sie nicht.' : 'Aus: Die App schneidet Pausen und Versprecher. Alles, was du sagst, bleibt im Video.'),
-        el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Auf Ansagen hören' }, [['aus', 'Aus'], ['an', 'An']].map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(S.regie === k), onclick: () => { S.regie = k; merken(); render(); } }, l)))),
+        el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Auf Ansagen hören' }, [['aus', 'Aus'], ['an', 'An']].map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(S.regie === k), onclick: () => { S.regie = k; S.regieWahl = k; merken(); render(); } }, l)))),
       el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
@@ -259,16 +263,19 @@
     const folge = SP && SP.P && !S.demo && !m.laedt ? SP.P.takes.filter(k => (SP.P.assets[k.asset] || {}).kind === 'video') : [];
     const schieben = (id, d) => { SP.edit('Reihenfolge', P => { const v = P.takes.map((k, i) => ((P.assets[k.asset] || {}).kind === 'video' ? i : -1)).filter(i => i >= 0), a = v.findIndex(i => P.takes[i].id === id), b = a + d; if (a < 0 || b < 0 || b >= v.length) return; const t = P.takes[v[a]]; P.takes[v[a]] = P.takes[v[b]]; P.takes[v[b]] = t; }); render(); };
     const pfeil = (name, label, fn, aus) => el('button', { type: 'button', class: 'ef-ib', 'aria-label': label, title: label, disabled: aus || undefined, onclick: fn }, icon(name, 24, 2));
+    // Falsch ausgewählt: Das Video kommt aus dem Projekt (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an.
+    const entfernen = id => { SP.removeTake(id); render(); SP.toast('Video entfernt.', { action: { label: 'Rückgängig', fn: () => { SP.undo(); render(); } } }); };
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wie soll es wirken?'),
       el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
       folge.length > 1 ? el('section', { class: 'ef-karte ef-folge', id: 'ef-folge', 'aria-label': 'Reihenfolge der Videos' },
-        el('h2', null, 'Reihenfolge'), el('p', null, 'So hängt die App deine Videos aneinander. Jedes wird für sich geschnitten.'),
+        el('h2', null, 'Reihenfolge'), el('p', null, 'So hängt die App deine Videos aneinander. Jedes wird für sich geschnitten. Ein falsches nimmst du mit dem Kreuz heraus.'),
         el('ol', null, folge.map((k, i) => { const A = SP.A.get(k.asset), c = A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, name = String((SP.P.assets[k.asset] || {}).name || '').replace(/\.[^.]+$/, '');
           return el('li', { class: 'ef-folge-e', 'data-take': k.id }, el('span', { class: 'ef-folge-nr', text: String(i + 1) }), daumen(c, 32, 56, 'ef-folge-d'),
             el('span', { class: 'ef-folge-t' }, el('b', null, name || 'Video'), el('small', null, zeit(Math.max(0, k.b0 - k.a0)))),
-            pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1)); }))) : null,
+            pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1),
+            el('button', { type: 'button', class: 'ef-ib ef-folge-weg', 'aria-label': `Video ${i + 1} entfernen`, title: `Video ${i + 1} entfernen`, onclick: () => entfernen(k.id) }, icon('weg', 22, 2))); }))) : null,
       el('div', { class: 'ef-karte ef-uzl' },
         el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
         nummern.length ? el('div', { class: 'ef-bildnr', id: 'ef-bildnr', role: 'group', 'aria-label': 'So zählen deine Bilder' },
@@ -863,11 +870,11 @@
 /* Zeilen */
 .ef-uzl { margin-top: 16px; display: flex; flex-direction: column; }
 .ef-folge { margin-top: 16px; padding: 12px 8px 6px 14px; } .ef-folge h2 { margin: 0; font: 600 16px/21px var(--f); } .ef-folge p { margin: 4px 0 6px; font-size: 14px; line-height: 20px; color: var(--t2); }
-.ef-folge ol { list-style: none; margin: 0; padding: 0; } .ef-folge-e { display: flex; align-items: center; gap: 10px; min-height: 64px; } .ef-folge-e + .ef-folge-e { border-top: 1px solid var(--b3); }
+.ef-folge ol { list-style: none; margin: 0; padding: 0; } .ef-folge-e { display: flex; align-items: center; gap: 6px; min-height: 64px; } .ef-folge-e + .ef-folge-e { border-top: 1px solid var(--b3); }
 .ef-folge-nr { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--li2); color: var(--t1); font: 600 14px/26px var(--f); text-align: center; }   /* Gelb bleibt dem Hauptknopf (E2) */
 .ef-folge-d { width: 32px; height: 56px; flex: none; border-radius: 6px; background: var(--b2); }
 .ef-folge-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ef-folge-t b { font: 500 15px/20px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ef-folge-t small { font-size: 13px; line-height: 18px; color: var(--t2); }
-.ef-folge .ef-ib[disabled] { opacity: .3; }
+.ef-folge .ef-ib[disabled] { opacity: .3; } .ef-folge-weg { color: var(--t2); }
 .ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
 .ef-zeile + .ef-zeile, .ef-bildnr + .ef-zeile { border-top: 1px solid var(--b3); }
 .ef-bildnr { display: flex; gap: 10px; padding: 0 14px 12px 50px; overflow-x: auto; }

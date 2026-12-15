@@ -341,19 +341,20 @@ Kein Schaden heißt: Jeder Satz, der bleiben soll, ist zu mindestens 80 % im Vid
 
 Piper und die Stimme kommen nur in den Messlauf: feste Fassungen mit Prüfsummen (`tools/quality/stimme-requirements.txt`), die Stimme von Hugging Face (Stand v1.0.0) gegen ihre Prüfsumme geprüft (C2, `tools/ci/haertung.py`). Piper steht unter der GPL 3, die Stimme ist frei (Daten CC0); nichts davon wird mit der App ausgeliefert.
 
-### Zurück zum Kern: Reihenfolge am Bildschirm, Regie ausgeschaltet (15. Dezember 2026)
+### Zurück zum Kern: Reihenfolge am Bildschirm, Regie mit Schalter (15. Dezember 2026)
 
 Anlass: Ibos Auftrag vom 15. Dezember 2026 („wieder auf einen funktionierenden Stand“: Schnitte an den richtigen Stellen, die Reihenfolge der Videos selbst bestimmen). Auf Nachfrage: Reihenfolge vorher am Bildschirm; an den Schnitten stören fehlende Wörter und Satzenden und Schnitte mitten im Satz. Die Fragen zur Regie und zur Absenkung der Sprechpausen ließ er offen.
 
 Was sein Testvideo vom 14. Dezember zeigt (Untertitel im fertigen Video gelesen, Schnitte am Bild gezählt): Er führt frei Regie („Bild in meiner Handfläche einblenden“, „Bild Nummer zwei ganz …“, „mich mit Hintergrund Bild Nummer eins“, „Clips zusammenführen“, „zeig meinen Kater an“). Das kann die App nicht; die Ansagen bleiben ganz oder als Rest im Video, und wo ein Teil erkannt wurde, fehlt ein Stück mitten im Satz. Von 35 Schnitten (am Bild gezählt) liegen 30 in einer Sprechpause. An fünf reicht Sprache bis auf 0,1 s an den Schnitt: zwei Übergänge mit Blende (19,6 und 42,2 s), der Wechsel zum zweiten Video (102,0 s), ein Schnitt in einer Ansage (37,4 s, „Regie … Clips zusammenführen“) und ein gekürztes „bla bla bla“ (59,2 s). Dazu fehlen Wörter, wo ein Teil einer Ansage erkannt wurde (3,2 s: „… so aus Regie bitte | meiner Handfläche einblenden“).
 
-Deshalb ist die Regie per Ansage im einfachen Weg ausgeschaltet, bis man sie auf der Regie-Karte einschaltet. Das ist Claudes Festlegung, um den Auftrag zu erfüllen; Ibo kann sie mit einem Wort umkehren. In den Profi-Werkzeugen bleibt die Regie, wie sie war.
+In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschaltet (Claudes Festlegung). Ibo hat am 15. Dezember 2026 entschieden: „lass Regie drinnen“. Seitdem ist sie wieder an; auf der Regie-Karte lässt sie sich ausschalten. In den Profi-Werkzeugen blieb die Regie, wie sie war.
 
 | Nr. | Kriterium | Schwelle | Herkunft |
 | --- | --- | --- | --- |
 | M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
-| M2 | Regie per Ansage ist im einfachen Weg aus, bis man sie auf der Regie-Karte einschaltet („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „Aus“; eine Ansage in der Mitschrift bleibt samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 |
+| M2 | Regie per Ansage ist im einfachen Weg an (Ibos Entscheidung vom 15. Dezember 2026). Auf der Regie-Karte schaltet man sie aus („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „An“; das in Fassung 2.0.78 ungefragt gemerkte „aus“ zählt nicht; ausgeschaltet bleibt eine Ansage in der Mitschrift samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 und seine Entscheidung vom 15. Dezember |
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
+| M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -556,8 +557,9 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | Nr. | Ergebnis |
 | --- | --- |
 | M1 | Liste „1 folge-sprache, 2 folge-rot, 3 folge-blau“ (Reihenfolge der Aufnahme). Nach zweimal „nach vorn“: „1 folge-blau, 2 folge-sprache, 3 folge-rot“ in Liste und Projekt. Das fertige Video: blau, Sprache, rot; 34,9 s |
-| M2 | Beim ersten Öffnen „Aus“. Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
+| M2 | Beim ersten Öffnen „An“, auch mit dem gemerkten „aus“ aus Fassung 2.0.78. Auf der Karte ausgeschaltet: Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
 | M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
+| M4 | „folge-rot“ mit dem Kreuz entfernt: Liste und Projekt haben noch „1 folge-blau, 2 folge-sprache“, Meldung „Video entfernt.“ mit „Rückgängig“. Danach wieder drei in derselben Reihenfolge; das fertige Video enthält alle drei. Bei 412 Pixeln Breite: neun Knöpfe je 48 × 48, Seite 412 breit |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -759,9 +761,9 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 
 ### Zurück zum Kern: was offen bleibt
 
-- **„Wörter oder Satzenden fehlen“ ist nur an Ibos Testvideo geprüft,** und dort erklärt die Regie es. Ob die Pausen-Schnitte seiner Aufnahmen auch ohne Regie Wörter kappen, ist nicht gemessen: Die Originalaufnahmen fehlen, und die Spracherkennung läuft nur auf GitHub (dorthin gehören seine Videos nicht). H24 prüft es am Handy.
+- **„Wörter oder Satzenden fehlen“ ist nur an Ibos Testvideo geprüft,** und dort erklärt die Regie es. Ob die Pausen-Schnitte seiner Aufnahmen auch ohne Ansagen Wörter kappen, ist nicht gemessen: Die Originalaufnahmen fehlen, und die Spracherkennung läuft nur auf GitHub (dorthin gehören seine Videos nicht). H24 prüft es am Handy.
 - **Versprecher schneidet die Automatik weiter** (gestockt, neu angesetzt, doppelt gesagt). Das kann mitten im Satz schneiden; in Ibos Video war es ein wiederholtes „bla“.
-- **Die Regie-Frage hat Ibo offen gelassen.** Ausgeschaltet ist sie auf Claudes Festlegung. Der Schalter steht auf der Regie-Karte; alle Messungen der Regie laufen mit eingeschalteter Regie weiter.
+- **Die Regie ist wieder an (Ibos Entscheidung).** Was sein Testvideo zeigte, gilt damit weiter: Freie Ansagen kann die App nicht; sie bleiben ganz oder als Rest im Video, und wo ein Teil erkannt wird, fehlt ein Stück mitten im Satz. Wer das nicht will, schaltet auf der Regie-Karte aus.
 - **In den Profi-Werkzeugen hört die Automatik weiter auf Ansagen.**
 - **Die Reihenfolge ist eine Abfolge.** Ein Video mitten in ein anderes zu setzen, geht am Bildschirm nicht (mit eingeschalteter Regie: „Video zwei reinschneiden“).
 - **Die Liste zeigt Dateinamen vom Handy** („VID_2026…“) und das erste Bild des Videos. Ob man seine Videos daran erkennt, zeigt H23.
