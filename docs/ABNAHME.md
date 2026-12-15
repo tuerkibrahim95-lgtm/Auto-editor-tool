@@ -354,6 +354,7 @@ Deshalb ist die Regie per Ansage im einfachen Weg ausgeschaltet, bis man sie auf
 | M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
 | M2 | Regie per Ansage ist im einfachen Weg aus, bis man sie auf der Regie-Karte einschaltet („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „Aus“; eine Ansage in der Mitschrift bleibt samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 |
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
+| M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -558,6 +559,7 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M1 | Liste „1 folge-sprache, 2 folge-rot, 3 folge-blau“ (Reihenfolge der Aufnahme). Nach zweimal „nach vorn“: „1 folge-blau, 2 folge-sprache, 3 folge-rot“ in Liste und Projekt. Das fertige Video: blau, Sprache, rot; 34,9 s |
 | M2 | Beim ersten Öffnen „Aus“. Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
 | M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
+| M4 | „folge-rot“ mit dem Kreuz entfernt: Liste und Projekt haben noch „1 folge-blau, 2 folge-sprache“, Meldung „Video entfernt.“ mit „Rückgängig“. Danach wieder drei in derselben Reihenfolge; das fertige Video enthält alle drei. Bei 412 Pixeln Breite: neun Knöpfe je 48 × 48, Seite 412 breit |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 

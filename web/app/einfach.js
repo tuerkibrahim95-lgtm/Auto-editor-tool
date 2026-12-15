@@ -259,16 +259,19 @@
     const folge = SP && SP.P && !S.demo && !m.laedt ? SP.P.takes.filter(k => (SP.P.assets[k.asset] || {}).kind === 'video') : [];
     const schieben = (id, d) => { SP.edit('Reihenfolge', P => { const v = P.takes.map((k, i) => ((P.assets[k.asset] || {}).kind === 'video' ? i : -1)).filter(i => i >= 0), a = v.findIndex(i => P.takes[i].id === id), b = a + d; if (a < 0 || b < 0 || b >= v.length) return; const t = P.takes[v[a]]; P.takes[v[a]] = P.takes[v[b]]; P.takes[v[b]] = t; }); render(); };
     const pfeil = (name, label, fn, aus) => el('button', { type: 'button', class: 'ef-ib', 'aria-label': label, title: label, disabled: aus || undefined, onclick: fn }, icon(name, 24, 2));
+    // Falsch ausgewählt: Das Video kommt aus dem Projekt (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an.
+    const entfernen = id => { SP.removeTake(id); render(); SP.toast('Video entfernt.', { action: { label: 'Rückgängig', fn: () => { SP.undo(); render(); } } }); };
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('div', { class: 'ef-kopf-t' }, el('span', { class: 'ef-klein-t', text: 'Schritt 2 von 3' }), el('span', { class: 'ef-mittel-t', text: titel })), m.thumb ? daumen(m.thumb, 32, 56, 'ef-daumen klein') : null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wie soll es wirken?'),
       el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
       folge.length > 1 ? el('section', { class: 'ef-karte ef-folge', id: 'ef-folge', 'aria-label': 'Reihenfolge der Videos' },
-        el('h2', null, 'Reihenfolge'), el('p', null, 'So hängt die App deine Videos aneinander. Jedes wird für sich geschnitten.'),
+        el('h2', null, 'Reihenfolge'), el('p', null, 'So hängt die App deine Videos aneinander. Jedes wird für sich geschnitten. Ein falsches nimmst du mit dem Kreuz heraus.'),
         el('ol', null, folge.map((k, i) => { const A = SP.A.get(k.asset), c = A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, name = String((SP.P.assets[k.asset] || {}).name || '').replace(/\.[^.]+$/, '');
           return el('li', { class: 'ef-folge-e', 'data-take': k.id }, el('span', { class: 'ef-folge-nr', text: String(i + 1) }), daumen(c, 32, 56, 'ef-folge-d'),
             el('span', { class: 'ef-folge-t' }, el('b', null, name || 'Video'), el('small', null, zeit(Math.max(0, k.b0 - k.a0)))),
-            pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1)); }))) : null,
+            pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1),
+            el('button', { type: 'button', class: 'ef-ib ef-folge-weg', 'aria-label': `Video ${i + 1} entfernen`, title: `Video ${i + 1} entfernen`, onclick: () => entfernen(k.id) }, icon('weg', 22, 2))); }))) : null,
       el('div', { class: 'ef-karte ef-uzl' },
         el('div', { class: 'ef-zeile' }, icon('musik'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Musik oder Bilder dazu'), el('span', null, extras.length ? und(extras) : 'freiwillig')), el('button', { type: 'button', class: 'ef-klein', onclick: extrasDazu }, extras.length ? 'Mehr' : 'Hinzufügen')),
         nummern.length ? el('div', { class: 'ef-bildnr', id: 'ef-bildnr', role: 'group', 'aria-label': 'So zählen deine Bilder' },
@@ -863,11 +866,11 @@
 /* Zeilen */
 .ef-uzl { margin-top: 16px; display: flex; flex-direction: column; }
 .ef-folge { margin-top: 16px; padding: 12px 8px 6px 14px; } .ef-folge h2 { margin: 0; font: 600 16px/21px var(--f); } .ef-folge p { margin: 4px 0 6px; font-size: 14px; line-height: 20px; color: var(--t2); }
-.ef-folge ol { list-style: none; margin: 0; padding: 0; } .ef-folge-e { display: flex; align-items: center; gap: 10px; min-height: 64px; } .ef-folge-e + .ef-folge-e { border-top: 1px solid var(--b3); }
+.ef-folge ol { list-style: none; margin: 0; padding: 0; } .ef-folge-e { display: flex; align-items: center; gap: 6px; min-height: 64px; } .ef-folge-e + .ef-folge-e { border-top: 1px solid var(--b3); }
 .ef-folge-nr { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--li2); color: var(--t1); font: 600 14px/26px var(--f); text-align: center; }   /* Gelb bleibt dem Hauptknopf (E2) */
 .ef-folge-d { width: 32px; height: 56px; flex: none; border-radius: 6px; background: var(--b2); }
 .ef-folge-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ef-folge-t b { font: 500 15px/20px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ef-folge-t small { font-size: 13px; line-height: 18px; color: var(--t2); }
-.ef-folge .ef-ib[disabled] { opacity: .3; }
+.ef-folge .ef-ib[disabled] { opacity: .3; } .ef-folge-weg { color: var(--t2); }
 .ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
 .ef-zeile + .ef-zeile, .ef-bildnr + .ef-zeile { border-top: 1px solid var(--b3); }
 .ef-bildnr { display: flex; gap: 10px; padding: 0 14px 12px 50px; overflow-x: auto; }

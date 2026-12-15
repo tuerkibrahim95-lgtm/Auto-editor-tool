@@ -563,7 +563,8 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await ctx.close();
 }
 
-/* ---------- M1 bis M3: Zurück zum Kern (15. Dezember 2026). Mehrere Videos: die Reihenfolge legt man in Schritt 2 fest.
+/* ---------- M1 bis M4: Zurück zum Kern (15. Dezember 2026). Mehrere Videos: die Reihenfolge legt man in Schritt 2 fest;
+   ein falsch ausgewähltes nimmt man dort wieder heraus (M4).
    Regie per Ansage ist aus, bis man sie auf der Karte einschaltet: Dann bleibt alles Gesagte im Video.
    Drei Videos, ausgewählt in falscher Reihenfolge; in der Mitschrift der Aufnahme steht eine Ansage („Regie: das eben raus.“).
    Mitgeschrieben wird hier nicht (die Mitschrift ist gesetzt), damit der Lauf überall dasselbe ergibt. ---------- */
@@ -589,12 +590,20 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const liste = () => page.evaluate(() => ({ zeilen: [...document.querySelectorAll('#ef-folge .ef-folge-e')].map(e => `${e.querySelector('.ef-folge-nr').textContent} ${e.querySelector('b').textContent}`),
     takes: window.SP.P.takes.map(k => (window.SP.P.assets[k.asset].name || '').replace(/\.[^.]+$/, '')), aus: [...document.querySelectorAll('#ef-folge .ef-ib')].map(b => (b.disabled ? '0' : '1')).join(''), bildnr: !!document.getElementById('ef-bildnr') }));
   const vor = await liste();
-  check(vor.zeilen.join(' | ') === '1 folge-sprache | 2 folge-rot | 3 folge-blau' && vor.takes.join(' ') === 'folge-sprache folge-rot folge-blau' && vor.aus === '011110' && !vor.bildnr,
+  check(vor.zeilen.join(' | ') === '1 folge-sprache | 2 folge-rot | 3 folge-blau' && vor.takes.join(' ') === 'folge-sprache folge-rot folge-blau' && vor.aus === '011111101' && !vor.bildnr,
     'M1 Schritt 2 zeigt mehrere Videos als Liste 1, 2, 3 in der Reihenfolge der Aufnahme; das erste lässt sich nicht nach vorn, das letzte nicht nach hinten schieben', JSON.stringify(vor));
   // das dritte nach ganz vorn: zweimal „nach vorn“
   for (let i = 0; i < 2; i++) { await page.locator('#ef-folge .ef-folge-e').filter({ hasText: 'folge-blau' }).locator('.ef-ib').first().tap(); await page.waitForTimeout(250); }
   const nach = await liste();
   check(nach.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && nach.takes.join(' ') === 'folge-blau folge-sprache folge-rot', 'M1 „nach vorn“ stellt um: Liste und Projekt haben die neue Reihenfolge', JSON.stringify(nach));
+  // M4: ein falsch ausgewähltes Video wieder herausnehmen, und zurückholen
+  await page.locator('#ef-folge .ef-folge-e').filter({ hasText: 'folge-rot' }).locator('.ef-folge-weg').tap(); await page.waitForTimeout(300);
+  const weg = await liste(), meldung = await page.evaluate(() => { const t = [...document.querySelectorAll('#toasts .toast')].pop(); return t ? { text: t.querySelector('span').textContent, knopf: (t.querySelector('.toast-btn') || {}).textContent || '' } : null; });
+  check(weg.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache' && weg.takes.join(' ') === 'folge-blau folge-sprache' && !!meldung && meldung.text === 'Video entfernt.' && meldung.knopf === 'Rückgängig',
+    'M4 Das Kreuz nimmt ein Video aus der Liste und aus dem Projekt; eine Meldung bietet „Rückgängig“ an', JSON.stringify({ zeilen: weg.zeilen, takes: weg.takes, meldung }));
+  await page.locator('#toasts .toast-btn').last().tap(); await page.waitForTimeout(300);
+  const wieder = await liste(), da = await page.evaluate(() => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-rot/.test(SP.P.assets[x].name)), A = id && SP.A.get(id); return !!(A && A.env && A.env.length); });
+  check(wieder.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && wieder.takes.join(' ') === 'folge-blau folge-sprache folge-rot' && da, 'M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton', JSON.stringify({ zeilen: wieder.zeilen, da }));
   // „Los geht’s“ mit gesetzter Mitschrift
   await page.evaluate(W => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-sprache/.test(SP.P.assets[x].name)); SP.setWords(id, W, 'json'); if (SP.asr) SP.asr.start = async () => false; }, W);
   await page.locator('#ef-los').first().tap();

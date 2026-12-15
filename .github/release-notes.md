@@ -4,7 +4,7 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Du bestimmst die Reihenfolge.** Wählst du mehrere Videos, zeigt Schritt 2 sie als Liste 1, 2, 3. Mit den Pfeilen schiebst du sie zurecht. Die App schneidet jedes für sich und hängt sie in dieser Reihenfolge aneinander.
+**Du bestimmst die Reihenfolge.** Wählst du mehrere Videos, zeigt Schritt 2 sie als Liste 1, 2, 3. Mit den Pfeilen schiebst du sie zurecht. Die App schneidet jedes für sich und hängt sie in dieser Reihenfolge aneinander. Ein falsch ausgewähltes Video nimmst du mit dem Kreuz wieder heraus; „Rückgängig“ holt es zurück.
 
 **Regie per Ansage ist jetzt ausgeschaltet.** Die App hört nicht mehr auf Ansagen im Video, solange du es nicht willst. So bleibt alles drin, was du sagst, und nichts fehlt mitten im Satz, weil die App eine Ansage vermutet. Einschalten: Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: An“.
 
