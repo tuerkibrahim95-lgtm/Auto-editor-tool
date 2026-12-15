@@ -103,8 +103,6 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
 await page.addInitScript(() => {
-  // Regie per Ansage ist im einfachen Weg aus, bis man sie einschaltet (M2). Diese Messung gilt der eingeschalteten Regie.
-  try { if (!localStorage.getItem('sp-einfach')) localStorage.setItem('sp-einfach', JSON.stringify({ regie: 'an' })); } catch (e) { /* ohne Speicher */ }
   const T = (window.__t = { saves: {}, shares: [] });
   window.SPAppNative = {
     info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }), hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {},

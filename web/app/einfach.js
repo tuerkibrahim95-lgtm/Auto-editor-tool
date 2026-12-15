@@ -71,13 +71,17 @@
     menge: ['weniger', 'normal', 'mehr'].includes(merk.menge) ? merk.menge : 'normal',
     schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
     musik: ['leiser', 'normal', 'lauter'].includes(merk.musik) ? merk.musik : 'normal',
-    regie: merk.regie === 'an' ? 'an' : 'aus',     // Regie per Ansage: aus, bis man sie auf der Karte einschaltet (15. Dezember 2026)
+    // Regie per Ansage: an (Ibos Entscheidung vom 15. Dezember 2026: „lass Regie drinnen“). Auf der Karte lässt sie sich ausschalten;
+    // gemerkt wird nur, was man dort selbst gewählt hat (regieWahl). Das Feld „regie“ aus Fassung 2.0.78 zählt nicht: Dort stand
+    // „aus“, ohne dass es jemand gewählt hatte.
+    regieWahl: merk.regieWahl === 'an' || merk.regieWahl === 'aus' ? merk.regieWahl : undefined,
+    regie: merk.regieWahl === 'aus' ? 'aus' : 'an',
     // Ton am Schnitt (app/schnittton.js). Leer: noch nichts ausgesucht, dann entscheidet der Stil
     schnittton: typeof merk.schnittton === 'string' && /^[a-z]{2,12}$/.test(merk.schnittton) ? merk.schnittton : '',
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regie: S.regie })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -187,7 +191,7 @@
       el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
       el('section', { class: 'ef-abschnitt', id: 'ef-regie-schalter' }, el('h2', null, 'Auf Ansagen hören'),
         el('p', null, S.regie === 'an' ? 'An: Die App sucht in deinem Video nach Ansagen und setzt um, was auf dieser Karte steht. Anderes kann sie nicht.' : 'Aus: Die App schneidet Pausen und Versprecher. Alles, was du sagst, bleibt im Video.'),
-        el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Auf Ansagen hören' }, [['aus', 'Aus'], ['an', 'An']].map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(S.regie === k), onclick: () => { S.regie = k; merken(); render(); } }, l)))),
+        el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Auf Ansagen hören' }, [['aus', 'Aus'], ['an', 'An']].map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(S.regie === k), onclick: () => { S.regie = k; S.regieWahl = k; merken(); render(); } }, l)))),
       el('div', { class: 'ef-karte ef-regie' }, K.map(g => el('section', null,
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
