@@ -75,6 +75,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | T1 | Lautheit (gesamt, ITU-R BS.1770) | −14 LUFS ± 1 | N: üblicher Zielwert für Instagram und andere Plattformen |
 | T2 | Spitze (True Peak) | höchstens −1 dBTP | N: üblicher Wert, damit nach dem Neukodieren nichts übersteuert |
 | T4 | Ein Video ohne Sprecher (nur Umgebungsgeräusch) bleibt in der Mischung so laut, wie es aufgenommen wurde. Lauter wird es nur durch den letzten Schritt, der das ganze Video auf −14 LUFS hebt. Die Automatik entrauscht seinetwegen nicht alle Videos | Mischung gegen Aufnahme höchstens 0,5 dB; Abstand zur Stimme mindestens wie in den Aufnahmen (1 dB Spielraum); Ton höchstens 1 Abtastwert gegen das Bild verschoben; Entrauschen aus, wenn die Stimme es nicht braucht. Gegenprobe: ohne die Erkennung zeigt dieselbe Messung mindestens 10 dB zu viel | E: gefunden am 14. Dezember 2026 beim Nachmessen von Ibos Befund („extreme Störgeräusche im Hintergrund“). T3 heißt im Messprotokoll schon der Lautheitsumfang (nur zur Information) |
+| T5 | Die Stimmbearbeitung macht den Raum in Sprechpausen nicht lauter. In Sprechpausen senkt die App den Pegel vor dem Kompressor ab: so viel, wie er anhebt (rund 7 dB), bei lautem Raum mehr (höchstens 16 dB; ohne Mitschrift höchstens 7 dB). Wörter und Wortanfänge bleiben, wie sie sind | Leiser Raum (35 dB unter der Stimme): Abstand Stimme–Raum im fertigen Video mindestens wie in der Aufnahme (1 dB Spielraum). Lauter Raum (24 dB): mindestens 6 dB größer. Wörter zusammen höchstens 0,5 dB leiser, keines mehr als 2 dB; die ersten 80 ms nach einer Pause im Mittel höchstens 1 dB, keiner mehr als 3 dB. Studio (60 dB): keine Absenkung. Gegenprobe: ohne die Absenkung liegt der Raum mindestens 3 dB näher an der Stimme als in der Aufnahme | E: Ibos fertiges Video vom 14. Dezember 2026 (Rauschen in jeder Sprechpause, rund 20 dB unter der Stimme) |
 
 ### Ton zu Bild
 
@@ -393,6 +394,7 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
 | H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H21 | Ton mit einem Video ohne Sprache: ein Video, in dem du sprichst, und ein zweites ohne Sprache (nur Umgebung) wählen, fertig machen und mit Kopfhörern anhören | das Geräusch des zweiten Videos ist nicht lauter als beim Abspielen des Originals in der Galerie und liegt klar unter deiner Stimme; deine Stimme klingt wie in einem Video ohne das zweite | E |
+| H22 | Sprechpausen am Handy: ein Video, in dem du mit Pausen sprichst, in einem Raum mit Grundgeräusch (Lüfter, Kühlschrank, Straße), fertig machen und mit Kopfhörern anhören | in den Pausen ist das Geräusch nicht lauter als im Original aus der Galerie; kein Wort klingt abgeschnitten; das Geräusch „atmet“ nicht störend mit der Sprache | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -532,6 +534,35 @@ Gemessen am 14. Dezember 2026 am Rechner und auf GitHub (Lauf 73, dieselben Zahl
 | --- | --- |
 | T4 | 14 Prüfungen bestanden. Gleichmäßiges Rauschen: Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS, fertig −45,0 dBFS (der letzte Schritt hebt das ganze Video um 6,6 dB); Abstand zur Stimme 28,6 dB (in den Aufnahmen 27,6 dB). An- und abschwellendes Geräusch: −31,1 dBFS, −31,1 dBFS, fertig −24,5 dBFS. Versatz gegen das Bild 0,00 ms. Entrauschen aus, die Stimme geht unverändert in die Mischung |
 | T4, Gegenprobe | derselbe Lauf mit ausgeschalteter Erkennung (Stand vor der Korrektur): Rauschen 14,3 dB zu laut (fertig −32,8 dBFS), an- und abschwellendes Geräusch 11,2 dB zu laut (fertig −15,5 dBFS, fast so laut wie die Stimme bei −16,4 dBFS); Entrauschen auf Stufe 0,75 für alle Videos |
+
+### Ton: Sprechpausen (`tools/smoke/ton-pausen.mjs`, Chrome)
+
+Anlass: Ibos fertiges Video vom 14. Dezember 2026. In jeder Sprechpause liegt ein gleichmäßiges Geräusch bis etwa 2,8 kHz, nur rund 20 dB unter seiner Stimme. Das Video besteht aus zwei Aufnahmen (er spricht in die Frontkamera, am Ende der Kater); das Geräusch liegt in der ersten.
+
+Gefunden: Der Kompressor der Stimmbearbeitung hebt alles Leise um rund 7 dB an, also auch den Raum zwischen den Sätzen. Gemessen an einer Aufnahme mit 35 dB Abstand zwischen Stimme und Raum: danach 29,8 dB. Am Ton aus Ibos Video (noch einmal durch die App geschickt): Pausen von −30,7 auf −23,4 dBFS.
+
+Jetzt senkt die App Sprechpausen vor dem Kompressor ab (`SP.pauseCurve`):
+
+- so viel, wie der Kompressor anhebt, und bei lautem Raum mehr. Ziel: Der Raum liegt in den Pausen rund 36 dB unter der Stimme. Höchstens 16 dB.
+- Ein mitgeschriebenes Wort bleibt immer offen (0,1 s davor, 0,12 s danach). Ohne Mitschrift höchstens 7 dB, weil dann kein Wort die leise Sprache schützt.
+- Ist der Raum fast so laut wie die Stimme (unter 20 dB Abstand), gehört er wohl zum Video (Musik, Straße): dann weniger, unter 12 dB gar nicht.
+- Bei 43 dB Abstand und mehr (Studio) passiert nichts. Videos ohne Sprecher (T4) bleiben unberührt.
+- Nach einem Wort hält die Kurve 0,04 s und geht in 0,15 s herunter; 0,06 s vor dem nächsten ist sie wieder oben.
+
+Gemessen am 15. Dezember 2026 am Rechner (Chrome; Vergleichsstimme mit acht Sprechpausen und Raumgeräusch aus `tools/quality/make_raum.py`; Ton der Automatik, ungeschnitten gemischt wie der Export):
+
+| Nr. | Ergebnis |
+| --- | --- |
+| T5, leiser Raum | Abstand Stimme–Raum: Aufnahme 35,0 dB, fertig 35,4 dB (Absenkung 8,2 dB). Gegenprobe ohne die Absenkung: 29,8 dB |
+| T5, lauter Raum | Aufnahme 24,0 dB, fertig 38,9 dB (Absenkung 16,0 dB, Entrauschen der Automatik 0,34). Gegenprobe: 30,5 dB |
+| T5, Stimme | Wörter und Wortanfänge unverändert (0,0 dB) in beiden Aufnahmen, mit und ohne Mitschrift. Die Vergleichsstimme ist künstlich und setzt hart ein; weiche Wortanfänge einer echten Stimme prüft sie nicht |
+| T5, ohne Mitschrift | Absenkung 7,0 dB in beiden Aufnahmen; Abstand 36,5 dB (leiser Raum) und 37,3 dB (lauter Raum) |
+| T5, Studio | keine Absenkung. Zusammen 14 Prüfungen bestanden |
+
+Am Ton aus Ibos Video (nicht im Repo, zweite Bearbeitung desselben Tons, Wortzeiten ersatzweise aus dem Pegel):
+
+- Mitte der Pausen ab 0,6 s: −23,4 dBFS ohne die Absenkung, −32,4 dBFS mit ihr. Alle Pausen ab 0,3 s zusammen: −23,2 und −25,7 dBFS.
+- Sprache im Mittel 0,02 dB leiser. Ein Wortanfang von 38 war in den ersten 100 ms 9 bis 11 dB leiser (er lag außerhalb der Ersatz-Wortzeiten).
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -730,6 +761,15 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
+
+### Sprechpausen: was offen bleibt
+
+- **Ibos Geräusch ist damit leiser, nicht weg.** Die Absenkung wirkt in der Mitte längerer Pausen (am Ton aus seinem Video 9 dB). Direkt um die Wörter (0,2 s danach, 0,15 s davor) bleibt der Raum, wie die Stimmbearbeitung ihn hinterlässt. Unter der Sprache ändert sich nichts.
+- **Die Originalaufnahme fehlt weiter.** Gemessen ist an seinem fertigen Video, also an schon bearbeitetem Ton. Wie groß der Abstand in der Aufnahme ist, ob die Automatik entrauscht hat und was das gebracht hat, ist nicht bekannt.
+- **Die Pausenerkennung der Automatik (`SP.speechOf`) versagt bei unruhigem Raum.** Am Ton aus Ibos Video galten 90,6 von 101,6 s als Sprache; solche Pausen kürzt die Automatik nicht, und das Entrauschen bekommt aus ihnen kein Rauschprofil. Nicht geändert, weil das die Schnitte aller Videos betrifft und ohne die Originalaufnahme nicht zu prüfen ist.
+- **Ob das Entrauschen bei Ibos Geräusch wirkt, ist offen.** Am Ton aus seinem Video nahm es nur 2 dB weg (bei gleichmäßigem Testrauschen 10 bis 14 dB). Das kann an der zweiten Bearbeitung liegen.
+- **Gehört ist nichts davon.** Alle Aussagen sind Messungen. Ob das Absenken als „Atmen“ des Geräuschs stört, zeigt H22.
+- **Leise, nicht mitgeschriebene Sprache** (mehr als 10 dB unter dem üblichen Sprachpegel, länger als 0,2 s) wird wie eine Pause behandelt und bis zu 16 dB leiser.
 
 ### Ton ohne Sprecher: was offen bleibt
 
