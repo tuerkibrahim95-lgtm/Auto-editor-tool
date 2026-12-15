@@ -1170,6 +1170,9 @@
     // Aufruf aus speech() der Automatik, Schritt 2. W wie SP.slipWords(). Liefert, was die Automatik braucht.
     R.automatik = async (SP, W, opt, res, X) => {
       if (SP.P.multi) return null;
+      // Ausgeschaltet (einfacher Weg, Schalter „Auf Ansagen hören“, seit 15. Dezember 2026; M2): nichts deuten, nichts
+      // schneiden. Die Liste vom letzten Lauf wird leer, sonst zählte „Deine Ansagen“ weiter.
+      if (opt && opt.regie === false) { if (R.liste(SP.P).length) SP.live(P => { P.regie = Object.assign(R.von(P), { liste: [] }); }); res.ansagenOk = 0; return null; }
       const P = SP.P, q = R.von(P), sets = { aus: new Set(q.aus), keine: new Set(q.keine), ja: new Set(q.ja), claude: q.claude, namen: R.zusatz(SP).map(v => String(P.assets[v.asset].name || '').replace(/\.[^.]+$/, '').toLocaleLowerCase('de-DE')) };
       let F = finden(W, sets);
       // Was die Grammatik nicht verstanden hat, deutet Claude (nur mit eingeschaltetem „Claude führt Regie“); gemerkt im Projekt
