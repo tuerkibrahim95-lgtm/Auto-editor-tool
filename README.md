@@ -22,6 +22,8 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 
 ### Regie per Ansage
 
+**Ausgeschaltet, bis du sie einschaltest:** Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: An“. Ausgeschaltet schneidet die App Pausen und Versprecher, und alles, was du sagst, bleibt im Video. Die App kann nur, was auf der Karte steht; freie Wünsche („Bild in meine Hand“, „Clips zusammenführen“) versteht sie nicht.
+
 Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
 
 Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.

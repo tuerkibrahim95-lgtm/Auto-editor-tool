@@ -341,6 +341,20 @@ Kein Schaden heißt: Jeder Satz, der bleiben soll, ist zu mindestens 80 % im Vid
 
 Piper und die Stimme kommen nur in den Messlauf: feste Fassungen mit Prüfsummen (`tools/quality/stimme-requirements.txt`), die Stimme von Hugging Face (Stand v1.0.0) gegen ihre Prüfsumme geprüft (C2, `tools/ci/haertung.py`). Piper steht unter der GPL 3, die Stimme ist frei (Daten CC0); nichts davon wird mit der App ausgeliefert.
 
+### Zurück zum Kern: Reihenfolge am Bildschirm, Regie ausgeschaltet (15. Dezember 2026)
+
+Anlass: Ibos Auftrag vom 15. Dezember 2026 („wieder auf einen funktionierenden Stand“: Schnitte an den richtigen Stellen, die Reihenfolge der Videos selbst bestimmen). Auf Nachfrage: Reihenfolge vorher am Bildschirm; an den Schnitten stören fehlende Wörter und Satzenden und Schnitte mitten im Satz. Die Fragen zur Regie und zur Absenkung der Sprechpausen ließ er offen.
+
+Was sein Testvideo vom 14. Dezember zeigt (Untertitel im fertigen Video gelesen, Schnitte am Bild gezählt): Er führt frei Regie („Bild in meiner Handfläche einblenden“, „Bild Nummer zwei ganz …“, „mich mit Hintergrund Bild Nummer eins“, „Clips zusammenführen“, „zeig meinen Kater an“). Das kann die App nicht; die Ansagen bleiben ganz oder als Rest im Video, und wo ein Teil erkannt wurde, fehlt ein Stück mitten im Satz. Von 35 Schnitten (am Bild gezählt) liegen 30 in einer Sprechpause. An fünf reicht Sprache bis auf 0,1 s an den Schnitt: zwei Übergänge mit Blende (19,6 und 42,2 s), der Wechsel zum zweiten Video (102,0 s), ein Schnitt in einer Ansage (37,4 s, „Regie … Clips zusammenführen“) und ein gekürztes „bla bla bla“ (59,2 s). Dazu fehlen Wörter, wo ein Teil einer Ansage erkannt wurde (3,2 s: „… so aus Regie bitte | meiner Handfläche einblenden“).
+
+Deshalb ist die Regie per Ansage im einfachen Weg ausgeschaltet, bis man sie auf der Regie-Karte einschaltet. Das ist Claudes Festlegung, um den Auftrag zu erfüllen; Ibo kann sie mit einem Wort umkehren. In den Profi-Werkzeugen bleibt die Regie, wie sie war.
+
+| Nr. | Kriterium | Schwelle | Herkunft |
+| --- | --- | --- | --- |
+| M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
+| M2 | Regie per Ansage ist im einfachen Weg aus, bis man sie auf der Regie-Karte einschaltet („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „Aus“; eine Ansage in der Mitschrift bleibt samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 |
+| M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
+
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
 Bisher kam an jedem Übergang derselbe Wisch. Jetzt stehen sieben Möglichkeiten zur Wahl (`web/app/schnittton.js`). Jeder Ton ist gerechnet: keine Datei, keine Lizenz. Zu hören ist er, wo das Video einen Übergang hat (Blende, Wisch, Zoom …); harte Schnitte bleiben still, sonst klickte es in jedem Satz.
@@ -393,6 +407,8 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
 | H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H21 | Ton mit einem Video ohne Sprache: ein Video, in dem du sprichst, und ein zweites ohne Sprache (nur Umgebung) wählen, fertig machen und mit Kopfhörern anhören | das Geräusch des zweiten Videos ist nicht lauter als beim Abspielen des Originals in der Galerie und liegt klar unter deiner Stimme; deine Stimme klingt wie in einem Video ohne das zweite | E |
+| H23 | Reihenfolge am Handy: drei Videos auswählen, in Schritt 2 das dritte nach vorn schieben, fertig machen | das fertige Video beginnt mit dem dritten; jedes Video ist für sich geschnitten; nichts fehlt mitten im Satz | E |
+| H24 | Schnitte ohne Regie am Handy: ein Video, in dem du frei sprichst, mit Pausen und ein paar „äh“; fertig machen und ansehen | lange Pausen und „äh“ sind heraus; kein Wort und kein Satzende fehlt; kein Schnitt mitten im Satz | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -418,7 +434,7 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2, Deine Ansagen 3 | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1) | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
 | E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
@@ -532,6 +548,16 @@ Gemessen am 14. Dezember 2026 am Rechner und auf GitHub (Lauf 73, dieselben Zahl
 | --- | --- |
 | T4 | 14 Prüfungen bestanden. Gleichmäßiges Rauschen: Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS, fertig −45,0 dBFS (der letzte Schritt hebt das ganze Video um 6,6 dB); Abstand zur Stimme 28,6 dB (in den Aufnahmen 27,6 dB). An- und abschwellendes Geräusch: −31,1 dBFS, −31,1 dBFS, fertig −24,5 dBFS. Versatz gegen das Bild 0,00 ms. Entrauschen aus, die Stimme geht unverändert in die Mischung |
 | T4, Gegenprobe | derselbe Lauf mit ausgeschalteter Erkennung (Stand vor der Korrektur): Rauschen 14,3 dB zu laut (fertig −32,8 dBFS), an- und abschwellendes Geräusch 11,2 dB zu laut (fertig −15,5 dBFS, fast so laut wie die Stimme bei −16,4 dBFS); Entrauschen auf Stufe 0,75 für alle Videos |
+
+### Zurück zum Kern (`tools/smoke/hintergrund.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt; in der Mitschrift der Sprachaufnahme steht „Regie: das eben raus.“; Mitschrift gesetzt, nicht mitgeschrieben):
+
+| Nr. | Ergebnis |
+| --- | --- |
+| M1 | Liste „1 folge-sprache, 2 folge-rot, 3 folge-blau“ (Reihenfolge der Aufnahme). Nach zweimal „nach vorn“: „1 folge-blau, 2 folge-sprache, 3 folge-rot“ in Liste und Projekt. Das fertige Video: blau, Sprache, rot; 34,9 s |
+| M2 | Beim ersten Öffnen „Aus“. Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
+| M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -730,6 +756,15 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | P1 | 5 Kopien nach fünf Videos, ohne Grenze | 3 |
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
+
+### Zurück zum Kern: was offen bleibt
+
+- **„Wörter oder Satzenden fehlen“ ist nur an Ibos Testvideo geprüft,** und dort erklärt die Regie es. Ob die Pausen-Schnitte seiner Aufnahmen auch ohne Regie Wörter kappen, ist nicht gemessen: Die Originalaufnahmen fehlen, und die Spracherkennung läuft nur auf GitHub (dorthin gehören seine Videos nicht). H24 prüft es am Handy.
+- **Versprecher schneidet die Automatik weiter** (gestockt, neu angesetzt, doppelt gesagt). Das kann mitten im Satz schneiden; in Ibos Video war es ein wiederholtes „bla“.
+- **Die Regie-Frage hat Ibo offen gelassen.** Ausgeschaltet ist sie auf Claudes Festlegung. Der Schalter steht auf der Regie-Karte; alle Messungen der Regie laufen mit eingeschalteter Regie weiter.
+- **In den Profi-Werkzeugen hört die Automatik weiter auf Ansagen.**
+- **Die Reihenfolge ist eine Abfolge.** Ein Video mitten in ein anderes zu setzen, geht am Bildschirm nicht (mit eingeschalteter Regie: „Video zwei reinschneiden“).
+- **Die Liste zeigt Dateinamen vom Handy** („VID_2026…“) und das erste Bild des Videos. Ob man seine Videos daran erkennt, zeigt H23.
 
 ### Ton ohne Sprecher: was offen bleibt
 
