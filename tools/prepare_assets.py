@@ -808,6 +808,58 @@ PATCHES = [
     ('Pegel ausgleichen: Videos ohne Sprecher bleiben, wie sie sind (2)',
      "  SP.levelCurve = A => {\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;",
      "  SP.levelCurve = A => {\n    if (!SP.hasSpeaker(A)) return null;\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;", 1),
+    # Sprechpausen absenken. Zwischen den Sätzen liegt nur der Raum. Die Stimmbearbeitung hebt alles Leise um rund 7 dB an
+    # (Kompressor), also auch ihn. Gemessen am 15. Dezember 2026: Abstand Stimme–Raum 35 dB in der Aufnahme, 30 dB danach;
+    # am Ton aus Ibos Video +7,3 dB in den Pausen. Deshalb geht der Pegel in Sprechpausen vor dem Kompressor herunter: so viel,
+    # wie der Kompressor anhebt, und bei lautem Raum mehr (Ziel: der Raum liegt in den Pausen rund 36 dB unter der Stimme,
+    # höchstens 16 dB Absenkung; ohne Mitschrift höchstens die 7 dB des Kompressors, weil dann kein Wort die leise Sprache
+    # schützt). Ist der Raum fast so laut wie die Stimme (unter 20 dB Abstand), gehört er wohl zum Video (Musik, Straße):
+    # dann weniger, unter 12 dB gar nicht. Pausen erkennt die Kurve am Pegel, nicht an SP.speechOf: Dessen
+    # Schwelle liegt bei lautem Raum im Geräusch (an Ibos Ton galten 90,6 von 101,6 s als Sprache).
+    ('Sprechpausen absenken (1): Kurve je Video',
+     "  SP.levelAt = (A, s) => { const c = SP.levelCurve(A); if (!c) return 0;",
+     "  SP.PAUSE = { lift: 7, ziel: 36, max: 16 };\n"
+     "  SP.pauseCurve = A => {\n"
+     "    if (!A || !A.env || !SP.hasSpeaker(A)) return null;\n"
+     "    const W = (SP.P.words || {})[A.id] || [], key = W.length; if (A._pau && A._pau.key === key) return A._pau.v;\n"
+     "    const done = v => { A._pau = { key, v }; return v; };\n"
+     "    const E = A.env, n = E.length, sl = SP.speechLevel(A); if (sl === null || n < 100) return done(null);\n"
+     "    const S = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { s += E[j]; c++; } S[i] = s / c; }\n"
+     "    // offen ab 3 Rahmen über der oberen Schwelle, zu nach 0,12 s unter der unteren. Zwei Durchgänge: Der erste findet die\n"
+     "    // klaren Pausen (Schwelle auf halbem Weg zwischen Raum und Stimme). Aus ihnen kommt, wie laut der Raum wirklich wird;\n"
+     "    // der zweite legt die untere Schwelle knapp über dessen laute Stellen, damit auch unruhige Pausen als Pausen gelten.\n"
+     "    const room0 = SP.pct(E, 0.08), on = new Uint8Array(n), nah = new Uint8Array(n);\n"
+     "    const lauf = (hi, lo) => {\n"
+     "      on.fill(0); nah.fill(0); let offen = false, up = 0, down = 0;\n"
+     "      for (let i = 0; i < n; i++) {\n"
+     "        if (!offen) { up = S[i] > hi ? up + 1 : 0; if (up >= 3) { offen = true; down = 0; for (let k = Math.max(0, i - 2); k <= i; k++) on[k] = 1; } }\n"
+     "        else { on[i] = 1; down = S[i] < lo ? down + 1 : 0; if (down >= 12) { offen = false; up = 0; for (let k = i - 11; k <= i; k++) on[k] = 0; } }\n"
+     "      }\n"
+     "      for (const w of W) for (let i = Math.max(0, Math.floor((w.s - 0.1) * 100)); i < Math.min(n, Math.ceil((w.e + 0.12) * 100)); i++) on[i] = 1;   // ein mitgeschriebenes Wort bleibt immer offen (Wortzeiten sind auf rund 0,1 s genau)\n"
+     "      for (let i = 0; i < n; i++) if (on[i]) for (let k = Math.max(0, i - 10); k <= Math.min(n - 1, i + 10); k++) nah[k] = 1;\n"
+     "      const r = [], g = []; for (let i = 0; i < n; i++) if (!nah[i]) { r.push(E[i]); g.push(S[i]); } return { r, g };   // Mitte der Pausen (0,1 s Abstand zur Sprache)\n"
+     "    };\n"
+     "    const hi0 = Math.min(sl - 8, room0 + Math.max(8, (sl - room0) * 0.5)); let ruhe = lauf(hi0, hi0 - 3).r;\n"
+     "    if (ruhe.length >= 50) { const q = lauf(hi0, hi0 - 3), lo = SP.clamp(SP.pct(q.g, 0.95) + 1.5, hi0 - 3, sl - 9); ruhe = lauf(Math.max(hi0, lo + 3), lo).r; }\n"
+     "    const raum = ruhe.length >= 50 ? SP.pct(ruhe, 0.5) : room0, abstand = sl - raum, P = SP.PAUSE;\n"
+     "    // Ohne Mitschrift schützt kein Wort die leise Sprache: dann nur so viel, wie der Kompressor anhebt\n"
+     "    const tiefe = Math.min(W.length >= 8 ? P.max : P.lift, SP.clamp(P.ziel + P.lift - abstand, 0, P.max) * SP.clamp((abstand - 12) / 8, 0, 1)); if (tiefe < 1.5 || ruhe.length < 30) return done(null);\n"
+     "    // Kurve in Schritten von 20 ms: nach der Sprache 0,04 s halten, in 0,15 s herunter; 0,06 s vor der Sprache wieder oben, in 0,08 s herauf\n"
+     "    const m = Math.ceil(n / 2) + 1, g = new Float32Array(m).fill(-tiefe);\n"
+     "    for (let i = 0; i < n; i++) if (on[i]) for (let k = Math.max(0, Math.floor((i - 6) / 2)); k <= Math.min(m - 1, Math.ceil((i + 4) / 2)); k++) g[k] = 0;\n"
+     "    for (let k = 1; k < m; k++) g[k] = Math.max(g[k], g[k - 1] - tiefe / 7.5);\n"
+     "    for (let k = m - 2; k >= 0; k--) g[k] = Math.max(g[k], g[k + 1] - tiefe / 4);\n"
+     "    return done({ g, tiefe, abstand, raum });\n"
+     "  };\n"
+     "  SP.pauseAt = (A, s) => { const c = SP.pauseCurve(A); if (!c) return 0; const x = SP.clamp(s * 50, 0, c.g.length - 1), i = Math.floor(x); return SP.lerp(c.g[i], c.g[Math.min(c.g.length - 1, i + 1)], x - i); };\n"
+     "  SP.levelAt = (A, s) => { const c = SP.levelCurve(A); if (!c) return 0;", 1),
+    ('Sprechpausen absenken (2): vor dem Sprecherpegel und der Stimmbearbeitung',
+     "e = when + d, so = g.a + off, ch = voice(A);",
+     "e = when + d, so = g.a + off, ch = voice(A);\n"
+     "      let pin = ch.inn;                                   // Sprechpausen absenken: eine Kurve über den ganzen Abschnitt\n"
+     "      if (P.audio.clean && !SP.audioRaw && SP.pauseCurve(A)) { const pa = ctx.createGain(), m = Math.max(2, Math.ceil(d * 50) + 1), c = new Float32Array(m); for (let k = 0; k < m; k++) c[k] = Math.pow(10, SP.pauseAt(A, so + d * k / (m - 1)) / 20); pa.gain.setValueCurveAtTime(c, Math.max(0, when), d); pa.connect(ch.inn); pin = pa; }", 1),
+    ('Sprechpausen absenken (3)', "s.connect(v); v.connect(lv); lv.connect(ch.inn);", "s.connect(v); v.connect(lv); lv.connect(pin);", 1),
+    ('Sprechpausen absenken (4)', "} else { s.connect(v); v.connect(ch.inn); }", "} else { s.connect(v); v.connect(pin); }", 1),
 ]
 
 

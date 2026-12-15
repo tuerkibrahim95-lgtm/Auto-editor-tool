@@ -217,6 +217,11 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/ton-ohne-sprecher.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Ton (docs/ABNAHME.md, T5): Die Stimmbearbeitung macht den Raum in Sprechpausen nicht lauter. Mit Gegenprobe.
+      - name: Ton messen (Sprechpausen)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/ton-pausen.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Arbeiten im Hintergrund und Laden (docs/ABNAHME.md, G2 bis G5, L1 bis L3, P1): der einfache Weg bei verdeckter Seite
       - name: Hintergrund und Laden messen (verdeckte Seite, Meldungen an die App, Kopien)
         if: steps.plan.outputs.messen == 'true'
