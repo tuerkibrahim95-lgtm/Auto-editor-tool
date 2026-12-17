@@ -10,6 +10,8 @@
 //   V17 … mit natürlicher Stimme (Messlauf 68): „Regdie“, „Regis“, „Predi“; Komma statt Punkt; schließen, was offen ist
 //   V18 Der Auslöser nach der Stelle statt nach der Schreibweise (Messlauf 69: „Red“, „Redie“, „Preghi“)
 //   V19 Das Ende einer Ansage ohne „Danke“ und ohne lange Pause; „Regie“ auch mitten im Satz (nur mit einer ganzen Ansage aus dem Kern)
+//   V20 Natürliche Formen aus dem Kern ohne „Danke“: „Bild zwei rein“, „zeig Bild zwei“, „blende Bild zwei ein“, „… ganz groß“, „… klein“,
+//       „… mit Ton“, „äh“, „Bild Nr. 2“, „Regie, Bild, 2“, „das muss raus“, „Bild weg“, „weiter“ bei offenem „ab hier raus“
 // Aufruf: node tools/smoke/regie-schnitt.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -455,6 +457,77 @@ for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['g
   const geschnitten = [];
   for (const sz of FALLEN) for (const laerm of [false, true]) { const W = woerter19(`Das war der Satz davor. ${sz} Und so geht es weiter.`, laerm), F = R.finden(W, {}); if (F.tot.some(Boolean)) geschnitten.push(`${sz}${laerm ? ' (Lärm)' : ''}`); }
   check(!geschnitten.length, `V19 Fallen: „Regie“ mitten im Satz oder als Teil eines Satzes, nichts geschnitten (${FALLEN.length} Sätze, still und laut)`, geschnitten.slice(0, 4).join(' | '));
+}
+
+/* V20: Natürliche Formen der Ansagen aus dem Kern (17. Dezember 2026, Politur nach V19). Ohne „Danke“ endet eine Ansage an
+   ihrem Befehl. Was danach noch dazugehört, muss die App kennen, sonst bleibt es im Video („Regie, Bild zwei rein“ ließ „rein“
+   stehen, „blende Bild zwei ein“ wurde ein Übergang). Dazu Laute wie „äh“, „Bild Nr. 2“, „Regie, Bild, 2“ */
+{
+  const woerter20 = text => {
+    const out = []; let t = 0, gap = 9, n = 0;
+    for (const raw of text.split(/\s+/).filter(Boolean)) {
+      if (raw === '/') { gap = 0.8; continue; } if (raw === '~') { gap = 0.3; continue; } if (raw === '//') { gap = 1.5; continue; }
+      const d = 0.08 + raw.length * 0.045, w = { raw, gap, k: 't1', asset: 'a1', s: t + gap, e: t + gap + d, w: { i: 'w' + n } };
+      t = w.e; out.push(w); n++; gap = /[.!?…:]$/.test(raw) ? 0.35 : /,$/.test(raw) ? 0.2 : 0.08;
+    }
+    return out;
+  };
+  const laut = W => W.map(w => ({ ...w, gap: w.gap > 5 ? w.gap : Math.min(w.gap, 0.12) }));
+  const foto = (nr, f = a => true) => a => a.typ === 'video' && a.was === 'foto' && a.nr === nr && f(a), vid = (nr, f = a => true) => a => a.typ === 'video' && a.was === 'video' && a.nr === nr && f(a);
+  const NATUR = [
+    ['Bild zwei rein', foto(2)], ['Video zwei rein', vid(2)], ['Bild zwei dazu', foto(2)], ['zeig Bild zwei', foto(2)], ['zeig mal Bild zwei', foto(2)], ['Bild zwei zeigen', foto(2)],
+    ['blende Bild zwei ein', foto(2, a => a.art === 'ein')], ['blend mal Bild zwei ein', foto(2, a => a.art === 'ein')], ['schneid Video zwei rein', vid(2, a => a.art === 'rein')],
+    ['spiel Video zwei ab', vid(2, a => a.art === 'rein')], ['füg Bild zwei ein', foto(2)], ['nimm Bild zwei rein', foto(2)], ['pack Bild zwei rein', foto(2)], ['leg Bild zwei drüber', foto(2, a => a.art === 'ein')],
+    ['Bild zwei ganz groß', foto(2, a => a.gross)], ['Bild zwei im Vollbild', foto(2, a => a.gross)], ['Bild zwei in groß', foto(2, a => a.gross)],
+    ['Bild zwei klein', foto(2, a => a.form === 'ecke' && !a.gross)], ['Bild zwei oben rechts', foto(2, a => a.form === 'ecke')], ['Bild zwei in der Ecke', foto(2, a => a.form === 'ecke')],
+    ['Bild zwei in der Mitte', foto(2, a => a.form === 'karte')], ['Video zwei mit Ton', vid(2, a => a.art === 'rein')], ['Video zwei ohne Ton', vid(2, a => a.art === 'ein')], ['Video zwei stumm', vid(2, a => a.art === 'ein')],
+    ['Bild Nr. 2', foto(2)], ['das 2. Bild', foto(2)], ['äh, Bild zwei', foto(2)], ['Bild, äh, zwei', foto(2)], ['Bild, 2', foto(2)], ['nächstes Video rein', a => a.typ === 'video' && a.was === 'video' && !a.nr],
+    ['das kommt raus', a => a.typ === 'raus' && !a.sek && !a.ab, true], ['das muss raus', a => a.typ === 'raus' && !a.sek && !a.ab, true], ['das war nix', a => a.typ === 'raus' && !a.sek && !a.ab, true]
+  ];
+  // Sätze danach: nach einem Punkt groß, nach einem Komma klein, ohne Zeichen groß oder mit „und“. Darunter solche, die wie eine
+  // Ergänzung anfangen („Links seht ihr …“, „Mit Ton ist …“, „Dazu gibt es …“): Sie bleiben ganz
+  const FOLGE = ['und das ist mein Kater.', 'hier seht ihr das ganze Beet.', 'die Tomaten brauchen viel Sonne.', 'groß ist der Garten nicht.', 'links seht ihr den Kater.', 'oben rechts wächst der Salat.',
+    'mit Ton ist das viel schöner.', 'dazu gibt es noch etwas zu sagen.', 'zeigen kann ich euch das morgen.', 'rein in die Küche gehen wir später.', 'weiter geht es mit den Bohnen.', 'danach gießen wir alles.'];
+  const gross1 = x => x.charAt(0).toLocaleUpperCase('de-DE') + x.slice(1);
+  const VOR = 'Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war ein ganz schlimmer Versprecher.';
+  let n = 0; const falsch = [];
+  for (const [cmd, will, weg] of NATUR) for (const folge of FOLGE) for (const [ende, f] of [['.', gross1(folge)], [',', folge], ['', gross1(folge)], ['', 'und ' + folge.replace(/^und /, '')]]) for (const l of [false, true]) {
+    const text = `${VOR} / Regie, ${cmd}${ende} ${f}`, W0 = woerter20(text), W = l ? laut(W0) : W0, F = R.finden(W, {}); n++;
+    const nVor = woerter20(VOR).length, nAns = woerter20(`Regie, ${cmd}${ende}`).length, nVers = 7;
+    const bild = W.map((w, i) => (F.tot[i] ? 'A' : '.')).join(''), soll = '.'.repeat(nVor - nVers) + (weg ? 'A' : '.').repeat(nVers) + 'A'.repeat(nAns) + '.'.repeat(W.length - nVor - nAns);
+    const ok = F.liste.length === 1 && F.liste[0].status === 'ok' && F.liste[0].aktionen.length === 1 && will(F.liste[0].aktionen[0]) && bild.replace(/A/g, 'x') === soll.replace(/A/g, 'x');
+    if (!ok) falsch.push(`${l ? 'laut: ' : ''}„Regie, ${cmd}${ende} ${f}“ → ${F.liste.map(e => e.status + ' ' + JSON.stringify(e.aktionen.map(a => [a.typ, a.was, a.nr, a.art, a.gross, a.form]))).join(' ')} ${bild.slice(nVor - nVers)}`);
+  }
+  check(!falsch.length, `V20 natürliche Formen ohne „Danke“: ${NATUR.length} Formen × ${FOLGE.length} Sätze danach × Ende × Lärm = ${n} Fälle, ${falsch.length} falsch`, falsch.slice(0, 3).join(' | '));
+  // Im Zusammenhang: „ab hier wieder weiter“ und „weiter“ bei offenem „ab hier raus“, „Bild weg“ während eine Einblendung läuft,
+  // „Danke.“ nach einem Atemzug
+  for (const [text, muster, name] of [
+    ['Das bleibt. / Regie, ab hier raus. / Ich suche meinen Zettel. / Regie, ab hier wieder weiter, und so geht es weiter.', '..AAAAxxxxAAAAA.....', '„ab hier wieder weiter“ ganz heraus'],
+    ['Das bleibt. / Regie, ab hier raus. / Ich suche meinen Zettel. / Regie, weiter, und so geht es weiter.', '..AAAAxxxxAA.....', '„weiter“ beendet ein offenes „ab hier raus“'],
+    ['Das bleibt. / Regie, Bild zwei. / Hier seht ihr den Kater. / Regie, Bild weg, und so geht es weiter.', '..AAA.....AAA.....', '„Bild weg“ beendet die Einblendung'],
+    ['Das bleibt. / Regie, Bild zwei. // Danke. / Und so geht es weiter.', '..AAAA.....', '„Danke.“ nach 1,5 s gehört noch dazu'],
+    ['Das bleibt. / Regie, Bild zwei. // Danke, dass ihr zuschaut.', '..AAA....', '„Danke, dass ihr zuschaut“ bleibt'],
+    ['Das bleibt. / Regie, Bild zwei, und so weiter.', '..AAA...', '„und so weiter“ nach der Ansage bleibt (nichts ist offen)'],
+    ['Das bleibt. / Regie, das eben raus, und weiter gehts mit den Bohnen.', 'xxAAAA......', '„und weiter gehts …“ nach der Ansage bleibt']
+  ]) { const W = woerter20(text), F = R.finden(W, {}), ist = W.map((w, i) => (!F.tot[i] ? '.' : F.tot[i].kind === 'ansage' ? 'A' : 'x')).join('');
+    const typen = F.liste.filter(e => e.status === 'ok').map(e => e.aktionen.map(a => a.typ).join('+')).join(' ');
+    check(ist === muster, `V20 ${name}`, ist === muster ? typen : `ist ${ist}, soll ${muster} (${typen})`); }
+  // „Regie, Bild, 2“ ist Bild zwei; „Regie, Bild: …“ mit Doppelpunkt bleibt wie bisher eine Ansage an das Bild
+  { const W1 = woerter20('Das bleibt. / Regie, Bild, 2, und so geht es weiter.'), F1 = R.finden(W1, {}), W2 = woerter20('Das bleibt. / Regie, Bild: 2 Sekunden länger.'), F2 = R.finden(W2, {});
+    const e1 = F1.liste[0], e2 = F2.liste[0];
+    check(e1 && e1.ziel === 'regie' && e1.aktionen[0] && e1.aktionen[0].nr === 2 && e2 && e2.ziel === 'bild', 'V20 „Regie, Bild, 2“ ist Bild zwei, „Regie, Bild: …“ bleibt eine Ansage an das Bild',
+      `${e1 ? e1.ziel + ' ' + JSON.stringify(e1.aktionen) : '–'} | ${e2 ? e2.ziel : '–'}`); }
+  // Fallen: „Regie“ am Satzanfang mit einer Ansage, danach beschreibt ein Satzteil das Bild. Er bleibt im Video
+  for (const [text, muster, name] of [
+    ['Hallo. / Regie, Bild zwei, links der Kater, rechts die Katze.', '.AAA......', '„links der Kater“ bleibt'],
+    ['Hallo. / Regie, Bild zwei, oben seht ihr den Kater.', '.AAA.....', '„oben seht ihr …“ bleibt'],
+    ['Hallo. / Regie, Bild zwei in der Ecke steht die Bank.', '.AAA......', '„in der Ecke steht …“ bleibt'],
+    ['Hallo. / Regie, Video zwei, mit Ton ist das viel schöner.', '.AAA......', '„mit Ton ist …“ bleibt'],
+    ['Hallo. / Regie, nächstes Video, dazu gibt es noch was zu sagen.', '.AAA.......', '„dazu gibt es …“ bleibt'],
+    ['Hallo. / Regie, Bild zwei rein in die Küche gehen wir jetzt.', '.AAA.......', '„rein in die Küche …“ bleibt']
+  ]) { const W = woerter20(text), F = R.finden(W, {}), ist = W.map((w, i) => (F.tot[i] ? 'A' : '.')).join('');
+    const ok = ist === muster;
+    check(ok, `V20 Falle: ${name}`, ok ? '' : `ist ${ist}, soll ${muster} (${F.liste.map(e => e.status + ' ' + e.aktionen.map(a => a.typ).join('+')).join(', ')})`); }
 }
 
 /* V4: Zahlen */

@@ -70,7 +70,10 @@
       // „Regie, Kamera: näher ran“: das Ziel gehört zum Auslöser
       const z = nx && ZIEL[nx];
       // Nach einem Satzende nicht: „Regie: Schnitt. Jetzt wird es heller.“ ist keine Ansage an den Schnitt
-      if (z && z !== 'regie' && !satzEnde(W[r + 1].raw) && (/[:,;–—-]["“”»)]*$/.test(W[r + 1].raw) || (W[r + 2] && W[r + 2].gap >= 0.25))) return { len: v + 2, art: 'regie', ziel: z };
+      // „Regie, Bild, 2.“: Mit einer Nummer danach ist „Bild“ das Bild zum Einblenden, kein Ziel wie in „Regie, Bild: heller“ (V20)
+      let q = r + 2; while (q < T.length && AEH.has(T[q])) q++;
+      const nummer = z === 'bild' && !/:["“”»)]*$/.test(W[r + 1].raw) && ((zahlVon(T[q]) != null && !['ein', 'eine', 'einen', 'einer'].includes(T[q])) || T[q] === 'nummer' || T[q] === 'nr');
+      if (z && z !== 'regie' && !nummer && !satzEnde(W[r + 1].raw) && (/[:,;–—-]["“”»)]*$/.test(W[r + 1].raw) || (W[r + 2] && W[r + 2].gap >= 0.25))) return { len: v + 2, art: 'regie', ziel: z };
       return { len: v + 1, art: 'regie', ziel: 'regie' };
     }
     if ((klingtWieRegie(T[r]) || reWort(T[r])) && T[r + 1] !== undefined && W[r + 1].k === W[r].k && (trenner(W[r].raw) || W[r + 1].gap >= 0.25)) return { len: r - i + 1, art: 'aehnlich', ziel: 'regie', weit: !klingtWieRegie(T[r]) };
@@ -157,6 +160,23 @@
   const FOTOWORT = new Set(['bild', 'bilder', 'foto', 'fotos', 'photo', 'photos']);
   // Ein Bild „groß“, „als Vollbild“, „bildfüllend“ oder „reinschneiden“: Es füllt das ganze Bild. Sonst entscheidet sein Format
   const GROSS = new Set(['groß', 'gross', 'große', 'großes', 'großen', 'grosse', 'grosses', 'grossen', 'vollbild', 'bildfüllend', 'bildschirmfüllend', 'formatfüllend']);
+  // „Bild zwei klein“, „… in der Ecke“, „… oben rechts“: klein in die Ecke oben rechts. „… in der Mitte“: als Karte (V20).
+  // Andere Orte („unten links“) gehören zur Ansage, das Bild kommt aber wie sonst
+  const KLEINWORT = new Set(['klein', 'kleine', 'kleines', 'kleinen', 'kleiner', 'ecke', 'eck']);
+  const ORT = new Set(['oben', 'unten', 'links', 'rechts', 'mitte', 'mittig', 'zentriert']);
+  // „Video zwei mit Ton“: mit eigenem Ton dazwischen (wie reinschneiden). „… ohne Ton“, „… stumm“: deine Stimme läuft weiter (V20)
+  const TONWORT = new Set(['ton', 'sound', 'originalton']);
+  const TON_MEIN = new Set(['eigenem', 'eigenen', 'ihrem', 'ihren', 'seinem', 'seinen', 'dem', 'den', 'originalem', 'original', 'vollem']);
+  // Getrennte Verben: Das Verb steht vorn, das kleine Wort am Ende („blende Bild zwei ein“, „schneid Video zwei rein“, „leg Bild
+  // zwei drüber“, „blende das Bild aus“). Gelesen wie das ganze Verb am Ende (V20)
+  const TRENN = { blende: { ein: 'einblenden', aus: 'ausblenden' }, blend: { ein: 'einblenden', aus: 'ausblenden' },
+    schneide: { rein: 'reinschneiden', ein: 'einschneiden' }, schneid: { rein: 'reinschneiden', ein: 'einschneiden' },
+    spiel: { ein: 'einspielen', ab: 'abspielen' }, spiele: { ein: 'einspielen', ab: 'abspielen' },
+    leg: { drüber: 'drüberlegen', darüber: 'drüberlegen', drauf: 'drüberlegen' }, lege: { drüber: 'drüberlegen', darüber: 'drüberlegen', drauf: 'drüberlegen' } };
+  // Laute wie „äh“ und „ähm“ zählen in einer Ansage nicht („Regie, äh, Bild zwei“): dieselben, die der Schnitt als Füllwörter
+  // kennt, ohne „um“ (auch ein Verhältniswort) (V20)
+  const AEH = new Set(['äh', 'ähm', 'öh', 'öhm', 'ehm', 'hm', 'hmm', 'mhm', 'uh', 'uhm']);
+  const zaehlt = r => { const t = tok(r); return !!t && !AEH.has(t); };
   // Zusammengesetzte Wörter schreibt eine Spracherkennung oft getrennt („rein schneiden“, „ein blenden“, „raus nehmen“)
   const FUGE = new Set(['reinschneiden', 'einschneiden', 'rausschneiden', 'wegschneiden', 'herausschneiden', 'einblenden', 'einfügen', 'einspielen', 'einbauen', 'einsetzen', 'reinnehmen', 'rausnehmen',
     'rauslassen', 'weglassen', 'rauswerfen', 'wegmachen', 'abschneiden', 'drüberlegen', 'dazwischenschneiden', 'abspielen']);
@@ -168,7 +188,9 @@
   const V_REIN = new Set(['reinschneiden', 'reingeschnitten', 'reinschneide', 'einschneiden', 'eingeschnitten', 'einschneide', 'einfügen', 'eingefügt', 'einfüge', 'einspielen', 'eingespielt', 'abspielen', 'abgespielt', 'dazwischen', 'dazwischenschneiden', 'reinnehmen', 'einbauen', 'eingebaut', 'einsetzen', 'eingesetzt']);
   // ohne das Wort „Video“ reichen nur diese (ein „zeig die Hände“ ist keine Einblendung)
   const V_ALLEIN = new Set(['einblenden', 'eingeblendet', 'reinschneiden', 'reingeschnitten', 'einfügen', 'eingefügt', 'einspielen', 'eingespielt']);
-  const V_FUELL = new Set('bitte mal jetzt hier das die der den dem ein eine einen einem mein meine meinen meinem unser unsere unseren dann also ok okay ja so nun da an dieser stelle noch auch gleich kurz für lang nummer nr und wird werden soll sollen kommt kommen wir ich blende blenden schneide schneiden füge fügen spiel spiele spielen mit von vom zu zum als nächstes bild bilder foto fotos aufnahme aufnahmen'.split(' '));
+  const V_FUELL = new Set(('bitte mal jetzt hier das die der den dem ein eine einen einem mein meine meinen meinem unser unsere unseren dann also ok okay ja so nun da an dieser stelle noch auch gleich kurz für lang nummer nr und wird werden soll sollen kommt kommen wir ich blende blenden schneide schneiden füge fügen spiel spiele spielen mit von vom zu zum als nächstes bild bilder foto fotos aufnahme aufnahmen' +
+    // das kleine Wort am Ende und Verben davor („Bild zwei rein“, „zeig mal Bild zwei“), „ganz groß“, „im Vollbild“ (V20)
+    ' rein rin dazu drüber darüber drauf zeig zeige zeigen anzeigen nimm pack packe mach mache tu tue hol hole füg blend schneid leg lege ganz richtig sehr schön im in ins auf').split(' '));
   // Wörter, an denen eine Ansage zum Schneiden oder Einblenden zu Ende ist, und solche, die danach noch dazugehören
   const SCHLUSS = new Set([...SCHNEID, ...V_EIN, ...V_REIN].filter(t => !['weg', 'heraus', 'dazwischen', 'schneiden', 'schneide', 'schneid'].includes(t)));
   const ANHANG = new Set(['bitte', 'danke', 'für', 'lang', 'lange', 'als']);
@@ -195,9 +217,9 @@
   const SATZANFANG = new Set('und so also jetzt hier da dann das die der den dem ich wir du ihr man es er sie mein meine unser unsere okay ok gut nun wie was schaut seht guckt'.split(' '));
   const KEIN_VIDEO = new Set(['untertitel', 'text', 'texte', 'titel', 'überschrift', 'schrift', 'schriftzug', 'musik', 'logo', 'abspann', 'schlusstext', 'texteinblendung', 'einblendung', 'ton', 'lied', 'song', 'blende', 'überblendung', 'übergang']);
   const VORWEG = '(?:(?:und|jetzt|dann|bitte|so|okay|ok|also|äh|ähm) )*';
-  const ZURUECK = new RegExp('^' + VORWEG + '(?:(?:wieder )?zurück(?: zu mir| zur kamera| zum hauptvideo| zum video| ins bild)?|wieder ich|wieder zu mir|(?:die )?einblendung (?:ende|weg|aus|raus|beenden)|(?:das )?(?:video|clip) (?:wieder )?(?:weg|aus|raus|ende|ausblenden))(?: bitte)?$', 'u');
+  const ZURUECK = new RegExp('^' + VORWEG + '(?:(?:wieder )?zurück(?: zu mir| zur kamera| zum hauptvideo| zum video| ins bild)?|wieder ich|wieder zu mir|(?:die )?einblendung (?:ende|weg|aus|raus|beenden)|(?:das )?(?:video|clip|bild|foto) (?:wieder )?(?:weg|aus|raus|ende|ausblenden))(?: bitte)?$', 'u');
   const AB_HIER = /(^| )(ab (hier|jetzt|da|dieser stelle|sofort)|von (hier|jetzt|da) an|das folgende|was jetzt kommt)( |$)/u;
-  const WIEDER = new RegExp('^' + VORWEG + '(?:(?:ab|von) (?:hier|jetzt|da)(?: an)? (?:wieder|weiter)(?: (?:rein|drin|dabei|verwenden|nehmen|aufnehmen|normal|im video|ins video))?|(?:hier|jetzt) (?:geht es|gehts) (?:wieder )?weiter|weiter(?: gehts| geht es)?|wieder (?:rein|drin|aufnehmen)|(?:schnitt|kürzen|rausschneiden) ende|ende (?:schnitt|kürzen))(?: bitte)?$', 'u');
+  const WIEDER = new RegExp('^' + VORWEG + '(?:(?:ab|von) (?:hier|jetzt|da)(?: an)? (?:wieder|weiter)(?: (?:rein|drin|dabei|verwenden|nehmen|aufnehmen|normal|im video|ins video|weiter|mit rein|mit drin))?|(?:hier|jetzt) (?:geht es|gehts) (?:wieder )?weiter|weiter(?: gehts| geht es)?|wieder (?:rein|drin|aufnehmen)|(?:schnitt|kürzen|rausschneiden) ende|ende (?:schnitt|kürzen))(?: bitte)?$', 'u');
   const BIS_HIER = /(^| )(bis (hier|hierhin|hierher|jetzt|dahin)|alles (davor|vorher|bisher|bis hier|bis hierhin|bis jetzt))( |$)/u;
   // Ganze Ansagen, die die Regeln für Teilsätze nicht fassen: Schneiden nach der Uhr, Bereiche, Videos
   // namen: die Dateinamen der geladenen Bilder und Zusatzvideos (klein), für die kurze Form „Bild Kater“
@@ -216,6 +238,21 @@
   function sonder(T, raw, namen) {
     // „rein schneiden“ → „reinschneiden“. Die Schreibweise (raw) läuft mit, damit Namen ihre Großbuchstaben behalten
     if (T.some((t, i) => i + 1 < T.length && FUGE.has(t + T[i + 1]))) { const R2 = []; for (let i = 0; i < T.length; i++) { if (i + 1 < T.length && FUGE.has(T[i] + T[i + 1])) { R2.push(raw ? raw[i] + raw[i + 1] : null); i++; } else R2.push(raw ? raw[i] : null); } T = fuge(T); raw = raw ? R2 : raw; }
+    // „blende Bild zwei ein“ → „Bild zwei einblenden“: das Verb höchstens als drittes Wort, das kleine Wort am Ende (danach nur
+    // noch Dauer, Größe, Ort, „bitte“: „blende Bild zwei ein für zehn Sekunden“), mit mindestens einem Wort dazwischen.
+    // („schneide das ein bisschen kürzer“: Das „ein“ steht nicht am Ende)
+    for (let i = 0; i < Math.min(3, T.length); i++) {
+      const v = TRENN[T[i]]; if (!v) continue;
+      let j = -1;
+      for (let q = T.length - 1; q >= i + 2; q--) {
+        if (v[T[q]]) { j = q; break; }
+        if (!(zahlVon(T[q]) != null || EINHEIT[T[q]] || GROSS.has(T[q]) || KLEINWORT.has(T[q]) || ORT.has(T[q]) || NACHWORT.has(T[q]) || ['für', 'lang', 'lange', 'als', 'im', 'in', 'der', 'ganz'].includes(T[q]))) break;
+      }
+      if (j < 0) break;
+      const inf = v[T[j]], ohne = (A, x) => [...A.slice(0, i), ...A.slice(i + 1, j), x, ...A.slice(j + 1)];
+      T = ohne(T, inf); if (raw) raw = ohne(raw, inf);
+      break;
+    }
     const s = T.join(' ');
     if (!T.length || T.some(t => t === 'nicht' || t === 'kein' || t === 'keine' || t === 'keinen')) {
       // „ab hier nicht mehr verwenden“ ist die eine Verneinung, die schneidet
@@ -235,7 +272,15 @@
     // „ab hier raus“, „ab hier bitte kürzen“
     if (AB_HIER.test(s) && schneid && !/(^| )(wieder|weiter)( |$)/.test(s) && !rest(t => SCHNEID.has(t) || ['ab', 'hier', 'jetzt', 'da', 'dieser', 'sofort', 'von', 'an', 'folgende', 'was', 'kommt'].includes(t), SCHNEID_FUELL).length) return [{ typ: 'raus', ab: true, umfang: null, staerke: 2 }];
     // Videos: „nächstes Video einblenden“, „Video zwei zehn Sekunden einblenden“, „den Kater reinschneiden“
-    if (T.some(t => KEIN_VIDEO.has(t)) || (raw || []).some(r => /:["“”»)]*$/.test(r))) return null;       // „einblenden: Drei Tipps“ ist ein Text
+    // „mit Ton“, „ohne eigenen Ton“, „stumm“ (V20): gehört zur Einblendung, auch wenn „Ton“ sonst eine andere Ansage ist
+    let tonArt = null; const tonTeil = new Set();
+    for (let i = 0; i < T.length; i++) {
+      if (T[i] === 'stumm' || T[i] === 'tonlos') { tonArt = 'ein'; tonTeil.add(i); continue; }
+      if (T[i] !== 'mit' && T[i] !== 'ohne') continue;
+      const j = TON_MEIN.has(T[i + 1]) ? i + 2 : i + 1;
+      if (TONWORT.has(T[j])) { tonArt = T[i] === 'mit' ? 'rein' : 'ein'; for (let q = i; q <= j; q++) tonTeil.add(q); i = j; }
+    }
+    if (T.some((t, i) => KEIN_VIDEO.has(t) && !tonTeil.has(i)) || (raw || []).some(r => /:["“”»)]*$/.test(r))) return null;       // „einblenden: Drei Tipps“ ist ein Text
     // „Video“ heißt: ein Video. „Foto“ oder „Bild“: ein Foto. Ohne beides („den Kater einblenden“): was als Nächstes dran ist
     const ivid = T.findIndex(t => VIDEOWORT.has(t)), ifo = ivid < 0 ? T.findIndex(t => FOTOWORT.has(t)) : -1, iv = ivid >= 0 ? ivid : ifo, allein = T.some(t => V_ALLEIN.has(t));
     if (iv < 0 && !allein) return null;
@@ -246,12 +291,16 @@
       const z = zahlVon(T[j]);
       if (z != null && z >= 1 && z <= 20 && !EINHEIT[T[j + 1]] && !['ein', 'eine', 'einen', 'einer'].includes(T[j])) { nr = z; benutzt.add(j); }
       else if (ORDNUNG[T[iv - 1]]) { nr = ORDNUNG[T[iv - 1]]; benutzt.add(iv - 1); }
+      // „das 2. Bild“: die Ziffer mit Punkt davor ist eine Ordnungszahl
+      else if (raw && /^\d{1,2}\.$/.test(raw[iv - 1] || '') && +T[iv - 1] >= 1 && +T[iv - 1] <= 20) { nr = +T[iv - 1]; benutzt.add(iv - 1); }
     } else { const o = T.findIndex(t => ORDNUNG[t]); if (o >= 0) { nr = ORDNUNG[T[o]]; benutzt.add(o); } }
     const d = sp && !sp.rueck ? sp : null;
     if (d) for (let i = d.a; i <= d.b; i++) benutzt.add(i);
-    const ein = T.some(t => V_EIN.has(t)), rein = T.some(t => V_REIN.has(t));
+    for (const q of tonTeil) benutzt.add(q);
+    const ein = T.some(t => V_EIN.has(t)) || tonArt === 'ein', rein = T.some(t => V_REIN.has(t)) || tonArt === 'rein';
     const gross = T.some(t => GROSS.has(t));
-    const name = (raw || T).filter((r, i) => { const t = T[i]; return !benutzt.has(i) && !V_EIN.has(t) && !V_REIN.has(t) && !V_FUELL.has(t) && !GROSS.has(t) && !/^nächst/.test(t) && t !== 'sekunden' && t !== 'sekunde'; });
+    const form = gross ? null : T.some(t => KLEINWORT.has(t)) || (T.includes('oben') && T.includes('rechts')) ? 'ecke' : T.some(t => t === 'mitte' || t === 'mittig' || t === 'zentriert') ? 'karte' : null;
+    const name = (raw || T).filter((r, i) => { const t = T[i]; return !benutzt.has(i) && !V_EIN.has(t) && !V_REIN.has(t) && !V_FUELL.has(t) && !GROSS.has(t) && !KLEINWORT.has(t) && !ORT.has(t) && !/^nächst/.test(t) && t !== 'sekunden' && t !== 'sekunde'; });
     // Ohne Tätigkeitswort nur die knappe Form: „Video zwei“, „nächstes Video“. („im ganzen Video heller“ ist keine Einblendung)
     // … und „Bild Kater“, „jetzt Bild vom Strand“: nur wenn ein geladenes Bild oder Video wirklich so heißt (sonst wäre
     // „Bild schärfer“ eine Einblendung)
@@ -259,7 +308,7 @@
     if (!ein && !rein && !heisst && !(iv >= 0 && !name.length && (nr != null || T.some(t => /^nächst/.test(t))))) return null;
     // Der Name ist frei („Kater“), aber kein Wort aus den Regeln („Kontrast“, „ganzen“): Dann ist etwas anderes gemeint
     if (name.length > 4 || name.some(r => kenne().has(tok(r))) || (iv < 0 && !name.length && nr == null)) return null;
-    return [{ typ: 'video', art: rein && !ein ? 'rein' : 'ein', was: ivid >= 0 ? 'video' : ifo >= 0 ? 'foto' : null, nr, gross: gross || undefined, sek: d ? Math.max(1, Math.min(120, d.sek)) : null, name: name.map(r => (raw ? r : r.charAt(0).toLocaleUpperCase('de-DE') + r.slice(1))).join(' ').replace(/[.,;:!?]+$/, ''), umfang: null, staerke: 2 }];      // ohne Schreibweise (Satz ohne „Regie“): groß wie ein Hauptwort
+    return [{ typ: 'video', art: tonArt || (rein && !ein ? 'rein' : 'ein'), was: ivid >= 0 ? 'video' : ifo >= 0 ? 'foto' : null, nr, gross: gross || undefined, form: form || undefined, sek: d ? Math.max(1, Math.min(120, d.sek)) : null, name: name.map(r => (raw ? r : r.charAt(0).toLocaleUpperCase('de-DE') + r.slice(1))).join(' ').replace(/[.,;:!?]+$/, ''), umfang: null, staerke: 2 }];      // ohne Schreibweise (Satz ohne „Regie“): groß wie ein Hauptwort
   }
 
   /* ---------- Sätze ohne Auslöser: nur, was eindeutig vom Schneiden des Videos handelt ---------- */
@@ -352,9 +401,11 @@
   };
   // Schneiden („das eben raus“): nur, wenn sonst nichts im Teil steht. „Brille weg“, „nochmal näher ran“ und „raus aus dem
   // Bild“ sind kein Schnitt. Ein falscher Schnitt nimmt einen ganzen Satz weg, darum hier die enge Liste
-  const RAUS = U(/\b(raus|weg|streichen|streich|löschen|lösch|rausschneiden|wegschneiden|herausschneiden|entfernen|rausnehmen|rauslassen|weglassen|vergiss|vergessen|war nichts|war mist|war murks|nochmal|noch mal)\b/);
+  const RAUS = U(/\b(raus|weg|streichen|streich|löschen|lösch|rausschneiden|wegschneiden|herausschneiden|entfernen|rausnehmen|rauslassen|weglassen|vergiss|vergessen|war nichts|war nix|war mist|war murks|nochmal|noch mal)\b/);
   const RAUS_OK = new Set(('das dies dieses diesen diese den die der dem es eben gerade vorhin davor letzte letzten letzter letztes satz sätze stelle teil stück versprecher ' +
     'abschnitt take aufnahme ganzen ganze bitte mal einfach komplett damit nimm nehmen mach mache schneid schneide schneiden kannst kann man wir war nichts mist murks ' +
+    // „das kommt raus“, „das muss raus“, „das war nix“ (V20)
+    'kommt muss fliegt soll nix ' +
     'nochmal noch und also ja ok okay äh ähm eins zwei drei vier fünf auch gleich hier jetzt ' +
     'raus weg streichen streich löschen lösch rausschneiden wegschneiden herausschneiden entfernen rausnehmen rauslassen weglassen vergiss vergessen').split(' '));
   // Neuanfang als fester Satz („nochmal von vorne“). „Anfang raus“ meint nicht den Satz davor und bleibt unverstanden
@@ -528,7 +579,7 @@
   // Die Anweisung nach dem Auslöser verstehen. raw: geschriebene Wörter (für Text). o.stark: deutlich abgesetzt
   // Ergebnis: { aktionen, offen (nicht verstandene Teile), unbekannt (fremde Wörter außerhalb eines Texts) }
   function verstehen(raw, o = {}) {
-    raw = raw.filter(r => tok(r));
+    raw = raw.filter(zaehlt);
     let T = raw.map(r => kanon2(tok(r)));
     // Endwort („und bitte“, „danke“) gehört zur Ansage, ist aber keine Anweisung
     for (const e of ENDE) if (T.length > e.length && e.every((w, q) => T[T.length - e.length + q] === w)) { T = T.slice(0, -e.length); raw = raw.slice(0, -e.length); break; }
@@ -550,7 +601,7 @@
     if (!o.rest) for (let L = 1; L <= 5 && L < T.length - 3; L++) {
       const kurz = sonder(T.slice(0, L), raw.slice(0, L));
       // („weiter geht es mit …“ ist ein Satz: Für „wieder rein“ muss „wieder“ oder „ab hier“ dabei sein)
-      if (kurz && ((kurz[0].typ === 'zurueck' && (o.stark || o.laeuft)) || (kurz[0].typ === 'rein' && (o.stark || o.offen || (T.slice(0, L).includes('wieder') && (T[0] === 'ab' || T[0] === 'von'))) && T.slice(0, L).some(t => t === 'wieder' || t === 'ab'))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) { if (verstehen(raw.slice(L), { namen: o.namen, rest: true }).aktionen.length) break; return { aktionen: kurz, offen: [], unbekannt: 0, bis: L }; }
+      if (kurz && ((kurz[0].typ === 'zurueck' && (o.stark || o.laeuft)) || (kurz[0].typ === 'rein' && (o.stark || o.offen || (T.slice(0, L).includes('wieder') && (T[0] === 'ab' || T[0] === 'von'))) && (o.offen || T.slice(0, L).some(t => t === 'wieder' || t === 'ab')))) && !SATZVERB.has(T[L]) && !['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) { if (verstehen(raw.slice(L), { namen: o.namen, rest: true }).aktionen.length) break; return { aktionen: kurz, offen: [], unbekannt: 0, bis: L }; }
     }
     // Text: alles nach dem Textwort ist der Inhalt, auch „und“ und Kommas. Nur mit deutlichem Zeichen („Text:“,
     // „Text einblenden …“ oder abgesetzter Ansage), sonst ist „Text und Bild passen“ ein normaler Satz
@@ -650,18 +701,43 @@
       if (t === 'als' && (GROSS.has(t2) || t2 === 'vollbild')) return { s: 2 };
       if (V_EIN.has(t) || V_REIN.has(t)) return { s: 1 };
       if (t2 && FUGE.has(t + t2) && (V_EIN.has(t + t2) || V_REIN.has(t + t2))) return { s: 2 };
+      // „ganz groß“, „im Vollbild“, „in groß“ (V20)
+      if (['ganz', 'richtig', 'sehr', 'schön'].includes(t) && GROSS.has(t2)) return { s: 2 };
+      if (['im', 'in', 'ins', 'auf'].includes(t) && GROSS.has(t2)) return { s: 2 };
+      // das kleine Wort am Ende („Bild zwei rein“, „… dazu“, „… zeigen“, „blende Bild zwei ein“), wenn danach ein Satzteil beginnt
+      if (['rein', 'rin', 'dazu', 'drüber', 'darüber', 'drauf', 'ein', 'ab', 'zeigen', 'anzeigen'].includes(t) && neuerTeil(T, L + 1, raw, false)) return { s: 1 };
+      // klein, mit oder ohne Ton, wenn danach ein Satzteil beginnt. Ein Ort (in der Ecke, oben rechts) nur, wenn der Satzteil
+      // deutlich zu Ende ist („Bild zwei, links der Kater …“ beschreibt das Bild)
+      const f = formLaenge(T, L, raw); if (f && neuerTeil(T, L + f, raw, T.slice(L, L + f).some(x => ORT.has(x) || x === 'ecke' || x === 'eck'))) return { s: f };
     }
     // getrennt geschrieben: „das eben raus | schneiden“
     if (typ === 'raus' && L > 0 && FUGE.has(T[L - 1] + t) && SCHNEID.has(T[L - 1] + t)) return { s: 1 };
     if (typ === 'rein' && ['rein', 'drin', 'dabei'].includes(t)) return { s: 1 };
+    if (typ === 'rein' && t === 'mit' && (t2 === 'rein' || t2 === 'drin')) return { s: 2 };
+    if (typ === 'rein' && (t === 'weiter' || t === 'aufnehmen') && neuerTeil(T, L + 1, raw, true)) return { s: 1 };
     if (typ === 'zurueck' && ['zu', 'zur', 'zum', 'ins'].includes(t)) return { s: 2 };
     return { s: 0 };
+  }
+  // Beginnt bei q ein neuer Satzteil? Ende, Satzzeichen davor, ein großgeschriebenes Wort; dazu „und“, „bitte“, „so“ … (streng)
+  // oder ein Wort, mit dem ein Satz anfängt (sonst) (V20)
+  function neuerTeil(T, q, raw, streng) {
+    if (q >= T.length || /[,.;:!?…]["“”»)]*$/.test(raw[q - 1] || '') || /^\p{Lu}/u.test(raw[q] || '')) return true;
+    return streng ? ['und', 'bitte', 'danke', 'okay', 'ok', 'so', 'also', 'jetzt', 'dann'].includes(T[q]) : SATZANFANG.has(T[q]) || NACHWORT.has(T[q]);
+  }
+  // Länge einer Angabe zu Ort oder Ton ab L: „klein“, „in der Ecke“, „oben rechts“, „mit Ton“, „ohne eigenen Ton“, „stumm“ (V20)
+  function formLaenge(T, L, raw) {
+    if (T[L] === 'mit' || T[L] === 'ohne') { const j = TON_MEIN.has(T[L + 1]) ? L + 2 : L + 1; return TONWORT.has(T[j]) ? j - L + 1 : 0; }
+    if (T[L] === 'stumm' || T[L] === 'tonlos') return 1;
+    let q = L; if (T[q] === 'in' || T[q] === 'im') { q++; if (['der', 'die', 'den'].includes(T[q])) q++; }
+    // (bis zu drei Wörter, nicht über ein Satzzeichen oder ein großgeschriebenes Wort hinweg: „klein, links seht ihr …“)
+    const a = q; while (q < T.length && q - a < 3 && (KLEINWORT.has(T[q]) || ORT.has(T[q])) && (q === a || (!/[,.;:!?…]["“”»)]*$/.test(raw[q - 1] || '') && !/^\p{Lu}/u.test(raw[q] || '')))) q++;
+    return q > a ? q - L : 0;
   }
   // Ergänzt der kurze Satz nach eine ganze Ansage aus dem Kern (kopf) nur, ohne etwas Neues zu sagen? („Bild 2.“ + „10 Sekunden.“)
   function kernAnhang(kopf, nach, namen) {
     const v = verstehen(kopf, { namen, rest: true });
     if (!v.aktionen.length || v.offen.length || v.unbekannt || v.bis != null || !v.aktionen.every(x => KERN_TYP.has(x.typ))) return false;
-    const raw = [...kopf, ...nach].filter(r => tok(r)), T = raw.map(r => { const t = kanon2(tok(r)); return VERHOERT[t] || t; }), k = kopf.filter(r => tok(r)).length;
+    const raw = [...kopf, ...nach].filter(zaehlt), T = raw.map(r => { const t = kanon2(tok(r)); return VERHOERT[t] || t; }), k = kopf.filter(zaehlt).length;
     // nach einem Punkt ist der erste Buchstabe ohnehin groß
     const rawK = raw.map((r, i) => (i === k ? r.charAt(0).toLocaleLowerCase('de-DE') + r.slice(1) : r));
     let L = k; const typ = v.aktionen[0].typ;
@@ -715,7 +791,9 @@
     }
     // Der Rest ist selbst eine ganz verstandene Ansage („Bild zwei und mehr Kontrast“): dann alles zusammen lesen
     const r0 = ['und', 'dann', 'danach'].includes(T[L]) ? 1 : 0, vr = verstehen(raw.slice(L + r0), { namen: o.namen, rest: true });
-    if (vr.aktionen.length && !vr.offen.length && !vr.unbekannt && !vr.aktionen.some(x => ['text', 'titel', 'abspann'].includes(x.typ))) return null;
+    // („… und so weiter“: „weiter“ ohne offenes „ab hier raus“ und „zurück“ ohne laufende Einblendung sind keine Ansage) (V20)
+    if (vr.aktionen.length && !vr.offen.length && !vr.unbekannt && !vr.aktionen.some(x => ['text', 'titel', 'abspann'].includes(x.typ)) &&
+      !vr.aktionen.every(x => (x.typ === 'rein' && !o.offen) || (x.typ === 'zurueck' && !o.laeuft))) return null;
     return { aktionen: v.aktionen, offen: [], unbekannt: 0, bis: L };
   }
 
@@ -728,6 +806,9 @@
     const aus = o.aus || new Set(), keine = o.keine || new Set(), ja = o.ja || new Set(), gedeutet = o.claude || {};
     const blockAnfang = i => i === 0 || W[i].k !== W[i - 1].k || W[i].gap >= 0.25 || /[.!?…:;,]["“”»)]*$/.test(W[i - 1].raw);
     const satzAnfang = i => i === 0 || W[i].k !== W[i - 1].k || W[i].gap >= 0.7 || satzEnde(W[i - 1].raw);
+    // „Bild Nr. 2“, „das 2. Bild“: Der Punkt gehört zur Abkürzung oder zur Zahl, die Ansage geht weiter (V20)
+    const keinEnde = q => q + 1 < n && W[q + 1].k === W[q].k && W[q + 1].gap < 0.5 && ((/^nr\.$/i.test(W[q].raw) && zahlVon(T[q + 1]) != null) ||
+      (/^\d{1,2}\.$/.test(W[q].raw) && (VIDEOWORT.has(T[q + 1]) || FOTOWORT.has(T[q + 1]))));
     // „… meinen Garten Regie Bild zwei …“: ohne Satzzeichen und ohne hörbare Pause davor. Gilt nur für das Wort „Regie“ selbst und
     // nur, wenn danach eine ganz verstandene Ansage aus dem Kern kommt (siehe stufe, V19)
     // Nicht, wenn davor ein Wort steht, das „Regie“ zum Hauptwort macht („die Regie“, „unsere Regie“, „mit Regie“), oder wenn
@@ -774,19 +855,20 @@
         if (b === z0 && W[b].gap >= 3) break;
         if (b > z0 && blockAnfang(b)) { const nx = ausloeser(W, T, b); if (nx && nx.art !== 'aehnlich') break; }
         b++;
-        if (satzEnde(W[b - 1].raw)) {
-          // „Text: Drei Tipps. Für dich.“ endet am ersten Satzende. Ein angehängtes „Und bitte.“ / „Danke.“ gehört noch dazu
+        if (satzEnde(W[b - 1].raw) && !keinEnde(b - 1)) {
+          // „Text: Drei Tipps. Für dich.“ endet am ersten Satzende. Ein angehängtes „Und bitte.“ / „Danke.“ gehört noch dazu, auch nach
+          // einer Pause bis 2,5 s (wer „Danke“ gelernt hat, sagt es oft erst nach einem Atemzug)
           for (const e of ENDE) {
             const l = e.length, c = b + l;
-            if (c > n || W[b].k !== W[a].k || W[b].gap >= 1 || !e.every((w, q) => T[b + q] === w)) continue;
+            if (c > n || W[b].k !== W[a].k || W[b].gap >= 2.5 || !e.every((w, q) => T[b + q] === w)) continue;
             if (c === n || satzEnde(W[c - 1].raw) || W[c].gap >= 0.5) { b = c; break; }
           }
           // Die Spracherkennung setzt manchmal mitten in die Ansage einen Punkt („Regie, die letzten zehn Sekunden. Raus.“):
           // Fehlt der Ansage bis hier das Tätigkeitswort und bringt es gleich ein ganz kurzer Satz, gehört er dazu
-          const kopf = fuge(W.slice(z0, b).map(w => VERHOERT[tok(w.raw)] || tok(w.raw)).filter(Boolean)), ks = kopf.join(' '), b0 = b;
+          const kopf = fuge(W.slice(z0, b).map(w => VERHOERT[tok(w.raw)] || tok(w.raw)).filter(t => t && !AEH.has(t))), ks = kopf.join(' '), b0 = b;
           if (kopf.length && !kopf.some(t => SCHNEID.has(t) || V_EIN.has(t) || V_REIN.has(t)) && (spanne(kopf) || AB_HIER.test(ks) || /^(bitte )?(das|den|die) (eben|gerade|letzten?|vorigen?|vorherigen?)( |$)/u.test(ks) || kopf.some(t => VIDEOWORT.has(t) || FOTOWORT.has(t)))) {
             let c = b; while (c < n && c - b < 3 && W[c].k === W[a].k && W[c].gap < (c === b ? 1.5 : 0.5)) { c++; if (satzEnde(W[c - 1].raw)) break; }
-            const nach = fuge(W.slice(b, c).map(w => VERHOERT[tok(w.raw)] || tok(w.raw)).filter(Boolean));
+            const nach = fuge(W.slice(b, c).map(w => VERHOERT[tok(w.raw)] || tok(w.raw)).filter(t => t && !AEH.has(t)));
             if (nach.length && nach.every(t => SCHNEID.has(t) || V_EIN.has(t) || V_REIN.has(t) || t === 'bitte' || t === 'danke') && nach.some(t => SCHNEID.has(t) || V_EIN.has(t) || V_REIN.has(t)) && (c === n || satzEnde(W[c - 1].raw) || W[c].gap >= 0.5)) b = c;
           }
           // Die Ansage ist schon ganz, und ein kurzer Satz direkt danach ergänzt sie nur („Regie, Bild 2. 10 Sekunden.“, „Regie,
@@ -811,7 +893,7 @@
       if (duenn) v = { aktionen: [], offen: [raw.map(tok).filter(Boolean).join(' ')], unbekannt: v.unbekannt + 2, bis: null };
       // Ohne Pause weitergeredet: die Ansage endet nach dem letzten verstandenen Teil (nicht, wenn Claude den ganzen Satz gedeutet hat)
       if (v.bis != null && !(vonClaude && Array.isArray(vonClaude.aktionen) && vonClaude.aktionen.length)) {
-        const stellen = []; for (let q = z0; q < b; q++) if (tok(W[q].raw)) stellen.push(q);
+        const stellen = []; for (let q = z0; q < b; q++) if (zaehlt(W[q].raw)) stellen.push(q);
         if (v.bis > 0 && v.bis < stellen.length) { b = stellen[v.bis - 1] + 1; raw = W.slice(z0, b).map(w => w.raw); }
       }
       // Claude hat die ganze Ansage gelesen: seine Aktionen zählen, dazu, was die App selbst verstanden hat (ohne Doppelte)
@@ -848,9 +930,9 @@
         // v.bis: Die Ansage endet an ihrem Tätigkeitswort oder an der Nummer, danach geht ein gewöhnlicher Satz weiter. Die
         // Spracherkennung setzt dort oft nur ein Komma („Predi, Bild 2 und das ist mein Kater …“).
         const kern = sicher && !v.offen.length && fremdWoerter === 0 && !v.claude && !erzaehlt && v.aktionen.every(x => ['raus', 'rein', 'video', 'zurueck'].includes(x.typ));
-        const laenge = v.bis != null ? v.bis : raw.map(tok).filter(Boolean).length;
+        const laenge = v.bis != null ? v.bis : raw.filter(zaehlt).length;
         // nur nach der Stelle erkannt (weit): nicht vor der kurzen Form ohne Tätigkeitswort („Bild zwei“)
-        const kurzform = v.aktionen[0] && v.aktionen[0].typ === 'video' && !fuge(raw.map(tok).filter(Boolean).slice(0, laenge)).some(t => V_EIN.has(t) || V_REIN.has(t));
+        const kurzform = v.aktionen[0] && v.aktionen[0].typ === 'video' && !fuge(raw.filter(zaehlt).map(tok).slice(0, laenge)).some(t => V_EIN.has(t) || V_REIN.has(t));
         stufe = kern && !(m.weit && kurzform) && (laenge >= 2 || (v.aktionen[0].typ === 'zurueck' && laeuftIn(W[a].k))) ? 'ja' : 'nein';
       }
       // „Kamera: näher ran“: nur ganz sicher. „Schnitt. Nochmal …“ bleibt die alte Marke für einen Neuanfang (Versprecher-Suche)
@@ -960,8 +1042,8 @@
         const was = art ? (art === 'foto' ? 'Bild' : 'Video') + nr + (name ? ` (${name})` : '') : name || 'Einblendung';
         if (x.fehlt) return was + ': dafür ist ' + (x.was === 'foto' ? 'kein weiteres Bild' : x.was === 'video' ? 'kein weiteres Video ohne Sprache' : 'weder ein Video ohne Sprache noch ein Bild') + ' geladen';
         const dauer = x.dauer ? dauerText(x.dauer) : '';
-        if (art === 'foto') return `${was} ${x.gross || x.art === 'rein' ? 'bildfüllend ' : ''}eingeblendet${x.bisZurueck ? ` (bis „zurück“${dauer ? ', ' + dauer : ''})` : dauer ? ` (${dauer})` : ''}`;
-        return x.art === 'rein' ? `${was} hier eingefügt, mit eigenem Ton${dauer ? ` (${dauer})` : ''}` : `${was} eingeblendet, deine Stimme läuft weiter${x.bisZurueck ? ` (bis „zurück“${dauer ? ', ' + dauer : ''})` : dauer ? ` (${dauer})` : ''}`;
+        if (art === 'foto') return `${was} ${x.gross || x.art === 'rein' ? 'bildfüllend ' : x.form === 'ecke' ? 'klein in der Ecke ' : x.form === 'karte' ? 'in der Mitte ' : ''}eingeblendet${x.bisZurueck ? ` (bis „zurück“${dauer ? ', ' + dauer : ''})` : dauer ? ` (${dauer})` : ''}`;
+        return x.art === 'rein' ? `${was} hier eingefügt, mit eigenem Ton${dauer ? ` (${dauer})` : ''}` : `${was} ${x.form === 'ecke' ? 'klein in der Ecke ' : x.form === 'karte' ? 'in der Mitte ' : ''}eingeblendet, deine Stimme läuft weiter${x.bisZurueck ? ` (bis „zurück“${dauer ? ', ' + dauer : ''})` : dauer ? ` (${dauer})` : ''}`;
       }
       case 'zurueck': return 'Einblendung endet hier';
       case 'bleibt': return 'Den Satz davor drin gelassen';
@@ -1044,7 +1126,7 @@
     { gruppe: 'Farbe', icon: 'farbe', bsp: ['Regie: mehr Kontrast', 'Regie: etwas wärmer', 'Regie: ab hier Schwarzweiß', 'Regie: Look Kino'] },
     { kern: true, gruppe: 'Schneiden', icon: 'schere', bsp: ['Regie: das eben raus', 'Regie: die letzten 20 Sekunden raus', 'Regie: ab hier raus', 'Regie: ab hier wieder'] },
     { kern: true, gruppe: 'Videos und Bilder dazu', icon: 'kamera', bsp: ['Regie: Bild zwei', 'Regie: nächstes Bild', 'Regie: Bild zwei zehn Sekunden', 'Regie: nächstes Video einblenden', 'Regie: zurück', 'Regie: Video zwei reinschneiden'],
-      hinweis: ['Bild eins ist das Bild, das du zuerst aufgenommen hast. Die Nummern stehen in Schritt 2. Es kommt genau dort, wo du es ansagst, und bleibt etwa vier Sekunden oder bis „Regie: zurück“. Mit „groß“ füllt es alles aus.',
+      hinweis: ['Bild eins ist das Bild, das du zuerst aufgenommen hast. Die Nummern stehen in Schritt 2. Es kommt genau dort, wo du es ansagst, und bleibt etwa vier Sekunden oder bis „Regie: zurück“. Mit „groß“ füllt es alles aus, mit „klein“ steht es oben rechts in der Ecke.',
         'Bei Videos zählen die, in denen du nicht sprichst. Einblenden: Deine Stimme läuft weiter. Reinschneiden: Das Video kommt mit eigenem Ton dazwischen.'] },
     { gruppe: 'Text', icon: 'text', bsp: ['Regie: Text: Drei Tipps', 'Regie: Titel: Mein Morgen', 'Regie: Untertitel größer'] },
     { gruppe: 'Ton und Stil', icon: 'musik', bsp: ['Regie: Musik leiser', 'Regie: Stil TikTok', 'Regie: knapper schneiden'] }
@@ -1172,7 +1254,7 @@
             if (bis - L[i].t0 >= 1 && (!x.sek || bis - L[i].t0 < x.sek)) { dur = bis - L[i].t0 + 0.1; x.bisZurueck = true; z.fuerFoto = x; }
             break;
           }
-          x.wort = L[i].w.i; out.push({ id: x.ziel.asset, word: i, dur: Math.min(30, dur), max: 30, layout: x.gross || x.art === 'rein' ? 'voll' : undefined, wieder: true });
+          x.wort = L[i].w.i; out.push({ id: x.ziel.asset, word: i, dur: Math.min(30, dur), max: 30, layout: x.gross || x.art === 'rein' ? 'voll' : x.form || undefined, wieder: true });
         }
       });
       // Das nächste angesagte Bild beendet das vorige (wie bei Einblendungen): Sonst fände das zweite keinen Platz
