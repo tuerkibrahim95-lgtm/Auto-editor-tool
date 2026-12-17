@@ -9,6 +9,7 @@
 //   V16 Was die Spracherkennung wirklich schreibt (Hörtest, Messlauf 64): ein Wort, das nur wie „Regie“ klingt, und „aus“ statt „raus“
 //   V17 … mit natürlicher Stimme (Messlauf 68): „Regdie“, „Regis“, „Predi“; Komma statt Punkt; schließen, was offen ist
 //   V18 Der Auslöser nach der Stelle statt nach der Schreibweise (Messlauf 69: „Red“, „Redie“, „Preghi“)
+//   V19 Das Ende einer Ansage ohne „Danke“ und ohne lange Pause; „Regie“ auch mitten im Satz (nur mit einer ganzen Ansage aus dem Kern)
 // Aufruf: node tools/smoke/regie-schnitt.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -359,6 +360,101 @@ for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['g
     'Renate, komm mal bitte her.', 'Reni, das eben raus war wirklich knapp.', 'Frei, das eben raus.', 'Drei, zwei, eins, ab hier raus.', 'Reden wir über das Video, das eben raus kam.', 'Radio, das eben raus.', 'Rudi, das eben raus.']) {
     const r = lauf(`Der Satz davor. / ${text} / Und so geht es weiter.`); check(!r.weg && !r.F.liste.some(e => e.status === 'ok'), `V18 keine Ansage: „${text}“`, `weg: ${r.weg} · ${r.typ}`);
   }
+}
+
+/* V19: Das Ende einer Ansage ohne „Danke“ und ohne lange Pause (Ibo, 17. Dezember 2026: „Ich wusste bloß nicht, dass ich am
+   Ende Danke sagen muss.“). Bis 2.0.81 endete eine Ansage nur an einem Punkt oder an einer Pause ab 0,7 s; „Danke.“ brachte den
+   Punkt mit. Jetzt endet sie an ihrem Befehl: „Regie, Bild zwei und das ist mein Kater“ */
+{
+  // Text → Wörter: „/“ Pause 0,8 s, „~“ kurze Pause 0,3 s; nach Satzzeichen 0,35 s, Komma 0,2 s, sonst 0,08 s.
+  // laerm: Die Pausenerkennung versagt (lauter Raum), jede Pause zählt höchstens 0,12 s
+  const woerter19 = (text, laerm) => {
+    const out = []; let t = 0, gap = 9, n = 0;
+    for (const raw of text.split(/\s+/).filter(Boolean)) {
+      if (raw === '/') { gap = 0.8; continue; } if (raw === '~') { gap = 0.3; continue; }
+      const g = laerm && n ? Math.min(gap, 0.12) : gap, d = 0.08 + raw.length * 0.045, w = { raw, gap: g, k: 't1', asset: 'a1', s: t + g, e: t + g + d, w: { i: 'w' + n } };
+      t = w.e; out.push(w); n++; gap = /[.!?…:]$/.test(raw) ? 0.35 : /,$/.test(raw) ? 0.2 : 0.08;
+    }
+    return out;
+  };
+  // Jede Ansage aus dem Kern × Ende (Punkt, Komma, nichts, „danke.“, „. Danke.“, „danke“) × Pause danach (lang, kurz, keine) × Lärm
+  // × Zeichen vor „Regie“ (Punkt, Komma, nichts und keine Pause) × Schreibweise von „Regie“ × 22 Sätze danach (auch solche, die
+  // wie ein Teil der Ansage anfangen: „Zehn Minuten später …“, „Bitte abonniert …“, „Groß ist …“, „Raus geht es …“)
+  const FOLGE = ['So, weiter geht es mit dem Garten.', 'Und das ist mein Kater.', 'Hier seht ihr das ganze Beet.', 'Die Tomaten brauchen viel Sonne.', 'Zehn Minuten später war alles fertig.',
+    'Bitte abonniert meinen Kanal.', 'Lange hat es nicht gedauert.', 'Für mich ist das wichtig.', 'Als nächstes kommen die Bohnen.', 'Ein Bild sagt mehr als tausend Worte.', 'Das Video dazu kommt morgen.',
+    'Groß ist der Garten nicht.', 'Raus geht es in den Garten.', 'Ich erzähle euch jetzt etwas über meinen Kater.', 'Jetzt wird es spannend.', 'Weiter geht es mit den Bohnen.', 'Zurück zum Garten, denn darum geht es heute.',
+    'Okay, das war es für heute.', 'Zwei Wochen später sah das so aus.', 'Danach gießen wir alles.', 'Mein Kater liegt gern im Beet.', 'Wieder ein schöner Tag im Garten.'];
+  const VOR = 'Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war ein ganz schlimmer Versprecher.';
+  const KERN = [
+    ['das eben raus', a => a.typ === 'raus' && !a.sek && !a.ab], ['den letzten Satz raus', a => a.typ === 'raus' && !a.sek && !a.ab],
+    ['die letzten zehn Sekunden raus', a => a.typ === 'raus' && a.sek === 10], ['bitte die letzten fünf Sekunden rausschneiden', a => a.typ === 'raus' && a.sek === 5],
+    ['ab hier raus', a => a.typ === 'raus' && a.ab, null, true], ['ab hier wieder', a => a.typ === 'rein', 'Das bleibt drin. / Regie: ab hier raus. / Das soll weg, ich suche meinen Zettel'],
+    ['nächstes Video einblenden', a => a.typ === 'video' && a.art === 'ein' && a.was === 'video' && !a.nr], ['Video zwei reinschneiden', a => a.typ === 'video' && a.art === 'rein' && a.nr === 2],
+    ['Bild zwei', a => a.typ === 'video' && a.was === 'foto' && a.nr === 2 && !a.sek && !a.gross], ['nächstes Bild', a => a.typ === 'video' && a.was === 'foto' && !a.nr],
+    ['Bild zwei zehn Sekunden', a => a.typ === 'video' && a.was === 'foto' && a.nr === 2 && a.sek === 10], ['Bild zwei groß', a => a.typ === 'video' && a.was === 'foto' && a.nr === 2 && a.gross],
+    ['Bild zwei einblenden', a => a.typ === 'video' && a.was === 'foto' && a.nr === 2 && a.art === 'ein'], ['zurück', a => a.typ === 'zurueck', 'Hallo zusammen. / Regie: nächstes Video einblenden. / Hier seht ihr das Beet von oben']
+  ];
+  const ENDEN = { 'Punkt': c => c + '.', 'Komma': c => c + ',', 'nichts': c => c, ', danke.': c => c + ', danke.', '. Danke.': c => c + '. Danke.', ' danke': c => c + ' danke' };
+  const bild19 = (W, F) => W.map((w, i) => (!F.tot[i] ? '.' : F.tot[i].kind === 'ansage' ? 'A' : 'x')).join('');
+  // Ergebnis je Fall: Die ganze Ansage ist heraus, der Satz danach bleibt ganz (bei „ab hier raus“ fliegt er mit raus), umgesetzt wird das Richtige
+  const fall = (cmd, will, vorspann, folgeWeg, text, nF, ansage, laerm) => {
+    const W = woerter19(text, laerm), F = R.finden(W, {}), b = bild19(W, F), iA = W.length - nF - ansage, e = F.liste[F.liste.length - 1], x = e && e.aktionen[0];
+    return b.slice(-nF) === (folgeWeg ? 'x' : '.').repeat(nF) && b.slice(iA, iA + ansage) === 'A'.repeat(ansage) && x && will(x) && e.status === 'ok' && e.a === iA ? null : `${text.replace(/ [/~] /g, ' ')} → ${b.slice(iA)}`;
+  };
+  const zahl = { ohne: [0, 0], mit: [0, 0] }, beispiele = [];
+  for (const [cmd, will, vorspann, folgeWeg] of KERN) for (const [en, ende] of Object.entries(ENDEN)) for (const vz of ['.', ',', '']) for (const rz of ['Regie,', 'Regie:', 'Regie'])
+    for (const p of ['/', '~', '']) for (const laerm of [false, true]) for (const f of FOLGE) {
+      const vor = (vorspann || VOR).replace(/[.,]$/, '') + vz, text = `${vor} ${laerm || vz === '' ? '' : '/'} ${rz} ${ende(cmd)} ${p} ${f}`;
+      const fehler = fall(cmd, will, vorspann, folgeWeg, text, f.split(' ').length, ende(cmd).split(' ').length + 1, laerm), z = /danke/i.test(en) ? zahl.mit : zahl.ohne;
+      z[0]++; if (fehler) { z[1]++; if (beispiele.length < 4) beispiele.push(fehler); }
+    }
+  check(!zahl.ohne[1], `V19 ohne „Danke“: Jede Ansage aus dem Kern endet an ihrem Befehl, auch ohne Punkt und ohne Pause, in jeder Schreibweise (${zahl.ohne[0]} Fälle, ${zahl.ohne[1]} falsch)`, beispiele.join(' | '));
+  check(!zahl.mit[1], `V19 mit „Danke“ (auch ohne Punkt): das „Danke“ ist mit heraus, alles andere wie ohne (${zahl.mit[0]} Fälle, ${zahl.mit[1]} falsch)`, beispiele.join(' | '));
+  // Gegenprobe mit anderen Sätzen danach und anderen Formen derselben Ansagen (nicht zum Einstellen der Regeln benutzt)
+  const FOLGE2 = ['Zwei Dinge sind mir dabei wichtig.', 'Drei Tipps habe ich noch für euch.', 'Bild für Bild entsteht so ein Film.', 'Erstens braucht ihr gute Erde.', 'Hundert Prozent Bio, versprochen.',
+    'Danke an alle, die zuschauen.', 'Bitte schön, so sieht das aus.', 'Für heute reicht das.', 'Als Kind war ich oft im Garten.', 'Lang lebe der Kompost.', 'Groß werden die Pflanzen erst im Juli.',
+    'Einblenden kann man das auch später noch.', 'Video Nummer drei kommt nächste Woche.', 'Fünf Sekunden später regnet es.', 'Weg mit dem Unkraut, sage ich immer.', 'Zurück im Haus koche ich Tee.',
+    'Nächste Woche zeige ich euch den Teich.', 'Wie ihr seht, wächst alles prima.', 'Man sieht hier die Wurzeln.', 'Super, jetzt wird gegossen.', 'Kurz noch zur Erde.', 'Mal schauen, was daraus wird.',
+    'Viel Spaß beim Nachmachen.', 'Ehrlich gesagt war das harte Arbeit.', 'Morgen geht es weiter.', 'Schön, dass ihr dabei seid.', 'Achtet auf die Schnecken.', 'Von hier aus sieht man alles.'];
+  const KERN2 = [
+    ['Bild Nummer drei', a => a.typ === 'video' && a.was === 'foto' && a.nr === 3], ['drittes Bild', a => a.typ === 'video' && a.was === 'foto' && a.nr === 3],
+    ['Bild drei bitte', a => a.typ === 'video' && a.was === 'foto' && a.nr === 3], ['nächstes Video bitte einblenden', a => a.typ === 'video' && a.was === 'video' && a.art === 'ein'],
+    ['Video eins zehn Sekunden einblenden', a => a.typ === 'video' && a.nr === 1 && a.sek === 10 && a.art === 'ein'], ['Video zwei für fünf Sekunden reinschneiden', a => a.typ === 'video' && a.nr === 2 && a.sek === 5 && a.art === 'rein'],
+    ['die letzten zwei Sätze raus', a => a.typ === 'raus' && a.n === 2], ['das bitte rausschneiden', a => a.typ === 'raus'], ['den Satz davor löschen', a => a.typ === 'raus'],
+    ['ab jetzt bitte kürzen', a => a.typ === 'raus' && a.ab, null, true], ['Bild eins als Vollbild', a => a.typ === 'video' && a.nr === 1 && a.gross], ['zwanzig Sekunden raus', a => a.typ === 'raus' && a.sek === 20]
+  ];
+  const VOR2 = 'Hallo, ich bin wieder im Garten. Das war jetzt leider ein Versprecher.'; let n2 = 0; const f2 = [];
+  for (const [cmd, will, , folgeWeg] of KERN2) for (const [en, ende] of Object.entries(ENDEN)) if (en !== '. Danke.') for (const vz of ['.', '']) for (const laerm of [false, true]) for (const f of FOLGE2) {
+    const text = `${VOR2.replace(/\.$/, '')}${vz} ${vz && !laerm ? '/' : ''} Regie, ${ende(cmd)} ${laerm ? '' : '~'} ${f}`;
+    n2++; const fehler = fall(cmd, will, null, folgeWeg, text, f.split(' ').length, ende(cmd).split(' ').length + 1, laerm); if (fehler) f2.push(fehler);
+  }
+  check(!f2.length, `V19 Gegenprobe mit anderen Sätzen und Formen: ${n2} Fälle, ${f2.length} falsch`, f2.slice(0, 4).join(' | '));
+  // Ein kurzer Satz direkt danach, der die Ansage nur ergänzt, gehört dazu; ein gewöhnlicher Satz nicht
+  for (const [text, muster, name] of [
+    ['Hallo. / Regie, Bild 2. 10 Sekunden. Und das ist mein Kater.', '.AAAAA.....', '„Regie, Bild 2. 10 Sekunden.“ (Punkt mitten in der Ansage)'],
+    ['Hallo. / Regie, Bild zwei. Groß. Und das ist mein Kater.', '.AAAA.....', '„Regie, Bild zwei. Groß.“'],
+    ['Hallo. / Regie, Bild zwei. Zehn Sekunden. Groß. Und das ist er.', '.AAAAAA....', '„Regie, Bild zwei. Zehn Sekunden. Groß.“'],
+    ['Hallo. / Regie, Bild zwei. Zehn Sekunden später war alles fertig.', '.AAA......', '„… Bild zwei. Zehn Sekunden später war alles fertig.“ bleibt ein Satz'],
+    ['Hallo. / Regie, Bild zwei. Groß ist der Garten nicht.', '.AAA.....', '„… Bild zwei. Groß ist der Garten nicht.“ bleibt ein Satz'],
+    ['Hallo. / Regie, Bild zwei, danke an alle, die zuschauen.', '.AAA.....', '„danke an alle“ bleibt'],
+    ['Das war falsch. / Regie, das eben raus, bitte abonniert meinen Kanal.', 'xxxAAAA....', '„bitte abonniert …“ bleibt'],
+    ['Hallo. / Regie, Bild zwei danke schön und das ist mein Kater.', '.AAAAA.....', '„danke schön“ ist mit heraus']
+  ]) { const W = woerter19(text), F = R.finden(W, {}), ist = bild19(W, F); check(ist === muster, `V19 ${name}`, ist === muster ? '' : `ist ${ist}, soll ${muster}`); }
+  // Fallen: „Regie“ mitten im Satz oder als Teil eines Satzes. Nichts davon wird geschnitten, auch nicht im lauten Raum
+  const FALLEN = ['Ich finde Regie das Schwierigste am ganzen Film.', 'Heute lernt ihr Regie Bild für Bild.', 'Ich mache Regie zwei Wochen lang.', 'Gute Regie Bild zwei ist besser als schlechte.',
+    'Wir üben heute Regie nächstes Video einblenden zu sagen.', 'Bei Regie Bild zwei denke ich an meinen Kater.', 'Er hat Regie das eben raus genannt.', 'Ohne Regie Bild drei geht es nicht.',
+    'Meine Regie Arbeit war das eben raus aus dem Haus.', 'Mit Regie ab hier raus aus der Stadt.', 'Sie studiert Regie, ab hier wird es ernst.', 'Er führt Regie, das nächste Bild malt er selbst.',
+    'Die Regie das letzte Mal war besser.', 'Ich will Regie, zurück zu den Wurzeln.', 'Das Wort Regie, Bild zwei und Video drei kennt die App.', 'Für Regie die letzten zehn Sekunden zu opfern ist gut.',
+    'Der Kurs heißt Regie, Bild und Ton.', 'Unser Kurs Regie das eben raus war lustig.', 'Wie Regie Bild zwei klingt, hört ihr gleich.', 'Ohne Regie nächstes Video, das wäre langweilig.',
+    'Im Fach Regie Video zwei reinschneiden lernt man früh.', 'Ich habe Regie ab hier wieder gelernt.', 'Wir sagen Regie Bild zwei, wenn das Bild kommen soll.', 'Kino ohne Regie zurück zu bringen ist schwer.',
+    'Das ist die Regie, Bild zwei hat sie ausgesucht.', 'Eine Regie Bild für Bild ist anstrengend.', 'Deine Regie zehn Sekunden raus war gut.', 'Ihre Regie, das eben raus, hat super geklappt.',
+    'Ich erzähle von Regie, Bild zwei und so.', 'Regie ist, wenn man Bild zwei zeigt.', 'Die Regie will das Bild einblenden lassen und ich finde das gut.', 'Ich führe Regie, das nächste Video einblenden kann die App dann selbst.',
+    'Bei der Regie das Video einblenden klappt nicht immer.', 'Regie führen heißt, das Video einblenden zu lassen, wann man will.', 'Mit Regie kannst du Bilder einblenden und Videos reinschneiden, wann du willst.',
+    'Sag einfach Regie, Bild einblenden, und schon ist es drin.', 'Die Regie musste zehn Sekunden rausschneiden, weil der Ton fehlte.', 'Unsere Regie, die letzten zehn Sekunden rausschneiden wollte sie nie.',
+    'Ich sage dann Regie, das eben raus, und der Satz ist weg.', 'Wenn du Regie sagst und dann zurück, endet die Einblendung.', 'Meine Regie-Karte zeigt, wie man ein Bild einblenden kann.'];
+  const geschnitten = [];
+  for (const sz of FALLEN) for (const laerm of [false, true]) { const W = woerter19(`Das war der Satz davor. ${sz} Und so geht es weiter.`, laerm), F = R.finden(W, {}); if (F.tot.some(Boolean)) geschnitten.push(`${sz}${laerm ? ' (Lärm)' : ''}`); }
+  check(!geschnitten.length, `V19 Fallen: „Regie“ mitten im Satz oder als Teil eines Satzes, nichts geschnitten (${FALLEN.length} Sätze, still und laut)`, geschnitten.slice(0, 4).join(' | '));
 }
 
 /* V4: Zahlen */

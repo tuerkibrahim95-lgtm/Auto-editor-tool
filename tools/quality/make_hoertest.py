@@ -19,18 +19,24 @@ Zwei Aufnahmen mit espeak-ng (klingt nach Roboter; Whisper verliert bei ihr oft 
 Zwei Aufnahmen mit Piper (--piper <Stimme.onnx>; eine neuronale Stimme, die wie ein Mensch klingt: Thorsten, mittel):
   C  gewöhnliches Tempo, 0,9 s Pause um jede Ansage
   D  15 % schneller, 0,6 s Pause. D ist die Kontrolle.
+Zwei Aufnahmen wie von jemandem, der nach der Ansage einfach weiterredet (V19, seit dem 17. Dezember 2026): kurze Pause vor
+der Ansage, danach nur 0,15 s und kein „Danke“. Die Ansage endet mit Komma statt Punkt, damit die Stimme nicht absetzt
+(der Satz ohne „Regie“, A10, bleibt ein ganzer Satz mit Pause).
+  E  natürliche Stimme, 0,6 s Pause vor jeder Ansage, 0,15 s danach
+  F  wie E, dazu ein gleichmäßiges Raumgeräusch 22 dB unter der Stimme (so viel lag in Ibos Video vom 14. Dezember)
 Piper kommt aus tools/quality/stimme-requirements.txt (im Messlauf in einen eigenen Ordner, PYTHONPATH zeigt dorthin).
 
 Schreibt in den Ordner:
-  hoertest-a.mp4 … hoertest-d.mp4      H.264 und AAC in MP4, wie eine Aufnahme vom Handy
-  hoertest-a.json … hoertest-d.json    jeder Satz mit Rolle, Beginn und Ende in Sekunden
+  hoertest-a.mp4 … hoertest-f.mp4      H.264 und AAC in MP4, wie eine Aufnahme vom Handy
+  hoertest-a.json … hoertest-f.json    jeder Satz mit Rolle, Beginn und Ende in Sekunden
 
-Braucht espeak-ng (Ubuntu: apt install espeak-ng) und ffmpeg, für C und D dazu Piper und die Stimme.
+Braucht espeak-ng (Ubuntu: apt install espeak-ng) und ffmpeg, für C bis F dazu Piper und die Stimme.
 """
 import array
 import json
 import math
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -78,10 +84,31 @@ AUFNAHMEN = {
     # Piper: tempo ist hier nur die Angabe für den Bericht und für --ohne-stimme; schneller = Faktor nach dem Sprechen
     'c': {'stimme': 'piper', 'tempo': 150, 'pause': 0.9, 'schneller': 1.0},
     'd': {'stimme': 'piper', 'tempo': 172, 'pause': 0.6, 'schneller': 1.15},
+    'e': {'stimme': 'piper', 'tempo': 150, 'pause': 0.6, 'nach': 0.15, 'weiter': True, 'schneller': 1.0},
+    'f': {'stimme': 'piper', 'tempo': 150, 'pause': 0.6, 'nach': 0.15, 'weiter': True, 'schneller': 1.0, 'rauschen': 22},
 }
 PIPER = {'modell': None}     # Pfad der Stimme (.onnx), gesetzt mit --piper
 SATZPAUSE = 0.45      # zwischen zwei gewöhnlichen Sätzen
 RATE = 22050          # so liefert espeak-ng
+
+
+def raum(ton, saetze, abstand):
+    """Ein gleichmäßiges Raumgeräusch unter die ganze Aufnahme legen, abstand dB unter dem Pegel der Sprache (fester Anfangswert:
+    jeder Lauf gleich). Dunkel wie ein Lüfter oder Kühlschrank: weißes Rauschen durch einen einfachen Tiefpass."""
+    summe, anzahl = 0.0, 0
+    for x in saetze:
+        for i in range(int(x['s'] * RATE), min(len(ton), int(x['e'] * RATE))):
+            summe += ton[i] * ton[i]
+            anzahl += 1
+    sprache = math.sqrt(summe / max(1, anzahl))
+    zufall, roh, y = random.Random(7), [], 0.0
+    for _ in range(len(ton)):
+        y = 0.9 * y + 0.1 * zufall.gauss(0, 1)
+        roh.append(y)
+    pegel = math.sqrt(sum(v * v for v in roh) / len(roh))
+    faktor = sprache * 10 ** (-abstand / 20) / max(pegel, 1e-9)
+    for i, v in enumerate(roh):
+        ton[i] = max(-32768, min(32767, int(round(ton[i] + v * faktor))))
 
 
 def piper_sprechen(text, datei, ordner, nr, schneller):
@@ -132,6 +159,9 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
         if i:
             # um jede Ansage die Pause der Aufnahme (auch um A10, den Satz ohne „Regie“), sonst die gewöhnliche Satzpause
             pause = cfg['pause'] if (ansage or vor) else SATZPAUSE
+            # E und F: nach der Ansage (außer nach dem Satz ohne „Regie“) geht es fast ohne Pause weiter
+            if vor and cfg.get('nach') is not None and FILM[i - 1][0] != 'A10':
+                pause = cfg['nach']
             if rolle in FENSTER:
                 if block is None:
                     sys.exit(f'{rolle}: davor fehlt ein Satz mit der Rolle weg')
@@ -144,6 +174,9 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
             block = len(ton) / RATE
         if rolle != 'weg':
             block = None if not ansage else block
+        # E und F: die Ansage endet mit Komma statt Punkt (die Stimme setzt nicht ab, die Spracherkennung schreibt dort eher ein Komma)
+        if cfg.get('weiter') and ansage and rolle != 'A10' and text.endswith('.'):
+            text = text[:-1] + ','
         s = sprechen(text, cfg['stimme'], cfg['tempo'], tmp, f'{name}-{i}', ohne_stimme, cfg.get('schneller', 1.0))
         satz = {'rolle': rolle, 'text': text, 's': round(len(ton) / RATE, 3), 'e': round((len(ton) + len(s)) / RATE, 3)}
         if rolle in FENSTER:
@@ -154,6 +187,8 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
             block = None
     ton.extend([0] * int(1.0 * RATE))
     dauer = len(ton) / RATE
+    if cfg.get('rauschen'):
+        raum(ton, saetze, cfg['rauschen'])
     wav = os.path.join(tmp, f'hoertest-{name}.wav')
     with wave.open(wav, 'wb') as w:
         w.setnchannels(1)
@@ -167,10 +202,11 @@ def aufnahme(name, cfg, ziel, tmp, ohne_stimme):
     version = ('ohne Stimme' if ohne_stimme else f'Piper, {os.path.basename(PIPER["modell"])}' if cfg['stimme'] == 'piper'
                else subprocess.run(['espeak-ng', '--version'], capture_output=True, text=True).stdout.strip().split('\n')[0])
     with open(os.path.join(ziel, f'hoertest-{name}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'aufnahme': name.upper(), 'stimme': cfg['stimme'], 'tempo': cfg['tempo'], 'pause': cfg['pause'], 'dauer': round(dauer, 3),
+        json.dump({'aufnahme': name.upper(), 'stimme': cfg['stimme'], 'tempo': cfg['tempo'], 'pause': cfg['pause'], 'nach': cfg.get('nach'), 'rauschen': cfg.get('rauschen'), 'dauer': round(dauer, 3),
                    'espeak': version, 'saetze': saetze}, f, ensure_ascii=False, indent=1)
-    print(f'Hörtest, Aufnahme {name.upper()}: {len(FILM)} Sätze, {dauer:.1f} s, Stimme {cfg["stimme"]}, {cfg["tempo"]} Wörter je Minute, '
-          f'{cfg["pause"]} s Pause um jede Ansage ({version})')
+    um = (f'{cfg["pause"]} s Pause vor jeder Ansage, {cfg["nach"]} s danach' if cfg.get('nach') is not None else f'{cfg["pause"]} s Pause um jede Ansage') + \
+        (f', Raumgeräusch {cfg["rauschen"]} dB unter der Stimme' if cfg.get('rauschen') else '')
+    print(f'Hörtest, Aufnahme {name.upper()}: {len(FILM)} Sätze, {dauer:.1f} s, Stimme {cfg["stimme"]}, {cfg["tempo"]} Wörter je Minute, {um} ({version})')
 
 
 def main():
@@ -202,7 +238,7 @@ def main():
     os.makedirs(ziel, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for name, cfg in AUFNAHMEN.items():
-            # C und D nur mit Piper (oder ganz ohne Stimme, für die Gegenprobe)
+            # C bis F nur mit Piper (oder ganz ohne Stimme, für die Gegenprobe)
             if cfg['stimme'] == 'piper' and not ohne_stimme and not PIPER['modell']:
                 continue
             aufnahme(name, cfg, ziel, tmp, ohne_stimme)

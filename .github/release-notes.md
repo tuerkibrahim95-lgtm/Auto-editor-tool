@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Regie ohne „Danke“.** Nach einer Ansage redest du einfach weiter. Bisher endete eine Ansage nur, wenn du „Danke“ sagtest oder lange Pause machtest; sonst blieb sie oft im Video und wurde nicht ausgeführt. Jetzt erkennt die App das Ende am Befehl selbst („Bild zwei“, „das eben raus“, „nächstes Video einblenden“), auch wenn du ohne Pause weitersprichst. „Danke“ darfst du trotzdem sagen; es fliegt mit raus.
+
 **Du bestimmst die Reihenfolge.** Wählst du mehrere Videos, zeigt Schritt 2 sie als Liste 1, 2, 3. Mit den Pfeilen schiebst du sie zurecht. Die App schneidet jedes für sich und hängt sie in dieser Reihenfolge aneinander. Ein falsch ausgewähltes Video nimmst du mit dem Kreuz wieder heraus; „Rückgängig“ holt es zurück.
 
 **Regie per Ansage ist wieder an.** In Fassung 2.0.78 war sie ausgeschaltet; jetzt hört die App wieder auf Ansagen im Video. Sie kann nur, was auf der Regie-Karte steht. Willst du, dass alles Gesagte im Video bleibt: Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: Aus“.

@@ -196,7 +196,7 @@
         el('h2', null, icon(g.icon === 'farbe' ? 'regler' : g.icon === 'text' ? 'sprache' : g.icon, 20, 1.9), g.gruppe),
         el('ul', null, g.bsp.map(b => el('li', null, el('q', null, b)))),
         [].concat(g.hinweis || []).map(h => el('p', null, h))))),
-      el('p', { class: 'ef-hinweis' }, 'Mach nach der Ansage wieder kurz Pause oder sag „Danke“.'),
+      el('p', { class: 'ef-hinweis' }, 'Danach redest du einfach weiter. Ein „Danke“ brauchst du nicht.'),
       el('p', { class: 'ef-hinweis' }, 'Sagst du in einem Video einmal „Regie“, versteht die App dort auch klare Sätze ohne das Wort. Zum Beispiel: „Jetzt wird mein Kater eingeblendet.“'),
       el('div', { class: 'ef-spacer' }),
       btn('Verstanden', () => back(), { cls: 'primary', id: 'ef-karte-ok' }));

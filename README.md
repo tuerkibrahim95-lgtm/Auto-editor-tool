@@ -28,6 +28,8 @@ Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneid
 
 Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.
 
+Nach der Ansage redest du einfach weiter: Die App erkennt ihr Ende am Befehl selbst. Ein „Danke“ oder eine lange Pause braucht es nicht (V19 in `docs/ABNAHME.md`).
+
 Bilder und Videos: Bilder lädst du im zweiten Schritt unter „Musik oder Bilder dazu“; dort stehen sie mit ihren Nummern. **„Regie: Bild zwei“** setzt genau dieses Bild an diese Stelle (etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis **„Regie: zurück“**). **„Regie: nächstes Bild“** nimmt das nächste. Heißt eine Datei „kater.jpg“, geht auch „Regie: Bild Kater“. Videos, in denen nicht gesprochen wird, genauso: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton).
 
 Führst du in einem Video Regie, versteht die App dort auch klare Sätze ohne das Wort („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste. In einem Video ganz ohne „Regie“ schneidet kein Satz etwas heraus.
