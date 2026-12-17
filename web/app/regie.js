@@ -46,7 +46,7 @@
   // der Laut in der Mitte auch „d“, „s“ oder „z“ sein. So ein Wort löst allein nichts aus: Es gilt nur deutlich abgesetzt und
   // mit einer ganz verstandenen Ansage aus dem Kern dahinter („Regdie, das eben raus.“, „Predi, Bild 2“). Das prüft finden.
   const WIE_REGIE_A = /^[b-df-hj-np-tv-xz]{0,2}en?(?:gg?|gd|dg|sch|sh|j|dsch)(?:ie?|y|ee|ey)e?$/u;
-  const WIE_REGIE_R = /^[bdfgkpt]?re(?:gg?h?|gd|dg|sch|sh|j|dsch|tsch|ch|dd?|ss?|z)(?:ie?|y|ee|ey)e?$/u;
+  const WIE_REGIE_R = /^[bdfgkpt]?re(?:gg?h?|gd|dg|sch|sh|j|dsch|tsch|ch|dd?|tt?|ss?|z)(?:ie?|y|ee|ey)e?$/u;     // „Reti“, „Rettie“: Messlauf 82 (V20)
   const klingtWieRegie = t => { if (!t || t.length < 3 || t.length > 8) return false; const k = t.replace(/[éèê]/gu, 'e').replace(/[sh]$/u, ''); return WIE_REGIE_A.test(k) || WIE_REGIE_R.test(k); };
   // Nach der Stelle statt nach der Schreibweise (Hörtest, Messlauf 69: schnell gesprochen schrieb Whisper „Red“, „Redie“ und
   // „Preghi“, in jedem Lauf etwas anderes). Was allen Schreibweisen der natürlichen Stimme gemeinsam ist: Das Wort beginnt mit
@@ -586,6 +586,17 @@
     const aktionen = [], offen = [];
     if (!T.length) return { aktionen, offen, unbekannt: 0 };
     T = ausAlsRaus(T.map(t => VERHOERT[t] || t));
+    // „Redi, Wild 2.“, „Redi will 2 und das ist …“: Whisper hört „Bild“ vor einer Nummer oft als „Wild“ oder „will“ (Messläufe 69 und
+    // 82, natürliche Stimme). Nur als erstes Wort der ganzen Ansage, direkt vor einer Nummer bis 20, und nur, wenn danach Schluss ist
+    // oder ein neuer Satzteil beginnt („Regie will zwei Takes“ bleibt ein Satz). Die Schreibweise wird mit berichtigt, damit die
+    // Teile der Ansage (kernEnde) dasselbe lesen (V20)
+    if (!o.rest && raw.length >= 2 && raw.length === T.length && ['wild', 'will', 'wilt', 'bilt', 'pild'].includes(T[0])) {
+      const z = zahlVon(T[1]);
+      if (z != null && z >= 1 && z <= 20 && !['ein', 'eine', 'einen', 'einer'].includes(T[1]) &&
+        (T.length === 2 || /[,.;:!?…]["“”»)]*$/.test(raw[1]) || ['und', 'bitte', 'danke', 'so', 'also', 'okay', 'ok', 'jetzt', 'dann', 'das', 'hier', 'da'].includes(T[2]))) {
+        T = ['bild', ...T.slice(1)]; raw = ['Bild' + ((String(raw[0]).match(/[,.;:!?…]+$/) || [''])[0]), ...raw.slice(1)];
+      }
+    }
     // Ohne Punkt und ohne Pause weitergeredet („Regie, Bild zwei und das ist mein Kater …“, „Regie, das eben raus so, weiter
     // geht es …“): Steht vorn eine ganze Ansage aus dem Kern, endet sie dort (V19). Zuerst geprüft: Sonst gälte der Rest als
     // Name des Bildes. Ein „Danke“ oder eine lange Pause braucht es dafür nicht.

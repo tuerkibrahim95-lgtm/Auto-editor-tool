@@ -6,7 +6,8 @@
 //       Jeder Fehler der anderen Läufe geht also auf das Hören, nicht auf die Prüfung.
 //   O2  Nachspiel (SP_HOERTEST_PROBE=gehoert): die Mitschrift, die Whisper im Messlauf 64 wirklich geschrieben hat
 //       und im Messlauf 68 (natürliche Stimme) wirklich geschrieben hat (tools/smoke/hoertest-gehoert.json). Mindestens 8 (A),
-//       6 (B), 10 (C) und 9 (D) von 10, dazu C und D aus Messlauf 69 (je 9), kein Schaden. Ohne Erkennung, jedes Mal gleich.
+//       6 (B), 10 (C) und 9 (D) von 10, dazu C und D aus Messlauf 69 (10 und 9) und C bis F aus Messlauf 82 (10, 10, 9, 10;
+//       E und F ohne „Danke“), kein Schaden. Ohne Erkennung, jedes Mal gleich.
 //   O4  Echte Erkennung mit natürlicher Stimme (Aufnahmen C und D, Piper): wie O3, aber die Stimme klingt wie ein Mensch.
 //       E und F (V19): nach der Ansage ohne Pause und ohne „Danke“ weitergeredet, F dazu mit Raumgeräusch. Ein Bericht.
 //   O3  Echte Erkennung (ohne Schalter): in jedem Messlauf neu gehört. Ein Bericht ohne Grenze, weil die künstliche Stimme „R“
@@ -33,7 +34,7 @@ const TAUB = process.env.SP_HOERTEST_PROBE === 'taub';
 // (tools/smoke/hoertest-gehoert.json), Satz für Satz an die Zeiten der Aufnahme gelegt. Ohne Erkennung, also jedes Mal gleich.
 const GEHOERT = process.env.SP_HOERTEST_PROBE === 'gehoert' ? JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/smoke/hoertest-gehoert.json'), 'utf8')) : null;
 // So viele Ansagen muss die App aus dieser echten Mitschrift umsetzen (Stand nach der Härtung vom 14. Dezember 2026)
-const NACHSPIEL = { a: 8, b: 6, c: 10, d: 9, 'c@69': 9, 'd@69': 9 };
+const NACHSPIEL = { a: 8, b: 6, c: 10, d: 9, 'c@69': 10, 'd@69': 9, 'c@82': 10, 'd@82': 10, 'e@82': 9, 'f@82': 10 };
 // O3 hat keine Grenze (Bericht). Wer eine setzen will: SP_HOERTEST_A, SP_HOERTEST_B.
 const GRENZE = { a: +(process.env.SP_HOERTEST_A || 0), b: +(process.env.SP_HOERTEST_B || 0), c: +(process.env.SP_HOERTEST_C || 0), d: +(process.env.SP_HOERTEST_D || 0), e: +(process.env.SP_HOERTEST_E || 0), f: +(process.env.SP_HOERTEST_F || 0) };
 

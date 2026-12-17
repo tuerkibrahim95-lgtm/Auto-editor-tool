@@ -508,7 +508,12 @@ for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['g
     ['Das bleibt. / Regie, Bild zwei. // Danke. / Und so geht es weiter.', '..AAAA.....', '„Danke.“ nach 1,5 s gehört noch dazu'],
     ['Das bleibt. / Regie, Bild zwei. // Danke, dass ihr zuschaut.', '..AAA....', '„Danke, dass ihr zuschaut“ bleibt'],
     ['Das bleibt. / Regie, Bild zwei, und so weiter.', '..AAA...', '„und so weiter“ nach der Ansage bleibt (nichts ist offen)'],
-    ['Das bleibt. / Regie, das eben raus, und weiter gehts mit den Bohnen.', 'xxAAAA......', '„und weiter gehts …“ nach der Ansage bleibt']
+    ['Das bleibt. / Regie, das eben raus, und weiter gehts mit den Bohnen.', 'xxAAAA......', '„und weiter gehts …“ nach der Ansage bleibt'],
+    // so schrieb Whisper „Regie: Bild zwei“ in den Messläufen 69 und 82 (natürliche Stimme)
+    ['Das bleibt. / Regie, Wild 2. Und das ist mein Kater.', '..AAA.....', '„Regie, Wild 2.“ ist Bild zwei'],
+    ['Das bleibt. / Redi, Wild 2, und das ist mein Kater.', '..AAA.....', '„Redi, Wild 2,“ ist Bild zwei'],
+    ['Das bleibt. / Reti, Wild 2. Und das ist mein Kater.', '..AAA.....', '„Reti, Wild 2.“ ist Bild zwei'],
+    ['Das bleibt. / Regie will zwei Takes, sagt sie.', '........', '„Regie will zwei Takes“ bleibt ein Satz']
   ]) { const W = woerter20(text), F = R.finden(W, {}), ist = W.map((w, i) => (!F.tot[i] ? '.' : F.tot[i].kind === 'ansage' ? 'A' : 'x')).join('');
     const typen = F.liste.filter(e => e.status === 'ok').map(e => e.aktionen.map(a => a.typ).join('+')).join(' ');
     check(ist === muster, `V20 ${name}`, ist === muster ? typen : `ist ${ist}, soll ${muster} (${typen})`); }
