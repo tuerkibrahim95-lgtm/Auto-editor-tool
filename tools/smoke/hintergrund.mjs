@@ -610,6 +610,16 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.locator('#toasts .toast-btn').last().tap(); await page.waitForTimeout(300);
   const wieder = await liste(), da = await page.evaluate(() => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-rot/.test(SP.P.assets[x].name)), A = id && SP.A.get(id); return !!(A && A.env && A.env.length); });
   check(wieder.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && wieder.takes.join(' ') === 'folge-blau folge-sprache folge-rot' && da, 'M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton', JSON.stringify({ zeilen: wieder.zeilen, da }));
+  // Namen vom Handy („VID_20261217_154512345“): In der Liste steht die Zeit der Aufnahme, mit Sekunden, wenn zwei in derselben
+  // Minute liegen; andere Namen bleiben (Politur, 17. Dezember 2026). Danach wieder die alten Namen
+  const handyNamen = await page.evaluate(async () => {
+    const SP = window.SP, ids = SP.P.takes.map(k => k.asset), alt = ids.map(id => SP.P.assets[id].name), neu = ['VID_20261217_154512345.mp4', 'PXL_20261217_154530999.TS.mp4', 'Mein Garten.mp4'];
+    const zeilen = async () => { SP.emit('asset', SP.A.get(ids[0])); await SP.sleep(500); return [...document.querySelectorAll('#ef-folge .ef-folge-e b')].map(b => b.textContent); };
+    ids.forEach((id, i) => { SP.P.assets[id].name = neu[i]; }); const z = await zeilen();
+    ids.forEach((id, i) => { SP.P.assets[id].name = alt[i]; }); return { z, zurueck: await zeilen() };
+  });
+  check(handyNamen.z.join(' | ') === '17.12., 15:45:12 | 17.12., 15:45:30 | Mein Garten' && handyNamen.zurueck.join(' | ') === 'folge-blau | folge-sprache | folge-rot',
+    'M1 Namen vom Handy: In der Liste steht die Zeit der Aufnahme statt „VID_20…“, andere Namen bleiben', JSON.stringify(handyNamen));
   // „Los geht’s“ mit gesetzter Mitschrift
   await page.evaluate(W => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-sprache/.test(SP.P.assets[x].name)); SP.setWords(id, W, 'json'); if (SP.asr) SP.asr.start = async () => false; }, W);
   await page.locator('#ef-los').first().tap();

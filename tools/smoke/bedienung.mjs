@@ -299,8 +299,21 @@ if (bericht && bericht.runs) {
   check(wEnde.text.includes('Prüfwort') && wEnde.text.includes('wirklich') && wEnde.frisch && wEnde.video, 'N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video', (wEnde.frisch ? 'Video ist auf dem Stand des Projekts' : 'Video ist älter als das Projekt') + (wEnde.meldet.length ? ' · Endkontrolle meldet: ' + wEnde.meldet.join(' | ') : ' · Endkontrolle ohne Meldung'));
 } else check(false, 'E7 einzelne Stelle zurückholen', 'die Automatik hat nichts herausgeschnitten');
 check(crypto.createHash('sha256').update(fs.readFileSync(VIDEO)).digest('hex') === hash, 'E7 Original bleibt unberührt', path.basename(VIDEO) + ' (SHA-256 vorher und nachher gleich)');
-// Sprache wählen: Start → Weiter mit … → Stil → Ändern
+// E7: Der neu berechnete Clip ist noch nicht gesichert. Zurück-Taste und „Neues Video“ fragen erst; „Abbrechen“ bleibt beim Clip
+const rueckfrage = async () => { await page.waitForTimeout(300); return page.evaluate(() => { const d = document.querySelector('.ask'); return d ? d.innerText.replace(/\s+/g, ' ').trim() : ''; }); };
+if (!SCHNELL) {
+  const zr = await page.evaluate(() => window.__spApp.back());
+  const f1 = await rueckfrage(); if (f1) await page.locator('.ask .btn:not(.primary)').tap();
+  const s1 = await screen();
+  await tap('#ef-neues', { extra: true });
+  const f2 = await rueckfrage(); if (f2) await page.locator('.ask .btn:not(.primary)').tap();
+  const s2 = await screen();
+  check(zr === true && /Noch nicht gesichert/.test(f1) && /Noch nicht gesichert/.test(f2) && s1 === 'fertig' && s2 === 'fertig', 'E7 Nicht gesicherter Clip: Zurück-Taste und „Neues Video“ fragen erst, „Abbrechen“ bleibt beim Clip', `${f2.slice(0, 60)} → ${s1}, ${s2}`);
+}
+// Sprache wählen: Start → Weiter mit … → Stil → Ändern (beim Beispiel ohne Rückfrage)
 await tap('#ef-neues', { extra: true });
+const f3 = await rueckfrage(); if (f3) await page.locator('.ask .btn.primary').tap();
+if (SCHNELL) check(!f3, 'E7 Beispiel: „Neues Video“ ohne Rückfrage', f3);
 await until(async () => (await screen()) === 'start', 5000, 'Start');
 await simple('start-weiter');
 await tap(SCHNELL ? '#ef-beispiel' : '#ef-weiter', { extra: true });

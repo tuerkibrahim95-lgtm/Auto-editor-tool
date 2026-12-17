@@ -808,6 +808,20 @@ PATCHES = [
     ('Pegel ausgleichen: Videos ohne Sprecher bleiben, wie sie sind (2)',
      "  SP.levelCurve = A => {\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;",
      "  SP.levelCurve = A => {\n    if (!SP.hasSpeaker(A)) return null;\n    if (A.lvl) return A.lvl; const E = A.env; if (!E) return null;", 1),
+    # Vorschaubilder einmal lesen (Politur, 17. Dezember 2026): Farbe (SP.autoCorr) und Person (SP.findSubject) lasen jedes
+    # Vorschaubild für sich aus der Grafikeinheit, manche mehrmals. Chrome warnte dabei je Bild („Multiple readback
+    # operations …“), und jedes Lesen wartet auf die Grafikeinheit. Jetzt einmal je Bild, danach aus dem Speicher.
+    ('Vorschaubilder: Bildpunkte einmal lesen',
+     "  SP.thumbs = async A => {",
+     "  // Bildpunkte eines Vorschaubilds, einmal gelesen und gemerkt (die Bilder ändern sich nicht mehr)\n"
+     "  SP.thumbPx = t => t.px || (t.px = t.c.getContext('2d').getImageData(0, 0, t.c.width, t.c.height).data);\n"
+     "  SP.thumbs = async A => {", 1),
+    ('Vorschaubilder: Farbe liest gemerkte Bildpunkte',
+     "const c = T[q].c, w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;",
+     "const c = T[q].c, w = c.width, h = c.height, d = SP.thumbPx(T[q]);", 1),
+    ('Vorschaubilder: Person liest gemerkte Bildpunkte',
+     "const d = t.c.getContext('2d').getImageData(0, 0, W, H).data, l = new Float32Array(n);",
+     "const d = SP.thumbPx(t), l = new Float32Array(n);", 1),
 ]
 
 
