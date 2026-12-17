@@ -179,6 +179,8 @@
     const P = SP.P, a = P.assets[P.takes[0].asset] || {};
     return P.name && P.name !== 'Neues Projekt' ? P.name : a.name || 'deinem Video';
   };
+  // „Weiter mit „VID_20261217_154512345 – Clip““ liest sich schlecht: Bei Namen vom Handy steht die Zeit der Aufnahme, wie in der Reihenfolge
+  const weiterMit = own => { const m = /^(.*) – Clip$/.exec(own), z = m && aufnahme(m[1]); return z ? `Weiter mit deinem Clip vom ${z.kurz}` : `Weiter mit „${own}“`; };
   SCREENS.start = () => {
     const own = eigenes(), laedt = !own && videoLaedt(), gear = window.SPApp && window.SPApp.settings ? ib('zahnrad', 'Einstellungen', () => window.SPApp.settings(), { w: 1.6 }) : null;
     return el('div', { class: 'ef-s start' },
@@ -189,7 +191,7 @@
         vorherNachher()),
       el('div', { class: 'ef-fuss' },
         btn('Video auswählen', waehlen, { cls: 'primary', icon: 'kamera', id: 'ef-waehlen' }),
-        own && btn(`Weiter mit „${own}“`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
+        own && btn(weiterMit(own), () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
         laedt && btn(`Weiter mit deinem Video (wird geladen, ${Math.round(ladeP * 100)} %)`, () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),
         btn('Erst ein Beispiel ansehen', beispiel, { id: 'ef-beispiel' }),
         btn('Beim Filmen Regie führen', () => go('karte'), { cls: 'link', icon: 'regie', id: 'ef-karte' }),
