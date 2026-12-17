@@ -150,7 +150,7 @@ sechs Gruppen statt 14 Reitern, jeder Bereich mit einem „?“.
 | E4 | Erklärt: Jede Werkzeug-Seite und jeder benannte Bereich der Profi-Werkzeuge hat ein „?“ mit Erklärung. Steht ein Wort aus der Liste von E3 in einem Bereich, erklärt dessen „?“ (oder das der Seite) dieses Wort | 0 fehlen | E, nach ISO 9241-110 (Selbstbeschreibungsfähigkeit) |
 | E5 | Verständlich: jede Erklärung | höchstens 2 Sätze, Wiener Sachtextformel (1. WSTF) höchstens 7 | N: Bamberger und Vanecek, Lesbarkeit deutscher Sachtexte (Skala 4 bis 15, etwa Schulstufen). Grenze E |
 | E6 | Daumengerecht: jede Tippfläche | im einfachen Modus mindestens 48 × 48 px, sonst mindestens 44 × 44 px. Ausgenommen: Vorschau und Zeitleiste (Zeichenflächen), Wörter und Pausen im Fließtext des Transkripts | N: Material Design (48 dp), WCAG 2.2 Kriterium 2.5.5 (44 × 44 CSS-Pixel; Ziele in einem Satz sind dort ausgenommen) |
-| E7 | Nichts ist endgültig: Zurück verwirft die Änderungen, jede herausgeschnittene Stelle lässt sich einzeln zurückholen, das Original bleibt unberührt, aus den Profi-Werkzeugen führt ein Tipp zurück, und die Zurück-Taste des Handys geht einen Bildschirm zurück | alle fünf geprüft | N: ISO 9241-110 (Steuerbarkeit, Robustheit gegen Benutzungsfehler) |
+| E7 | Nichts ist endgültig: Zurück verwirft die Änderungen, jede herausgeschnittene Stelle lässt sich einzeln zurückholen, das Original bleibt unberührt, aus den Profi-Werkzeugen führt ein Tipp zurück, und die Zurück-Taste des Handys geht einen Bildschirm zurück. Ein fertiger Clip, der noch nicht gesichert ist, geht nicht ohne Rückfrage verloren: Zurück-Taste und „Neues Video“ fragen erst („Noch nicht gesichert“) | alle sechs geprüft | N: ISO 9241-110 (Steuerbarkeit, Robustheit gegen Benutzungsfehler) |
 | E8 | Gleiche Qualität: Der einfache Modus rechnet mit derselben Automatik | alle bisherigen Kriterien (D, T, S, B, U, W, Ü) wie vorher bestanden | E |
 
 ### Regie per Ansage
@@ -353,7 +353,7 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 
 | Nr. | Kriterium | Schwelle | Herkunft |
 | --- | --- | --- | --- |
-| M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
+| M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Heißt ein Video wie vom Handy („VID_20261217_154512345“, „PXL_…“, „20261217_154512“), steht dort die Zeit der Aufnahme („17.12., 15:45“), sonst der Dateiname, auf schmalen Handys in zwei Zeilen. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
 | M2 | Regie per Ansage ist im einfachen Weg an (Ibos Entscheidung vom 15. Dezember 2026). Auf der Regie-Karte schaltet man sie aus („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „An“; das in Fassung 2.0.78 ungefragt gemerkte „aus“ zählt nicht; ausgeschaltet bleibt eine Ansage in der Mitschrift samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 und seine Entscheidung vom 15. Dezember |
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
 | M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
@@ -443,7 +443,7 @@ jedem Protokoll.
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
 | E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
 | E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
-| E7 | alle fünf bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück | |
+| E7 | alle sechs bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück; nach dem Neuberechnen fragen Zurück-Taste und „Neues Video“, „Abbrechen“ bleibt beim Clip (17. Dezember 2026) | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
 
 Wartezeit im Test, kein Kriterium: `bedienung.mjs` wartete beim neuen Berechnen nach „Zurückholen“ (E7) höchstens 600 s,
@@ -565,7 +565,7 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 
 | Nr. | Ergebnis |
 | --- | --- |
-| M1 | Liste „1 folge-sprache, 2 folge-rot, 3 folge-blau“ (Reihenfolge der Aufnahme). Nach zweimal „nach vorn“: „1 folge-blau, 2 folge-sprache, 3 folge-rot“ in Liste und Projekt. Das fertige Video: blau, Sprache, rot; 34,9 s |
+| M1 | Liste „1 folge-sprache, 2 folge-rot, 3 folge-blau“ (Reihenfolge der Aufnahme). Nach zweimal „nach vorn“: „1 folge-blau, 2 folge-sprache, 3 folge-rot“ in Liste und Projekt. Das fertige Video: blau, Sprache, rot; 34,9 s Namen vom Handy (17. Dezember 2026): „VID_20261217_154512345“, „PXL_20261217_154530999.TS“, „Mein Garten“ stehen als „17.12., 15:45:12“, „17.12., 15:45:30“, „Mein Garten“ |
 | M2 | Beim ersten Öffnen „An“, auch mit dem gemerkten „aus“ aus Fassung 2.0.78. Auf der Karte ausgeschaltet: Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
 | M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
 | M4 | „folge-rot“ mit dem Kreuz entfernt: Liste und Projekt haben noch „1 folge-blau, 2 folge-sprache“, Meldung „Video entfernt.“ mit „Rückgängig“. Danach wieder drei in derselben Reihenfolge; das fertige Video enthält alle drei. Bei 412 Pixeln Breite: neun Knöpfe je 48 × 48, Seite 412 breit |
@@ -775,7 +775,7 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 - **Die Regie ist wieder an (Ibos Entscheidung).** Was sein Testvideo zeigte, gilt damit weiter: Freie Ansagen kann die App nicht; sie bleiben ganz oder als Rest im Video, und wo ein Teil erkannt wird, fehlt ein Stück mitten im Satz. Wer das nicht will, schaltet auf der Regie-Karte aus.
 - **In den Profi-Werkzeugen hört die Automatik weiter auf Ansagen.**
 - **Die Reihenfolge ist eine Abfolge.** Ein Video mitten in ein anderes zu setzen, geht am Bildschirm nicht (mit eingeschalteter Regie: „Video zwei reinschneiden“).
-- **Die Liste zeigt Dateinamen vom Handy** („VID_2026…“) und das erste Bild des Videos. Ob man seine Videos daran erkennt, zeigt H23.
+- **Die Liste zeigt bei Namen vom Handy die Zeit der Aufnahme** („17.12., 15:45“ statt „VID_20…“), sonst den Dateinamen, dazu das erste Bild des Videos. Ob man seine Videos daran erkennt, zeigt H23. Namen anderer Apps („VID-20261217-WA0003“ von WhatsApp, ohne Uhrzeit) bleiben, wie sie sind.
 
 ### Ton ohne Sprecher: was offen bleibt
 
@@ -1006,7 +1006,18 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Ansagen enden ohne „Danke“ (17. Dezember 2026)
+### In dieser Runde: Politur ohne neue Funktionen (17. Dezember 2026)
+
+Ibo: „Jetzt deep polish no new features“. Durchgespielt am Rechner in Handy-Maßen (412 × 915 und 360 × 640): mehrere Videos mit Namen vom Handy, Umstellen, Entfernen und „Rückgängig“, bis eins übrig ist; „Los geht’s“ während ein Video von zwei Minuten noch gelesen wird; Abbrechen mitten im Rechnen und neu starten; Video ohne Ton, 0,6 s kurz, quer; Regie-Karte, Ergebnis, „Etwas ändern“, „Herausgeschnitten“ auf dem kleinen Handy (kein Element ragt über den Rand); alle Texte des einfachen Modus. Gefunden und behoben:
+
+- **Namen in der Reihenfolge waren auf schmalen Handys nutzlos.** Bei 360 px Breite blieben vom Namen sechs Zeichen: Drei Videos vom Handy hießen alle „VID_20…“. Jetzt steht bei Namen vom Handy die Zeit der Aufnahme („17.12., 15:45“, mit Sekunden, wenn zwei in derselben Minute liegen), und jeder Name darf zwei Zeilen haben (M1).
+- **Ein fertiger Clip ging mit einem Tipp verloren.** Die Zurück-Taste des Handys und „Neues Video“ führten ohne Frage zum Anfang; der Clip war dann nur noch neu zu berechnen. Jetzt fragen beide, solange er nicht gesichert ist (E7). Gesichert, geteilt oder beim Beispiel: keine Frage. Ein zweites Zurück schließt die Frage; ihre Knöpfe sind im einfachen Modus 48 px hoch wie alle dort (E6).
+- **Vorschaubilder wurden mehrfach aus der Grafikeinheit gelesen.** Farbe und Person lasen jedes Vorschaubild für sich, Chrome warnte dabei einmal je Bild (27-mal bei zwei Videos). Jetzt wird jedes Bild einmal gelesen und gemerkt; keine Warnung mehr.
+- **Die Regie-Karte versprach mehr, als die App kann:** „sag „Regie“ und dann, was du willst“. Jetzt: „… und dann eine Ansage von dieser Karte“. Darunter stand schon, dass sie anderes nicht kann.
+
+Geprüft und in Ordnung gefunden (kein Eingriff): Entfernen und „Rückgängig“ in der Reihenfolge (zurück an dieselbe Stelle), „Los geht’s“ während des Lesens, Abbrechen und neu starten, Video ohne Ton, sehr kurz und quer, Teilen sichert vorher, die Texte des einfachen Modus.
+
+### Runde davor: Ansagen enden ohne „Danke“ (17. Dezember 2026)
 
 Ibo nach seinem Test mit 2.0.81: „Das mit der Regie hat sehr gut geklappt. Ich wusste bloß nicht, dass ich am Ende Danke sagen muss.“ Nachgemessen: Eine Ansage endete nur an einem Punkt in der Mitschrift oder an einer Pause ab 0,7 s. „Danke.“ schreibt die Spracherkennung als eigenen Satz mit Punkt; deshalb ging es damit. Ohne „Danke“ und ohne lange Pause scheiterte gut jede zweite Ansage: Sie blieb im Video und wurde nicht umgesetzt, oder der Satz danach flog mit heraus. Die Regie-Karte riet zu „kurz Pause oder Danke“; eine kurze Pause reichte aber nicht (0,7 s), und in einem lauten Raum hört die App Pausen ohnehin schlecht.
 

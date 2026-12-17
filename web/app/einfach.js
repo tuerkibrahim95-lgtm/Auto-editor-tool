@@ -49,6 +49,14 @@
   const zahl = (n, eins, viele) => (n === 1 ? 'ein' + (/^(Pause|Stelle)$/.test(eins) ? 'e' : '') + ' ' + eins : (WORT[n - 2] || n) + ' ' + viele);
   const SPx = () => window.SP;
   const zeit = t => { const s = Math.max(0, Math.round(t || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  // Handys nennen Videos nach Datum und Uhrzeit („VID_20261217_154512345“, „PXL_20261217_154600123.TS“, „20261217_154512“).
+  // Abgeschnitten sieht so ein Name in der Reihenfolge überall gleich aus („VID_20…“): Dort steht dann, wann es aufgenommen wurde
+  const KAMERA = /^(?:[a-z]{2,6}[_-])?(20\d\d)(\d\d)(\d\d)[_-]?(\d\d)(\d\d)(\d\d)\d{0,3}(?:[_.~-][a-z0-9]{1,12})*$/i;
+  const aufnahme = name => {
+    const m = KAMERA.exec(name || ''); if (!m) return null;
+    const [, , mo, d, h, mi, s] = m.map(Number); if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) return null;
+    const zz = x => String(x).padStart(2, '0'); return { kurz: `${d}.${mo}., ${zz(h)}:${zz(mi)}`, sek: ':' + zz(s) };
+  };
   // Bewegung nur, wenn das Handy sie nicht abgestellt hat („Animationen entfernen“)
   const bewegt = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   // Tastimpuls in der App: „tipp“ bei einer Auswahl, „fertig“ und „fehler“ zu einem Ergebnis. Folgt der Einstellung
@@ -131,8 +139,14 @@
   const back = () => {
     if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
     if (!S.stack.length) return false;
+    // Vom fertigen Clip zurück zum Anfang: Ist er nicht gesichert, erst fragen (siehe erstFragen)
+    if (S.screen === 'fertig' && ungesichert()) { erstFragen('Trotzdem zurück').then(ok => { if (ok && S.screen === 'fertig' && S.stack.length) { S.screen = S.stack.pop(); rueck = true; render(true); } }); return true; }
     S.screen = S.stack.pop(); rueck = true; render(true); return true;
   };
+  // Ein fertiger Clip aus deinem Video, der noch nicht in der Galerie ist (und zum jetzigen Stand passt): Wer zum Anfang geht,
+  // müsste ihn später neu berechnen lassen. Dann erst fragen, sonst nicht (auch nicht beim Beispiel)
+  const ungesichert = () => { const SP = SPx(), E = SP && SP.exportState; return !!(!S.demo && S.bericht && E && E.res && !S.gespeichert && !(E.stand && E.stand !== JSON.stringify(SP.P))); };
+  const erstFragen = ja => (ungesichert() ? SPx().ask('Noch nicht gesichert', 'Dein Clip ist noch nicht in deiner Galerie. Ohne Sichern musst du ihn später neu berechnen lassen.', ja, 'Abbrechen') : Promise.resolve(true));
   let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false, wortOffen = null, wortFrage = null, wortMax = 200;
   // Videos, die gerade gelesen werden (Kennung → Anteil). Gilt in jeder Ansicht: Wer während des Lesens in die
   // Profi-Werkzeuge und zurück wechselt oder zum Start zurückgeht, findet sein Video wieder (L5, L6).
@@ -188,7 +202,7 @@
     const K = ((RG() && RG().KARTE) || []).filter(g => g.kern);
     return el('div', { class: 'ef-s' }, kopf(null, null),
       el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Beim Filmen Regie führen'),
-      el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann, was du willst. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
+      el('p', { class: 'ef-lead klein' }, 'Mach eine kurze Pause, sag „Regie“ und dann eine Ansage von dieser Karte. Die App schneidet die Ansage heraus und setzt sie genau dort um.'),
       el('section', { class: 'ef-abschnitt', id: 'ef-regie-schalter' }, el('h2', null, 'Auf Ansagen hören'),
         el('p', null, S.regie === 'an' ? 'An: Die App sucht in deinem Video nach Ansagen und setzt um, was auf dieser Karte steht. Anderes kann sie nicht.' : 'Aus: Die App schneidet Pausen und Versprecher. Alles, was du sagst, bleibt im Video.'),
         el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Auf Ansagen hören' }, [['aus', 'Aus'], ['an', 'An']].map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(S.regie === k), onclick: () => { S.regie = k; S.regieWahl = k; merken(); render(); } }, l)))),
@@ -261,6 +275,9 @@
     const kaputt = !m.laedt && !m.n;
     // Mehrere Videos: die Reihenfolge, in der sie aneinandergehängt werden. Am Anfang die der Aufnahme (waehlen), hier zum Umstellen.
     const folge = SP && SP.P && !S.demo && !m.laedt ? SP.P.takes.filter(k => (SP.P.assets[k.asset] || {}).kind === 'video') : [];
+    // Namen in der Liste: der Dateiname, bei Namen vom Handy die Zeit der Aufnahme (mit Sekunden, wenn zwei in derselben Minute liegen)
+    const roh = folge.map(k => String((SP.P.assets[k.asset] || {}).name || '').replace(/\.[^.]+$/, '')), zeiten = roh.map(aufnahme);
+    const namen = roh.map((r, i) => { const z = zeiten[i]; if (!z) return r; return zeiten.some((y, j) => j !== i && y && y.kurz === z.kurz) ? z.kurz + z.sek : z.kurz; });
     const schieben = (id, d) => { SP.edit('Reihenfolge', P => { const v = P.takes.map((k, i) => ((P.assets[k.asset] || {}).kind === 'video' ? i : -1)).filter(i => i >= 0), a = v.findIndex(i => P.takes[i].id === id), b = a + d; if (a < 0 || b < 0 || b >= v.length) return; const t = P.takes[v[a]]; P.takes[v[a]] = P.takes[v[b]]; P.takes[v[b]] = t; }); render(); };
     const pfeil = (name, label, fn, aus) => el('button', { type: 'button', class: 'ef-ib', 'aria-label': label, title: label, disabled: aus || undefined, onclick: fn }, icon(name, 24, 2));
     // Falsch ausgewählt: Das Video kommt aus dem Projekt (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an.
@@ -271,7 +288,7 @@
       el('div', { class: 'ef-stile', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name, hint]) => el('button', { type: 'button', role: 'radio', class: 'ef-stil', 'aria-checked': String(S.stil === k), onclick: () => { S.stil = k; stilTipp = k; merken(); render(); } }, mini(k), el('span', { class: 'ef-stil-t' }, el('b', null, name), el('small', null, hint)), el('span', { class: 'ef-mark' + (tipp === k ? ' pop' : ''), 'aria-hidden': 'true' }, S.stil === k ? icon('haken', 16, 3) : null)))),
       folge.length > 1 ? el('section', { class: 'ef-karte ef-folge', id: 'ef-folge', 'aria-label': 'Reihenfolge der Videos' },
         el('h2', null, 'Reihenfolge'), el('p', null, 'So hängt die App deine Videos aneinander. Jedes wird für sich geschnitten. Ein falsches nimmst du mit dem Kreuz heraus.'),
-        el('ol', null, folge.map((k, i) => { const A = SP.A.get(k.asset), c = A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, name = String((SP.P.assets[k.asset] || {}).name || '').replace(/\.[^.]+$/, '');
+        el('ol', null, folge.map((k, i) => { const A = SP.A.get(k.asset), c = A && A.thumbs && A.thumbs[0] && A.thumbs[0].c, name = namen[i];
           return el('li', { class: 'ef-folge-e', 'data-take': k.id }, el('span', { class: 'ef-folge-nr', text: String(i + 1) }), daumen(c, 32, 56, 'ef-folge-d'),
             el('span', { class: 'ef-folge-t' }, el('b', null, name || 'Video'), el('small', null, zeit(Math.max(0, k.b0 - k.a0)))),
             pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1),
@@ -660,7 +677,7 @@
     try { await navigator.share({ files: [new File([E.res.blob], E.name, { type: E.res.blob.type || 'video/mp4' })] }); }
     catch (e) { if (!e || e.name !== 'AbortError') SP.toast('Teilen hat nicht geklappt.', { kind: 'fehler' }); }
   }
-  function neuesVideo() { S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.demo = false; go('start', { reset: true }); }
+  function neuesVideo() { erstFragen('Neues Video').then(ok => { if (!ok || S.screen !== 'fertig') return; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.demo = false; go('start', { reset: true }); }); }
 
   function aendern() {
     const SP = SPx();
@@ -873,7 +890,7 @@
 .ef-folge ol { list-style: none; margin: 0; padding: 0; } .ef-folge-e { display: flex; align-items: center; gap: 6px; min-height: 64px; } .ef-folge-e + .ef-folge-e { border-top: 1px solid var(--b3); }
 .ef-folge-nr { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--li2); color: var(--t1); font: 600 14px/26px var(--f); text-align: center; }   /* Gelb bleibt dem Hauptknopf (E2) */
 .ef-folge-d { width: 32px; height: 56px; flex: none; border-radius: 6px; background: var(--b2); }
-.ef-folge-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ef-folge-t b { font: 500 15px/20px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ef-folge-t small { font-size: 13px; line-height: 18px; color: var(--t2); }
+.ef-folge-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ef-folge-t b { font: 500 15px/20px var(--f); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* zwei Zeilen: auf schmalen Handys passt sonst nur „VID_20…“ */ .ef-folge-t small { font-size: 13px; line-height: 18px; color: var(--t2); }
 .ef-folge .ef-ib[disabled] { opacity: .3; } .ef-folge-weg { color: var(--t2); }
 .ef-zeile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 14px; }
 .ef-zeile + .ef-zeile, .ef-bildnr + .ef-zeile { border-top: 1px solid var(--b3); }
@@ -964,6 +981,7 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 body.messlauf #busy { z-index: 66; }
 /* Hinweise oben, damit sie im einfachen Modus keinen Knopf unten verdecken */
 html.ef-an #toasts { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
+html.ef-an .ask .btn { min-height: 48px; padding: 4px 18px; font-size: 16px; }   /* Rückfragen im einfachen Modus: Tippflächen wie dort (E6) */
 #b-einfach { flex: none; gap: 2px; padding: 4px 12px 4px 6px; min-height: 44px; }
 @media (max-width: 899px) { #top .brand { display: none; } #top { gap: 6px; } }
 .ef-unter { display: flex; gap: 6px; padding: 8px var(--gr, 16px) 0 var(--g, 16px); overflow-x: auto; scrollbar-width: none; background: var(--b2); } .ef-unter::-webkit-scrollbar { display: none; }
