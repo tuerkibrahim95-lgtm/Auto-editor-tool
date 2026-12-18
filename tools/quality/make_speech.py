@@ -4,9 +4,11 @@
     python3 tools/quality/make_speech.py tools/quality/referenz                  Aufnahme A (Text A, Stimme de, 175 Wörter/min)
     python3 tools/quality/make_speech.py tools/quality/referenz --aufnahme b     Aufnahme B (Text B, Stimme de+f3, 195)
     python3 tools/quality/make_speech.py tools/quality/referenz --aufnahme c     Aufnahme C (Text C, Stimme de+m3, 150)
+    python3 tools/quality/make_speech.py tools/quality/referenz --aufnahme w     Aufnahme W (Wiederholungen, Stimme de, 160)
 
 A dient zum Einstellen, B und C nur zur Kontrolle: anderer Text, andere Stimme, anderes Tempo. Was an A besser wird,
-muss an B und C genauso halten, sonst ist es auf A zugeschnitten.
+muss an B und C genauso halten, sonst ist es auf A zugeschnitten. W enthält gewollte Wiederholungen und keinen Versprecher:
+Nach der Automatik muss jedes Wort noch da sein (tools/smoke/ganze-saetze.mjs).
 
 Die Aufnahme ist eingefroren (tools/quality/referenz, erzeugt mit espeak-ng 1.52.0 auf Ubuntu 24.04), damit Messungen
 über Wochen vergleichbar bleiben. Neu erzeugen nur, wenn der Text sich ändern soll, und dann den Stand in
@@ -57,8 +59,15 @@ TEXT_C = ('Wenn du morgens mit dem Rad zur Arbeit fährst, merkst du schnell, wi
           'am Fluss ein Reiher im flachen Wasser und hat sich kein bisschen bewegt. Ich habe angehalten, die Kamera ausgepackt '
           'und einfach gewartet. Nach ein paar Minuten ist er losgeflogen, direkt über meinen Kopf hinweg. Genau für solche '
           'Momente lohnt sich Geduld.')
+# W: gewollte Wiederholungen, kein Versprecher darin (docs/ABNAHME.md, W2 und W3). Aus dem ganzen Text darf kein Wort fehlen.
+# „bla bla bla, bla bla bla“ lässt Whisper in einer Schleife hängen; „wirklich, wirklich“, „komm, komm, komm“ und „und so
+# weiter, und so weiter“ hielt die Versprecher-Suche früher für Stottern oder einen neuen Anlauf.
+TEXT_W = ('Viele Leute reden in ihren Videos einfach drauflos. Und dann kommt bla bla bla, bla bla bla, die ganze Zeit. '
+          'Nein, nein, nein, so geht das nicht. Das ist wirklich, wirklich wichtig. Komm, komm, komm, wir fangen an. '
+          'Erst die Pausen, dann die Untertitel, und so weiter, und so weiter. Am Ende bleibt ein kurzes, klares Video übrig.')
 # Aufnahme: Text, Stimme, Wörter je Minute, Dateiname
-TAKES = {'a': (TEXT, 'de', 175, 'sprache'), 'b': (TEXT_B, 'de+f3', 195, 'sprache-b'), 'c': (TEXT_C, 'de+m3', 150, 'sprache-c')}
+TAKES = {'a': (TEXT, 'de', 175, 'sprache'), 'b': (TEXT_B, 'de+f3', 195, 'sprache-b'), 'c': (TEXT_C, 'de+m3', 150, 'sprache-c'),
+         'w': (TEXT_W, 'de', 160, 'sprache-w')}
 LEAD, TAIL = 0.6, 0.8            # Stille vor und nach der Rede (Sekunden)
 PAUSE_MIN = 0.12                 # so lange Stille vor einem Wort gilt als Pause
 ONSET_DB = -40                   # hörbar: lauter als 40 dB unter dem lautesten Abschnitt
@@ -145,6 +154,10 @@ def words_of(text, events):
         for pos, length, ms in events:
             m = re.match(r'\w+', text[pos - base:pos - base + max(length, 1)])
             got.append((m.group(0) if m else '', ms / 1000))
+        if [w for w, _ in got] == want:
+            return got
+        # espeak-ng 1.51 meldet am Satzende manchmal ein Ereignis ohne Wort (auf dem Leerzeichen). Es gehört zu keinem Wort.
+        got = [g for g in got if g[0]]
         if [w for w, _ in got] == want:
             return got
     sys.exit('Die Wörter des Synthesizers passen nicht zum Text:\n  Text:  ' + ' '.join(want)

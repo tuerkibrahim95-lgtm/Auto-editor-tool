@@ -111,6 +111,10 @@ Netflix, unabhängig vom Stil. Die **Karten im Bild** folgen dem gewählten Stil
 | Nr. | Kriterium | Grenze | Herkunft |
 | --- | --- | --- | --- |
 | W1 | Schnitt an der Wortgrenze: Ein Wort wird herausgeschnitten wie beim Löschen im Text. Die linke Kante muss zwischen dem Ende des Vorgängers und dem Beginn des Worts liegen, die rechte zwischen dem Ende des Worts und dem Beginn des Nachfolgers | 90 % der Schnitte höchstens 30 ms außerhalb, keiner über 80 ms | E: 30 ms ist etwa ein Plosiv. Mehr hört man als abgeschnittenen Anlaut oder als Rest des gelöschten Worts |
+| W2 | Mitschrift ohne Lücke: Bleibt die Spracherkennung bei Wiederholungen in einer Schleife hängen („bla bla bla, bla bla bla“), nimmt sie die Schleife zurück und schreibt weiter. Aufnahme W (`tools/quality/referenz/sprache-w.mp4`, gewollte Wiederholungen, kein Versprecher) | jeder Satz der Aufnahme steht in der Mitschrift (mindestens 60 % seiner Wörter); Gegenprobe mit dem alten Abbruch: Sätze fehlen | E: Ibos Testvideo vom 14. Dezember 2026 (ein gekürztes „bla bla bla“). Vorher brach die Mitschrift an der Schleife ab, und die Automatik schnitt alles danach im selben Abschnitt als Geräusch heraus |
+| W3 | Gewollte Wiederholungen bleiben: Nach der Automatik (wie im einfachen Weg, Stil Hollywood) ist jedes Wort der Aufnahme W noch ganz da | kein Wort unter 97 % im fertigen Video, die ersten 60 ms und die letzten 80 ms je mindestens 90 %; die Automatik hat Pausen geschnitten; Gegenprobe mit dem alten Abbruch: mindestens 5 Wörter fehlen | E |
+| W4 | Versprecher-Suche am Text (`tools/smoke/versprecher-korpus.json`): gewollte Wiederholungen („komm, komm, komm“, „wirklich, wirklich“, „Hallo hallo“, „und so weiter, und so weiter“, „bla bla, bla bla“) bleiben; echte Versprecher (gestottert, neu angesetzt, abgebrochenes Wort, „äh“) fliegen raus, genau die gemeinten Wörter | 58 von 58 Sätzen ohne Schnitt; 12 von 12 Versprechern genau geschnitten | E: Ibos Klage vom 15. Dezember 2026 („Schnitt mitten im Satz“) |
+| W5 | Leise gesprochen: Aufnahme C mit Satzenden 20 und 26 dB leiser und mit Satzanfängen 20 dB leiser, dazu gleichmäßiges Raumrauschen (−62 dBFS). Pausen beginnen erst nach dem gehörten Ende eines Worts (Vosk) und enden vor seinem gehörten Beginn | wie W3: jedes Wort ganz da; Gegenprobe ohne gehörte Grenzen: mindestens ein leises Ende angeschnitten | E: Ibos Klage vom 15. Dezember 2026 („Satzenden fehlen“) |
 
 ### Übergänge
 
@@ -411,7 +415,7 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H21 | Ton mit einem Video ohne Sprache: ein Video, in dem du sprichst, und ein zweites ohne Sprache (nur Umgebung) wählen, fertig machen und mit Kopfhörern anhören | das Geräusch des zweiten Videos ist nicht lauter als beim Abspielen des Originals in der Galerie und liegt klar unter deiner Stimme; deine Stimme klingt wie in einem Video ohne das zweite | E |
 | H23 | Reihenfolge am Handy: drei Videos auswählen, in Schritt 2 das dritte nach vorn schieben, fertig machen | das fertige Video beginnt mit dem dritten; jedes Video ist für sich geschnitten; nichts fehlt mitten im Satz | E |
-| H24 | Schnitte ohne Regie am Handy: ein Video, in dem du frei sprichst, mit Pausen und ein paar „äh“; fertig machen und ansehen | lange Pausen und „äh“ sind heraus; kein Wort und kein Satzende fehlt; kein Schnitt mitten im Satz | E |
+| H24 | Schnitte ohne Regie am Handy: ein Video, in dem du frei sprichst, mit Pausen und ein paar „äh“, dazu einmal „bla bla bla, bla bla bla“, ein gewollt doppeltes Wort („wirklich, wirklich“) und ein Satz, an dessen Ende du leiser wirst; fertig machen und ansehen | lange Pausen und „äh“ sind heraus; kein Wort und kein Satzende fehlt; kein Schnitt mitten im Satz | E |
 | H25 | Regie ohne „Danke“ am Handy: ein Video mit drei Ansagen (zum Beispiel „Regie, das eben raus“, „Regie, Bild zwei“, „Regie, zurück“), nach jeder sofort weiterreden, ohne „Danke“ und ohne Pause | alle drei umgesetzt; keine Ansage hörbar; der Satz danach ganz im Video | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
@@ -646,6 +650,22 @@ Aufnahmen 100 %, W1 93, 93 und 97 % (nur mit der Schätzung 47, 33 und 47 %).
 Im Lauf bei jedem Push gelten alle Kriterien streng, für alle drei Aufnahmen. Dort steht auch, wie viele Wörter Vosk
 gehört hat (A: 76 von 77) und wie lange es dauerte.
 
+### Ganze Sätze (`tools/smoke/ganze-saetze.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am 18. Dezember 2026 mit derselben Spracherkennung wie auf GitHub (Whisper und Vosk aus der APK 2.0.87), die
+Automatik wie im einfachen Weg (Stil Hollywood, ohne Export). Vorher: dieselbe Messung mit dem Stand von `main` (2.0.87).
+
+| Nr. | vorher | jetzt | |
+| --- | --- | --- | --- |
+| W2 | 1 von 7 Sätzen in der Mitschrift, 12 von 58 Wörtern: Schleife bei „bla bla bla“, danach nichts mehr | 7 von 7, 57 von 58 Wörtern; eine Schleife überwunden | bestanden |
+| W3 | 32 von 58 Wörtern weg; von 25,4 s blieben 11,3 s (14 Stellen als Geräusch geschnitten) | alle 58 ganz da; 24,0 s bleiben (3 Pausen geschnitten) | bestanden |
+| W4 | 35 von 58 gewollten Wiederholungen ohne Schnitt; 12 von 12 Versprechern | 58 von 58; 12 von 12 | bestanden |
+| W5 | Satzenden 20 dB leiser: „bewegt“ hinten angeschnitten (vom Ende 28 % drin); 26 dB: „bewegt“ und „gewartet“ ohne Schluss (0 %); leise Satzanfänge: nichts angeschnitten | alle 61 Wörter ganz da, in allen drei | bestanden |
+
+Die Gegenproben zeigen jeweils den alten Fehler (W2: 1 von 7 Sätzen; W3: 32 Wörter; W5: „bewegt“ und „gewartet“). An den
+Aufnahmen A, B und C ohne Änderung schneidet die Automatik genau wie vorher (26,93 s, 18,42 s und 24,71 s bleiben), W1
+bleibt bei 93, 90 und 98 %.
+
 ### Zweiter Rechner (dieselbe Fassung von Chrome, Intel Xeon mit AVX-512, ohne Grafikkarte)
 
 Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten.
@@ -768,10 +788,25 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 | L4 | (neu) beim ersten Messen an zusammengefügten Videos falsch: Ton verschoben und Löcher von 20 ms an den Grenzen der Abschnitte, weil die Zeitangaben solcher Dateien springen und ein Decoder allein das übergeht | solche Dateien liest ein Decoder allein; sonst Probe für Probe gleich |
 | G3 | (neu) Der Fortschritt lief beim ersten Messen einmal zurück: zwischen Lesen und Zuhören von 2 % auf 0 % | läuft nie zurück |
 
+### Ganze Sätze: was offen bleibt
+
+- **Gemessen mit künstlicher Stimme.** espeak-ng spricht „bla bla bla“ gleichförmiger als ein Mensch. Ob Whisper bei Ibos
+  Stimme in eine Schleife gerät, zeigt erst das Handy (H24). Die Rücknahme greift bei jeder Schleife, gleich wodurch.
+- **Whisper schreibt Wiederholungen nicht immer vollständig.** Aus sechs „bla“ wurden fünf. Das sechste bleibt trotzdem im
+  Video, weil es im selben Stück Sprache liegt wie die anderen; nur im Untertitel fehlt es.
+- **Ein doppeltes Wort nach einem Zögern** („Das Video … Video ist fertig“) gilt weiter als Versprecher, auch wenn es gewollt
+  war; ebenso ein doppeltes kleines Wort („ich, ich, ich“). Im fertigen Clip lässt sich jede Stelle einzeln zurückholen (E7).
+- **Eine kurze Wendung, nach langer Pause wiederholt** („Das ist neu. … Das ist neu, und …“), gilt als neuer Anlauf; der
+  erste Satz fliegt raus.
+- **Leise Wörter, deren Grenzen Vosk nicht hört,** schützt der Pausenschnitt weiter nicht (dort sind die Grenzen nur
+  geschätzt). Gemessen: Satzenden bis 26 dB leiser hört Vosk. Fällt Vosk aus (zu wenig Speicher), bleibt es wie vorher.
+- **Andere Ursachen für fehlende Wörter,** die hier nicht nachzustellen waren, findet erst ein Test mit echten Aufnahmen
+  (H24).
+
 ### Zurück zum Kern: was offen bleibt
 
 - **„Wörter oder Satzenden fehlen“ ist nur an Ibos Testvideo geprüft,** und dort erklärt die Regie es. Ob die Pausen-Schnitte seiner Aufnahmen auch ohne Ansagen Wörter kappen, ist nicht gemessen: Die Originalaufnahmen fehlen, und die Spracherkennung läuft nur auf GitHub (dorthin gehören seine Videos nicht). H24 prüft es am Handy.
-- **Versprecher schneidet die Automatik weiter** (gestockt, neu angesetzt, doppelt gesagt). Das kann mitten im Satz schneiden; in Ibos Video war es ein wiederholtes „bla“.
+- **Versprecher schneidet die Automatik weiter** (gestockt, neu angesetzt, doppelt gesagt). Das kann mitten im Satz schneiden; in Ibos Video war es ein wiederholtes „bla“. Seit dem 18. Dezember 2026 geklärt: Das gekürzte „bla“ kam aus der Mitschrift (W2), und gewollte Wiederholungen bleiben (W4).
 - **Die Regie ist wieder an (Ibos Entscheidung).** Was sein Testvideo zeigte, gilt damit weiter: Freie Ansagen kann die App nicht; sie bleiben ganz oder als Rest im Video, und wo ein Teil erkannt wird, fehlt ein Stück mitten im Satz. Wer das nicht will, schaltet auf der Regie-Karte aus.
 - **In den Profi-Werkzeugen hört die Automatik weiter auf Ansagen.**
 - **Die Reihenfolge ist eine Abfolge.** Ein Video mitten in ein anderes zu setzen, geht am Bildschirm nicht (mit eingeschalteter Regie: „Video zwei reinschneiden“).
@@ -1006,7 +1041,36 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Politur ohne neue Funktionen (17. Dezember 2026)
+### In dieser Runde: Ganze Sätze (18. Dezember 2026)
+
+Ibo auf die Frage, was als Nächstes käme: „Lets go“ für Punkt 1, keine Schnitte mehr mitten im Satz. Gesucht, wo die
+Automatik gesprochene Wörter wegnimmt, mit derselben Spracherkennung wie auf GitHub (die Modelle kamen aus der APK). Drei
+Ursachen gefunden; jede ist jetzt gemessen (W2 bis W5) und hat eine Gegenprobe, die den alten Fehler zeigt:
+
+- **Die Mitschrift brach bei Wiederholungen ab** (W2, W3). Bei „bla bla bla, bla bla bla“ schreibt Whisper „bla“ immer
+  weiter. Der Arbeiter erkannte die Schleife, hörte dann aber ganz auf: Alles danach im selben Abschnitt (bis zu 28 s)
+  fehlte in der Mitschrift, also auch in den Untertiteln, und die Automatik hielt die Sprache dort für Geräusche und schnitt
+  sie heraus. Von Aufnahme W blieben so 11 von 25 s. Das erklärt das gekürzte „bla bla bla“ in Ibos Video vom 14. Dezember.
+  Jetzt nimmt der Arbeiter die Schleife zurück, verbietet das Wort, mit dem sie wieder anfinge, und schreibt weiter
+  (höchstens dreimal je Abschnitt und nicht in dessen letzten 1,5 s; dann wie bisher Schluss, und die Seite versucht es mit
+  einem anderen Vorspann).
+- **Gewollte Wiederholungen galten als Versprecher** (W4). „Komm, komm, komm“, „wirklich, wirklich“, „Hallo hallo“, „Ich
+  weiß, ich weiß“, „und so weiter, und so weiter“: Die Suche schnitt den ersten Teil heraus, mitten im Satz. Bei „Er hat
+  gesagt, bla bla bla. Und ich so, bla bla bla.“ fehlte ein halber Satz. Jetzt gilt als Stottern ein doppeltes kleines Wort
+  („ich ich“) oder ein anderes Wort, das nach einem Zögern (ab 0,2 s, ohne Komma) genau zweimal kommt. Ein neuer Anlauf ist
+  keine Folge aus immer demselben Wort und keine kurze Wendung (bis drei Wörter), die ohne Zögern ganz wiederholt wird und
+  dort endet. Die echten Versprecher im Korpus fliegen wie vorher raus, genau die gemeinten Wörter.
+- **Leise Satzenden fielen dem Pausenschnitt zum Opfer** (W5). Wer am Satzende leiser wird, liegt dort unter der Schwelle für
+  Sprache, und der Pausenschnitt begann im Wort. Wörter aus der Mitschrift schützte er nicht, nur Wörter aus einer Datei.
+  Jetzt beginnt eine Pause erst nach dem Ende, das Vosk gehört hat, mit derselben Luft wie nach lauter Sprache, und endet vor
+  einem gehörten Anfang; ebenso der Schnitt um einen Versprecher daneben.
+
+Unverändert: W1 an Aufnahme B liegt weiter genau an der Grenze (90 %). Ein größerer Suchbereich für den Schnitt (±30 und
+±45 ms statt ±15 ms) machte B schlechter (88 % und 70 %): Die Abweichung kommt aus den Grenzen, die Vosk hört, nicht aus
+dem Schnitt. Neu ist Aufnahme W (`tools/quality/make_speech.py --aufnahme w`, espeak-ng 1.51, Stimme de, 160 Wörter je
+Minute); `make_speech.py` überspringt dafür ein leeres Wort, das espeak-ng 1.51 am Satzende meldet.
+
+### Runde davor: Politur ohne neue Funktionen (17. Dezember 2026)
 
 Ibo: „Jetzt deep polish no new features“. Durchgespielt am Rechner in Handy-Maßen (412 × 915 und 360 × 640): mehrere Videos mit Namen vom Handy, Umstellen, Entfernen und „Rückgängig“, bis eins übrig ist; „Los geht’s“ während ein Video von zwei Minuten noch gelesen wird; Abbrechen mitten im Rechnen und neu starten; Video ohne Ton, 0,6 s kurz, quer; Regie-Karte, Ergebnis, „Etwas ändern“, „Herausgeschnitten“ auf dem kleinen Handy (kein Element ragt über den Rand); alle Texte des einfachen Modus. Gefunden und behoben:
 

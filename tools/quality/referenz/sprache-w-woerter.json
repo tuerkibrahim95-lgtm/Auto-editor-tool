@@ -1,0 +1,418 @@
+{
+ "aufnahme": "W",
+ "text": "Viele Leute reden in ihren Videos einfach drauflos. Und dann kommt bla bla bla, bla bla bla, die ganze Zeit. Nein, nein, nein, so geht das nicht. Das ist wirklich, wirklich wichtig. Komm, komm, komm, wir fangen an. Erst die Pausen, dann die Untertitel, und so weiter, und so weiter. Am Ende bleibt ein kurzes, klares Video übrig.",
+ "lang": "de",
+ "stimme": "de",
+ "tempo": 160,
+ "espeak": "1.51",
+ "dauer": 25.342,
+ "woerter": [
+  {
+   "t": "Viele",
+   "s": 0.6086,
+   "synth": 0.6,
+   "nach_pause": true,
+   "e": 0.915
+  },
+  {
+   "t": "Leute",
+   "s": 0.915,
+   "synth": 0.915,
+   "nach_pause": false,
+   "e": 1.252
+  },
+  {
+   "t": "reden",
+   "s": 1.252,
+   "synth": 1.252,
+   "nach_pause": false,
+   "e": 1.6113
+  },
+  {
+   "t": "in",
+   "s": 1.64,
+   "synth": 1.64,
+   "nach_pause": false,
+   "e": 1.763
+  },
+  {
+   "t": "ihren",
+   "s": 1.763,
+   "synth": 1.763,
+   "nach_pause": false,
+   "e": 2.024
+  },
+  {
+   "t": "Videos",
+   "s": 2.024,
+   "synth": 2.024,
+   "nach_pause": false,
+   "e": 2.588
+  },
+  {
+   "t": "einfach",
+   "s": 2.588,
+   "synth": 2.588,
+   "nach_pause": false,
+   "e": 3.058
+  },
+  {
+   "t": "drauflos",
+   "s": 3.058,
+   "synth": 3.058,
+   "nach_pause": false,
+   "e": 3.6766
+  },
+  {
+   "t": "Und",
+   "s": 4.0259,
+   "synth": 4.025,
+   "nach_pause": true,
+   "e": 4.231
+  },
+  {
+   "t": "dann",
+   "s": 4.231,
+   "synth": 4.231,
+   "nach_pause": false,
+   "e": 4.39
+  },
+  {
+   "t": "kommt",
+   "s": 4.39,
+   "synth": 4.39,
+   "nach_pause": false,
+   "e": 4.759
+  },
+  {
+   "t": "bla",
+   "s": 4.759,
+   "synth": 4.759,
+   "nach_pause": false,
+   "e": 5.015
+  },
+  {
+   "t": "bla",
+   "s": 5.015,
+   "synth": 5.015,
+   "nach_pause": false,
+   "e": 5.276
+  },
+  {
+   "t": "bla",
+   "s": 5.276,
+   "synth": 5.276,
+   "nach_pause": false,
+   "e": 5.6921
+  },
+  {
+   "t": "bla",
+   "s": 5.8766,
+   "synth": 5.863,
+   "nach_pause": true,
+   "e": 6.098
+  },
+  {
+   "t": "bla",
+   "s": 6.098,
+   "synth": 6.098,
+   "nach_pause": false,
+   "e": 6.359
+  },
+  {
+   "t": "bla",
+   "s": 6.359,
+   "synth": 6.359,
+   "nach_pause": false,
+   "e": 6.7696
+  },
+  {
+   "t": "die",
+   "s": 7.0091,
+   "synth": 6.996,
+   "nach_pause": true,
+   "e": 7.099
+  },
+  {
+   "t": "ganze",
+   "s": 7.099,
+   "synth": 7.099,
+   "nach_pause": false,
+   "e": 7.48
+  },
+  {
+   "t": "Zeit",
+   "s": 7.48,
+   "synth": 7.48,
+   "nach_pause": false,
+   "e": 7.922
+  },
+  {
+   "t": "Nein",
+   "s": 8.356,
+   "synth": 8.359,
+   "nach_pause": true,
+   "e": 8.7751
+  },
+  {
+   "t": "nein",
+   "s": 8.9447,
+   "synth": 8.946,
+   "nach_pause": true,
+   "e": 9.3637
+  },
+  {
+   "t": "nein",
+   "s": 9.5333,
+   "synth": 9.534,
+   "nach_pause": true,
+   "e": 9.9574
+  },
+  {
+   "t": "so",
+   "s": 10.142,
+   "synth": 10.13,
+   "nach_pause": true,
+   "e": 10.288
+  },
+  {
+   "t": "geht",
+   "s": 10.288,
+   "synth": 10.288,
+   "nach_pause": false,
+   "e": 10.582
+  },
+  {
+   "t": "das",
+   "s": 10.582,
+   "synth": 10.582,
+   "nach_pause": false,
+   "e": 10.76
+  },
+  {
+   "t": "nicht",
+   "s": 10.76,
+   "synth": 10.76,
+   "nach_pause": false,
+   "e": 11.1048
+  },
+  {
+   "t": "Das",
+   "s": 11.4639,
+   "synth": 11.45,
+   "nach_pause": true,
+   "e": 11.638
+  },
+  {
+   "t": "ist",
+   "s": 11.638,
+   "synth": 11.638,
+   "nach_pause": false,
+   "e": 11.829
+  },
+  {
+   "t": "wirklich",
+   "s": 11.829,
+   "synth": 11.829,
+   "nach_pause": false,
+   "e": 12.3819
+  },
+  {
+   "t": "wirklich",
+   "s": 12.5664,
+   "synth": 12.555,
+   "nach_pause": true,
+   "e": 13.039
+  },
+  {
+   "t": "wichtig",
+   "s": 13.039,
+   "synth": 13.039,
+   "nach_pause": false,
+   "e": 13.5342
+  },
+  {
+   "t": "Komm",
+   "s": 13.9333,
+   "synth": 13.882,
+   "nach_pause": true,
+   "e": 14.2376
+  },
+  {
+   "t": "komm",
+   "s": 14.507,
+   "synth": 14.454,
+   "nach_pause": true,
+   "e": 14.8113
+  },
+  {
+   "t": "komm",
+   "s": 15.0757,
+   "synth": 15.027,
+   "nach_pause": true,
+   "e": 15.385
+  },
+  {
+   "t": "wir",
+   "s": 15.6145,
+   "synth": 15.599,
+   "nach_pause": true,
+   "e": 15.781
+  },
+  {
+   "t": "fangen",
+   "s": 15.781,
+   "synth": 15.781,
+   "nach_pause": false,
+   "e": 16.118
+  },
+  {
+   "t": "an",
+   "s": 16.118,
+   "synth": 16.118,
+   "nach_pause": false,
+   "e": 16.3578
+  },
+  {
+   "t": "Erst",
+   "s": 16.732,
+   "synth": 16.704,
+   "nach_pause": true,
+   "e": 17.082
+  },
+  {
+   "t": "die",
+   "s": 17.082,
+   "synth": 17.082,
+   "nach_pause": false,
+   "e": 17.209
+  },
+  {
+   "t": "Pausen",
+   "s": 17.209,
+   "synth": 17.209,
+   "nach_pause": false,
+   "e": 17.6549
+  },
+  {
+   "t": "dann",
+   "s": 17.8395,
+   "synth": 17.828,
+   "nach_pause": true,
+   "e": 17.991
+  },
+  {
+   "t": "die",
+   "s": 17.991,
+   "synth": 17.991,
+   "nach_pause": false,
+   "e": 18.131
+  },
+  {
+   "t": "Untertitel",
+   "s": 18.131,
+   "synth": 18.131,
+   "nach_pause": false,
+   "e": 18.8272
+  },
+  {
+   "t": "und",
+   "s": 18.9968,
+   "synth": 19.0,
+   "nach_pause": true,
+   "e": 19.206
+  },
+  {
+   "t": "so",
+   "s": 19.206,
+   "synth": 19.206,
+   "nach_pause": false,
+   "e": 19.375
+  },
+  {
+   "t": "weiter",
+   "s": 19.375,
+   "synth": 19.375,
+   "nach_pause": false,
+   "e": 19.8299
+  },
+  {
+   "t": "und",
+   "s": 20.0444,
+   "synth": 20.046,
+   "nach_pause": true,
+   "e": 20.253
+  },
+  {
+   "t": "so",
+   "s": 20.253,
+   "synth": 20.253,
+   "nach_pause": false,
+   "e": 20.422
+  },
+  {
+   "t": "weiter",
+   "s": 20.422,
+   "synth": 20.422,
+   "nach_pause": false,
+   "e": 20.8726
+  },
+  {
+   "t": "Am",
+   "s": 21.2916,
+   "synth": 21.295,
+   "nach_pause": true,
+   "e": 21.43
+  },
+  {
+   "t": "Ende",
+   "s": 21.43,
+   "synth": 21.43,
+   "nach_pause": false,
+   "e": 21.715
+  },
+  {
+   "t": "bleibt",
+   "s": 21.715,
+   "synth": 21.715,
+   "nach_pause": false,
+   "e": 22.168
+  },
+  {
+   "t": "ein",
+   "s": 22.168,
+   "synth": 22.168,
+   "nach_pause": false,
+   "e": 22.331
+  },
+  {
+   "t": "kurzes",
+   "s": 22.331,
+   "synth": 22.331,
+   "nach_pause": false,
+   "e": 22.873
+  },
+  {
+   "t": "klares",
+   "s": 23.1075,
+   "synth": 23.058,
+   "nach_pause": true,
+   "e": 23.543
+  },
+  {
+   "t": "Video",
+   "s": 23.543,
+   "synth": 23.543,
+   "nach_pause": false,
+   "e": 24.034
+  },
+  {
+   "t": "übrig",
+   "s": 24.034,
+   "synth": 24.034,
+   "nach_pause": false,
+   "e": 24.4844
+  }
+ ],
+ "quelle": "tools/quality/make_speech.py"
+}
