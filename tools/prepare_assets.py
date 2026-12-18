@@ -253,7 +253,8 @@ PATCHES = [
      '  function quiet(A, x, y, side, air, heard) {\n    const lo = Math.min(x, y) - 0.05, hi = Math.max(x, y) + 0.05, sp = SP.speechOf(A, 0); let g = null;\n'
      '    if (heard) {                                        // Grenze gehört (app/wortgrenzen.js)\n'
      '      for (let i = 1; i < sp.length; i++) { const a = sp[i - 1][1], b = sp[i][0]; if (b - a >= 0.09 && a < y + 0.03 && b > x - 0.03) { g = [a, b]; break; } }\n'
-     '      if (g) return side === \'ende\' ? Math.min(g[1], g[0] + air * 1.15) : Math.max(g[0], g[1] - air);   // Pause genau dazwischen: hinein wie sonst\n'
+     # Pause dazwischen: hinein wie sonst, aber nie in ein gehörtes Wort (W5: leise Enden und Anfänge liegen unter der Schwelle)
+     '      if (g) return side === \'ende\' ? Math.min(g[1], y, Math.max(g[0], x) + air * 1.15) : Math.max(g[0], x, Math.min(g[1], y) - air);   // Pause genau dazwischen: hinein wie sonst, nie ins gehörte Wort\n'
      '      const B = (x + y) / 2, env = t => { const f = t * 100, i = Math.floor(f), r = f - i; return A.env[i] * (1 - r) + A.env[i + 1] * r; };\n'
      '      let best = B, v = Infinity; for (let t = B - 0.015; t <= B + 0.0151; t += 0.005) { const e = env(t); if (isFinite(e) && e < v - 1e-9) { v = e; best = t; } }\n'
      '      return best;\n'
@@ -822,6 +823,63 @@ PATCHES = [
     ('Vorschaubilder: Person liest gemerkte Bildpunkte',
      "const d = t.c.getContext('2d').getImageData(0, 0, W, H).data, l = new Float32Array(n);",
      "const d = SP.thumbPx(t), l = new Float32Array(n);", 1),
+    # Ganze Sätze (docs/ABNAHME.md, W2 bis W5): kein Schnitt nimmt ein Wort weg, das gesprochen und gewollt ist.
+    # W2, W3: Bei Wiederholungen („bla bla bla, bla bla bla“) bleibt Whisper oft in einer Schleife hängen. Bisher brach der
+    # Arbeiter dort ab, und alles danach im selben Fenster (bis zu 28 s) fehlte in der Mitschrift; die Automatik schnitt die
+    # Sprache ohne Wörter dann als Geräusch heraus. Jetzt nimmt er die Schleife zurück, verbietet das Wort, mit dem sie wieder
+    # anfinge, und schreibt weiter. Höchstens dreimal je Fenster und nicht in den letzten 1,5 s: dann wie bisher Schluss
+    # (und die Seite versucht es wie bisher mit einem anderen Vorspann).
+    ('Mitschrift: Schleife zeigt auch ihre Länge', "if (ok) return len * (rep - 1); }\\n    return 0;",
+     "if (ok) return { drop: len * (rep - 1), len }; }\\n    return null;", 1),
+    ('Mitschrift: nach einer Schleife weiterschreiben', "cutLoop = false;\\n    for (let i = 0; i < 224; i++) {",
+     "cutLoop = false, heal = 0;\\n    for (let i = 0; i < 224; i++) {", 1),
+    ('Mitschrift: Schleife zurücknehmen und weiter',
+     "const l = looping(seq); if (l) { let drop = l; while (drop > 0 && seq.length) { if (seq.pop() < T.eot) drop--; } cutLoop = true; break; }",
+     "const l = looping(seq); if (l) { let drop = l.drop; while (drop > 0 && seq.length) { if (seq.pop() < T.eot) drop--; } "
+     "let at = 0; for (let k = seq.length - 1; k >= 0; k--) if (seq[k] >= T.ts0) { at = (seq[k] - T.ts0) * 0.02; break; } "
+     "if (heal >= 3 || at > x.length / SR - 1.5) { cutLoop = true; break; } heal++; "
+     "const txt = seq.filter(t => t < T.eot), ban = txt[txt.length - l.len]; freeKv(state); state = { hidden, kv: emptyKv(), started: false }; "
+     "L = await step(state, [...pre, T.sot, lang, T.transcribe, ...seq]); if (ban !== undefined) L[ban] = -Infinity; continue; }", 1),
+    ('Mitschrift: wie oft eine Schleife zurückgenommen wurde', "loop: cutLoop, ms:", "loop: cutLoop, heal, ms:", 1),
+    # W4: Gewollte Wiederholungen sind keine Versprecher. Dreimal und öfter dasselbe Wort („komm, komm, komm“), mit Komma
+    # („wirklich, wirklich“) oder ohne Zögern („Hallo hallo“) bleibt; gestottert wird an kleinen Wörtern („ich ich“). Ein
+    # neuer Anlauf ist keine Folge aus immer demselben Wort („bla bla, bla bla“) und keine kurze Wendung, die ohne Zögern ganz
+    # wiederholt wird und dort endet („und so weiter, und so weiter.“).
+    ('Versprecher-Suche: gewollt doppelte Wörter bleiben',
+     "{ const I = live(); for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : y.gap >= 0.06 || FUNC.has(x.t) || x.t.length > 3) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }",
+     "{ const I = live(), lauf = p => { let n = 1; for (let q = p - 1; q >= 0 && W[I[q]].t === W[I[p]].t && W[I[q]].k === W[I[p]].k; q--) n++; for (let q = p + 1; q < I.length && W[I[q]].t === W[I[p]].t && W[I[q]].k === W[I[p]].k; q++) n++; return n; }, komma = t => /,[\"“”)]?$/.test(t);\n"
+     "      for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : FUNC.has(x.t) || (y.gap >= 0.2 && !komma(x.raw) && lauf(p) < 3)) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && !DOUBLE.has(x.t) && !komma(x.raw) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }", 1),
+    ('Versprecher-Suche: gewollte Wiederholung ist kein neuer Anlauf', "          if (tm > 30) continue;\n",
+     "          if (tm > 30) continue;\n"
+     "          // Gewollt wiederholt: immer dasselbe Wort („bla bla, bla bla“, „nein, nein, nein, nein“), oder eine kurze Wendung, ohne Zögern\n"
+     "          // ganz wiederholt, und dort endet der Satz oder Satzteil („und so weiter, und so weiter.“). Ein neuer Anlauf geht weiter.\n"
+     "          const unit = []; for (let q = 0; q < L; q++) unit.push(at(i + q).t);\n"
+     "          const zuEnde = j + L >= N || closed(at(j + L - 1).raw) || /,[\"“”)]?$/.test(at(j + L - 1).raw) || at(j + L).gap >= 0.5 || at(j + L).k !== at(j).k;\n"
+     "          if ((unit.every(t => t === unit[0]) && !FUNC.has(unit[0])) || (!core.length && L <= 3 && gapJ < 0.5 && zuEnde)) continue;\n", 1),
+    # W5: Pausen beginnen nach dem gehörten Ende eines Worts und enden vor seinem gehörten Beginn (app/wortgrenzen.js), mit
+    # derselben Luft wie an lauter Sprache. Bisher galt das nur für Wörter aus einer Datei; mitgeschriebene leise Satzenden
+    # („… bewegt.“) lagen unter der Schwelle für Sprache, und der Pausenschnitt nahm ihr Ende mit.
+    ('Pausen: gehörte Wörter bleiben ganz',
+     "    const words = ['srt', 'json', 'beispiel'].includes(SP.P.wordSrc[k.asset]) ? SP.P.words[k.asset] || [] : [];\n"
+     "    const out = [];\n"
+     "    const push = (a, b, kind) => {\n"
+     "      for (const w of words) {            // ein gehörtes Wort nie wegschneiden, auch wenn es leise ist\n"
+     "        if (w.e <= a || w.s >= b) continue;\n"
+     "        const m = (w.s + w.e) / 2;\n"
+     "        if (m - a < b - m) a = Math.max(a, w.e + 0.03); else b = Math.min(b, w.s - 0.03);\n"
+     "      }\n",
+     "    // Wörter aus einer Datei gelten ganz; mitgeschriebene dort, wo Vosk ihre Grenze gehört hat (h, app/wortgrenzen.js). Nach der\n"
+     "    // Zeit geordnet und mit einem Zeiger durchlaufen, denn die Pausen kommen der Reihe nach (schnell auch beim Ziehen am Regler)\n"
+     "    const all = ['srt', 'json', 'beispiel'].includes(SP.P.wordSrc[k.asset]), words = (SP.P.words[k.asset] || []).filter(w => all || w.h).sort((x, y) => x.s - y.s);\n"
+     "    const out = []; let q = 0;\n"
+     "    const push = (a, b, kind) => {\n"
+     "      while (q < words.length && words[q].e <= a) q++;\n"
+     "      for (let i = q; i < words.length && words[i].s < b; i++) {            // ein gehörtes Wort nie wegschneiden, auch wenn es leise ist\n"
+     "        const w = words[i]; if (w.e <= a || w.s >= b) continue;\n"
+     "        const m = (w.s + w.e) / 2, h = all ? 3 : w.h;\n"
+     "        // Luft nach dem gehörten Ende und vor dem gehörten Beginn wie an lauter Sprache (bei Wörtern aus einer Datei wie bisher)\n"
+     "        if (m - a < b - m) { if (h & 2) a = Math.max(a, w.e + (all ? 0.03 : o.air * 1.15)); } else if (h & 1) b = Math.min(b, w.s - (all ? 0.03 : o.air));\n"
+     "      }\n", 1),
 ]
 
 

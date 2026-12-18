@@ -177,6 +177,12 @@ jobs:
           # Eingefügter Text statt Erkennung (der richtige Text, Wortgrenzen von Vosk im Hintergrund): alle drei Aufnahmen
           SP_TEXT=1 node tools/smoke/wortzeiten.mjs a b c 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Ganze Sätze (docs/ABNAHME.md, W2 bis W5): Kein Schnitt nimmt ein Wort weg, das gesprochen und gewollt ist. Versprecher-Suche
+      # am Text, Aufnahme W mit Wiederholungen (Mitschrift ohne Lücke) und Aufnahme C mit leisen Satzenden, je mit Gegenprobe.
+      - name: Ganze Sätze messen (Wiederholungen, leise Satzenden, Versprecher)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/ganze-saetze.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Bedienung (docs/ABNAHME.md, E1 bis E7): der einfache Weg mit einer Aufnahme samt Versprecher (Taps, Bedienelemente,
       # Fachwörter, Rückwege), dazu jede Seite der Profi-Werkzeuge (Erklärungen, Lesbarkeit, Tippflächen)
       - name: Bedienung messen (einfacher Modus, Erklärungen, Tippflächen)
@@ -238,7 +244,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
+          for f in ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
