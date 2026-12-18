@@ -880,6 +880,56 @@ PATCHES = [
      "        // Luft nach dem gehörten Ende und vor dem gehörten Beginn wie an lauter Sprache (bei Wörtern aus einer Datei wie bisher)\n"
      "        if (m - a < b - m) { if (h & 2) a = Math.max(a, w.e + (all ? 0.03 : o.air * 1.15)); } else if (h & 1) b = Math.min(b, w.s - (all ? 0.03 : o.air));\n"
      "      }\n", 1),
+    # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B15): web/app/belichtung.js misst das Bild am Gesicht und stellt
+    # Belichtung, Schwarzpunkt, Mitten, Lichter und Kontrast ein. Bisher richtete sich die Belichtung nach der Mitte des
+    # ganzen Bildes: Eine helle Wand machte das Gesicht dunkler, gut belichtete helle Bilder wurden grau, zu dunkle blieben
+    # dunkel. Schwarzpunkt und Mitten (bp, mt) sind neue Werte der Korrektur, nur für die Automatik. Der Grader wendet sie
+    # als eigene Tonwertkurve vor der Kurve der Regler an, über die Helligkeit: Die Farben bleiben im Verhältnis, ein
+    # aufgehelltes Gesicht wird nicht blass. Alte Projekte haben diese Werte nicht: Ihre Kurve bleibt, wie sie war.
+    ('Belichtung: Modul laden',
+     '<script src="app/studio.js"></script>\n', '<script src="app/studio.js"></script>\n<script src="app/belichtung.js"></script>\n', 1),
+    ('Belichtung: Schwarzpunkt und Mitten als Werte der Korrektur',
+     "  SP.CORR0 = { exp: 0, con: 0, hi: 0, sh: 0, wh: 0, bl: 0, temp: 0, tint: 0, sat: 0, vib: 0 };",
+     "  SP.CORR0 = { exp: 0, con: 0, hi: 0, sh: 0, wh: 0, bl: 0, temp: 0, tint: 0, sat: 0, vib: 0, bp: 0, mt: 0 };      // bp, mt: Schwarzpunkt und Mitten der Automatik (app/belichtung.js)", 1),
+    ('Belichtung: die Automatik misst mit app/belichtung.js',
+     "  SP.autoCorr = (A, nur) => {\n    const T = (nur || A.thumbs || []).slice(0, 40); if (T.length < 2) return null;      // nur: die Bilder einer Szene (app/studio.js)\n",
+     "  SP.autoCorr = (A, nur) => {\n    if (window.SP_BELICHTUNG) return window.SP_BELICHTUNG.messen(SP, A, nur);      // Belichtung und Kontrast (app/belichtung.js)\n"
+     "    const T = (nur || A.thumbs || []).slice(0, 40); if (T.length < 2) return null;      // nur: die Bilder einer Szene (app/studio.js)\n", 1),
+    ('Belichtung: Grader kennt die Tonwertkurve der Automatik (Schalter)',
+     "uniform vec2 px; uniform vec3 wb, shC, hiC; uniform float glow, lod, ex, sat, vib, fade, sharp, grain, vig, bw, lutAmt, lutN, seed, asp, gs;",
+     "uniform vec2 px; uniform vec3 wb, shC, hiC; uniform float glow, lod, ex, sat, vib, fade, sharp, grain, vig, bw, lutAmt, lutN, seed, asp, gs, ton;", 1),
+    ('Belichtung: Grader liest die Tonwertkurve der Automatik (zweite Zeile der Kurve)',
+     "float curve(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,0), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),0), 0).r; return mix(a, b, fract(f)); }\n",
+     "float curve(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,0), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),0), 0).r; return mix(a, b, fract(f)); }\n"
+     "float tonw(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,1), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),1), 0).r; return mix(a, b, fract(f)); }\n", 1),
+    ('Belichtung: Tonwertkurve der Automatik vor der Kurve der Regler, über die Helligkeit',
+     "  c = pow(max(lin, 0.0), vec3(1.0/2.2));\n  float l = luma(c);",
+     "  c = pow(max(lin, 0.0), vec3(1.0/2.2));\n"
+     "  if (ton > 0.5) { float l0 = luma(c); c *= min(tonw(l0) / max(l0, 0.004), 1.0 / max(max(c.r, max(c.g, c.b)), 0.001)); }      // Schwarzpunkt und Mitten der Automatik: Farben bleiben im Verhältnis, keine läuft dabei an den Anschlag\n"
+     "  float l = luma(c);", 1),
+    ('Belichtung: Grader holt den Schalter',
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs']) this.loc[n] = gl.getUniformLocation(p, n);",
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton']) this.loc[n] = gl.getUniformLocation(p, n);", 1),
+    ('Belichtung: Grader lädt beide Kurven (Regler und Looks; Automatik)',
+     "      const key = [g.con, g.hi, g.sh, g.wh, g.bl].map(x => x.toFixed(4)).join();\n"
+     "      if (key !== this.key) { this.key = key; gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 1, 0, gl.RED, gl.FLOAT, SP.gradeCurve(g)); }\n",
+     "      const ton = window.SP_BELICHTUNG && (g.bp || g.mt) ? 1 : 0, key = [g.con, g.hi, g.sh, g.wh, g.bl, g.bp || 0, g.mt || 0].map(x => x.toFixed(4)).join();\n"
+     "      if (key !== this.key) { this.key = key; const k = new Float32Array(512), t = ton && window.SP_BELICHTUNG.ton(g); k.set(SP.gradeCurve(g)); if (t) k.set(t, 256); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 2, 0, gl.RED, gl.FLOAT, k); }\n"
+     "      gl.uniform1f(L.ton, ton);\n", 1),
+    ('Belichtung: Ersatzweg ohne WebGL2 kennt die Mitten ungefähr',
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06)).toFixed(3)})",
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)})", 1),
+    # Looks: Die Farbe in Tiefen und Lichtern (Teal und Orange in „Hollywood“) färbte auch reines Schwarz und reines Weiß.
+    # Schwarz wurde dunkles Petrol, Weiß lief im Rot an den Anschlag (Testclip: 4 % der Bildpunkte). Ebenso hob die
+    # Lebendigkeit (TikTok) die Farbe fast weißer Flächen über den Anschlag. Jetzt bleiben Schwarz und Weiß sauber; die
+    # Tiefen und Lichter dazwischen behalten ihre Farbe. Bei den Lichtern zählt der hellste Kanal: Eine warme helle Wand hat
+    # mehr Rot, als ihre Helligkeit sagt.
+    ('Looks: Schwarz und Weiß bleiben ohne Farbstich',
+     "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 + hiC * l2 * l2 * 1.2;",
+     "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 * smoothstep(0.02, 0.15, l2) + hiC * l2 * l2 * 1.2 * (1.0 - smoothstep(0.88, 1.0, mx));", 1),
+    ('Looks: Lebendigkeit lässt fast Weißes weiß (keine Farbe läuft an den Anschlag)',
+     "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin));",
+     "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin) * (1.0 - smoothstep(0.85, 1.0, mx)));", 1),
 ]
 
 

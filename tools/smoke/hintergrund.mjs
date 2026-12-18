@@ -14,7 +14,7 @@
 //   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
 //   L4  mehrere Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen (kein Loch, Abstand mindestens 60 dB)
 //   P1  die App behält Kopien der Videos nur für die letzten drei Projekte
-//   K1 bis K6  Korrekturen nach dem ersten Testclip vom Handy: Untertitel unter dem Gesicht, Bild am Motiv gemessen,
+//   K1 bis K6  Korrekturen nach dem ersten Testclip vom Handy: Untertitel unter dem Gesicht, Bild am Motiv gemessen (K3 seit B4 bis B15 mit Mitten),
 //       eindeutige Erkennungsfehler berichtigt, kein Titel, der nur den ersten Satz wiederholt
 // Aufruf: node tools/smoke/hintergrund.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/hintergrund.json
@@ -159,10 +159,13 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     const bild = (motiv, wand) => { const c = document.createElement('canvas'); c.width = 54; c.height = 96; const g = c.getContext('2d'); g.fillStyle = `rgb(${wand},${wand},${wand})`; g.fillRect(0, 0, 54, 96); g.fillStyle = `rgb(${motiv},${Math.round(motiv * 0.8)},${Math.round(motiv * 0.65)})`; g.fillRect(14, 24, 26, 44); g.fillStyle = 'rgb(12,12,12)'; g.fillRect(14, 60, 26, 12); return { c }; };
     const mess = (motiv, wand) => SP.autoCorr({ id: 'k', thumbs: Array.from({ length: 6 }, () => bild(motiv, wand)), subject: { x: 0.5, y: 0.45, conf: 0.9 } });
     const W = window.SP_WORTSCHUTZ([{ t: 'negerianischen' }, { t: 'Negerianer,' }, { t: 'Nigeria' }, { t: 'Kater' }]).map(w => w.t);
-    return { schatten: mess(55, 215), hell: mess(150, 215), wort: W,
+    return { schatten: mess(55, 215), hell: mess(175, 215), wort: W,
       titel: [SP.autoTitle('Fragen wir einfach mal jetzt, was Gismur davon haltet.', 'Was sagt ihr?'), SP.autoTitle('Heute zeige ich euch drei Fehler, die fast jeder macht.', ''), SP.autoTitle('Das ist mein Kater.', ''), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir drei Tricks für bessere Videos.'), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir, wie du aus einem langen Video einen kurzen Clip machst.')] };
   });
-  check(k.schatten && k.schatten.sh >= 0.2 && k.schatten.exp > 0 && k.schatten.hi < 0 && k.hell && k.hell.sh === 0, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt, ein helles Motiv nicht', `Schatten: Belichtung ${k.schatten.exp}, Tiefen ${k.schatten.sh}, Lichter ${k.schatten.hi}; hell: Tiefen ${k.hell.sh}`);
+  // Seit Belichtung und Kontrast (B4 bis B15, app/belichtung.js) hebt die Automatik das Gesicht mit den Mitten statt mit den Tiefen;
+  // ein Motiv im Zielbereich (Haut 0,52 bis 0,64) bleibt, wie es ist. Die Messbilder haben weder Schwarz noch Weiß (dunkelste Stelle 0,05,
+  // Wand 0,84): Sie sind flau und bekommen beide dieselbe Belichtung; über die Mitten entscheidet das Gesicht.
+  check(k.schatten && k.schatten.mt >= 0.3 && k.schatten.sh === 0 && k.schatten.exp > 0 && k.hell && k.hell.mt === 0 && k.hell.sh === 0 && k.hell.exp === k.schatten.exp, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt (Mitten), ein richtig helles Motiv nicht', `Schatten: Mitten ${k.schatten.mt}, Belichtung ${k.schatten.exp}; hell: Mitten ${k.hell.mt}, Belichtung ${k.hell.exp}`);
   check(k.wort.join(' ') === 'nigerianischen Nigerianer, Nigeria Kater', 'K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt', k.wort.join(' '));
   check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater' && k.titel[3] === 'Drei Tricks für bessere Videos' && k.titel[4] === '', 'K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
   // F1, F3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
@@ -238,8 +241,10 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
 {
   const ff = (name, quelle, filter, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, ...(filter ? ['-vf', filter] : []), '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
   const BILD = 'testsrc2=s=640x360:r=30';
-  // drei Szenen: dunkel und blass bis 4,2 s; hell bis 7,9 s; danach blaustichig. Harte Schnitte, nicht auf dem Raster der Vorschaubilder
-  const DREI = ff('szenen-drei.mp4', BILD, "eq=brightness='if(lt(n,126),-0.28,if(lt(n,237),0.10,0))':saturation='if(lt(n,126),0.7,1)':gamma_b='if(gte(n,237),1.6,1)':eval=frame", 12);       // Bild 126 = 4,2 s, Bild 237 = 7,9 s
+  // drei Szenen: dunkel und blass bis 4,2 s; hell bis 7,9 s; danach dunkler und blaustichig. Harte Schnitte, nicht auf dem Raster der Vorschaubilder.
+  // Die dritte Szene ist seit B4 bis B15 auch dunkler: Nur blaustichig brauchte sie dieselbe Korrektur wie die helle (beide richtig belichtet,
+  // den Stich erkennt der Weißabgleich in diesem Testbild nicht) und galt nach A2 mit ihr als eine Szene.
+  const DREI = ff('szenen-drei.mp4', BILD, "eq=brightness='if(lt(n,126),-0.28,if(lt(n,237),0.10,-0.12))':saturation='if(lt(n,126),0.7,1)':gamma_b='if(gte(n,237),1.6,1)':eval=frame", 12);       // Bild 126 = 4,2 s, Bild 237 = 7,9 s
   const RAMPE = ff('szenen-rampe.mp4', BILD, "eq=brightness='-0.28+0.4*t/10':eval=frame", 10);        // langsam heller: kein Schnitt
   const SPRUNG = ff('szenen-sprung.mp4', BILD, "select='lt(t,5)+gte(t,20)',setpts=N/30/TB", 10);          // Sprung im selben Licht: kein anderer Look nötig
   const BLITZ = ff('szenen-blitz.mp4', BILD, "eq=brightness='if(between(n,150,152),0.6,0)':eval=frame", 10);  // drei helle Bilder: keine Szene
@@ -268,7 +273,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     // durch das Zeichnen der Seite hindurch: dasselbe Bild, an verschiedenen Stellen der Zeitleiste gezeichnet
     const zeichne = (t, S) => { const c = document.createElement('canvas'); c.width = 180; c.height = 320; const x = c.getContext('2d', { alpha: false, willReadFrequently: true }); SP.render(x, 180, 320, t, () => S, { bare: true, purpose: 'muster' }); const d = x.getImageData(0, 0, 180, 320).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += d[i] + d[i + 1] + d[i + 2]; return +(m / (d.length / 4 * 3)).toFixed(2); };
     const Z = { neuFrueh: zeichne(4.19, nach), neuMitte: zeichne(5, nach), altSpaet: zeichne(4.21, vor), altMitte: zeichne(2, vor), neuFalsch: zeichne(2, nach) };
-    return { s1: G(2), s2: G(5), s3: G(10), ohne: G(undefined), soll: [sz.a0.exp, sz.cuts[0].a.exp, sz.cuts[1].a.exp].map(x => +x.toFixed(3)), ganz: +SP.autoCorr(A).exp.toFixed(3),
+    return { s1: G(2), s2: G(5), s3: G(10), ohne: G(undefined), soll: [sz.a0, ...sz.cuts.map(c => c.a)].map(a => +a.exp.toFixed(3)).concat([NaN, NaN]).slice(0, 3), ganz: +SP.autoCorr(A).exp.toFixed(3),
       // die Zeit sagt „alte Szene“, das Bild ist schon das neue – und umgekehrt
       Z, frueh: G(4.19, nach), spaet: G(4.21, vor), passend: [G(4.19, vor), G(4.21, nach)], fremd: SP.gradeFor(id + 'x', SP.P, SP.P.look, 5) === undefined ? 0 : 1 };
   }, d.sz);

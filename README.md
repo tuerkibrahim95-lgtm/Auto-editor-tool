@@ -60,12 +60,14 @@ web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Grupp
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“
 web/app/studio.js          Studio-Look: teilt ein Video an harten Schnitten mit anderem Licht und misst jede Szene einzeln
+web/app/belichtung.js      Belichtung und Kontrast: Gesicht aufs Ziel, Schwarz und helle Flächen halten, flaue Bilder strecken
 web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit tools/make_fonts.py
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)
 tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
 tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege
 tools/smoke/hintergrund.mjs Misst Hintergrund und Laden: der einfache Weg bei verdeckter Seite, Meldungen an die App, Lesemenge
+tools/smoke/belichtung.mjs Misst Belichtung und Kontrast an gezeichneten Bildern (Gegenlicht, zu dunkel, zu hell, flau, Looks)
 tools/smoke/ladezeit.mjs   Misst von Hand, wie lange ein Video lädt und womit die Zeit vergeht (nicht im Bau)
 tools/ci/                  Für GitHub: ob ein Lauf misst (messplan.sh), gemessene Stände merken, Test-APKs im privaten Repo
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz),
@@ -93,6 +95,7 @@ Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAH
 - **Lautheit:** `python3 tools/quality/measure.py export.mp4` an einem Export mit Sprache.
 - **Untertitel und Schnitt:** Drei Vergleichsaufnahmen mit bekannten Wortzeiten (`tools/quality/referenz`, verschiedene Texte, Stimmen, Tempi) werden mit der echten Spracherkennung mitgeschrieben, die Wortgrenzen hört Vosk. `tools/quality/measure_captions.py` misst Trefferquote, Einsatz der Wörter, die Untertitel-Datei nach Netflix, Karten im Bild und Schnitte an Wortgrenzen. Werkbank für Arbeiten an den Wortzeiten: `node tools/smoke/wortzeiten.mjs a b c` (Erkennung zwischengespeichert, danach Sekunden; `SP_TEXT=1` für eingefügten Text, `SP_OHNE_VOSK=1` zum Vergleich ohne Vosk).
 - **Ganze Sätze:** `node tools/smoke/ganze-saetze.mjs` prüft, dass die Automatik kein gesprochenes, gewolltes Wort wegnimmt: gewollte Wiederholungen gegen echte Versprecher (am Text, `tools/smoke/versprecher-korpus.json`), eine Aufnahme voller Wiederholungen („bla bla bla, bla bla bla“, die Mitschrift darf dort nicht abbrechen) und eine mit leisen Satzenden, jeweils mit Gegenprobe. Ohne Sprachmodell nur der Text: `SP_NUR=korpus`.
+- **Belichtung und Kontrast:** `node tools/smoke/belichtung.mjs` zeichnet einen Sprecher vor einer Wand, richtig belichtet und wie von einer Kamera verdorben (Gegenlicht, zu dunkel, zu hell, flau), dazu Bilder, die bleiben sollen (gut belichtet, hell gewollt, Nacht, dunkle Haut, ohne Person). Gemessen wird wie in der App: Gesicht, Wand, Schwarz und Weiß nach der Automatik, dazu die Looks der vier Stile. Gegenprobe im selben Lauf: derselbe Weg ohne `web/app/belichtung.js` (B4 bis B15 in [docs/ABNAHME.md](docs/ABNAHME.md)).
 
 Auf GitHub läuft das alles in Chrome und wird genauso ausgewertet: im öffentlichen Repo bei jedem Push, im privaten auf main, mit `[messen]` im Text des letzten Commits oder von Hand (siehe „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien`.
 

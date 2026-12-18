@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Bild wie vom Profi.** Die Automatik belichtet jetzt nach deinem Gesicht statt nach dem ganzen Bild. Stehst du vor einer hellen Wand oder einem Fenster, wird dein Gesicht heller, und die Wand bleibt, wie sie war. Schwarz bleibt schwarz statt milchig grau, ein flaues Bild bekommt wieder Tiefe, ein zu dunkles wird hell genug. Ein Video, das schon gut aussieht, bleibt so. In „Hollywood“ und den anderen Looks bleiben Schwarz und Weiß sauber: kein Petrol im Schwarz, kein Gelb im Weiß.
+
 **Impressum und Datenschutz.** In den Einstellungen (Zahnrad) stehen jetzt Impressum, Datenschutzerklärung und Lizenzen einzeln, mit denselben Texten wie im Repo.
 
 **Ganze Sätze.** Sagst du etwas mehrmals („bla bla bla“, „komm, komm, komm“, „wirklich, wirklich“), bleibt es jetzt im Video. Bisher konnte die Spracherkennung bei solchen Wiederholungen hängen bleiben: Danach fehlten ganze Sätze in den Untertiteln, und die App schnitt sie als Geräusch heraus. Außerdem hielt sie gewollte Wiederholungen für Versprecher und schnitt mitten im Satz. Und wirst du am Satzende leiser, schneidet die Pause dein letztes Wort nicht mehr an.
