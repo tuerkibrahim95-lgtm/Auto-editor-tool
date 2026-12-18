@@ -73,6 +73,7 @@ window.SP_ERKL = {
     'Messbilder': 'Die Messbilder zeigen hell und dunkel und die Farben als Kurven. So siehst du, ob etwas zu hell oder zu dunkel ist.',
     'Korrektur': 'Hier stellst du Licht und Farbe selbst ein. Sättigung heißt, wie kräftig die Farben sind.',
     'Korrektur für dieses Video': 'Hier stellst du Licht und Farbe für dieses Video ein. Sättigung heißt, wie kräftig die Farben sind.',
+    'Bildbearbeitung': 'Hier stellst du ein, wie stark die App dein Bild bearbeitet. Bei 0 % bleibt dein Video, wie du es gefilmt hast.',
     'Look': 'Ein Look gibt dem ganzen Video eine Stimmung, etwa warm oder kühl. Korn und dunkle Ränder wirken wie im Kino.',
     'LUT': 'Eine LUT ist eine Datei, die alle Farben auf einmal ändert. Oft kommt sie von Leuten, die Filme machen.',
     // Bild

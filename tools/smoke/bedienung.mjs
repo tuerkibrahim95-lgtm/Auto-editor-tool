@@ -206,6 +206,39 @@ await tap('#einfach .ef-kopf .ef-ib', { extra: true });                         
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const q5 = await tonLage();
 check(q5.cut === q0.cut && q5.sfx === q0.sfx && q5.merk === q0.merk, 'Q6 „Zurück, nichts ändern“ verwirft auch den Ton', `${q5.cut}, Geräusche ${q5.sfx ? 'an' : 'aus'}`);
+// B17: Bildbearbeitung mit einem Regler (docs/ABNAHME.md). Ein Tipp von „Was soll anders sein?“; die Vorschau zeigt ein Bild
+// aus dem Video, der Regler mischt Original und volle Bearbeitung; „Zurück, nichts ändern“ verwirft auch die Stärke.
+const bLage = () => page.evaluate(() => {
+  const SP = window.SP, z = document.querySelector('#ef-bild .ef-zeile-t span + span'), c = document.getElementById('ef-bild-vorschau'), r = document.getElementById('ef-bild-regler');
+  return { zeile: z ? z.textContent : '', st: SP.P.look.staerke, S: SP.einfach.zustand().bild, merk: JSON.parse(localStorage.getItem('sp-einfach') || '{}').bild, da: !!(c && c.classList.contains('da')), wert: r ? r.value : null, text: r ? r.getAttribute('aria-valuetext') : '' };
+});
+const bRegler = (v, fest) => page.evaluate(([v, fest]) => {
+  const r = document.getElementById('ef-bild-regler'); r.value = String(v); r.dispatchEvent(new Event('input', { bubbles: true })); if (fest) r.dispatchEvent(new Event('change', { bubbles: true }));
+  const c = document.getElementById('ef-bild-vorschau'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, o = [];
+  for (let i = 0; i < d.length; i += 4 * 53) o.push(d[i], d[i + 1], d[i + 2]);
+  return o;
+}, [v, fest]);
+await tap('#ef-aendern', { extra: true });
+await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
+const b0 = await bLage();
+await tap('#ef-bild', { extra: true });
+await until(async () => (await screen()) === 'bild', 5000, 'Bildbearbeitung');
+const bDa = await until(async () => (await bLage()).da, 30000, 'Vorschau der Bildbearbeitung');
+await simple('bild');
+const p0 = await bRegler(0), p100 = await bRegler(100), p40 = await bRegler(40, true);
+let bNeben = 0, bAbst = 0; for (let i = 0; i < p0.length; i++) { bNeben = Math.max(bNeben, Math.abs(p40[i] - (p0[i] * 0.6 + p100[i] * 0.4))); bAbst += Math.abs(p100[i] - p0[i]) / p0.length; }
+const b1 = await bLage();
+check(/^Voll\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
+  'B17 „Bildbearbeitung“ ein Tipp von „Was soll anders sein?“: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung',
+  `${b0.zeile} · bei 0 und 100 % im Mittel ${bAbst.toFixed(1)} Stufen auseinander, 40 % höchstens ${bNeben.toFixed(1)} neben der Mischung`);
+await tap('#einfach .ef-kopf .ef-ib', { extra: true });
+await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+const b2 = await bLage();
+check(/^40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
+await tap('#einfach .ef-kopf .ef-ib', { extra: true });                                  // Zurück, nichts ändern
+await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
+const b3 = await bLage();
+check(b3.st === b0.st && b3.S === b0.S && b3.merk === b0.merk, 'B17 „Zurück, nichts ändern“ verwirft auch die Stärke', `${b3.st}, gemerkt ${b3.merk === undefined ? 'nichts' : b3.merk}`);
 await tap('#ef-aendern', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
 // E7: Zurück verwirft (Wahl und Projekt wie vorher)
@@ -282,6 +315,12 @@ if (bericht && bericht.runs) {
   check(JSON.stringify(W5.worte) === JSON.stringify(W4.worte), 'N3 Abbrechen lässt die Zeile, wie sie war');
   await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+  // B17: Bildbearbeitung im selben Durchgang auf 40 %
+  await tap('#ef-bild', { extra: true });
+  await until(async () => (await screen()) === 'bild', 5000, 'Bildbearbeitung');
+  await bRegler(40, true);
+  await tap('#einfach .ef-kopf .ef-ib', { extra: true });
+  await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   // Q6: Ton am Schnitt im selben Durchgang wählen
   await tap('#ef-schnittton', { extra: true });
   await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
@@ -294,6 +333,8 @@ if (bericht && bericht.runs) {
   geholt = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = k ? SP.wordsOf(k).filter(w => z.ids.includes(w.i)) : []; return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), text: z.text, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; }, ziel);
   check(geholt.drin && geholt.frisch, 'E7 einzelne Stelle zurückgeholt und neu berechnet', `„${geholt.text.slice(0, 40)}“`);
   const q6 = await tonLage();
+  const b9 = await bLage();
+  check(b9.st === 0.4 && b9.S === 0.4 && b9.merk === 0.4 && geholt.frisch, 'B17 „Übernehmen“ rechnet das Video mit 40 % Bildbearbeitung neu und merkt sich die Stärke für künftige Videos', `${b9.st}, gemerkt ${b9.merk}`);
   check(q6.cut === 'kamera' && q6.sfx === true && q6.merk === 'kamera' && geholt.frisch, 'Q6 „Übernehmen“ behält den Ton, rechnet das Video neu und merkt ihn sich für künftige Videos', `${q6.cut}, gemerkt: ${q6.merk}`);
   const wEnde = await page.evaluate(() => { const SP = window.SP; return { text: SP.cards().map(c => c.words.map(w => w.w.t).join(' ')).join(' '), frisch: SP.exportState.stand === JSON.stringify(SP.P), video: !!(SP.exportState.res && SP.exportState.res.blob && SP.exportState.res.blob.size > 1000), meldet: ((SP.exportState.res && SP.exportState.res.check) || []).filter(c => !c.ok).map(c => String(c.text || c.id || '').slice(0, 80)) }; });
   check(wEnde.text.includes('Prüfwort') && wEnde.text.includes('wirklich') && wEnde.frisch && wEnde.video, 'N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video', (wEnde.frisch ? 'Video ist auf dem Stand des Projekts' : 'Video ist älter als das Projekt') + (wEnde.meldet.length ? ' · Endkontrolle meldet: ' + wEnde.meldet.join(' | ') : ' · Endkontrolle ohne Meldung'));

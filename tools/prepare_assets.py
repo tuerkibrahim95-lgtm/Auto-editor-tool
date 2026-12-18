@@ -880,6 +880,129 @@ PATCHES = [
      "        // Luft nach dem gehörten Ende und vor dem gehörten Beginn wie an lauter Sprache (bei Wörtern aus einer Datei wie bisher)\n"
      "        if (m - a < b - m) { if (h & 2) a = Math.max(a, w.e + (all ? 0.03 : o.air * 1.15)); } else if (h & 1) b = Math.min(b, w.s - (all ? 0.03 : o.air));\n"
      "      }\n", 1),
+    # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): web/app/belichtung.js misst das Bild am Gesicht und stellt
+    # Belichtung, Schwarzpunkt, Mitten, Lichter und Kontrast ein. Bisher richtete sich die Belichtung nach der Mitte des
+    # ganzen Bildes: Eine helle Wand machte das Gesicht dunkler, gut belichtete helle Bilder wurden grau, zu dunkle blieben
+    # dunkel. Schwarzpunkt und Mitten (bp, mt) sind neue Werte der Korrektur, nur für die Automatik. Der Grader wendet sie
+    # als eigene Tonwertkurve vor der Kurve der Regler an, über die Helligkeit: Die Farben bleiben im Verhältnis, ein
+    # aufgehelltes Gesicht wird nicht blass. Alte Projekte haben diese Werte nicht: Ihre Kurve bleibt, wie sie war.
+    ('Belichtung: Modul laden',
+     '<script src="app/studio.js"></script>\n', '<script src="app/studio.js"></script>\n<script src="app/belichtung.js"></script>\n', 1),
+    ('Belichtung: Schwarzpunkt und Mitten als Werte der Korrektur',
+     "  SP.CORR0 = { exp: 0, con: 0, hi: 0, sh: 0, wh: 0, bl: 0, temp: 0, tint: 0, sat: 0, vib: 0 };",
+     "  SP.CORR0 = { exp: 0, con: 0, hi: 0, sh: 0, wh: 0, bl: 0, temp: 0, tint: 0, sat: 0, vib: 0, bp: 0, mt: 0 };      // bp, mt: Schwarzpunkt und Mitten der Automatik (app/belichtung.js)", 1),
+    ('Belichtung: die Automatik misst mit app/belichtung.js',
+     "  SP.autoCorr = (A, nur) => {\n    const T = (nur || A.thumbs || []).slice(0, 40); if (T.length < 2) return null;      // nur: die Bilder einer Szene (app/studio.js)\n",
+     "  SP.autoCorr = (A, nur) => {\n    if (window.SP_BELICHTUNG) return window.SP_BELICHTUNG.messen(SP, A, nur);      // Belichtung und Kontrast (app/belichtung.js)\n"
+     "    const T = (nur || A.thumbs || []).slice(0, 40); if (T.length < 2) return null;      // nur: die Bilder einer Szene (app/studio.js)\n", 1),
+    ('Belichtung: Grader kennt die Tonwertkurve der Automatik (Schalter)',
+     "uniform vec2 px; uniform vec3 wb, shC, hiC; uniform float glow, lod, ex, sat, vib, fade, sharp, grain, vig, bw, lutAmt, lutN, seed, asp, gs;",
+     "uniform vec2 px; uniform vec3 wb, shC, hiC; uniform float glow, lod, ex, sat, vib, fade, sharp, grain, vig, bw, lutAmt, lutN, seed, asp, gs, ton;", 1),
+    ('Belichtung: Grader liest die Tonwertkurve der Automatik (zweite Zeile der Kurve)',
+     "float curve(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,0), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),0), 0).r; return mix(a, b, fract(f)); }\n",
+     "float curve(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,0), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),0), 0).r; return mix(a, b, fract(f)); }\n"
+     "float tonw(float x){ float f = clamp(x,0.0,1.0)*255.0; int i = int(floor(f)); float a = texelFetch(cur, ivec2(i,1), 0).r, b = texelFetch(cur, ivec2(min(i+1,255),1), 0).r; return mix(a, b, fract(f)); }\n", 1),
+    ('Belichtung: Tonwertkurve der Automatik vor der Kurve der Regler, über die Helligkeit',
+     "  c = pow(max(lin, 0.0), vec3(1.0/2.2));\n  float l = luma(c);",
+     "  c = pow(max(lin, 0.0), vec3(1.0/2.2));\n"
+     "  if (ton > 0.5) { float l0 = luma(c); c *= min(tonw(l0) / max(l0, 0.004), 1.0 / max(max(c.r, max(c.g, c.b)), 0.001)); }      // Schwarzpunkt und Mitten der Automatik: Farben bleiben im Verhältnis, keine läuft dabei an den Anschlag\n"
+     "  float l = luma(c);", 1),
+    ('Belichtung: Grader holt den Schalter',
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs']) this.loc[n] = gl.getUniformLocation(p, n);",
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton']) this.loc[n] = gl.getUniformLocation(p, n);", 1),
+    ('Belichtung: Grader lädt beide Kurven (Regler und Looks; Automatik)',
+     "      const key = [g.con, g.hi, g.sh, g.wh, g.bl].map(x => x.toFixed(4)).join();\n"
+     "      if (key !== this.key) { this.key = key; gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 1, 0, gl.RED, gl.FLOAT, SP.gradeCurve(g)); }\n",
+     "      const ton = window.SP_BELICHTUNG && (g.bp || g.mt) ? 1 : 0, key = [g.con, g.hi, g.sh, g.wh, g.bl, g.bp || 0, g.mt || 0].map(x => x.toFixed(4)).join();\n"
+     "      if (key !== this.key) { this.key = key; const k = new Float32Array(512), t = ton && window.SP_BELICHTUNG.ton(g); k.set(SP.gradeCurve(g)); if (t) k.set(t, 256); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 256, 2, 0, gl.RED, gl.FLOAT, k); }\n"
+     "      gl.uniform1f(L.ton, ton);\n", 1),
+    ('Belichtung: Ersatzweg ohne WebGL2 kennt die Mitten ungefähr',
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06)).toFixed(3)})",
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)})", 1),
+    # Looks: Die Farbe in Tiefen und Lichtern (Teal und Orange in „Hollywood“) färbte auch reines Schwarz und reines Weiß.
+    # Schwarz wurde dunkles Petrol, Weiß lief im Rot an den Anschlag (Testclip: 4 % der Bildpunkte). Ebenso hob die
+    # Lebendigkeit (TikTok) die Farbe fast weißer Flächen über den Anschlag. Jetzt bleiben Schwarz und Weiß sauber; die
+    # Tiefen und Lichter dazwischen behalten ihre Farbe. Bei den Lichtern zählt der hellste Kanal: Eine warme helle Wand hat
+    # mehr Rot, als ihre Helligkeit sagt. Ebenso wirkt die Kurve (Kontrast, Lichter) nah am Weiß über die Helligkeit statt je
+    # Kanal, und der Teil über die Helligkeit hebt keinen Kanal über den Anschlag: Eine warme helle Fläche behält ihre Farbe,
+    # statt dass ihr Rot allein anläuft.
+    ('Looks: Schwarz und Weiß bleiben ohne Farbstich',
+     "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 + hiC * l2 * l2 * 1.2;",
+     "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 * smoothstep(0.02, 0.15, l2) + hiC * l2 * l2 * 1.2 * (1.0 - smoothstep(0.88, 1.0, mx));", 1),
+    ('Looks: Lebendigkeit lässt fast Weißes weiß (keine Farbe läuft an den Anschlag)',
+     "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin));",
+     "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin) * (1.0 - smoothstep(0.85, 1.0, mx)));", 1),
+    # Weißabgleich: Weiß bleibt weiß. Bisher verstärkte der Abgleich auch reines Weiß in einem Kanal, und die Schulter dahinter
+    # drückte alles über 0,86 herunter: Jeder Weißabgleich machte Weiß grau (überbelichtete Wand: 1,00 → 0,96). Jetzt läuft der
+    # Abgleich erst ganz oben zum Weiß hin aus (ab 0,9 linear, das sind 0,95 auf dem Bildschirm): Reines Weiß bleibt neutral,
+    # alles darunter bekommt den Abgleich wie bisher. Die Schulter gilt nur noch beim Aufhellen; sie drückt auch Weiß herunter.
+    ('Weißabgleich: Weiß bleibt weiß',
+     "  vec3 lin = pow(max(c, 0.0), vec3(2.2)) * wb * exp2(ex);\n  if (ex > 0.0 || wb.r > 1.0 || wb.b > 1.0) lin = shoulder(lin);",
+     "  vec3 lin = pow(max(c, 0.0), vec3(2.2));\n"
+     "  lin *= mix(wb, vec3(1.0), smoothstep(0.9, 1.0, max(lin.r, max(lin.g, lin.b)))) * exp2(ex);      // Weißabgleich läuft ganz oben zum Weiß hin aus\n"
+     "  if (ex > 0.0) lin = shoulder(lin);", 1),
+    ('Kurve: fast Weißes über die Helligkeit, keine Farbe läuft an den Anschlag',
+     "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); vec3 rc = c * (nl / max(l, 0.004));\n  c = mix(rc, pc, 0.62);",
+     "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); float m0 = max(c.r, max(c.g, c.b)); vec3 rc = c * min(nl / max(l, 0.004), 1.0 / max(m0, 0.001));      // nah am Weiß über die Helligkeit: kein Kanal läuft allein an den Anschlag\n"
+     "  c = mix(rc, pc, 0.62 * (1.0 - smoothstep(0.85, 1.0, m0)));", 1),
+    # Bildbearbeitung mit einem Regler (Ibo, 18. Dezember 2026): wie stark die App das Bild bearbeitet, von 0 % (dein Video,
+    # wie du es gefilmt hast) bis 100 % (alles: Belichtung und Kontrast der Automatik, Look des Stils, Schärfe, Korn, dunkle
+    # Ränder). Der Grader mischt am Ende das Original mit dem bearbeiteten Bild, so wie eine Ebene mit Deckkraft. Bei 0 %
+    # bleibt der Grader ganz weg; bei 100 % ist das Bild Punkt für Punkt dasselbe wie bisher (docs/ABNAHME.md, B17).
+    ('Bildbearbeitung: Stärke im neuen Projekt',
+     "    look: { name: 'natur', amount: 1, vignette: 0, sharp: 0, grain: 0, glow: 0, lut: null, lutAmt: 1 },",
+     "    look: { name: 'natur', amount: 1, vignette: 0, sharp: 0, grain: 0, glow: 0, lut: null, lutAmt: 1, staerke: 1 },      // staerke: wie stark die Bildbearbeitung wirkt, 0 Original bis 1 voll", 1),
+    ('Bildbearbeitung: Stärke bleibt beim Speichern und Öffnen erhalten',
+     "lutAmt: num(l.lutAmt, 0, 1, 1) };",
+     "lutAmt: num(l.lutAmt, 0, 1, 1), staerke: num(l.staerke, 0, 1, 1) };", 1),
+    ('Bildbearbeitung: bei 0 % das Original',
+     "    if (SP.gradeOff) return null;\n",
+     "    if (SP.gradeOff) return null;\n"
+     "    const stk = typeof look.staerke === 'number' && isFinite(look.staerke) ? SP.clamp(look.staerke, 0, 1) : 1; if (stk < 0.005) return null;      // Bildbearbeitung aus: das Original\n", 1),
+    ('Bildbearbeitung: Stärke geht mit an den Grader',
+     "    return flat ? null : g;\n  };",
+     "    g.staerke = stk;\n    return flat ? null : g;\n  };", 1),
+    ('Bildbearbeitung: Grader kennt die Stärke',
+     "lutAmt, lutN, seed, asp, gs, ton;",
+     "lutAmt, lutN, seed, asp, gs, ton, stk;", 1),
+    ('Bildbearbeitung: Grader merkt sich das Original',
+     "void main(){\n  vec3 c = texture(u, v).rgb;\n",
+     "void main(){\n  vec3 c = texture(u, v).rgb, c0 = c;\n", 1),
+    ('Bildbearbeitung: Grader mischt Original und Bearbeitung nach der Stärke',
+     "  c += (hash(v / px + seed * 5.1) - 0.5) / 255.0;",
+     "  if (stk < 1.0) c = mix(c0, c, stk);      // Stärke der Bildbearbeitung: 0 das Original, 1 alles (auch Schärfe, Korn und Rand)\n"
+     "  c += (hash(v / px + seed * 5.1) - 0.5) / 255.0;", 1),
+    ('Bildbearbeitung: Grader holt die Stärke',
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton']) this.loc[n]",
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton', 'stk']) this.loc[n]", 1),
+    ('Bildbearbeitung: Grader setzt die Stärke',
+     "      gl.uniform1f(L.ton, ton);\n",
+     "      gl.uniform1f(L.ton, ton); gl.uniform1f(L.stk, g.staerke ?? 1);\n", 1),
+    ('Bildbearbeitung: Ersatzweg ohne WebGL2 nimmt die Stärke mit',
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)}) contrast(${(1 + g.con * 0.55 - g.fade * 0.2).toFixed(3)}) saturate(${Math.max(0, (1 + g.sat) * (1 + g.vib * 0.5) * (1 - g.bw)).toFixed(3)}) sepia(${SP.clamp(g.temp * 0.35, 0, 1).toFixed(3)})` : '');",
+     "  SP.gradeFilter = g => { if (!g) return ''; const s = g.staerke ?? 1, m = x => 1 + (x - 1) * s;      // Stärke der Bildbearbeitung: jeder Filter anteilig\n"
+     "    return `brightness(${m(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)}) contrast(${m(1 + g.con * 0.55 - g.fade * 0.2).toFixed(3)}) saturate(${Math.max(0, m((1 + g.sat) * (1 + g.vib * 0.5) * (1 - g.bw))).toFixed(3)}) sepia(${(SP.clamp(g.temp * 0.35, 0, 1) * s).toFixed(3)})`; };", 1),
+    ('Bildbearbeitung: ein Bild lässt sich mit anderem Look zeichnen (Vorschau des Reglers)',
+     "(EB ? SP.gradeFor(EB.seg.asset, P, P.look, EB.s, S, { asset: g.asset, s }) : SP.gradeFor(g.asset, P, P.look, s, S))",
+     "(EB ? SP.gradeFor(EB.seg.asset, P, opt.look || P.look, EB.s, S, { asset: g.asset, s }) : SP.gradeFor(g.asset, P, opt.look || P.look, s, S))", 1),
+    ('Bildbearbeitung: auch mehrere Stimmen nebeneinander',
+     "const g = opt.grade === undefined ? SP.gradeFor(q.k.asset) : opt.grade",
+     "const g = opt.grade === undefined ? SP.gradeFor(q.k.asset, SP.P, opt.look || SP.P.look) : opt.grade", 1),
+    ('Bildbearbeitung: Vorschau des Reglers, dasselbe Bild ohne und mit voller Bearbeitung',
+     "    await SP.loadFonts(); const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d', { alpha: false });\n",
+     "    // o.paar: für die Vorschau des Reglers „Bildbearbeitung“ (app/einfach.js) dasselbe Bild einmal ohne und einmal mit voller\n"
+     "    // Bearbeitung, höchstens o.paar Bildpunkte lang. Gemischt ergeben beide, was der Grader bei jeder Stärke macht.\n"
+     "    if (o.paar) { const q = Math.min(1, o.paar / Math.max(f.w, f.h)), W = Math.max(2, Math.round(f.w * q)), H = Math.max(2, Math.round(f.h * q));\n"
+     "      const mal = gr => { const k = document.createElement('canvas'); k.width = W; k.height = H; SP.render(k.getContext('2d', { alpha: false }), W, H, t, () => src, { purpose: 'muster', bare: true, getTrack: k2 => tm.get(k2.id) || null, ...gr }); return k; };\n"
+     "      return { roh: mal({ grade: null }), voll: mal({ look: { ...SP.P.look, staerke: 1 } }), t }; }\n"
+     "    await SP.loadFonts(); const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d', { alpha: false });\n", 1),
+    ('Bildbearbeitung: der einfache Modus gibt die gemerkte Stärke mit',
+     "Object.assign(P.look, st.look);",
+     "Object.assign(P.look, st.look); if (typeof opt.bild === 'number' && isFinite(opt.bild)) P.look.staerke = SP.clamp(opt.bild, 0, 1);", 2),
+    ('Bildbearbeitung: Regler in den Profi-Werkzeugen (Farbe)',
+     "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n",
+     "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n"
+     "      out.push(U.sec('Bildbearbeitung', U.slider({ id: 'bst', label: 'Wie stark', min: 0, max: 1, step: 0.01, scale: 100, def: 1, fmt: pc, get: () => SP.P.look.staerke ?? 1, set: (Q, x) => { Q.look.staerke = x; } })));\n", 1),
 ]
 
 

@@ -188,6 +188,13 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/ganze-saetze.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): gezeichnete Bilder eines Sprechers vor einer Wand, richtig belichtet
+      # und wie von einer Kamera verdorben (Gegenlicht, zu dunkel, zu hell, flau), dazu Bilder, die bleiben sollen, und die Looks
+      # der vier Stile. Gegenprobe im selben Lauf: derselbe Weg ohne app/belichtung.js.
+      - name: Belichtung und Kontrast messen (Gesicht, Schwarz, helle Flächen, Looks)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/belichtung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Bedienung (docs/ABNAHME.md, E1 bis E7): der einfache Weg mit einer Aufnahme samt Versprecher (Taps, Bedienelemente,
       # Fachwörter, Rückwege), dazu jede Seite der Profi-Werkzeuge (Erklärungen, Lesbarkeit, Tippflächen)
       - name: Bedienung messen (einfacher Modus, Erklärungen, Tippflächen)
@@ -249,7 +256,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
+          for f in belichtung.json belichtung.jpg ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
@@ -303,7 +310,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'app/NOTICES.txt', 'app/IMPRESSUM.txt', 'app/DATENSCHUTZ.txt', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/belichtung.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'app/NOTICES.txt', 'app/IMPRESSUM.txt', 'app/DATENSCHUTZ.txt', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]

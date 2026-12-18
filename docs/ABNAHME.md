@@ -26,6 +26,7 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Regie per Ansage (App) | `node tools/smoke/regie.mjs`: die Seite der App in Chrome mit Handy-Maßen, einfacher Modus. Vergleichsaufnahmen A und B hintereinander, Bild ein buntes Testbild. In der echten Mitschrift sind neun Sätze durch Ansagen ersetzt (der Ton sagt dort weiter den alten Satz: Gemessen wird, was die App mit der Mitschrift macht). Prüft die Liste, das Schneiden, die Wirkung am Bild (je Ansage mit und ohne ihre Wirkung gezeichnet, 0,2 s vor und nach der Stelle), Schwarzweiß im fertigen Video, die Schalter über den einfachen Modus und den Abschnitt in den Profi-Werkzeugen. Danach zwei Aufnahmen (A und C) ohne Mitschreiben und ohne Video: Wirkung über die Grenze der Aufnahme, Ansage am Ende einer Aufnahme, Einstieg, zweiter Lauf |
 | Hintergrund und Laden | `node tools/smoke/hintergrund.mjs`: die Seite der App in Chrome mit Handy-Maßen. Der einfache Weg mit Vergleichsaufnahme A einmal sichtbar und einmal verdeckt. „Verdeckt“ ist nachgestellt, wie Chrome es mit verdeckten Seiten hält: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde, `visibilityState` „hidden“. Verglichen werden Schnitte, Wörter, Untertitel, Zahl der Bilder, Länge und Dauer. Die App-Brücke ist eine Attrappe und schreibt mit, was der App gemeldet wird. Zum Laden: ein Video von zwei Minuten (Bild und Ton im Sekundentakt abwechselnd wie vom Handy), gezählt wird, was aus der Datei gelesen wird. Für den Platz: fünf kleine Videos nacheinander, danach die Kopien im Speicher der Seite gezählt. `SP_NUR=laden`, `l3` oder `speicher` misst nur einen Teil |
 | Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
+| Belichtung und Kontrast | `node tools/smoke/belichtung.mjs`: die Seite der App in Chrome mit Handy-Maßen. Zeichnet einen Sprecher vor einer Wand (richtig belichtet, dann wie von einer Kamera verdorben) und Bilder, die bleiben sollen; misst jedes wie die App (24 Vorschaubilder) und zeichnet es mit dem Grader der App, ohne Look und mit den Looks der vier Stile. Gegenprobe im selben Lauf ohne `web/app/belichtung.js`. Dazu der Regler „Bildbearbeitung“ bei 0, 25, 50, 75 und 100 % am selben Bild mit dem Stil Hollywood; im einfachen Modus misst `tools/smoke/bedienung.mjs` die Vorschau des Reglers. Kontaktbogen in `tools/smoke/out/belichtung.jpg`, Werte in `belichtung.json` (B4 bis B17) |
 | Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -247,7 +248,7 @@ Der erste Clip aus der App (30 Sekunden Selfie bei wenig Licht, 11. Dezember 202
 | --- | --- | --- | --- |
 | K1 | Untertitel stehen unter dem Gesicht, nicht darauf: Im Hochformat liegt die Unterkante der Karten bei 78 % der Höhe | alle Karten zwischen 60 % und 79 % | E. Vorher endeten sie bei 65 % (Vorgabe von Instagram für den unteren Rand) und lagen bei einer nahen Aufnahme auf Mund und Kinn. Ab etwa 80 % liegt die Bedienung der Plattformen |
 | K2 | Dateigröße: Der Kodierer bekommt eine feste Datenrate statt eines Richtwerts | am Handy: höchstens 15 % über der Vorgabe (14 Mbit/s, also rund 55 MB für 30 s). Im Clip waren es 22,8 Mbit/s, 85 MB | E. Nur am Gerät messbar |
-| K3 | Motiv im Schatten vor hellem Hintergrund wird aufgehellt: so viel heller, wie die Lichter Luft haben (höchstens 18 %), Tiefen angehoben, Lichter gehalten. Ein helles Motiv bleibt unverändert | Messbilder: Motiv dunkel → Tiefen mindestens 0,2 und Belichtung über 0; Motiv hell → Tiefen 0 | E |
+| K3 | Motiv im Schatten vor hellem Hintergrund wird aufgehellt: so viel heller, wie die Lichter Luft haben (höchstens 18 %), Tiefen angehoben, Lichter gehalten. Ein helles Motiv bleibt unverändert | Messbilder: Motiv dunkel → Tiefen mindestens 0,2 und Belichtung über 0; Motiv hell → Tiefen 0 | E. Seit 18. Dezember 2026 mit den Mitten statt mit Belichtung und Tiefen (B4 bis B16); die Prüfung in `tools/smoke/hintergrund.mjs` misst seither: Mitten angehoben, ein Motiv im Zielbereich bleibt |
 | K4 | Weißabgleich: Haut zählt nur im Hauptmotiv. Wie weit ein Farbstich herausgenommen wird, entscheidet, womit die Haut dort der Hauttonlinie am nächsten kommt | am Clip: Wand von Rot zu Blau 1,36 auf rund 1,2 | E. Vorher galt auch eine cremefarbene Wand als Haut (58 % des Bildes) und bremste den Abgleich |
 | K5 | Eindeutige Erkennungsfehler, die als Schimpfwort im Untertitel stünden, werden berichtigt („negerianischen“ → „nigerianischen“). Was jemand wirklich sagt, bleibt stehen | Liste der Fälle bestanden | E |
 | K6 | Kein Titel, wenn er nur den ersten Satz wiederholt (mehr als fünf Wörter, nichts gekürzt). Eine Begrüßung ist kein Titel („Und herzlich willkommen zurück“ stand so über der Vergleichsaufnahme); dann zählt der Satz danach. Ein gekürzter oder kurzer Titel bleibt | fünf Beispiele bestanden | E |
@@ -289,7 +290,7 @@ Bisher wurde ein Video einmal gemessen: eine Belichtung, ein Weißabgleich für 
 
 | Nr. | Kriterium | Grenze | Herkunft |
 |---|---|---|---|
-| A1 | Harte Schnitte mit anderem Licht werden gefunden | auf ein Bild genau (1/30 s); höchstens 12 Szenen je Video, keine unter 1,5 s | E |
+| A1 | Harte Schnitte mit anderem Licht werden gefunden | auf ein Bild genau (1/30 s); höchstens 12 Szenen je Video, keine unter 1,5 s | E. Die dritte Szene des Testvideos ist seit 18. Dezember 2026 auch dunkler: Nur blaustichig brauchte sie mit der neuen Belichtung dieselbe Korrektur wie die helle und galt nach A2 mit ihr als eine Szene |
 | A2 | Jede Szene bekommt ihre eigene Korrektur (Belichtung, Weißabgleich, Kontrast), gemessen an ihren eigenen Bildern | Szenen mit fast gleicher Korrektur (Unterschied unter 0,1) gelten als eine und werden gemeinsam gemessen | E |
 | A3 | Beim Zeichnen gilt für jedes Bild die Korrektur seiner Szene, in Vorschau und fertigem Video. Nah am Schnitt (0,25 s) entscheidet das Bild selbst, zu welcher Szene es gehört | kein Bild mit der Korrektur der Nachbarszene: gezeichnet höchstens 1 von 255 Unterschied zu einem Bild mitten in der Szene; im fertigen Video höchstens 2 von 255 zu den Bildern vier Bilder weiter | E |
 | A4 | Kein Schnitt, wo keiner ist: langsamer Wechsel (Schwenk, Wolke), Sprung im selben Licht, Blitz | jeweils eine Szene | E |
@@ -390,6 +391,46 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | C7 | Die App bringt keine fremden Bibliotheken mit. Für die Schritte des Workflows schlägt GitHub einmal im Monat neue Fassungen vor (Dependabot, ein Pull Request) | 0 Bibliotheken | E |
 | C8 | Die gebaute Seite und ihre Bausteine laden nichts aus dem Netz | 0 Adressen | E |
 
+### Belichtung und Kontrast (18. Dezember 2026)
+
+Ibo: „Das Bild soll professionell belichtet und kontrastiert werden.“ Nachgerechnet an seinen beiden Testclips: Die
+Automatik richtete die Belichtung nach der Mitte des ganzen Bildes. Eine helle Wand hinter dem Gesicht machte das Bild
+dunkler (zweiter Clip: −0,15 Blenden, das Gesicht wurde dunkler), ein Gesicht im Gegenlicht hob sie über Belichtung und
+Tiefen, und das Schwarz wurde milchig (erster Clip: 0,015 → 0,04). Gut belichtete helle Bilder wurden grau, zu dunkle
+blieben dunkel. Der Look „Hollywood“ färbte Schwarz petrol und ließ Weiß im Rot anlaufen. Und jeder Weißabgleich machte
+Weiß grau: Er verstärkte auch reines Weiß in einem Kanal, die Schulter dahinter drückte es auf rund 0,97 (beim ersten Lauf
+auf GitHub zeigte das die überbelichtete Wand: 1,00 → 0,96).
+
+Jetzt stellt `web/app/belichtung.js` das Bild ein wie ein Grundabgleich: Belichtung (linear) nur, wenn das ganze Bild zu
+dunkel ist; Schwarzpunkt, wenn das Bild flau ist; das Gesicht (Haut im Hauptmotiv) mit einer Kurve der Mitten auf sein
+Ziel; was heller ist als das Gesicht (Wand, Fenster), bleibt, wo es war; Schwarz bleibt, wo es war; flache Mitten bekommen
+Kontrast. Die Kurve wirkt auf die Helligkeit, die Farben bleiben im Verhältnis. Ziel für die Haut im Median: 0,56
+(Spielraum 0,52 bis 0,64), 80 % des Wegs, höchstens 0,9 Blenden heller, damit dunkle Haut nicht ausbleicht. Im Grader
+läuft der Weißabgleich ganz oben zum Weiß hin aus, und nah am Weiß wirken Looks und Kurve über die Helligkeit: Schwarz
+bleibt schwarz, Weiß bleibt weiß, auch in den Looks.
+
+Gemessen an gezeichneten Bildern (`tools/smoke/belichtung.mjs`): ein Sprecher vor einer Wand, richtig belichtet angelegt
+(Haut 0,56, Wand 0,77, Schwarz 0,02, Lampe am Anschlag), dann wie von einer Kamera verdorben. „Schwarz“ und „Weiß“ sind das
+dunkelste und das hellste halbe Prozent der Bildpunkte, „Haut“ und „Wand“ der Median dort. Jedes Bild wie in der App
+gemessen (24 Vorschaubilder, der Kopf bewegt sich) und mit dem Grader der App gezeichnet, ohne Look.
+
+| Nr. | Kriterium | Grenze | Herkunft |
+|---|---|---|---|
+| B4 | Gesicht im Gegenlicht (Person 1,5 Blenden dunkler als die Wand; auch mit dunklem Bart) | Gesicht mindestens 0,8 Blenden heller, höchstens 0,62; die Wand dahinter höchstens 0,05 heller; Schwarz höchstens 0,03 | E |
+| B5 | Zu dunkel (−1,3 Blenden) | Gesicht 0,50 bis 0,62; das Hellste mindestens 0,85 | E |
+| B6 | Zu hell (+1 Blende, die Wand am Anschlag) | Gesicht mindestens 0,03 dunkler und mindestens 0,55; was am Anschlag war, bleibt weiß (Weiß mindestens 0,98) | E |
+| B7 | Flau (Schwarz bei 0,16, Weiß bei 0,8, wie Dunst oder ein Log-Profil) | Schwarz höchstens 0,03, Weiß mindestens 0,85, Gesicht 0,50 bis 0,62 | E |
+| B8 | Gut belichtet bleibt, wie es ist (auch mit dunklem Bart) | Haut, Wand und Mitte ±0,02, Schwarz ±0,01, Weiß ±0,03 | E |
+| B9 | Hell gewollt (weiße Wand, helles Hemd, Gesicht bei 0,61) | Wand höchstens 0,02 dunkler, Gesicht mindestens 0,58 | E |
+| B10 | Nacht (der Raum dunkel, das Gesicht vom Bildschirm beleuchtet, eine Lampe); dazu ein dunkler Raum mit richtig hellem Gesicht und ohne Lampe | Nacht: Gesicht mindestens 0,40, der Raum bleibt dunkel (Wand höchstens 0,35), die Lampe hell (Weiß mindestens 0,95). Dunkler Raum: das Gesicht bleibt im Spielraum (0,52 bis 0,64), der Raum höchstens 0,05 heller | E |
+| B11 | Dunkle Haut, gut belichtet (Haut 0,31, mit hellem und mit dunklem Hemd) | wird nicht ausgebleicht: höchstens 0,42 | E |
+| B12 | Looks der vier Stile (Hollywood, TikTok, Podcast, Doku) auf allen Bildern: Schwarz bleibt schwarz, Weiß bleibt weiß | Schwarz höchstens 0,02 angehoben (Doku hat gewollt mattes Schwarz) und fast Schwarzes (Helligkeit bis 0,05) höchstens 0,02 bunter als ohne Look; höchstens 0,5 % der Bildpunkte, bei denen der Look eine Farbe an den Anschlag treibt, die ohne ihn unter 240 lag (eine Lampe, die schon fast am Anschlag ist, zählt nicht) | E |
+| B13 | Ohne Person: hautfarbene Flächen sind kein Gesicht (Holztisch mit Tasse, die Kamera wackelt) | kein Gesicht erkannt, Mitte ±0,02 | E |
+| B14 | Messung und Bild stimmen überein | das Gesicht liegt im gezeichneten Bild, wo die Messung es hinlegen wollte (±0,035) | E |
+| B15 | Alte Projekte (ohne Schwarzpunkt und Mitten) gehen nicht durch die neue Tonwertkurve; neu für sie ist nur, dass Schwarz und Weiß sauber bleiben (B12, B16). Schwarzpunkt und Mitten bleiben beim Speichern | ohne Look höchstens 1 von 255 Abweichung mit und ohne `web/app/belichtung.js`; beide Werte unverändert nach dem Öffnen | E |
+| B16 | Weißabgleich lässt Weiß weiß (Wärme ±0,3, Tönung ±0,3) | reines Weiß bleibt mindestens 253 und neutral (Kanäle höchstens 2 auseinander); fast Weißes (245) und die Mitten bekommen den Abgleich, fast Weißes wird dabei nicht grau (Helligkeit mindestens 240) | E |
+| B17 | Bildbearbeitung mit einem Regler (Ibo: „wie viel bearbeitet werden soll und wie viel nicht“): von 0 % (das Original) bis 100 % (alles, was die App am Bild macht: Belichtung und Kontrast der Automatik, Farben des Stils, Schärfe, Korn, dunkle Ränder, Schein). Im einfachen Modus ein Tipp von „Was soll anders sein?“ mit Vorschau aus dem Video, in den Profi-Werkzeugen unter Farbe. Gilt mit „Übernehmen“ und auch für die nächsten Videos; „Zurück, nichts ändern“ verwirft sie | 0 %: der Grader bleibt weg; 100 %: Punkt für Punkt wie vor dem Regler; dazwischen jeder Bildpunkt höchstens 2 Stufen neben der Mischung aus Original und voller Bearbeitung, mehr Stärke heißt mehr Abstand vom Original; die Vorschau mischt ebenso (40 %: höchstens 2 Stufen daneben); die Stärke bleibt beim Speichern und Öffnen (alte Projekte und unsinnige Werte: voll); der Ersatzweg ohne WebGL2 nimmt sie anteilig mit | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -417,6 +458,8 @@ Was sich leise verschlechtern kann, wird bei jedem Lauf geprüft, in Sekunden un
 | H23 | Reihenfolge am Handy: drei Videos auswählen, in Schritt 2 das dritte nach vorn schieben, fertig machen | das fertige Video beginnt mit dem dritten; jedes Video ist für sich geschnitten; nichts fehlt mitten im Satz | E |
 | H24 | Schnitte ohne Regie am Handy: ein Video, in dem du frei sprichst, mit Pausen und ein paar „äh“, dazu einmal „bla bla bla, bla bla bla“, ein gewollt doppeltes Wort („wirklich, wirklich“) und ein Satz, an dessen Ende du leiser wirst; fertig machen und ansehen | lange Pausen und „äh“ sind heraus; kein Wort und kein Satzende fehlt; kein Schnitt mitten im Satz | E |
 | H25 | Regie ohne „Danke“ am Handy: ein Video mit drei Ansagen (zum Beispiel „Regie, das eben raus“, „Regie, Bild zwei“, „Regie, zurück“), nach jeder sofort weiterreden, ohne „Danke“ und ohne Pause | alle drei umgesetzt; keine Ansage hörbar; der Satz danach ganz im Video | E |
+| H26 | Bild am Handy: ein Video mit hellem Fenster oder heller Wand hinter dir und eines wie gewohnt, beide im Stil Hollywood fertig machen | das Gesicht ist gut zu sehen und nicht blass, Schwarz bleibt schwarz (nicht grau, nicht petrol), die Wand bleibt hell, aber nicht weiß ausgefressen; das gewohnte Video sieht mindestens so gut aus wie vorher | E |
+| H27 | Regler „Bildbearbeitung“ am Handy: Etwas ändern → Bildbearbeitung, den Regler langsam von 100 % auf 0 % ziehen, auf 50 % stellen und übernehmen; danach ein neues Video fertig machen | die Vorschau folgt dem Finger ohne Ruckeln, bei 0 % sieht sie aus wie das Original in der Galerie; das fertige Video liegt sichtbar zwischen Original und voller Bearbeitung; das neue Video beginnt wieder mit 50 % | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -442,7 +485,7 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1) | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1); Bildbearbeitung 3 (B17; in „Ändern“ ist sie ein Eintrag der Liste, dort bleibt es bei 7) | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
 | E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
@@ -666,6 +709,47 @@ Die Gegenproben zeigen jeweils den alten Fehler (W2: 1 von 7 Sätzen; W3: 32 Wö
 Aufnahmen A, B und C ohne Änderung schneidet die Automatik genau wie vorher (26,93 s, 18,42 s und 24,71 s bleiben), W1
 bleibt bei 93, 90 und 98 %.
 
+### Belichtung und Kontrast (`tools/smoke/belichtung.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am 18. Dezember 2026. „Vorher“ ist dieselbe Messung ohne `web/app/belichtung.js`, also so, wie `main` (2.0.91)
+das Bild misst. Werte ohne Look, B12 mit den Looks der vier Stile.
+
+| Nr. | Bild | Aufnahme | vorher | jetzt | |
+| --- | --- | --- | --- | --- | --- |
+| B4 | Gegenlicht | Haut 0,35, Wand 0,77 | Haut 0,32 (dunkler), Wand 0,70 | Haut 0,46 (0,9 Blenden heller), Wand 0,80, Schwarz 0,009 | bestanden |
+| B4 | Gegenlicht mit Bart | Haut 0,38 | Haut 0,35 | Haut 0,51, Wand 0,80 | bestanden |
+| B5 | zu dunkel | Haut 0,38, Weiß 0,64 | Haut 0,36, Weiß 0,63 | Haut 0,56, Weiß 0,90 | bestanden |
+| B6 | zu hell | Haut 0,77, Weiß 1,00 | Haut 0,70, Weiß 0,91 (grau) | Haut 0,71, Weiß 1,00 | bestanden |
+| B7 | flau | Schwarz 0,169, Weiß 0,78, Haut 0,53 | Schwarz 0,110, Weiß 0,73, Haut 0,48 | Schwarz 0,008, Weiß 0,90, Haut 0,56 | bestanden |
+| B8 | gut belichtet (mit und ohne Bart) | Haut 0,57, Wand 0,77, Weiß 0,97 | Haut 0,52, Wand 0,70, Weiß 0,88 | Haut 0,57, Wand 0,77, Weiß 0,97 | bestanden |
+| B9 | hell gewollt | Wand 0,93, Haut 0,61 | Wand 0,85, Haut 0,55 | Wand 0,93, Haut 0,61 | bestanden |
+| B10 | Nacht | Haut 0,33, Wand 0,21 | Haut 0,45, Wand 0,30 | Haut 0,44, Wand 0,30 | bestanden |
+| B10 | dunkler Raum, Gesicht richtig hell | Haut 0,57, Wand 0,21 | Haut 0,73, Wand 0,30 | Haut 0,61, Wand 0,21 | bestanden |
+| B11 | dunkle Haut (helles und dunkles Hemd) | Haut 0,31 | Haut 0,28 | Haut 0,40 | bestanden |
+| B12 | Looks, 52 Bilder | | | Schwarz höchstens 0,008 angehoben (Doku ausgenommen), fast Schwarzes höchstens 0,006 bunter, keine Farbe vom Look an den Anschlag getrieben | bestanden |
+| B13 | Holztisch mit Tasse | Mitte 0,44 | 0,44 | 0,44; kein Gesicht (Haut im Motiv 0,43, daneben 0,89) | bestanden |
+| B14 | Messung und Bild | | | das Gesicht höchstens 0,019 neben dem Ziel der Messung | bestanden |
+| B15 | alte Projekte | | | ohne Look 0 von 255 Abweichung; Schwarzpunkt und Mitten bleiben beim Speichern | bestanden |
+| B16 | Weißabgleich | | | Weiß 255/255/255 bei allen vier (vorher drückte die Schulter es auf rund 247); fast Weiß getönt und hell (Wärme +0,3: 254/244/232), Mitte bei Wärme +0,3: 133/127/121 | bestanden |
+| B17 | Regler „Bildbearbeitung“ | | | 0 %: kein Grader; 100 % gegen vorher 0 von 255 Abweichung (Hollywood mit Schärfe, Korn, Rand und Schein: im Mittel 22,5 Stufen vom Original); 25, 50, 75 %: 5,6, 11,3 und 16,9 Stufen vom Original, höchstens 0,8 neben der Mischung; Vorschau im einfachen Modus 40 %: höchstens 1,0 daneben; Stärke bleibt beim Speichern (0,4 bleibt 0,4; 7, Text und fehlend werden voll); Ersatzweg bei 50 % jeder Filter halb so weit | bestanden |
+
+Die Messung je Video braucht 9 bis 36 ms (40 Vorschaubilder, Chrome ohne Grafikkarte).
+
+Beim ersten Lauf auf GitHub (Lauf 92, Chrome 159 statt 158 am Rechner) fiel B6 durch: Dort schlug der Weißabgleich bei der
+überbelichteten Wand an, und die Wand wurde grau (1,00 → 0,96). Daher B16 und der Weißabgleich, der zum Weiß hin ausläuft.
+Chrome 159 zeichnet die Messbilder etwas anders (Holztisch: Haut im Motiv 0,17 statt 0,43); alle anderen Prüfungen lagen
+dort wie am Rechner.
+
+Ibos Testclips, am Rechner nachgerechnet (die Clips liegen nicht im Repo): je vier Bilder, „Gesicht“ ist der Median der Haut
+im Gesicht, Schwarz und Weiß wie oben. „Vorher“ ist 2.0.91.
+
+| | Aufnahme | vorher | jetzt |
+| --- | --- | --- | --- |
+| Erster Clip (Licht von oben, Gesicht im Schatten), ohne Look | Gesicht 0,38 bis 0,48, Schwarz 0,015 bis 0,021 | Gesicht 0,48 bis 0,55, Schwarz 0,039 bis 0,048 (milchig) | Gesicht 0,51 bis 0,59, Schwarz 0,012 bis 0,024 |
+| Erster Clip, Hollywood | | Schwarz 0,050 bis 0,057; 3,5 bis 5,4 % der Bildpunkte mit einer Farbe am Anschlag | Schwarz 0,020 bis 0,029; 0 % |
+| Zweiter Clip (helle Wand), ohne Look | Gesicht 0,43 bis 0,52, Weiß 0,91 bis 0,97 | Gesicht 0,41 bis 0,50 (dunkler), Weiß 0,87 bis 0,92 | Gesicht 0,47 bis 0,56, Weiß 0,92 bis 0,97 |
+| Zweiter Clip, Hollywood | fast Schwarzes bunt 0,07 bis 0,09 | Schwarz 0,030 bis 0,041, fast Schwarzes bunt 0,11 bis 0,12 (petrol); Weiß 0,90 bis 0,94 | Schwarz 0,020 bis 0,036, bunt 0,07 bis 0,10; Weiß 0,95 bis 0,97 |
+
 ### Zweiter Rechner (dieselbe Fassung von Chrome, Intel Xeon mit AVX-512, ohne Grafikkarte)
 
 Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten.
@@ -802,6 +886,22 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
   geschätzt). Gemessen: Satzenden bis 26 dB leiser hört Vosk. Fällt Vosk aus (zu wenig Speicher), bleibt es wie vorher.
 - **Andere Ursachen für fehlende Wörter,** die hier nicht nachzustellen waren, findet erst ein Test mit echten Aufnahmen
   (H24).
+
+### Belichtung: was offen bleibt
+
+- **Dunkle Haut oder Gegenlicht?** Aus dem Bild allein nicht zu unterscheiden: Ein Gesicht bei 0,31 kann dunkle Haut sein,
+  richtig belichtet, oder helle Haut im Schatten. Die Automatik hebt deshalb höchstens 0,9 Blenden. Dunkle Haut bleibt so
+  dunkel genug (0,31 → 0,40), ein Gesicht im starken Gegenlicht kommt dafür nicht ganz ans Ziel (0,35 → 0,46 statt 0,52).
+- **Das Gesicht wird über die Hautfarbe gefunden,** nicht mit einer Gesichtserkennung: Haut im Hauptmotiv zählt, wenn sie
+  dort deutlich häufiger ist als im übrigen Bild. Vor einer hautfarbenen Wand (Holz, Ziegel) wird ein Gesicht deshalb
+  womöglich nicht erkannt; das Bild wird dann wie ohne Person behandelt (nur ein zu dunkles wird heller).
+- **Eine Kurve für das ganze Bild.** Gesicht und Wand trennt nur die Kurve: Die Wand darf höchstens 0,03 heller werden.
+  Nur das Gesicht aufhellen wie ein Colorist mit einer Maske geht nicht. Vor einer sehr hellen Wand bleibt das Gesicht
+  deshalb etwas dunkler, als es mit Maske ginge.
+- **Weißabgleich: die Messung wie bisher (K4).** Neu ist nur, dass er Weiß weiß lässt (B16). Ein Bild mit wenig grauen
+  Flächen (das blaustichige Testbild zu A1) korrigiert er weiter nicht.
+- **Gewollt:** Die Looks mit Fade (Doku, Matt, Retro, Pastell, S/W weich) heben Schwarz weiter an; das ist ihr Stil.
+- **Gemessen an gezeichneten Bildern und zwei echten Clips.** Wie es am Handy an neuen Aufnahmen aussieht, zeigt H26.
 
 ### Zurück zum Kern: was offen bleibt
 
