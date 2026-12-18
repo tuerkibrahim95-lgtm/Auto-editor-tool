@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Impressum und Datenschutz.** In den Einstellungen (Zahnrad) stehen jetzt Impressum, Datenschutzerklärung und Lizenzen einzeln, mit denselben Texten wie im Repo.
+
 **Ganze Sätze.** Sagst du etwas mehrmals („bla bla bla“, „komm, komm, komm“, „wirklich, wirklich“), bleibt es jetzt im Video. Bisher konnte die Spracherkennung bei solchen Wiederholungen hängen bleiben: Danach fehlten ganze Sätze in den Untertiteln, und die App schnitt sie als Geräusch heraus. Außerdem hielt sie gewollte Wiederholungen für Versprecher und schnitt mitten im Satz. Und wirst du am Satzende leiser, schneidet die Pause dein letztes Wort nicht mehr an.
 
 **Politur.** In der Reihenfolge und beim „Weiter mit …“ stehen bei Videos vom Handy jetzt Datum und Uhrzeit der Aufnahme statt „VID_20…“. Ein fertiger Clip, der noch nicht gesichert ist, geht nicht mehr mit einem Tipp verloren: Zurück und „Neues Video“ fragen erst. Dazu kleinere Glättungen.

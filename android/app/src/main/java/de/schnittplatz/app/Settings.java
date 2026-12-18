@@ -117,8 +117,15 @@ final class Settings {
                 a.runJs("window.__spApp&&window.__spApp.measure&&window.__spApp.measure()");
             });
             box.addView(measure);
+            // Impressum und Datenschutzerklärung (§ 5 DDG, Google Play): zwei Tipps vom Startbildschirm, dieselben Texte wie im Repo
+            Button imp = flat(a, a.getString(R.string.impressum));
+            imp.setOnClickListener(v -> doc(a, R.string.impressum, "www/app/IMPRESSUM.txt"));
+            box.addView(imp);
+            Button priv = flat(a, a.getString(R.string.datenschutz));
+            priv.setOnClickListener(v -> doc(a, R.string.datenschutz, "www/app/DATENSCHUTZ.txt"));
+            box.addView(priv);
             Button lic = flat(a, a.getString(R.string.licenses));
-            lic.setOnClickListener(v -> notices(a));
+            lic.setOnClickListener(v -> doc(a, R.string.licenses, "www/app/NOTICES.txt"));
             box.addView(lic);
             box.addView(text(a, a.getString(R.string.version, BuildConfig.VERSION_NAME), 12, false));
         }
@@ -170,9 +177,10 @@ final class Settings {
         a.runJs("window.__spApp&&window.__spApp.key&&window.__spApp.key(" + has + ")");
     }
 
-    private static void notices(MainActivity a) {
+    /** Ein Text aus der App (Impressum, Datenschutzerklärung, Lizenzen), zum Lesen und Kopieren. */
+    private static void doc(MainActivity a, int title, String asset) {
         String body;
-        try (InputStream in = a.getAssets().open("www/app/NOTICES.txt"); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+        try (InputStream in = a.getAssets().open(asset); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             byte[] buf = new byte[8192];
             int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
@@ -185,14 +193,13 @@ final class Settings {
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(22 * dp);
         box.setPadding(pad, Math.round(6 * dp), pad, 0);
-        box.addView(text(a, a.getString(R.string.privacy), 14, false));
-        TextView t = text(a, body, 12, false);
+        TextView t = text(a, body, 13, false);
         t.setTextIsSelectable(true);
         box.addView(t);
         ScrollView scroll = new ScrollView(a);
         scroll.addView(box);
         new AlertDialog.Builder(a, R.style.Theme_Schnittplatz_Dialog)
-                .setTitle(R.string.licenses)
+                .setTitle(title)
                 .setView(scroll)
                 .setPositiveButton(R.string.close, null)
                 .show();

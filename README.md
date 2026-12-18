@@ -136,7 +136,7 @@ Vor dem Umstellen auf privat (Settings → General → Danger Zone → Change vi
 
 ## Google Play
 
-Schritt für Schritt in [docs/PLAY_STORE.md](docs/PLAY_STORE.md), Datenschutzerklärung in [PRIVACY.md](PRIVACY.md).
+Schritt für Schritt in [docs/PLAY_STORE.md](docs/PLAY_STORE.md) (kostenpflichtig, mit Gewerbe, Steuern und Händlerstatus), Store-Texte in [docs/play/store-eintrag.md](docs/play/store-eintrag.md). Impressum in [IMPRESSUM.md](IMPRESSUM.md), Datenschutzerklärung in [PRIVACY.md](PRIVACY.md); die App zeigt beide unter Zahnrad → Impressum und Datenschutz. `python3 tools/ci/rechtstexte.py` prüft sie.
 
 ## Lizenzen
 

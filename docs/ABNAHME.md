@@ -833,7 +833,7 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 - **Die Test-APK ist mit einem öffentlichen Schlüssel signiert.** Datei und Kennwort stehen im Repo ([SECURITY.md](../SECURITY.md)). Für Tests ist das gewollt. Geht die App an andere Leute, braucht die APK am Release einen privaten Schlüssel; der Wechsel verlangt einmal neu installieren (Projekte auf dem Handy gehen dabei verloren).
 - **Einstellungen am Repo** ändert kein Skript: Schutz für `main` (kein Überschreiben, kein Löschen), vertrauliches Melden von Lücken, zusammengeführte Zweige löschen. Stand 13. Dezember 2026: alle drei aus.
 - **Die Regeln der Seite (CSP) erlauben `unsafe-inline` und `unsafe-eval`.** Die Seite ist eine einzige Datei mit eingebettetem Skript, die Spracherkennung braucht WebAssembly. Enger ließe sich das nur am Handy prüfen. Der Schutz kommt von der Web-Ansicht: Sie lädt nichts aus dem Netz (C4, C8).
-- **[PRIVACY.md](../PRIVACY.md) hat noch Platzhalter** für Name, Anschrift und E-Mail. Vor Google Play ausfüllen.
+- **[IMPRESSUM.md](../IMPRESSUM.md) und [PRIVACY.md](../PRIVACY.md) haben noch Platzhalter** für Name, Anschrift, E-Mail und Telefon. Vor Google Play ausfüllen; bis dahin hängt am Release keine Fassung für Play (`tools/ci/rechtstexte.py --play`).
 - **npm und Gradle** hebt niemand automatisch an. Gradle steht auf 8.14.7 (Sicherheitskorrekturen seit 8.14.3).
 
 ### Abschluss: was offen bleibt (14. Dezember 2026)
@@ -1041,7 +1041,28 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Ganze Sätze (18. Dezember 2026)
+### In dieser Runde: Vorbereitet für Google Play (18. Dezember 2026)
+
+Ibo will die App für 1,99 € in Google Play anbieten („Genau bereite bitte alles vor“). Vorbereitet, ohne neue Funktion im
+Schneiden:
+
+- **Impressum und Datenschutzerklärung in der App.** Zahnrad → Impressum, Datenschutz, Lizenzen (bisher stand dort nur
+  „Lizenzen und Datenschutz“ mit drei Sätzen). Die App zeigt dieselben Texte wie [IMPRESSUM.md](../IMPRESSUM.md) und
+  [PRIVACY.md](../PRIVACY.md); `tools/prepare_assets.py` macht beim Bau Text daraus. Die Datenschutzerklärung nennt jetzt
+  auch den Kauf über Google Play, Absturzberichte, E-Mails, die Rechte der Nutzer und die Beschwerde bei einer Behörde.
+- **Prüfung der Rechtstexte** (`tools/ci/rechtstexte.py`, bei jedem Lauf): Name und Anschrift, E-Mail und Telefon im
+  Impressum, derselbe Verantwortliche in der Datenschutzerklärung, kein Hinweis auf die abgeschaltete EU-Plattform zur
+  Streitbeilegung. Offene Platzhalter sind für Test-APKs nur ein Hinweis; die mit dem Upload-Schlüssel signierte Fassung
+  für Play (`.aab`) hängt erst am Release, wenn keiner mehr offen ist. Die APK muss beide Texte enthalten.
+- **Anleitung für den Verkauf** ([docs/PLAY_STORE.md](PLAY_STORE.md)): Gewerbe und Steuern, welche Anschrift öffentlich
+  wird (Händlerstatus, ab 1. März 2027 weltweit), Markenprüfung, App von Anfang an kostenpflichtig (später nicht mehr
+  umstellbar), Promo-Codes für den geschlossenen Test, Gebühren, Rückgabe, Updates. Store-Texte und Einladung für die
+  Tester in [docs/play/store-eintrag.md](play/store-eintrag.md).
+
+Offen: Ibos Angaben für Impressum und Datenschutz (Name, Anschrift, E-Mail, Telefon), seine Entscheidung über die
+Anschrift, Gewerbe, Konto, Screenshots. Keine Rechtsberatung; die Texte sollte eine Anwältin oder ein Anwalt prüfen.
+
+### Runde davor: Ganze Sätze (18. Dezember 2026)
 
 Ibo auf die Frage, was als Nächstes käme: „Lets go“ für Punkt 1, keine Schnitte mehr mitten im Satz. Gesucht, wo die
 Automatik gesprochene Wörter wegnimmt, mit derselben Spracherkennung wie auf GitHub (die Modelle kamen aus der APK). Drei
