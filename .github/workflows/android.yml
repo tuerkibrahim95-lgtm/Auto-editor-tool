@@ -83,6 +83,11 @@ jobs:
       - name: Härtung prüfen (Workflow, Rechte der App, Schlüssel, Netz)
         run: python3 tools/ci/haertung.py 2>&1 | tee -a ci.log
 
+      # Impressum und Datenschutzerklärung (IMPRESSUM.md, PRIVACY.md): Aufbau, beide nennen dieselbe Person; offene Platzhalter
+      # nur als Hinweis. Die Fassung für Google Play hängt erst am Release, wenn keiner mehr offen ist (Schritt „Release mit APK“).
+      - name: Rechtstexte prüfen (Impressum, Datenschutz)
+        run: python3 tools/ci/rechtstexte.py 2>&1 | tee -a ci.log
+
       # Früh übersetzen: Ein Fehler im App-Teil (Java) soll nach Minuten auffallen, nicht erst nach allen Messungen.
       # Gradle lädt hier seine Teile aus dem Netz. Antwortet das Netz nicht (Lauf 42), einmal neu versuchen.
       - name: App-Teil übersetzen (früher Test)
@@ -298,7 +303,7 @@ jobs:
           python3 - "out/Schnittplatz-$V.apk" android/model/src/main/assets/www/asr/vosk/de/dateien.json <<'PY'
           import json, sys, zipfile
           names = set(zipfile.ZipFile(sys.argv[1]).namelist())
-          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
+          want = ['index.html', 'app/bridge.js', 'app/wortgrenzen.js', 'app/einfach.js', 'app/erklaerungen.js', 'app/regie.js', 'app/hintergrund.js', 'app/studio.js', 'app/schnittton.js', 'app/muster.mp4', 'app/uebergang.mp4', 'app/uebergang.json', 'app/NOTICES.txt', 'app/IMPRESSUM.txt', 'app/DATENSCHUTZ.txt', 'asr/manifest.json', 'asr/gen.json', 'asr/vocab.json',
                   'asr/decoder_model_merged_quantized.onnx', 'asr/encoder_model_quantized.onnx', 'asr/ort-wasm-simd-threaded.wasm',
                   'asr/vosk/worker.js', 'asr/vosk/de/dateien.json'] + ['asr/vosk/de/' + n for n, _ in json.load(open(sys.argv[2]))['dateien']]
           miss = [w for w in want if 'assets/www/' + w not in names]
@@ -342,7 +347,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           files="out/Schnittplatz-$SP_VERSION.apk"
-          if [ "${PLAY_SIGNED:-}" = "1" ]; then files="$files out/Schnittplatz-$SP_VERSION.aab"; fi
+          # Die Fassung für Google Play nur mit vollständigem Impressum und vollständiger Datenschutzerklärung
+          if [ "${PLAY_SIGNED:-}" = "1" ]; then
+            if python3 tools/ci/rechtstexte.py --play 2>&1 | tee -a ci.log; then
+              files="$files out/Schnittplatz-$SP_VERSION.aab"
+            else
+              echo "::warning::Fassung für Google Play nicht angehängt: Impressum oder Datenschutzerklärung haben noch Platzhalter (docs/PLAY_STORE.md, Schritt 1)."
+            fi
+          fi
           if gh release view "v$SP_VERSION" > /dev/null 2>&1; then
             gh release upload "v$SP_VERSION" $files --clobber
           else

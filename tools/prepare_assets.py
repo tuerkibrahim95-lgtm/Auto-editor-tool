@@ -903,7 +903,30 @@ def build_app() -> None:
     shutil.copytree(WEB / 'fonts', APP_OUT / 'fonts')
     notices = (ROOT / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
     (APP_OUT / 'app' / 'NOTICES.txt').write_text(notices, encoding='utf-8')
+    # Impressum und Datenschutzerklärung zeigt die App unter Zahnrad → Impressum, Datenschutz (Settings.java): dieselben
+    # Texte wie IMPRESSUM.md und PRIVACY.md im Repo, nur ohne Markdown. Platzhalter prüft tools/ci/rechtstexte.py.
+    for quelle, ziel in (('IMPRESSUM.md', 'IMPRESSUM.txt'), ('PRIVACY.md', 'DATENSCHUTZ.txt')):
+        (APP_OUT / 'app' / ziel).write_text(klartext((ROOT / quelle).read_text(encoding='utf-8')), encoding='utf-8')
     print(f'Seite: {APP_OUT.relative_to(ROOT)} ({len(PATCHES)} Anpassungen)')
+
+
+def klartext(md: str) -> str:
+    """Markdown als lesbarer Text für ein Textfeld in Android: Überschriften ohne #, Aufzählungen mit Punkt, kein Fett,
+    Zeilenumbrüche (\\ am Zeilenende) ohne Zeichen."""
+    out = []
+    for line in md.strip().splitlines():
+        line = line.rstrip().replace('**', '')
+        if line.endswith('\\'):   # Zeilenumbruch in Markdown (Anschrift)
+            line = line[:-1].rstrip()
+        if line.startswith('#'):
+            if out and out[-1] != '':
+                out.append('')
+            out.append(line.lstrip('#').strip())
+            continue
+        if line.startswith('- '):
+            line = '• ' + line[2:]
+        out.append(line)
+    return '\n'.join(out) + '\n'
 
 
 def sha256(path: pathlib.Path) -> str:

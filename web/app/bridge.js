@@ -387,7 +387,7 @@
     if (end && ex && !document.getElementById('b-app')) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'ib'; b.id = 'b-app';
-      b.title = 'App: Claude, Selbsttest, Messlauf, Lizenzen'; b.setAttribute('aria-label', 'App-Einstellungen');
+      b.title = 'App: Claude, Selbsttest, Messlauf, Impressum, Datenschutz, Lizenzen'; b.setAttribute('aria-label', 'App-Einstellungen');
       b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/></svg>';
       b.onclick = () => N.openSettings();
       end.insertBefore(b, ex);
