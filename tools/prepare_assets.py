@@ -945,6 +945,64 @@ PATCHES = [
      "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); vec3 rc = c * (nl / max(l, 0.004));\n  c = mix(rc, pc, 0.62);",
      "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); float m0 = max(c.r, max(c.g, c.b)); vec3 rc = c * min(nl / max(l, 0.004), 1.0 / max(m0, 0.001));      // nah am Weiß über die Helligkeit: kein Kanal läuft allein an den Anschlag\n"
      "  c = mix(rc, pc, 0.62 * (1.0 - smoothstep(0.85, 1.0, m0)));", 1),
+    # Bildbearbeitung mit einem Regler (Ibo, 18. Dezember 2026): wie stark die App das Bild bearbeitet, von 0 % (dein Video,
+    # wie du es gefilmt hast) bis 100 % (alles: Belichtung und Kontrast der Automatik, Look des Stils, Schärfe, Korn, dunkle
+    # Ränder). Der Grader mischt am Ende das Original mit dem bearbeiteten Bild, so wie eine Ebene mit Deckkraft. Bei 0 %
+    # bleibt der Grader ganz weg; bei 100 % ist das Bild Punkt für Punkt dasselbe wie bisher (docs/ABNAHME.md, B17).
+    ('Bildbearbeitung: Stärke im neuen Projekt',
+     "    look: { name: 'natur', amount: 1, vignette: 0, sharp: 0, grain: 0, glow: 0, lut: null, lutAmt: 1 },",
+     "    look: { name: 'natur', amount: 1, vignette: 0, sharp: 0, grain: 0, glow: 0, lut: null, lutAmt: 1, staerke: 1 },      // staerke: wie stark die Bildbearbeitung wirkt, 0 Original bis 1 voll", 1),
+    ('Bildbearbeitung: Stärke bleibt beim Speichern und Öffnen erhalten',
+     "lutAmt: num(l.lutAmt, 0, 1, 1) };",
+     "lutAmt: num(l.lutAmt, 0, 1, 1), staerke: num(l.staerke, 0, 1, 1) };", 1),
+    ('Bildbearbeitung: bei 0 % das Original',
+     "    if (SP.gradeOff) return null;\n",
+     "    if (SP.gradeOff) return null;\n"
+     "    const stk = typeof look.staerke === 'number' && isFinite(look.staerke) ? SP.clamp(look.staerke, 0, 1) : 1; if (stk < 0.005) return null;      // Bildbearbeitung aus: das Original\n", 1),
+    ('Bildbearbeitung: Stärke geht mit an den Grader',
+     "    return flat ? null : g;\n  };",
+     "    g.staerke = stk;\n    return flat ? null : g;\n  };", 1),
+    ('Bildbearbeitung: Grader kennt die Stärke',
+     "lutAmt, lutN, seed, asp, gs, ton;",
+     "lutAmt, lutN, seed, asp, gs, ton, stk;", 1),
+    ('Bildbearbeitung: Grader merkt sich das Original',
+     "void main(){\n  vec3 c = texture(u, v).rgb;\n",
+     "void main(){\n  vec3 c = texture(u, v).rgb, c0 = c;\n", 1),
+    ('Bildbearbeitung: Grader mischt Original und Bearbeitung nach der Stärke',
+     "  c += (hash(v / px + seed * 5.1) - 0.5) / 255.0;",
+     "  if (stk < 1.0) c = mix(c0, c, stk);      // Stärke der Bildbearbeitung: 0 das Original, 1 alles (auch Schärfe, Korn und Rand)\n"
+     "  c += (hash(v / px + seed * 5.1) - 0.5) / 255.0;", 1),
+    ('Bildbearbeitung: Grader holt die Stärke',
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton']) this.loc[n]",
+     "'lutAmt', 'lutN', 'seed', 'asp', 'gs', 'ton', 'stk']) this.loc[n]", 1),
+    ('Bildbearbeitung: Grader setzt die Stärke',
+     "      gl.uniform1f(L.ton, ton);\n",
+     "      gl.uniform1f(L.ton, ton); gl.uniform1f(L.stk, g.staerke ?? 1);\n", 1),
+    ('Bildbearbeitung: Ersatzweg ohne WebGL2 nimmt die Stärke mit',
+     "  SP.gradeFilter = g => (g ? `brightness(${(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)}) contrast(${(1 + g.con * 0.55 - g.fade * 0.2).toFixed(3)}) saturate(${Math.max(0, (1 + g.sat) * (1 + g.vib * 0.5) * (1 - g.bw)).toFixed(3)}) sepia(${SP.clamp(g.temp * 0.35, 0, 1).toFixed(3)})` : '');",
+     "  SP.gradeFilter = g => { if (!g) return ''; const s = g.staerke ?? 1, m = x => 1 + (x - 1) * s;      // Stärke der Bildbearbeitung: jeder Filter anteilig\n"
+     "    return `brightness(${m(Math.pow(2, g.exp) * (1 + g.sh * 0.06) * (1 + (g.mt || 0) * 0.25)).toFixed(3)}) contrast(${m(1 + g.con * 0.55 - g.fade * 0.2).toFixed(3)}) saturate(${Math.max(0, m((1 + g.sat) * (1 + g.vib * 0.5) * (1 - g.bw))).toFixed(3)}) sepia(${(SP.clamp(g.temp * 0.35, 0, 1) * s).toFixed(3)})`; };", 1),
+    ('Bildbearbeitung: ein Bild lässt sich mit anderem Look zeichnen (Vorschau des Reglers)',
+     "(EB ? SP.gradeFor(EB.seg.asset, P, P.look, EB.s, S, { asset: g.asset, s }) : SP.gradeFor(g.asset, P, P.look, s, S))",
+     "(EB ? SP.gradeFor(EB.seg.asset, P, opt.look || P.look, EB.s, S, { asset: g.asset, s }) : SP.gradeFor(g.asset, P, opt.look || P.look, s, S))", 1),
+    ('Bildbearbeitung: auch mehrere Stimmen nebeneinander',
+     "const g = opt.grade === undefined ? SP.gradeFor(q.k.asset) : opt.grade",
+     "const g = opt.grade === undefined ? SP.gradeFor(q.k.asset, SP.P, opt.look || SP.P.look) : opt.grade", 1),
+    ('Bildbearbeitung: Vorschau des Reglers, dasselbe Bild ohne und mit voller Bearbeitung',
+     "    await SP.loadFonts(); const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d', { alpha: false });\n",
+     "    // o.paar: für die Vorschau des Reglers „Bildbearbeitung“ (app/einfach.js) dasselbe Bild einmal ohne und einmal mit voller\n"
+     "    // Bearbeitung, höchstens o.paar Bildpunkte lang. Gemischt ergeben beide, was der Grader bei jeder Stärke macht.\n"
+     "    if (o.paar) { const q = Math.min(1, o.paar / Math.max(f.w, f.h)), W = Math.max(2, Math.round(f.w * q)), H = Math.max(2, Math.round(f.h * q));\n"
+     "      const mal = gr => { const k = document.createElement('canvas'); k.width = W; k.height = H; SP.render(k.getContext('2d', { alpha: false }), W, H, t, () => src, { purpose: 'muster', bare: true, getTrack: k2 => tm.get(k2.id) || null, ...gr }); return k; };\n"
+     "      return { roh: mal({ grade: null }), voll: mal({ look: { ...SP.P.look, staerke: 1 } }), t }; }\n"
+     "    await SP.loadFonts(); const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d', { alpha: false });\n", 1),
+    ('Bildbearbeitung: der einfache Modus gibt die gemerkte Stärke mit',
+     "Object.assign(P.look, st.look);",
+     "Object.assign(P.look, st.look); if (typeof opt.bild === 'number' && isFinite(opt.bild)) P.look.staerke = SP.clamp(opt.bild, 0, 1);", 2),
+    ('Bildbearbeitung: Regler in den Profi-Werkzeugen (Farbe)',
+     "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n",
+     "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n"
+     "      out.push(U.sec('Bildbearbeitung', U.slider({ id: 'bst', label: 'Wie stark', min: 0, max: 1, step: 0.01, scale: 100, def: 1, fmt: pc, get: () => SP.P.look.staerke ?? 1, set: (Q, x) => { Q.look.staerke = x; } })));\n", 1),
 ]
 
 

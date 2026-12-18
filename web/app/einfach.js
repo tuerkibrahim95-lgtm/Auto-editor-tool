@@ -34,6 +34,7 @@
     sichern: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     teilen: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
     regler: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    licht: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
     schere: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/>',
     frage: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/>',
     zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/>',
@@ -86,10 +87,12 @@
     regie: merk.regieWahl === 'aus' ? 'aus' : 'an',
     // Ton am Schnitt (app/schnittton.js). Leer: noch nichts ausgesucht, dann entscheidet der Stil
     schnittton: typeof merk.schnittton === 'string' && /^[a-z]{2,12}$/.test(merk.schnittton) ? merk.schnittton : '',
+    // Bildbearbeitung: wie stark, 0 (Original) bis 1 (voll). Gilt auch für die nächsten Videos
+    bild: typeof merk.bild === 'number' && merk.bild >= 0 && merk.bild <= 1 ? merk.bild : 1,
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl, bild: S.bild })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -156,7 +159,7 @@
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
     const SP = SPx();
-    if (['fertig', 'aendern', 'raus', 'woerter', 'ansagen'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    if (['fertig', 'aendern', 'raus', 'woerter', 'ansagen', 'bild'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
     // Beim Auffrischen an Ort und Stelle (Ladefortschritt) bleibt der Fokus, wo er war (Tastatur, Vorlesen)
     const akt = D.activeElement, fid = !top && akt && root.contains(akt) ? (akt.id ? '#' + CSS.escape(akt.id) : akt.hasAttribute('data-fokus') ? '[data-fokus]' : '') : '';
@@ -388,6 +391,7 @@
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
       el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
+        el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('bild'), id: 'ef-bild' }, icon('licht'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Bildbearbeitung'), el('span', null, bildZeile(staerke()))), icon('rechts', 20, 2))),
         TON() ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('schnittton'), id: 'ef-schnittton' }, icon('musik'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Ton am Schnitt'), el('span', null, TON().ARTEN[tonJetzt()].name + '. Such dir einen anderen aus.')), icon('rechts'))) : null,
         worte ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => { wortOffen = null; wortFrage = null; wortMax = 200; go('woerter'); }, id: 'ef-woerter' }, icon('stift'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Untertitel prüfen'), el('span', null, 'Ein Wort steht falsch da? Schreib es richtig.')), icon('rechts', 20, 2))) : null,
         runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) ,
@@ -412,6 +416,52 @@
       el('p', { class: 'ef-lead klein' }, 'Tipp einen an, dann hörst du ihn. ' + (n === 0 ? 'Dieses Video hat gerade keinen Übergang, es bleibt also still.' : n === 1 ? 'In diesem Video kommt er an einer Stelle.' : `In diesem Video kommt er an ${n} Stellen.`)),
       el('div', { class: 'ef-wahl ef-toene', role: 'radiogroup', 'aria-label': 'Ton am Schnitt' }, T.LISTE.map(k => el('button', { type: 'button', role: 'radio', 'aria-checked': String(k === jetzt), 'data-ton': k, onclick: () => tonNehmen(k) },
         el('span', { class: 'ef-zeile-t' }, el('span', null, T.ARTEN[k].name), el('span', null, T.ARTEN[k].text)), k === jetzt ? icon('haken', 22, 2.4) : null))));
+  };
+
+  /* ---------- Bildbearbeitung: wie stark (docs/ABNAHME.md, B17) ---------- */
+  // Ein Regler von 0 % (dein Video, wie du es gefilmt hast) bis 100 % (alles, was die App am Bild macht: Belichtung und
+  // Kontrast der Automatik, Farben des Stils, Schärfe, Korn). Die Vorschau zeigt ein Bild aus deinem Video zweimal, ohne und
+  // mit voller Bearbeitung, und legt beide übereinander, so wie es der Grader beim Sichern tut. Wie beim Ton am Schnitt
+  // gilt die Wahl erst mit „Übernehmen“; „Zurück, nichts ändern“ verwirft sie. Gemerkt wird sie auch für die nächsten Videos.
+  const staerke = () => { const SP = SPx(), s = SP && SP.P && SP.P.look ? SP.P.look.staerke : 1; return typeof s === 'number' && isFinite(s) ? Math.min(1, Math.max(0, s)) : 1; };
+  const prozent = x => Math.round(x * 100) + ' %';
+  const bildZeile = x => (x >= 0.995 ? 'Voll. Die App macht Licht und Farben.' : x < 0.005 ? 'Aus. Dein Video, wie du es gefilmt hast.' : prozent(x) + '. Weniger heißt näher am Original.');
+  let paar = null, paarFehler = false, paarLaeuft = null;
+  // Beide Bilder übereinander: das Original ganz, die volle Bearbeitung mit der Deckkraft der Stärke
+  function bildMalen(c, x) {
+    if (!c || !paar) return;
+    if (c.width !== paar.roh.width || c.height !== paar.roh.height) { c.width = paar.roh.width; c.height = paar.roh.height; }
+    const g = c.getContext('2d', { alpha: false }); g.globalAlpha = 1; g.drawImage(paar.roh, 0, 0);
+    if (x > 0) { g.globalAlpha = x; g.drawImage(paar.voll, 0, 0); g.globalAlpha = 1; }
+    c.classList.add('da'); const w = c.parentNode && c.parentNode.querySelector('.ef-bild-warte'); if (w) w.remove();
+  }
+  function bildHolen() {
+    const SP = SPx(), d = (SP.tl && SP.tl.dur) || 0;
+    if (paar || paarLaeuft || paarFehler || !d || !SP.still) return;
+    // ein Bild aus dem ersten Drittel: Da ist meist schon jemand im Bild, und der Titel ist vorbei
+    paarLaeuft = SP.still(Math.max(0, Math.min(d - 0.05, d * 0.35)), { paar: 960 })
+      .then(p => { paar = p; }, () => { paarFehler = true; })
+      .then(() => { paarLaeuft = null; if (S.screen !== 'bild') return; const c = D.getElementById('ef-bild-vorschau'), r = D.getElementById('ef-bild-regler'); if (paar) bildMalen(c, r ? +r.value / 100 : staerke()); else { const w = D.getElementById('ef-bild-warte'); if (w) w.textContent = 'Die Vorschau geht gerade nicht. Der Regler wirkt trotzdem.'; } });
+  }
+  SCREENS.bild = () => {
+    const SP = SPx(), x = staerke(), f = SP.canvasSize ? SP.canvasSize() : { w: 1080, h: 1920 }, q = Math.min(1, 960 / Math.max(f.w, f.h));
+    const cv = el('canvas', { id: 'ef-bild-vorschau', width: Math.round(f.w * q), height: Math.round(f.h * q), role: 'img', 'aria-label': 'Vorschau: ein Bild aus deinem Video mit dieser Bearbeitung' });
+    const wert = el('strong', { id: 'ef-bild-wert' }, prozent(x));
+    const fuell = r => r.style.setProperty('--b', r.value + '%');
+    const r = el('input', { type: 'range', class: 'ef-regler', id: 'ef-bild-regler', min: '0', max: '100', step: '1', value: String(Math.round(x * 100)), 'aria-label': 'Wie stark bearbeiten', 'aria-valuetext': prozent(x),
+      oninput: () => { const y = +r.value / 100; wert.textContent = prozent(y); r.setAttribute('aria-valuetext', prozent(y)); fuell(r); bildMalen(cv, y); },
+      onchange: () => { const y = +r.value / 100; if (Math.abs(y - staerke()) > 1e-6) SP.edit('Bildbearbeitung', P => { P.look.staerke = y; }); } });
+    fuell(r);
+    if (paar) bildMalen(cv, x); else bildHolen();
+    return el('div', { class: 'ef-s' },
+      el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Wie stark bearbeiten?')),
+      el('p', { class: 'ef-lead klein' }, 'Licht, Kontrast und Farben. Nach links bleibt mehr vom Original.'),
+      el('div', { class: 'ef-bild' }, cv, paar ? null : el('p', { class: 'ef-bild-warte', id: 'ef-bild-warte', 'aria-live': 'polite' }, paarFehler ? 'Die Vorschau geht gerade nicht. Der Regler wirkt trotzdem.' : 'Bild wird geladen …')),
+      el('div', { class: 'ef-wert' }, el('span', null, 'Bearbeitung'), wert),
+      r,
+      el('div', { class: 'ef-enden', 'aria-hidden': 'true' }, el('span', null, 'Original'), el('span', null, 'Voll')),
+      el('div', { class: 'ef-spacer' }),
+      btn('Übernehmen', () => { r.dispatchEvent(new Event('change')); uebernehmen(); }, { cls: 'primary', id: 'ef-bild-ok' }));
   };
 
   /* ---------- Untertitel prüfen (docs/ABNAHME.md, N1 bis N7) ---------- */
@@ -572,7 +622,7 @@
     if (laedt && !o.auto) { SP.toast('Dein Video wird noch geladen.'); return; }
     if (!laedt && !SP.P.takes.length) return;
     if (SP.locked && SP.locked()) { SP.toast('Gerade läuft noch etwas. Versuch es gleich noch einmal.'); return; }
-    const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' ? 'fertig' : S.screen;
+    const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' || S.screen === 'bild' ? 'fertig' : S.screen;
     const w = S.work = { ctl: new AbortController(), phase: laedt ? 'laden' : o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
     S.fehler = ''; go('arbeit', { replace: true });
     let fertig = false;
@@ -584,7 +634,7 @@
       }
       if (o.auto) {
         // Das Beispiel ist gezeichnet und spricht mit Pieptönen: ohne feste Art hielte die Automatik es für Gesang
-        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto', schnitt: S.schnittton || undefined, regie: S.regie === 'an' });
+        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, bild: S.bild, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto', schnitt: S.schnittton || undefined, regie: S.regie === 'an' });
         if (!res) { if (X.err) S.fehler = X.err; return; }
         S.liefRegie = S.regie;
         S.bericht = res; S.projekt = SP.P.id; S.musikBasis = SP.P.music ? SP.P.music.vol : null;
@@ -684,6 +734,7 @@
   function aendern() {
     const SP = SPx();
     S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton };
+    paar = null; paarFehler = false;
     S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null; S.schnappRegie = RG() ? RG().stand(SP.P) : '';
     go('aendern');
   }
@@ -699,10 +750,10 @@
     const regie = !!(RG() && RG().geaendert(SP.P, S.schnappRegie));   // eine Ansage an- oder ausgeschaltet
     const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik || regie || (S.liefRegie !== undefined && S.liefRegie !== S.regie);
     const sonst = d.schrift !== S.schrift || d.musik !== S.musik || JSON.stringify(SP.P) !== S.schnapp;
-    const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik };
-    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik, schnittton: d.schnittton || '' }); merken();
+    const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, bild: S.bild };
+    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik, schnittton: d.schnittton || '', bild: staerke() }); merken();
     S.entwurf = null; S.schnapp = null;
-    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter', 'schnittton'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
+    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter', 'schnittton', 'bild'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
     S.stack.pop();
     if (!auto && !sonst) { S.screen = 'fertig'; rueck = true; render(true); return; }
     rechnen({ auto, vorher });
@@ -807,7 +858,7 @@
       arbeit: () => { const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
       an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi,
       // Wird gerade ein Video gelesen? Anteil 0 bis 1, sonst null (für die Benachrichtigung, app/hintergrund.js)
-      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, stack: S.stack.slice(), zurueck: S.zurueck.length })
+      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, stack: S.stack.slice(), zurueck: S.zurueck.length })
     });
     // Fortschritt des Lesens zeigen: höchstens alle 120 ms (gedrosselt, nicht aufgeschoben: bei dichten Meldungen käme
     // sonst nie eine an), auch am Start, und nie mitten in einem Tippen (der Knopf unter dem Finger bliebe sonst stumm)
@@ -826,7 +877,7 @@
     });
     SP.on('asset', bald); SP.on('thumb', bald);
     SP.on('exported', () => setTimeout(inertNow, 0));
-    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter'].includes(S.screen)) render(true); }, 0));
+    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter', 'bild'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();
     inertNow();
     SP.whenReady.then(() => { if (!root.hidden && S.screen === 'start') render(); });
@@ -952,6 +1003,16 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 #ef-ansagen { margin-top: 14px; }
 /* Untertitel prüfen */
 .ef-mehrliste { list-style: none; margin: 0; gap: 10px; }
+/* Bildbearbeitung: Vorschau und Regler */
+.ef-bild { position: relative; margin-top: 16px; border-radius: 14px; overflow: hidden; background: var(--b1); display: grid; place-items: center; }
+.ef-bild canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: min(50vh, 560px); opacity: 0; transition: opacity .2s; } .ef-bild canvas.da { opacity: 1; }
+.ef-bild-warte { position: absolute; inset: auto 16px; margin: 0; text-align: center; color: var(--t2); font-size: 15px; }
+.ef-wert { margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 16px; color: var(--t2); } .ef-wert strong { color: var(--t1); font: 600 22px/1 var(--f); font-variant-numeric: tabular-nums; }
+#einfach input.ef-regler { display: block; width: 100%; height: 48px; margin: 6px 0 0; --a: 0%; }
+#einfach input.ef-regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; }
+#einfach input.ef-regler::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+#einfach input.ef-regler:focus-visible { outline: 2px solid var(--gelb); outline-offset: 2px; border-radius: 8px; }
+.ef-enden { display: flex; justify-content: space-between; font-size: 14px; color: var(--t2); }
 .ef-uzl li { padding: 0; } .ef-uzl li.offen { padding: 6px 0; } .ef-uzf { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; margin: 0; }
 .ef-uz { width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: none; color: var(--t1); font: inherit; display: flex; align-items: center; gap: 12px; text-align: left; }
 .ef-uz .ef-klein-t { flex: none; min-width: 34px; font-variant-numeric: tabular-nums; } .ef-uz > .ef-i { flex: none; color: var(--t3); } .ef-uz:disabled { opacity: .5; }

@@ -1,4 +1,4 @@
-// Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): die Automatik stellt das Bild ein wie ein Grundabgleich vom Profi.
+// Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B17): die Automatik stellt das Bild ein wie ein Grundabgleich vom Profi.
 //
 //   node tools/smoke/belichtung.mjs        (vorher: python3 tools/prepare_assets.py --no-model)
 //
@@ -248,6 +248,41 @@ const neutral = m => Math.max(...m) - Math.min(...m);
 const hell = m => 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
 check(wb.every(w => Math.min(...w.weiss) >= 253 && neutral(w.weiss) <= 2 && hell(w.fast) >= 240 && neutral(w.fast) >= 3 && neutral(w.mitte) >= 3), 'B16 Weißabgleich lässt Weiß weiß: reines Weiß bleibt (mindestens 253, Kanäle höchstens 2 auseinander); fast Weißes (245) und die Mitten bekommen den Abgleich, fast Weißes wird dabei nicht grau (Helligkeit mindestens 240)',
   wb.map(w => `Wärme ${w.temp >= 0 ? '+' : ''}${w.temp}, Tönung ${w.tint >= 0 ? '+' : ''}${w.tint}: Weiß ${w.weiss.join('/')}, fast Weiß ${w.fast.join('/')}, Mitte ${w.mitte.join('/')}`).join(' · '));
+// B17 Bildbearbeitung mit einem Regler (Ibo, 18. Dezember 2026): 0 % ist das Original (der Grader bleibt weg), 100 % genau
+// die volle Bearbeitung wie bisher, dazwischen liegt jeder Bildpunkt auf der Linie zwischen beiden, und mehr Stärke heißt mehr
+// Abstand vom Original. Bearbeitet wird kräftig: Korrektur der Automatik und der Stil „Hollywood“ samt Schärfe, Korn, Rand und
+// Schein. Die Stärke bleibt beim Speichern und Öffnen; der Ersatzweg ohne WebGL2 nimmt sie anteilig mit.
+const regler = await page.evaluate(() => {
+  const SP = window.SP, szene = window.__szene, { c } = szene({ wand: [205, 195, 180], haut: [200, 135, 105], haar: [20, 15, 12], hemd: [16, 17, 21], lampe: true, person: 0.5, ev: -0.7 }, 3);
+  const look = { ...SP.newProject().look, name: 'kino', amount: 0.9, sharp: 0.22, grain: 0.1, vignette: 0.12, glow: 0.4 }, { staerke: _, ...ohne } = look;
+  const P = { corr: { r: { auto: true, a: { ...SP.CORR0, exp: 0.45, con: 0.15, mt: 0.35, bp: 0.015, vib: 0.1 } } }, look };
+  const lese = o => { const k = document.createElement('canvas'); k.width = o.width; k.height = o.height; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(o, 0, 0); return x.getImageData(0, 0, k.width, k.height).data; };
+  const roh = lese(c), bild = l => { const g = SP.gradeFor('r', P, l); return g ? lese(SP.grader('mess').apply(c, g, 3)) : null; };
+  const voll = bild({ ...look, staerke: 1 }), bisher = bild(ohne), aus = bild({ ...look, staerke: 0 });
+  const abst = d => { let s = 0, n = 0; for (let i = 0; i < d.length; i += 4) for (let q = 0; q < 3; q++) { s += Math.abs(d[i + q] - roh[i + q]); n++; } return s / n; };
+  let gleich = 0; for (let i = 0; i < voll.length; i++) gleich = Math.max(gleich, Math.abs(voll[i] - bisher[i]));
+  const stufen = [0.25, 0.5, 0.75].map(s => {
+    const d = bild({ ...look, staerke: s }); let max = 0;
+    for (let i = 0; i < d.length; i += 4) for (let q = 0; q < 3; q++) max = Math.max(max, Math.abs(d[i + q] - (roh[i + q] * (1 - s) + voll[i + q] * s)));
+    return { s, abst: abst(d), max: +max.toFixed(2) };
+  });
+  // gespeichert und wieder geöffnet (SP.cleanProject); unsinnige Werte werden „voll“, ein neues Projekt beginnt voll
+  const Q = s => { const P2 = SP.newProject(); if (s === undefined) delete P2.look.staerke; else P2.look.staerke = s; return SP.cleanProject(JSON.parse(JSON.stringify(P2))).look.staerke; };
+  const gesp = { wert: Q(0.4), null: Q(0), zuviel: Q(7), text: Q('x'), fehlt: Q(undefined), neu: SP.newProject().look.staerke };
+  // Ersatzweg ohne WebGL2: Canvas-Filter
+  const g = SP.gradeFor('r', P, look);
+  return { aus: aus === null, gleich, voll: abst(voll), stufen, gesp, f1: SP.gradeFilter(g), f5: SP.gradeFilter({ ...g, staerke: 0.5 }) };
+});
+const filterWerte = f => Object.fromEntries([...f.matchAll(/(\w+)\(([-\d.]+)\)/g)].map(m => [m[1], +m[2]]));
+const fw1 = filterWerte(regler.f1), fw5 = filterWerte(regler.f5);
+const ersatz = ['brightness', 'contrast', 'saturate'].every(k => Math.abs(fw5[k] - (1 + (fw1[k] - 1) * 0.5)) <= 0.002) && Math.abs(fw5.sepia - fw1.sepia * 0.5) <= 0.002 && Object.keys(fw1).length === 4;
+check(regler.aus && regler.gleich === 0 && regler.voll >= 8, 'B17 Bildbearbeitung: 0 % ist das Original (der Grader bleibt weg), 100 % Punkt für Punkt wie bisher',
+  `volle Bearbeitung im Mittel ${z(regler.voll, 1)} Stufen vom Original, 100 % gegen bisher höchstens ${regler.gleich} Stufen`);
+const stf = regler.stufen;
+check(stf.every(x => x.max <= 2) && stf[0].abst < stf[1].abst && stf[1].abst < stf[2].abst && stf[2].abst < regler.voll, 'B17 dazwischen liegt jeder Bildpunkt auf der Linie zwischen Original und voller Bearbeitung (höchstens 2 Stufen daneben), mehr Stärke heißt mehr Abstand vom Original',
+  stf.map(x => `${x.s * 100} %: ${z(x.abst, 1)} Stufen vom Original, höchstens ${z(x.max, 1)} neben der Linie`).join(' · '));
+check(regler.gesp.wert === 0.4 && regler.gesp.null === 0 && regler.gesp.zuviel === 1 && regler.gesp.text === 1 && regler.gesp.fehlt === 1 && regler.gesp.neu === 1, 'B17 Stärke bleibt beim Speichern und Öffnen (alte Projekte und unsinnige Werte: voll)', JSON.stringify(regler.gesp));
+check(ersatz, 'B17 Ersatzweg ohne WebGL2 nimmt die Stärke anteilig mit (50 %: jeder Filter halb so weit von „nichts“)', `${regler.f1} → ${regler.f5}`);
 // Tempo: die Messung je Video (40 Vorschaubilder wie bei langen Videos)
 const ms = Object.values(E).map(x => x.jetzt.ms), tempo = await page.evaluate(() => {
   const SP = window.SP, T = []; for (let i = 0; i < 40; i++) { const c = document.createElement('canvas'); c.width = 54; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#c8bfb4'; g.fillRect(0, 0, 54, 96); g.fillStyle = '#a06e52'; g.beginPath(); g.ellipse(27 + Math.sin(i) * 2, 38, 11, 13, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(4, 70, 46, 26); T.push({ t: i, c }); }
@@ -265,7 +300,7 @@ const bogen = await page.evaluate(async E => {
 }, Object.fromEntries(Object.entries(E).map(([k, v]) => [k, { roh: { bild: v.roh.bild }, vorher: { natur: { bild: v.vorher.natur.bild } }, jetzt: { natur: { bild: v.jetzt.natur.bild }, kino: { bild: v.jetzt.kino.bild } } }])));
 fs.writeFileSync(path.join(OUT, 'belichtung.jpg'), Buffer.from(bogen.split(',')[1], 'base64'));
 for (const x of Object.values(E)) for (const y of [x.roh, ...['vorher', 'jetzt'].flatMap(k => Object.values(x[k]).filter(v => v && typeof v === 'object' && 'schwarz' in v))]) delete y.bild;
-fs.writeFileSync(path.join(OUT, 'belichtung.json'), JSON.stringify(E, null, 1));
+fs.writeFileSync(path.join(OUT, 'belichtung.json'), JSON.stringify({ ...E, regler }, null, 1));
 await browser.close(); server.close();
 console.log(`  (${((Date.now() - t0) / 1000).toFixed(0)} s; Kontaktbogen tools/smoke/out/belichtung.jpg: roh, vorher, jetzt, jetzt mit Hollywood)`);
 console.log(fails.length ? `\n${fails.length} Prüfung(en) nicht bestanden:\n  ` + fails.join('\n  ') : '\nBelichtung: alle Prüfungen bestanden.');
