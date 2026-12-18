@@ -4,7 +4,7 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Bild wie vom Profi.** Die Automatik belichtet jetzt nach deinem Gesicht statt nach dem ganzen Bild. Stehst du vor einer hellen Wand oder einem Fenster, wird dein Gesicht heller, und die Wand bleibt, wie sie war. Schwarz bleibt schwarz statt milchig grau, ein flaues Bild bekommt wieder Tiefe, ein zu dunkles wird hell genug. Ein Video, das schon gut aussieht, bleibt so. In „Hollywood“ und den anderen Looks bleiben Schwarz und Weiß sauber: kein Petrol im Schwarz, kein Gelb im Weiß.
+**Bild wie vom Profi.** Die Automatik belichtet jetzt nach deinem Gesicht statt nach dem ganzen Bild. Stehst du vor einer hellen Wand oder einem Fenster, wird dein Gesicht heller, und die Wand bleibt, wie sie war. Schwarz bleibt schwarz statt milchig grau, ein flaues Bild bekommt wieder Tiefe, ein zu dunkles wird hell genug. Ein Video, das schon gut aussieht, bleibt so. In „Hollywood“ und den anderen Looks bleiben Schwarz und Weiß sauber: kein Petrol im Schwarz, kein Gelb im Weiß. Und Weiß wird beim Farbabgleich nicht mehr grau.
 
 **Impressum und Datenschutz.** In den Einstellungen (Zahnrad) stehen jetzt Impressum, Datenschutzerklärung und Lizenzen einzeln, mit denselben Texten wie im Repo.
 

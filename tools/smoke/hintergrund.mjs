@@ -14,7 +14,7 @@
 //   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
 //   L4  mehrere Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen (kein Loch, Abstand mindestens 60 dB)
 //   P1  die App behält Kopien der Videos nur für die letzten drei Projekte
-//   K1 bis K6  Korrekturen nach dem ersten Testclip vom Handy: Untertitel unter dem Gesicht, Bild am Motiv gemessen (K3 seit B4 bis B15 mit Mitten),
+//   K1 bis K6  Korrekturen nach dem ersten Testclip vom Handy: Untertitel unter dem Gesicht, Bild am Motiv gemessen (K3 seit B4 bis B16 mit Mitten),
 //       eindeutige Erkennungsfehler berichtigt, kein Titel, der nur den ersten Satz wiederholt
 // Aufruf: node tools/smoke/hintergrund.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/hintergrund.json
@@ -162,7 +162,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     return { schatten: mess(55, 215), hell: mess(175, 215), wort: W,
       titel: [SP.autoTitle('Fragen wir einfach mal jetzt, was Gismur davon haltet.', 'Was sagt ihr?'), SP.autoTitle('Heute zeige ich euch drei Fehler, die fast jeder macht.', ''), SP.autoTitle('Das ist mein Kater.', ''), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir drei Tricks für bessere Videos.'), SP.autoTitle('Hallo und herzlich willkommen zurück.', 'Heute zeige ich dir, wie du aus einem langen Video einen kurzen Clip machst.')] };
   });
-  // Seit Belichtung und Kontrast (B4 bis B15, app/belichtung.js) hebt die Automatik das Gesicht mit den Mitten statt mit den Tiefen;
+  // Seit Belichtung und Kontrast (B4 bis B16, app/belichtung.js) hebt die Automatik das Gesicht mit den Mitten statt mit den Tiefen;
   // ein Motiv im Zielbereich (Haut 0,52 bis 0,64) bleibt, wie es ist. Die Messbilder haben weder Schwarz noch Weiß (dunkelste Stelle 0,05,
   // Wand 0,84): Sie sind flau und bekommen beide dieselbe Belichtung; über die Mitten entscheidet das Gesicht.
   check(k.schatten && k.schatten.mt >= 0.3 && k.schatten.sh === 0 && k.schatten.exp > 0 && k.hell && k.hell.mt === 0 && k.hell.sh === 0 && k.hell.exp === k.schatten.exp, 'K3 Motiv im Schatten vor heller Wand wird aufgehellt (Mitten), ein richtig helles Motiv nicht', `Schatten: Mitten ${k.schatten.mt}, Belichtung ${k.schatten.exp}; hell: Mitten ${k.hell.mt}, Belichtung ${k.hell.exp}`);
@@ -242,7 +242,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const ff = (name, quelle, filter, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, ...(filter ? ['-vf', filter] : []), '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
   const BILD = 'testsrc2=s=640x360:r=30';
   // drei Szenen: dunkel und blass bis 4,2 s; hell bis 7,9 s; danach dunkler und blaustichig. Harte Schnitte, nicht auf dem Raster der Vorschaubilder.
-  // Die dritte Szene ist seit B4 bis B15 auch dunkler: Nur blaustichig brauchte sie dieselbe Korrektur wie die helle (beide richtig belichtet,
+  // Die dritte Szene ist seit B4 bis B16 auch dunkler: Nur blaustichig brauchte sie dieselbe Korrektur wie die helle (beide richtig belichtet,
   // den Stich erkennt der Weißabgleich in diesem Testbild nicht) und galt nach A2 mit ihr als eine Szene.
   const DREI = ff('szenen-drei.mp4', BILD, "eq=brightness='if(lt(n,126),-0.28,if(lt(n,237),0.10,-0.12))':saturation='if(lt(n,126),0.7,1)':gamma_b='if(gte(n,237),1.6,1)':eval=frame", 12);       // Bild 126 = 4,2 s, Bild 237 = 7,9 s
   const RAMPE = ff('szenen-rampe.mp4', BILD, "eq=brightness='-0.28+0.4*t/10':eval=frame", 10);        // langsam heller: kein Schnitt

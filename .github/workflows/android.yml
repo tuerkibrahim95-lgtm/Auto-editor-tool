@@ -188,7 +188,7 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/ganze-saetze.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
-      # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B15): gezeichnete Bilder eines Sprechers vor einer Wand, richtig belichtet
+      # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): gezeichnete Bilder eines Sprechers vor einer Wand, richtig belichtet
       # und wie von einer Kamera verdorben (Gegenlicht, zu dunkel, zu hell, flau), dazu Bilder, die bleiben sollen, und die Looks
       # der vier Stile. Gegenprobe im selben Lauf: derselbe Weg ohne app/belichtung.js.
       - name: Belichtung und Kontrast messen (Gesicht, Schwarz, helle Flächen, Looks)

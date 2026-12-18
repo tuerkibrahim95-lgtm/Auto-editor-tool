@@ -1,4 +1,4 @@
-// Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B15): die Automatik stellt das Bild ein wie ein Grundabgleich vom Profi.
+// Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): die Automatik stellt das Bild ein wie ein Grundabgleich vom Profi.
 //
 //   node tools/smoke/belichtung.mjs        (vorher: python3 tools/prepare_assets.py --no-model)
 //
@@ -134,11 +134,16 @@ for (const [name, f] of Object.entries(FAELLE)) {
     const SP = window.SP, szene = window.__szene, miss = window.__miss, MOD = window.SP_BELICHTUNG;
     const thumbs = []; for (let t = 0; t < 24; t++) { const { c } = szene(o, t), k = document.createElement('canvas'); k.width = 54; k.height = 96; k.getContext('2d').drawImage(c, 0, 0, 54, 96); thumbs.push({ t, c: k }); }
     const { c, M } = szene(o, 5), roh = miss(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, M);
+    // ohneLook: das hellste Kanal je Bildpunkt im Bild ohne Look. Damit zählt „Farbe am Anschlag“ nur, wo der Look eine Farbe
+    // deutlich hochgetrieben hat (ohne Look unter 240), nicht wo eine Lampe schon fast am Anschlag war
+    let ohneLook = null;
     const zeichne = (a, look) => {
       const id = 'mess', P = { corr: a ? { [id]: { auto: true, a } } : {}, look: { ...SP.newProject().look, ...look } }, g = SP.gradeFor(id, P, P.look);
       if (!g) return miss(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, M);
       const gr = SP.grader('mess'), o2 = gr.apply(c, g, 3), k2 = document.createElement('canvas'); k2.width = o2.width; k2.height = o2.height;
-      const x = k2.getContext('2d', { willReadFrequently: true }); x.drawImage(o2, 0, 0); const m = miss(x.getImageData(0, 0, k2.width, k2.height).data, M);
+      const x = k2.getContext('2d', { willReadFrequently: true }); x.drawImage(o2, 0, 0); const px = x.getImageData(0, 0, k2.width, k2.height).data, m = miss(px, M);
+      if (look.name === 'natur') { ohneLook = new Uint8Array(px.length / 4); for (let i = 0, j = 0; i < px.length; i += 4, j++) ohneLook[j] = Math.max(px[i], px[i + 1], px[i + 2]); }
+      else if (ohneLook) { let n = 0; for (let i = 0, j = 0; i < px.length; i += 4, j++) if (ohneLook[j] < 240 && Math.max(px[i], px[i + 1], px[i + 2]) >= 254.5 && Math.min(px[i], px[i + 1], px[i + 2]) < 245) n++; m.farbHoch = 100 * n / (px.length / 4); }
       if (look.name === 'natur' || look.name === 'kino') { const s = document.createElement('canvas'); s.width = 135; s.height = 240; s.getContext('2d').drawImage(k2, 0, 0, 135, 240); m.bild = s.toDataURL('image/jpeg', 0.8); }
       return m;
     };
@@ -193,16 +198,16 @@ check(J('dunkel_gewollt').haut >= 0.52 && J('dunkel_gewollt').haut <= 0.64 && J(
 // B11 dunkle Haut
 check(['dunkle_haut', 'dunkle_haut_dunkel'].every(n => J(n).haut <= 0.42 && J(n).haut >= R(n).haut), 'B11 dunkle Haut, gut belichtet: wird nicht ausgebleicht (höchstens 0,42)',
   `mit hellem Hemd ${zeile('dunkle_haut', 'haut')} · mit dunklem ${zeile('dunkle_haut_dunkel', 'haut')}`);
-// B12 Looks: Schwarz bleibt schwarz (nicht angehoben, nicht gefärbt), Weiß bleibt weiß (keine Farbe läuft an den Anschlag,
-// die nicht schon in der Aufnahme am Anschlag war).
+// B12 Looks: Schwarz bleibt schwarz (nicht angehoben, nicht gefärbt), Weiß bleibt weiß (der Look treibt keine Farbe an den
+// Anschlag, die ohne ihn deutlich darunter lag; eine Lampe, die schon fast am Anschlag ist, zählt nicht).
 // Doku hat gewollt mattes Schwarz (Fade): dort zählt nur die Farbe.
 const looks = [];
 for (const n of Object.keys(FAELLE)) for (const s of ['kino', 'tiktok', 'podcast', 'doku']) {
-  const x = E[n].jetzt, dS = x[s].schwarz - x.natur.schwarz, dF = x[s].schwarzFarbe === null || x.natur.schwarzFarbe === null ? 0 : x[s].schwarzFarbe - x.natur.schwarzFarbe, dC = x[s].farbClip - Math.max(x.natur.farbClip, E[n].roh.farbClip);      // wo die Aufnahme selbst schon anlief, zählt nur, was dazukommt
+  const x = E[n].jetzt, dS = x[s].schwarz - x.natur.schwarz, dF = x[s].schwarzFarbe === null || x.natur.schwarzFarbe === null ? 0 : x[s].schwarzFarbe - x.natur.schwarzFarbe, dC = x[s].farbHoch;
   looks.push({ n, s, dS, dF, dC, ok: (s === 'doku' || dS <= 0.02) && dF <= 0.02 && dC <= 0.5 });
 }
 const schlecht = looks.filter(x => !x.ok), mx = k => Math.max(...looks.filter(x => k !== 'dS' || x.s !== 'doku').map(x => x[k]));
-check(!schlecht.length, `B12 Looks: Schwarz höchstens 0,02 angehoben und höchstens 0,02 bunter als ohne Look, keine Farbe läuft an den Anschlag (höchstens 0,5 % der Bildpunkte; ${looks.length} Bilder)`,
+check(!schlecht.length, `B12 Looks: Schwarz höchstens 0,02 angehoben und höchstens 0,02 bunter als ohne Look, keine Farbe läuft an den Anschlag, die ohne Look unter 240 lag (höchstens 0,5 % der Bildpunkte; ${looks.length} Bilder)`,
   schlecht.length ? schlecht.slice(0, 4).map(x => `${x.n}/${x.s}: Schwarz +${z(x.dS, 3)}, bunter +${z(x.dF, 3)}, Farbe am Anschlag +${z(x.dC, 1)} %`).join('; ') : `höchstens: Schwarz +${z(mx('dS'), 3)}, bunter +${z(mx('dF'), 3)}, Farbe am Anschlag +${z(mx('dC'), 2)} %`);
 // B13 ohne Person: hautfarbene Flächen sind kein Gesicht
 check(Math.abs(J('holz').mitte - R('holz').mitte) <= 0.02 && E.holz.jetzt.zuletzt && E.holz.jetzt.zuletzt.gesicht === null, 'B13 ohne Person (Holztisch, Tasse): kein Gesicht erkannt, das Bild bleibt (Mitte ±0,02)',
@@ -224,8 +229,25 @@ const alt = await page.evaluate(() => {
   const q = SP.cleanProject(JSON.parse(JSON.stringify(P2))).corr.v1, gespeichert = q && q.a ? { bp: q.a.bp, mt: q.a.mt, exp: q.a.exp } : null;
   return { max, gespeichert };
 });
-check(alt.max <= 1, 'B15 alte Projekte (ohne Schwarzpunkt und Mitten) werden gezeichnet wie vorher (ohne Look)', `größte Abweichung ${alt.max} von 255`);
+check(alt.max <= 1, 'B15 alte Projekte (ohne Schwarzpunkt und Mitten) gehen nicht durch die neue Tonwertkurve (ohne Look)', `größte Abweichung ${alt.max} von 255`);
 check(!!alt.gespeichert && alt.gespeichert.bp === 0.05 && alt.gespeichert.mt === 0.6 && alt.gespeichert.exp === 0.2, 'B15 Schwarzpunkt und Mitten bleiben beim Speichern und Öffnen', JSON.stringify(alt.gespeichert));
+// B16 Weißabgleich lässt Weiß weiß: reines Weiß bleibt neutral und hell; fast Weißes und die Mitten bekommen den Abgleich
+const wb = await page.evaluate(() => {
+  const SP = window.SP, c = document.createElement('canvas'); c.width = 64; c.height = 16; const g = c.getContext('2d');
+  for (const [i, v] of [[0, 255], [1, 245], [2, 128], [3, 64]]) { g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * 16, 0, 16, 16); }
+  const out = [];
+  for (const [temp, tint] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
+    const P = { corr: { w: { temp, tint } }, look: { ...SP.newProject().look, name: 'natur' } }, gr = SP.grader('mess'), o = gr.apply(c, SP.gradeFor('w', P, P.look), 3);
+    const k = document.createElement('canvas'); k.width = 64; k.height = 16; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(o, 0, 0);
+    const feld = i => { const d = x.getImageData(i * 16 + 4, 4, 8, 8).data; const m = [0, 0, 0]; for (let j = 0; j < d.length; j += 4) for (let q = 0; q < 3; q++) m[q] += d[j + q] / (d.length / 4); return m.map(v => +v.toFixed(1)); };
+    out.push({ temp, tint, weiss: feld(0), fast: feld(1), mitte: feld(2) });
+  }
+  return out;
+});
+const neutral = m => Math.max(...m) - Math.min(...m);
+const hell = m => 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2];
+check(wb.every(w => Math.min(...w.weiss) >= 253 && neutral(w.weiss) <= 2 && hell(w.fast) >= 240 && neutral(w.fast) >= 3 && neutral(w.mitte) >= 3), 'B16 Weißabgleich lässt Weiß weiß: reines Weiß bleibt (mindestens 253, Kanäle höchstens 2 auseinander); fast Weißes (245) und die Mitten bekommen den Abgleich, fast Weißes wird dabei nicht grau (Helligkeit mindestens 240)',
+  wb.map(w => `Wärme ${w.temp >= 0 ? '+' : ''}${w.temp}, Tönung ${w.tint >= 0 ? '+' : ''}${w.tint}: Weiß ${w.weiss.join('/')}, fast Weiß ${w.fast.join('/')}, Mitte ${w.mitte.join('/')}`).join(' · '));
 // Tempo: die Messung je Video (40 Vorschaubilder wie bei langen Videos)
 const ms = Object.values(E).map(x => x.jetzt.ms), tempo = await page.evaluate(() => {
   const SP = window.SP, T = []; for (let i = 0; i < 40; i++) { const c = document.createElement('canvas'); c.width = 54; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#c8bfb4'; g.fillRect(0, 0, 54, 96); g.fillStyle = '#a06e52'; g.beginPath(); g.ellipse(27 + Math.sin(i) * 2, 38, 11, 13, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(4, 70, 46, 26); T.push({ t: i, c }); }

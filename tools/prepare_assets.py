@@ -880,7 +880,7 @@ PATCHES = [
      "        // Luft nach dem gehörten Ende und vor dem gehörten Beginn wie an lauter Sprache (bei Wörtern aus einer Datei wie bisher)\n"
      "        if (m - a < b - m) { if (h & 2) a = Math.max(a, w.e + (all ? 0.03 : o.air * 1.15)); } else if (h & 1) b = Math.min(b, w.s - (all ? 0.03 : o.air));\n"
      "      }\n", 1),
-    # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B15): web/app/belichtung.js misst das Bild am Gesicht und stellt
+    # Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16): web/app/belichtung.js misst das Bild am Gesicht und stellt
     # Belichtung, Schwarzpunkt, Mitten, Lichter und Kontrast ein. Bisher richtete sich die Belichtung nach der Mitte des
     # ganzen Bildes: Eine helle Wand machte das Gesicht dunkler, gut belichtete helle Bilder wurden grau, zu dunkle blieben
     # dunkel. Schwarzpunkt und Mitten (bp, mt) sind neue Werte der Korrektur, nur für die Automatik. Der Grader wendet sie
@@ -923,13 +923,28 @@ PATCHES = [
     # Schwarz wurde dunkles Petrol, Weiß lief im Rot an den Anschlag (Testclip: 4 % der Bildpunkte). Ebenso hob die
     # Lebendigkeit (TikTok) die Farbe fast weißer Flächen über den Anschlag. Jetzt bleiben Schwarz und Weiß sauber; die
     # Tiefen und Lichter dazwischen behalten ihre Farbe. Bei den Lichtern zählt der hellste Kanal: Eine warme helle Wand hat
-    # mehr Rot, als ihre Helligkeit sagt.
+    # mehr Rot, als ihre Helligkeit sagt. Ebenso wirkt die Kurve (Kontrast, Lichter) nah am Weiß über die Helligkeit statt je
+    # Kanal, und der Teil über die Helligkeit hebt keinen Kanal über den Anschlag: Eine warme helle Fläche behält ihre Farbe,
+    # statt dass ihr Rot allein anläuft.
     ('Looks: Schwarz und Weiß bleiben ohne Farbstich',
      "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 + hiC * l2 * l2 * 1.2;",
      "  c += shC * (1.0 - l2) * (1.0 - l2) * 1.2 * smoothstep(0.02, 0.15, l2) + hiC * l2 * l2 * 1.2 * (1.0 - smoothstep(0.88, 1.0, mx));", 1),
     ('Looks: Lebendigkeit lässt fast Weißes weiß (keine Farbe läuft an den Anschlag)',
      "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin));",
      "  c = l2 + d * (1.0 + sat) * (1.0 + vib * (1.0 - s) * (1.0 - 0.6 * skin) * (1.0 - smoothstep(0.85, 1.0, mx)));", 1),
+    # Weißabgleich: Weiß bleibt weiß. Bisher verstärkte der Abgleich auch reines Weiß in einem Kanal, und die Schulter dahinter
+    # drückte alles über 0,86 herunter: Jeder Weißabgleich machte Weiß grau (überbelichtete Wand: 1,00 → 0,96). Jetzt läuft der
+    # Abgleich erst ganz oben zum Weiß hin aus (ab 0,9 linear, das sind 0,95 auf dem Bildschirm): Reines Weiß bleibt neutral,
+    # alles darunter bekommt den Abgleich wie bisher. Die Schulter gilt nur noch beim Aufhellen; sie drückt auch Weiß herunter.
+    ('Weißabgleich: Weiß bleibt weiß',
+     "  vec3 lin = pow(max(c, 0.0), vec3(2.2)) * wb * exp2(ex);\n  if (ex > 0.0 || wb.r > 1.0 || wb.b > 1.0) lin = shoulder(lin);",
+     "  vec3 lin = pow(max(c, 0.0), vec3(2.2));\n"
+     "  lin *= mix(wb, vec3(1.0), smoothstep(0.9, 1.0, max(lin.r, max(lin.g, lin.b)))) * exp2(ex);      // Weißabgleich läuft ganz oben zum Weiß hin aus\n"
+     "  if (ex > 0.0) lin = shoulder(lin);", 1),
+    ('Kurve: fast Weißes über die Helligkeit, keine Farbe läuft an den Anschlag',
+     "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); vec3 rc = c * (nl / max(l, 0.004));\n  c = mix(rc, pc, 0.62);",
+     "  float nl = curve(l); vec3 pc = vec3(curve(c.r), curve(c.g), curve(c.b)); float m0 = max(c.r, max(c.g, c.b)); vec3 rc = c * min(nl / max(l, 0.004), 1.0 / max(m0, 0.001));      // nah am Weiß über die Helligkeit: kein Kanal läuft allein an den Anschlag\n"
+     "  c = mix(rc, pc, 0.62 * (1.0 - smoothstep(0.85, 1.0, m0)));", 1),
 ]
 
 

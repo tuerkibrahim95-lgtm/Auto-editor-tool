@@ -1,4 +1,4 @@
-/* Schnittplatz: Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B15).
+/* Schnittplatz: Belichtung und Kontrast (docs/ABNAHME.md, B4 bis B16).
    Die Automatik misst das Video an seinen Vorschaubildern und stellt das Bild so ein, wie es ein Coloristen-Grundabgleich
    täte: das Gesicht richtig hell, Schwarz schwarz, helle Flächen behalten Zeichnung, flache Mitten bekommen Kontrast.
 
