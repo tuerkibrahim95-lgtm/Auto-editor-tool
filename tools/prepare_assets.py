@@ -195,6 +195,108 @@ HANDLE_FNS = """    // Griff (docs/ABNAHME.md, Ü3): Im Übergang läuft das alt
 
 
 # (Zweck, alt, neu, wie oft genau)
+# Gesang stimmen (18. Dezember 2026): die Tonhöhenkorrektur sucht erst die Töne und stimmt dann je Ton (siehe unten bei PATCHES).
+GESANG_ALT = r'''    /* ---------- Tonhöhenkorrektur ---------- */
+    // Ziel je 10 ms: nächster Ton der Tonart (mit Trägheit), langsam angesteuert, damit Vibrato und Schleifer leben
+    function targets(f0, act, st, o) {
+      const harm = o.steps || o.semi, up = (note, steps, mask) => { const d = Math.sign(steps); let k = note, c = Math.abs(steps); while (c > 0) { k += d; if (mask >> (((k + 9) % 12 + 12) % 12) & 1) c--; } return k; };
+      let sb = 0, sa = 0, sc = 0; const n = f0.length, shift = new Float32Array(n), raw = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0, near = c => { let b = 0, bd = 1e9; const s = Math.round((c - tun) / 100); for (let k = s - 3; k <= s + 3; k++) { const pc = ((k + 9) % 12 + 12) % 12; if (!(mask >> pc & 1)) continue; const d = Math.abs(k * 100 + tun - c); if (d < bd) { bd = d; b = k * 100 + tun; } } return b; };
+      for (let i = 0; i < n; ) {
+        if (!f0[i]) { i++; continue; } let j = i; while (j < n && f0[j]) j++; const m = j - i, c = new Float64Array(m); for (let k = 0; k < m; k++) c[k] = 1200 * Math.log2(f0[i + k] / 440);
+        const R = o.hard ? 2 : 9, s = new Float64Array(m); for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -R; t <= R; t++) if (k + t >= 0 && k + t < m) { v += c[k + t]; q++; } s[k] = v / q; }
+        let cur = near(s[0]), hold = 0; const T = new Float64Array(m); for (let k = 0; k < m; k++) { const w = near(s[k]); if (w !== cur) { const d = Math.abs(s[k] - cur); if (d > 85 || (d > 56 && ++hold > (o.hard ? 2 : 7))) { cur = w; hold = 0; } } else hold = 0; T[k] = cur; }
+        for (let k = 0; k < m; k++) { let t = T[k]; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun; let v = (t - (o.hard ? c[k] : s[k])) * (harm ? 1 : o.amount); const d = Math.abs(v); if (!harm && d > 320) v = 0; raw[i + k] = v; }
+        const L = o.hard ? 1 : Math.max(2, Math.round((o.speed || 0.06) * 100)); for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -L; t <= L; t++) if (k + t >= 0 && k + t < m) { const w = L + 1 - Math.abs(t); v += raw[i + k + t] * w; q += w; } shift[i + k] = v / q; }
+        for (let k = 0; k < m; k++) if (!harm && st[i + k] && act[i + k]) { const e = T[k] - s[k]; if (Math.abs(e) < 160) { sb += Math.abs(e); sa += Math.abs(e - shift[i + k]); sc++; } }
+        // Anfang und Ende der Töne nur halb anfassen (Anschleifen, Ausklang)
+        if (!o.hard && !harm) { const e = Math.min(6, Math.floor(m / 4)); for (let k = 0; k < e; k++) { shift[i + k] *= 0.35 + 0.65 * k / e; shift[i + m - 1 - k] *= 0.5 + 0.5 * k / e; } }
+        i = j;
+      }
+      if (o.cents) for (let i = 0; i < n; i++) if (f0[i]) shift[i] += o.cents;
+      shift.dev = sc ? [sb / sc, sa / sc] : null; return shift;
+    }
+'''
+GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
+    // Ziel je 10 ms. Erst die Töne finden: Viterbi über Halbtöne mit Kosten für jeden Wechsel, auf einer leicht geglätteten
+    // Tonhöhe (90 ms). So zerfällt ein schneller Lauf in seine Töne, und ein weites Vibrato springt nicht zum Nachbarton.
+    // Dann je Ton: Seine Mitte (Median ohne Anschleifen und Ausklang) rückt zum Zielton, das langsame Wandern darin anteilig;
+    // Vibrato, Schleifer und Ausklang bleiben, wie gesungen. Hart (Effekt): jede 10 ms genau aufs Ziel, ohne Vibrato.
+    // Zielton: der nächste Halbton. Liegt er außerhalb der Tonart und wurde klar getroffen (höchstens 40 Cent daneben), war
+    // er gewollt und bleibt. Nur was fast genau zwischen zwei Halbtönen liegt, entscheidet die Tonart.
+    function targets(f0, act, st, o) {
+      const harm = o.steps || o.semi, up = (note, steps, mask) => { const d = Math.sign(steps); let k = note, c = Math.abs(steps); while (c > 0) { k += d; if (mask >> (((k + 9) % 12 + 12) % 12) & 1) c--; } return k; };
+      const n = f0.length, shift = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0, hard = !!o.hard;
+      const inS = k => (mask >> (((k + 9) % 12 + 12) % 12)) & 1;
+      const ziel = c => { const k = Math.round((c - tun) / 100), e = c - tun - k * 100; if (inS(k) || Math.abs(e) <= 40) return k; const a = e > 0 ? k + 1 : k - 1, b = e > 0 ? k - 1 : k + 1; return inS(a) ? a : inS(b) ? b : k; };
+      // Stärke: die Mitte eines Tons schon bei wenig Korrektur fast ganz (Natürlich 0,4 → 78 %, Pop 0,75 → 100 %), das Wandern anteilig
+      const am = Math.max(0, Math.min(1, o.amount || 0)), q0 = 1 - Math.min(am, 0.75) / 0.75, ac = hard || harm ? 1 : 1 - q0 * q0, ad = hard || harm ? 1 : am;
+      let sb = 0, sa = 0, sc = 0;
+      for (let i = 0; i < n; ) {
+        if (!f0[i]) { i++; continue; } let j = i; while (j < n && f0[j]) j++; const m = j - i; if (m < 5) { i = j; continue; }
+        const c = new Float64Array(m); for (let k = 0; k < m; k++) c[k] = 1200 * Math.log2(f0[i + k] / 440);
+        // 1. Töne finden. Beobachtung: Median aus 3, dann Mittel über 90 ms (dämpft Vibrato, schnelle Töne bleiben erkennbar)
+        const md = new Float64Array(m); for (let k = 0; k < m; k++) { const a = c[Math.max(0, k - 1)], b = c[k], d = c[Math.min(m - 1, k + 1)]; md[k] = Math.max(Math.min(a, b), Math.min(Math.max(a, b), d)); }
+        const ob = new Float64Array(m); for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -4; t <= 4; t++) if (k + t >= 0 && k + t < m) { v += md[k + t]; q++; } ob[k] = (v / q - tun) / 100; }
+        let lo = Infinity, hi = -Infinity; for (let k = 0; k < m; k++) { lo = Math.min(lo, ob[k]); hi = Math.max(hi, ob[k]); }
+        const k0 = Math.floor(lo) - 1, S = Math.min(60, Math.ceil(hi) + 1 - k0 + 1), PEN = hard ? 6 : 9, SG = 2 * 0.33 * 0.33;
+        const emit = (k, s) => { const e = Math.min(1.5, Math.abs(ob[k] - (k0 + s))); return e * e / SG; };
+        let prev = new Float64Array(S); for (let s = 0; s < S; s++) prev[s] = emit(0, s);
+        const bk = new Uint8Array(m * S);
+        for (let k = 1; k < m; k++) {
+          let bi = 0; for (let s = 1; s < S; s++) if (prev[s] < prev[bi]) bi = s;
+          const cur = new Float64Array(S);
+          for (let s = 0; s < S; s++) { let v = prev[s], b = s; if (prev[bi] + PEN < v) { v = prev[bi] + PEN; b = bi; } cur[s] = v + emit(k, s); bk[k * S + s] = b; }
+          prev = cur;
+        }
+        const lab = new Int16Array(m); let s = 0; for (let q = 1; q < S; q++) if (prev[q] < prev[s]) s = q;
+        for (let k = m - 1; k >= 0; k--) { lab[k] = s; s = bk[k * S + s]; }
+        // Abschnitte; sehr kurze (unter 60 ms) gehören zum Nachbarn, an den sie grenzen
+        const seg = []; for (let k = 0; k < m; ) { let e = k; while (e < m && lab[e] === lab[k]) e++; seg.push([k, e]); k = e; }
+        for (let g = 0; g < seg.length && seg.length > 1; ) { const [a, b] = seg[g]; if (b - a >= 6) { g++; continue; } if (g > 0) seg[g - 1][1] = b; else seg[g + 1][0] = a; seg.splice(g, 1); }
+        // Zwei Töne unter einem Halbton: Liegen in einem Abschnitt zwei ruhige Stufen mindestens 50 Cent auseinander (etwa ein C
+        // 49 Cent zu tief und danach ein H), wird er dort geteilt; sonst zöge die gemeinsame Mitte einen der beiden zum falschen Ton
+        const stufe = (u, v) => { const w = []; for (let k = u; k < v; k++) w.push(md[k]); w.sort((x, y) => x - y); return w[w.length - 1] - w[0] > 30 ? NaN : w[w.length >> 1]; };
+        for (let g = 0; g < seg.length; g++) {
+          const [a, b] = seg[g]; if (b - a < 30) continue; let best = 0, bk = -1;
+          for (let k = a + 12; k <= b - 12; k++) { const d = Math.abs(stufe(k + 4, k + 12) - stufe(k - 12, k - 4)); if (d >= 50 && d > best) { best = d; bk = k; } }
+          if (bk > 0) { seg.splice(g, 1, [a, bk], [bk, b]); g--; }
+        }
+        // Schleifer sind keine Töne: Ein kurzer Abschnitt (unter 150 ms), in dem sich die Tonhöhe fast überall bewegt, gehört zu dem
+        // Ton, in den er gleitet (Anschleifen von unten, Abfallen am Ende); sonst würde aus dem Schleifer ein eigener Halbton
+        for (let g = 0; g < seg.length && seg.length > 1; ) {
+          const [a, b] = seg[g]; let mv = 0; for (let k = a; k < b; k++) if (Math.abs(md[Math.min(m - 1, k + 1)] - md[Math.max(0, k - 1)]) >= 8) mv++;
+          if (b - a >= 15 || mv < 0.75 * (b - a)) { g++; continue; }
+          const dir = Math.sign(ob[b - 1] - ob[a]), nach = g + 1 < seg.length ? Math.sign(ob[seg[g + 1][0]] - ob[b - 1]) : 0, vor = g > 0 ? Math.sign(ob[a] - ob[seg[g - 1][1] - 1]) : 0;
+          if (g + 1 < seg.length && (dir === 0 || nach === dir || g === 0)) seg[g + 1][0] = a; else if (g > 0 && (vor === dir || g + 1 === seg.length)) seg[g - 1][1] = b; else { g++; continue; }
+          seg.splice(g, 1);
+        }
+        // 2. je Ton: Mitte, Ziel, Verschiebung der Mitte und des Wanderns
+        const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m);
+        for (const [a, b] of seg) {
+          const ln = b - a, h0 = a + Math.min(12, Math.floor(ln / 4)), h1 = b - Math.min(6, Math.floor(ln / 7)), body = []; for (let k = h0; k < h1; k++) body.push(c[k]);
+          body.sort((x, y) => x - y); const mid = body.length ? body[body.length >> 1] : c[a + (ln >> 1)];
+          let t = ziel(mid) * 100 + tun; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
+          let v = (t - mid) * ac; if (!harm && Math.abs(t - mid) > 320) v = 0;
+          for (let k = a; k < b; k++) {
+            let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = t;
+            if (hard) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } vc[k] = t - y / r; continue; }
+            // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms)
+            const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6);
+            vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w);
+          }
+        }
+        // Übergänge: Die Verschiebung der Mitte wechselt weich (± 50 ms), hart sofort
+        const L = hard ? 0 : 5;
+        for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -L; t <= L; t++) if (k + t >= 0 && k + t < m) { const w = L + 1 - Math.abs(t); v += vc[k + t] * w; q += w; } shift[i + k] = v / q + dr[k]; }
+        for (let k = 0; k < m; k++) if (!harm && st[i + k] && act[i + k]) { const e = T[k] - lp[k]; if (Math.abs(e) < 160) { sb += Math.abs(e); sa += Math.abs(e - shift[i + k]); sc++; } }
+        i = j;
+      }
+      if (o.cents) for (let i = 0; i < n; i++) if (f0[i]) shift[i] += o.cents;
+      shift.dev = sc ? [sb / sc, sa / sc] : null; return shift;
+    }
+'''
+
+
 PATCHES = [
     # Ton zu Bild (docs/ABNAHME.md, S1): Der Kompressor der Stimme schaut 6 ms voraus. Bei mehreren Spuren glich die Seite das
     # schon aus, bei einer Stimme mit Studio-Ton nicht: Die Stimme kam 6 ms nach dem Bild (gemessen in SP.mixdown, auch am Handy).
@@ -1003,6 +1105,38 @@ PATCHES = [
      "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n",
      "      out.push(U.sec('Messbilder', h('div', { class: 'scopes' }, w, v)));\n"
      "      out.push(U.sec('Bildbearbeitung', U.slider({ id: 'bst', label: 'Wie stark', min: 0, max: 1, step: 0.01, scale: 100, def: 1, fmt: pc, get: () => SP.P.look.staerke ?? 1, set: (Q, x) => { Q.look.staerke = x; } })));\n", 1),
+    # Gesang stimmen (Ibo, 18. Dezember 2026: „Geh nochmal dem Gesangsautotune nach“). Gemessen an künstlichem Gesang mit
+    # bekannter Wahrheit (tools/smoke/gesang.mjs): Die Korrektur rechnete mit einer über 190 ms geglätteten Tonhöhe und
+    # rückte jeden Ton nur um den Anteil der Stärke zum Ziel. „Natürlich“ ließ Töne darum hörbar daneben (im Mittel 11 bis
+    # 22 Cent), „Pop“ 6 bis 13 Cent; in schnellen Läufen verwischten benachbarte Töne (14 bis 16 Cent daneben), und ein
+    # sauber gesungener Ton außerhalb der Tonart wurde zum Nachbarton gezogen (77 Cent).
+    # Jetzt: erst die Töne finden (Viterbi über Halbtöne), dann je Ton die Mitte zum Ziel, das Wandern anteilig; Vibrato,
+    # Schleifer und Ausklang bleiben (docs/ABNAHME.md, I1 bis I10).
+    ('Gesang: Tonhöhenkorrektur je Ton (Töne finden, Mitte zum Ziel, Vibrato und Schleifer bleiben)', GESANG_ALT, GESANG_NEU, 1),
+    # Tonart und Stimmung erst bei genug gehaltenen Tönen. In einem kurzen Lauf mit nur drei langen Tönen galt G-Dur statt
+    # C-Dur (ein F wurde zum Fis gezogen), und die drei langen Töne, alle etwas zu tief gesungen, galten als andere Stimmung
+    # (−21 Cent): Danach wurde jeder Ton um 21 Cent zu tief gestimmt.
+    ('Gesang: Tonart erst ab 4 s gehaltener Töne',
+     "scale: inn / tot > 0.955 && b.v > 0.45 ? mask : 4095 };",
+     "scale: inn / tot > 0.955 && b.v > 0.45 && tot >= 400 ? mask : 4095 };      // die Tonart erst ab 4 s gehaltener Töne", 1),
+    ('Gesang: Stimmung nur, wenn sie klar ist (ab 4 s gehaltener Töne, wenig Streuung)',
+     "      const tc = stable ? Math.hypot(cx, cy) / stable : 0, tuning = tc >= 0.5 ? Math.atan2(cy, cx) / (2 * Math.PI) * 100 : 0;",
+     "      // Stimmung (ein anderer Bezugston als A = 440 Hz) nur, wenn sie klar ist: ab 4 s gehaltener Töne, und die Töne liegen alle\n"
+     "      // gleich weit neben 440 Hz (Streuung höchstens etwa 12 Cent). Wenige lange Töne, die alle etwas zu tief sind, oder Töne, die\n"
+     "      // mal zu hoch und mal zu tief liegen, sind kein anderer Bezugston, sondern daneben gesungen: Dann bleibt das Ziel 440 Hz\n"
+     "      const tc = stable >= 400 ? Math.hypot(cx, cy) / stable : 0, tuning = tc >= 0.75 ? Math.atan2(cy, cx) / (2 * Math.PI) * 100 : 0;", 1),
+    # Der Tonhöhenwandler (TD-PSOLA) setzte jedes Korn auf ganze Abtastwerte: bis zu einem halben Abtastwert Zittern je Periode,
+    # das füllt die Täler zwischen den Obertönen mit Rauschen. Jetzt liegen Marken und Körner auf Bruchteilen (Parabel durch die
+    # Korrelation, Körner kubisch gelesen). Bei +5 Cent: Abstand zum Ideal 3,2 → 2,7 dB (ganz ohne Bearbeitung 2,2 dB).
+    ('Gesang: Tonhöhenwandler mit Marken auf Bruchteilen von Abtastwerten',
+     "          for (let dd = -D; dd <= D; dd++) { let a = 0, b = 0, c = 0; for (let q = -w; q <= w; q += 2) { const u = x[m + q] || 0, v = x[g0 + dd + q] || 0; a += u * v; b += u * u; c += v * v; } const v = a / Math.sqrt(b * c + 1e-12) - Math.abs(dd) / T * 0.15; if (v > bv) { bv = v; bd = dd; } }\n          m = g0 + bd; if (m <= M[M.length - 1]) break; M.push(m);",
+     "          const mi = Math.round(m), cv = new Float64Array(2 * D + 1);\n"
+     "          for (let dd = -D; dd <= D; dd++) { let a = 0, b = 0, c = 0; for (let q = -w; q <= w; q += 2) { const u = x[mi + q] || 0, v = x[g0 + dd + q] || 0; a += u * v; b += u * u; c += v * v; } const v = a / Math.sqrt(b * c + 1e-12) - Math.abs(dd) / T * 0.15; cv[dd + D] = v; if (v > bv) { bv = v; bd = dd; } }\n"
+     "          let fr = 0; if (bd > -D && bd < D) { const p0 = cv[bd + D - 1], p1 = cv[bd + D], p2 = cv[bd + D + 1], den = p0 - 2 * p1 + p2; if (den < -1e-9) fr = Math.max(-0.5, Math.min(0.5, 0.5 * (p0 - p2) / den)); }      // Bruchteil: Parabel durch die Korrelation\n"
+     "          m = g0 + bd + fr; if (m <= M[M.length - 1]) break; M.push(m);", 1),
+    ('Gesang: Tonhöhenwandler setzt die Körner auf Bruchteile von Abtastwerten (kubisch gelesen)',
+     "          const c = Math.round(t) - a0; for (let q = -H; q <= H; q++) { const p = c + q; if (p < 0 || p >= buf.length) continue; const w = 0.5 + 0.5 * Math.cos(Math.PI * q / H); buf[p] += (x[M[k] + q] || 0) * w; nrm[p] += w; }",
+     "          const tf = t - a0, c = Math.round(tf); for (let q = -H - 1; q <= H + 1; q++) { const p = c + q, u = p - tf; if (p < 0 || p >= buf.length || u <= -H || u >= H) continue; const w = 0.5 + 0.5 * Math.cos(Math.PI * u / H), sx = M[k] + u, i0 = Math.floor(sx), f = sx - i0, xm = x[i0 - 1] || 0, x0 = x[i0] || 0, x1 = x[i0 + 1] || 0, x2 = x[i0 + 2] || 0; buf[p] += (x0 + 0.5 * f * (x1 - xm + f * (2 * xm - 5 * x0 + 4 * x1 - x2 + f * (3 * (x0 - x1) + x2 - xm)))) * w; nrm[p] += w; }", 1),
 ]
 
 

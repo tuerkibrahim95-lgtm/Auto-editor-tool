@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Gesang sitzt.** Das Stimmen von Gesang sucht jetzt erst die einzelnen Töne und rückt dann jeden Ton als Ganzes an seinen Platz. „Natürlich“ lässt die Töne nicht mehr hörbar daneben, „Pop“ trifft sie fast genau, und beide lassen Vibrato und Schleifer, wie du sie singst. Schnelle Läufe werden sauber statt verwischt, ein Ton, den du bewusst außerhalb der Tonart singst, bleibt, wo er ist, und eine erzeugte Zweitstimme landet auf dem richtigen Ton. Der Klang bleibt dabei sauberer.
+
 **Bild wie vom Profi.** Die Automatik belichtet jetzt nach deinem Gesicht statt nach dem ganzen Bild. Stehst du vor einer hellen Wand oder einem Fenster, wird dein Gesicht heller, und die Wand bleibt, wie sie war. Schwarz bleibt schwarz statt milchig grau, ein flaues Bild bekommt wieder Tiefe, ein zu dunkles wird hell genug. Ein Video, das schon gut aussieht, bleibt so. In „Hollywood“ und den anderen Looks bleiben Schwarz und Weiß sauber: kein Petrol im Schwarz, kein Gelb im Weiß. Und Weiß wird beim Farbabgleich nicht mehr grau.
 
 **Wie stark bearbeiten, stellst du selbst ein.** Unter „Etwas ändern“ → „Bildbearbeitung“ gibt es einen Regler von 0 % (dein Video, wie du es gefilmt hast) bis 100 % (Licht, Kontrast und Farben ganz von der App). Die Vorschau zeigt ein Bild aus deinem Video und folgt dem Finger. Die App merkt sich deine Wahl auch für die nächsten Videos. In den Profi-Werkzeugen steht derselbe Regler unter Farbe.
