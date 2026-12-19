@@ -1,4 +1,4 @@
-// Gesang stimmen (docs/ABNAHME.md, I1 bis I10): die Tonhöhenkorrektur der App an künstlichem Gesang mit bekannter Wahrheit.
+// Gesang stimmen (docs/ABNAHME.md, I1 bis I15): die Tonhöhenkorrektur der App an künstlichem Gesang mit bekannter Wahrheit.
 //
 //   node tools/smoke/gesang.mjs        (vorher: python3 tools/prepare_assets.py --no-model)
 //
@@ -13,6 +13,7 @@
 // Die Tonhöhe des Ergebnisses misst dieser Test selbst (Autokorrelation bei 48 kHz mit Parabel, rund 1 Cent genau).
 import fs from 'node:fs';
 import path from 'node:path';
+import { SR, LIEDER, LANG, singe, auf16k, biquad } from './gesang-synth.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const OUT = path.join(ROOT, 'tools/smoke/out');
@@ -30,116 +31,9 @@ const arbeiter = datei => {
 };
 const JETZT = arbeiter(path.join(ROOT, 'android/app/src/main/assets/www/index.html'));
 const VORHER = arbeiter(path.join(ROOT, 'web/schnittplatz.html'));
-const SR = 48000;
 
-/* ---------- Messgesang ---------- */
-const VOKALE = {
-  a: [[730, 1090, 2440, 3400, 4500], [80, 90, 120, 150, 200]], e: [[530, 1840, 2480, 3400, 4500], [70, 90, 120, 150, 200]],
-  i: [[300, 2300, 3000, 3600, 4500], [60, 100, 140, 160, 200]], o: [[570, 840, 2410, 3400, 4500], [70, 80, 120, 150, 200]],
-  u: [[350, 870, 2240, 3400, 4500], [60, 80, 120, 150, 200]]
-};
-const huelle = (f, v) => { const [F, B] = VOKALE[v]; let h = 0; for (let i = 0; i < 5; i++) h += -10 * Math.log10(((F[i] ** 2 - f * f) ** 2 + (B[i] * f) ** 2) / F[i] ** 4 + 1e-12); return h - 12 * Math.log2(1 + f / 250); };
-const zufall = seed => { let s = seed >>> 0; const u = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { u, n: () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u()) }; };
-// Biquad (RBJ): Hoch- und Tiefpass
-const biquad = (x, typ, fc, q = Math.SQRT1_2) => {
-  const w = 2 * Math.PI * fc / SR, al = Math.sin(w) / (2 * q), cw = Math.cos(w), a0 = 1 + al;
-  const b = typ === 'tief' ? [(1 - cw) / 2, 1 - cw, (1 - cw) / 2] : [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2], a = [-2 * cw, 1 - al];
-  const y = new Float64Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < x.length; i++) { const v = (b[0] * x[i] + b[1] * x1 + b[2] * x2 - a[0] * y1 - a[1] * y2) / a0; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v; }
-  return y;
-};
-// Lied: Phrasen aus Noten [midi, dauer, vokal, verstimmung in Cent, merkmale]; merkmale: v Vibrato, V weites Vibrato (±48 bis 55 Cent),
-// s Anschleifen, c gewollt außerhalb der Tonart
-const LIEDER = {
-  pop: { seed: 7, phrasen: [
-    [[64, 0.45, 'a', 32, ''], [67, 0.4, 'a', -38, ''], [69, 0.9, 'o', 25, 'v'], [67, 0.35, 'e', -20, '']],
-    [[72, 0.5, 'a', -42, 's'], [71, 0.4, 'i', -25, ''], [69, 0.45, 'a', -30, ''], [67, 1.1, 'o', 18, 'v']],
-    [[65, 0.35, 'e', 40, ''], [64, 0.35, 'a', -35, ''], [62, 0.4, 'u', 28, ''], [60, 1.2, 'a', -25, 'v']],
-    [[67, 0.6, 'a', 44, 's'], [69, 0.3, 'e', -40, ''], [71, 0.3, 'i', -20, ''], [72, 1.3, 'a', -15, 'v']]], laute: [[1.2, 's'], [3.35, 'atem'], [5.4, 's']] },
-  tief: { seed: 11, phrasen: [
-    [[57, 0.5, 'a', -30, ''], [60, 0.45, 'o', 35, ''], [62, 0.9, 'a', -32, 'V'], [60, 0.4, 'e', 40, '']],
-    [[64, 0.6, 'a', 30, 's'], [62, 0.4, 'o', -38, ''], [60, 0.5, 'a', 26, ''], [57, 1.3, 'o', -18, 'v']],
-    [[55, 0.4, 'e', 42, ''], [57, 0.4, 'a', -36, ''], [59, 0.5, 'i', -18, ''], [60, 1.2, 'a', -28, 'v']]], laute: [[1.0, 's'], [3.1, 'atem']] },
-  tonart: { seed: 13, phrasen: [
-    [[60, 0.45, 'a', 20, ''], [62, 0.4, 'e', -25, ''], [64, 0.45, 'a', 15, ''], [66, 0.7, 'o', 8, 'c'], [67, 0.9, 'a', -20, 'v']],
-    [[69, 0.45, 'a', 25, ''], [70, 0.6, 'e', -6, 'c'], [69, 0.4, 'a', -18, ''], [67, 0.45, 'o', 22, ''], [65, 0.45, 'e', -15, ''], [64, 1.0, 'a', 12, 'v']],
-    [[62, 0.4, 'a', -20, ''], [64, 0.4, 'o', 18, ''], [65, 0.4, 'a', -22, ''], [67, 0.4, 'e', 20, ''], [69, 0.5, 'a', -10, ''], [67, 0.4, 'o', 15, ''], [64, 0.45, 'a', -12, ''], [62, 0.45, 'e', 10, ''], [60, 1.2, 'a', 8, 'v']]] },
-  schnell: { seed: 17, phrasen: [
-    [[67, 0.16, 'a', 22, ''], [69, 0.16, 'a', -25, ''], [71, 0.16, 'a', -18, ''], [72, 0.16, 'a', 15, ''], [71, 0.16, 'a', -20, ''], [69, 0.16, 'a', 24, ''], [67, 0.7, 'a', -22, 'v']],
-    [[64, 0.2, 'e', -24, ''], [65, 0.2, 'e', 18, ''], [67, 0.2, 'e', -25, ''], [69, 0.2, 'e', 25, ''], [67, 0.9, 'o', -20, 'v']],
-    [[72, 0.13, 'i', 20, ''], [71, 0.13, 'i', -15, ''], [69, 0.13, 'i', 22, ''], [67, 0.13, 'i', -24, ''], [65, 0.13, 'i', 16, ''], [64, 0.13, 'i', -20, ''], [62, 0.13, 'i', 25, ''], [60, 0.9, 'a', -18, 'v']]] },
-  zimmer: { seed: 19, raum: true, phrasen: [
-    [[64, 0.45, 'a', 24, ''], [67, 0.4, 'a', -28, ''], [69, 0.9, 'o', 20, 'v'], [67, 0.35, 'e', -18, '']],
-    [[72, 0.5, 'a', -30, 's'], [71, 0.4, 'i', -15, ''], [69, 0.45, 'a', -22, ''], [67, 1.1, 'o', 15, 'v']],
-    [[57, 0.5, 'a', -25, ''], [60, 0.45, 'o', 28, ''], [62, 0.9, 'a', -20, 'v'], [60, 0.4, 'e', 26, '']]], laute: [[1.2, 's'], [3.35, 'atem']] }
-};
-// Halbtonschritte sind nie gegeneinander verstimmt: C 42 Cent zu tief und danach H 35 Cent zu hoch wären fast derselbe Ton,
-// das kann keine Korrektur auflösen.
-// verschieben: Cent je 10 ms (für das Ideal: dieselbe Stimme, wie gesungen mit dieser Verschiebung)
-function singe(lied, verschieben) {
-  const R = zufall(lied.seed), cent = [], amp = [], vok = [], noten = []; let pos = Math.round(0.25 * SR);
-  for (let i = 0; i < pos; i++) { cent.push(NaN); amp.push(0); vok.push('a'); }
-  for (const ph of lied.phrasen) {
-    const a0 = pos; let vorher = null;
-    ph.forEach(([midi, dauer, v, ver, mm], ni) => {
-      const n = Math.round(dauer * SR), basis = (midi - 69) * 100 + ver, df = 0.7 + R.u() * 0.6, dp = R.u() * 6.28, tief = mm.includes('V') ? 48 + R.u() * 7 : 28 + R.u() * 14, rate = 5.2 + R.u() * 0.8, c = new Float64Array(n);
-      for (let k = 0; k < n; k++) { const t = k / SR; c[k] = basis + 8 * Math.sin(2 * Math.PI * df * t + dp) + (mm.toLowerCase().includes('v') ? tief * Math.sin(2 * Math.PI * rate * t) * Math.min(1, Math.max(0, (t - 0.25) / 0.3)) : 0); }
-      if (vorher !== null && ni > 0) { const g = Math.min(Math.round(0.085 * SR), Math.floor(n / 3)); for (let k = 0; k < g; k++) { const w = 0.5 - 0.5 * Math.cos(Math.PI * k / (g - 1)); c[k] = vorher * (1 - w) + c[k] * w; } }
-      if (mm.includes('s')) { const g = Math.round(0.11 * SR); for (let k = 0; k < g; k++) { const w = 0.5 - 0.5 * Math.cos(Math.PI * k / (g - 1)); c[k] -= 120 * (1 - w); } }
-      vorher = c[n - 1];
-      for (let k = 0; k < n; k++) { cent.push(c[k]); amp.push(1); vok.push(v); }
-      noten.push({ t0: pos / SR, t1: (pos + n) / SR, midi, ver, vib: mm.toLowerCase().includes('v'), schleif: mm.includes('s'), aussen: mm.includes('c') });
-      pos += n;
-    });
-    const na = pos - a0, att = Math.round(0.035 * SR), rel = Math.round(0.06 * SR);
-    for (let k = 0; k < na; k++) amp[a0 + k] *= Math.min(1, Math.pow(k / att, 1.5), Math.pow((na - 1 - k) / rel, 1.2)) * (1 + 0.06 * Math.sin(2 * Math.PI * 0.9 * k / SR));
-    const gap = Math.round(0.28 * SR); for (let k = 0; k < gap; k++) { cent.push(NaN); amp.push(0); vok.push('a'); } pos += gap;
-  }
-  const N = cent.length, f0 = new Float64Array(N);
-  for (let i = 0; i < N; i++) f0[i] = isNaN(cent[i]) ? 0 : 440 * Math.pow(2, (cent[i] + (verschieben ? verschieben[Math.max(0, Math.min(verschieben.length - 1, Math.round(i / 480 - 0.5)))] : 0)) / 1200);
-  // Obertöne: Hülle je 1 ms, Phase durchlaufend, kleines Flattern
-  const jit = new Float64Array(N); { let s = 0; const r = lied.raum ? 0.02 : 0.004, q = []; for (let i = 0; i < N; i++) { const v = R.n(); q.push(v); s += v; if (q.length > 240) s -= q.shift(); jit[i] = 1 + r * s / 240; } }
-  const y = new Float64Array(N); let ph = 0, vJetzt = vok[0], vAlt = vok[0], vAb = -SR; const kmax = 140;
-  for (let b0 = 0; b0 < N; b0 += 48) {
-    const b1 = Math.min(N, b0 + 48), fm = f0[b0] || 200, K = Math.min(kmax, Math.floor(8000 / fm)), A = new Float64Array(K + 1);
-    if (vok[b0] !== vJetzt) { vAlt = vJetzt; vJetzt = vok[b0]; vAb = b0; } const wv = Math.min(1, (b0 - vAb) / (0.03 * SR));      // Vokale gleiten in 30 ms
-    for (let k = 1; k <= K; k++) A[k] = wv * Math.pow(10, huelle(k * fm, vJetzt) / 20) + (1 - wv) * Math.pow(10, huelle(k * fm, vAlt) / 20);
-    for (let i = b0; i < b1; i++) { if (f0[i] > 0) { let s = 0; for (let k = 1; k <= K; k++) s += A[k] * Math.sin(k * ph); y[i] = s * jit[i]; } ph += 2 * Math.PI * (f0[i] || 0) / SR; if (ph > 2 * Math.PI * 1e4) ph -= 2 * Math.PI * 1e4; }
-  }
-  // Hauch (Bandpass 500 bis 5000 Hz), 30 dB unter der Stimme; Konsonanten
-  const rausch = new Float64Array(N); for (let i = 0; i < N; i++) rausch[i] = R.n();
-  const hauch = biquad(biquad(rausch, 'hoch', 500), 'tief', 5000);
-  for (let i = 0; i < N; i++) y[i] = (y[i] + (f0[i] > 0 ? hauch[i] * 0.03 : 0)) * amp[i];
-  for (const [t0, art] of lied.laute || []) {
-    const i0 = Math.round(t0 * SR), n = Math.round((art === 's' ? 0.09 : 0.22) * SR); if (i0 + n > N) continue;
-    let r = new Float64Array(n); for (let k = 0; k < n; k++) r[k] = R.n();
-    r = art === 's' ? biquad(biquad(r, 'hoch', 4500), 'hoch', 4500) : biquad(biquad(r, 'hoch', 500), 'tief', 5000);
-    for (let k = 0; k < n; k++) y[i0 + k] += r[k] * (art === 's' ? 0.25 : 0.05) * (0.5 - 0.5 * Math.cos(2 * Math.PI * k / (n - 1)));
-  }
-  if (lied.raum) {      // Zimmer: Nachhall (0,45 s), dazu Rauschen 38 dB unter der Stimme
-    const L = 1 << Math.ceil(Math.log2(N + SR / 2)), re = new Float64Array(L), im = new Float64Array(L), hr = new Float64Array(L), hi = new Float64Array(L);
-    let e = 0; for (let k = Math.round(0.004 * SR); k < SR / 2; k++) { hr[k] = R.n() * Math.exp(-6.9 * k / SR / 0.45); e += hr[k] * hr[k]; }
-    const g = Math.pow(10, -9 / 20) / Math.sqrt(e); for (let k = 1; k < SR / 2; k++) hr[k] *= g; hr[0] = 1;
-    re.set(y); JETZT.fft(re, im, false); JETZT.fft(hr, hi, false);
-    for (let k = 0; k < L; k++) { const a = re[k] * hr[k] - im[k] * hi[k], b = re[k] * hi[k] + im[k] * hr[k]; re[k] = a; im[k] = b; }
-    JETZT.fft(re, im, true); let p = 0; for (let i = 0; i < N; i++) { y[i] = re[i]; p += y[i] * y[i]; } const nz = Math.sqrt(p / N) * Math.pow(10, -38 / 20);
-    for (let i = 0; i < N; i++) y[i] += R.n() * nz;
-  }
-  let top = 0; for (let i = 0; i < N; i++) { y[i] += R.n() * 8e-4; top = Math.max(top, Math.abs(y[i])); }      // Grundrauschen (−62 dB)
-  const x = new Float32Array(N); for (let i = 0; i < N; i++) x[i] = y[i] / top * 0.708;
-  const nf = Math.floor(N / 480), wahr = new Float64Array(nf), ziel = new Float64Array(nf);
-  for (let i = 0; i < nf; i++) wahr[i] = f0[Math.round((i + 0.5) * 480)] || 0;
-  for (const nt of noten) for (let i = Math.round(nt.t0 * 100); i < Math.round(nt.t1 * 100) && i < nf; i++) ziel[i] = nt.midi;
-  return { x, wahr, ziel, noten };
-}
-// 48 kHz → 16 kHz für die Tonhöhe (wie SP.resample): Tiefpass 7,2 kHz (gefenstertes Sinc), jeder dritte Wert
-function auf16k(x) {
-  const T = 97, h = new Float64Array(T), fc = 7200 / SR; let s = 0;
-  for (let k = 0; k < T; k++) { const m = k - (T - 1) / 2, w = 0.42 - 0.5 * Math.cos(2 * Math.PI * k / (T - 1)) + 0.08 * Math.cos(4 * Math.PI * k / (T - 1)); h[k] = (m === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * m) / (Math.PI * m)) * w; s += h[k]; }
-  const n = Math.floor(x.length / 3), y = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let v = 0; const c = i * 3; for (let k = 0; k < T; k++) { const j = c + k - (T - 1) / 2; if (j >= 0 && j < x.length) v += x[j] * h[k]; } y[i] = v / s; }
-  return y;
-}
+/* ---------- Messgesang: tools/smoke/gesang-synth.mjs ---------- */
+const sing = (lied, verschieben) => singe(lied, verschieben, JETZT.fft);
 
 /* ---------- wie SP.prepareVoice: Stimme untersuchen, Tonart und Stimmung, Ziel je 10 ms, Tonhöhenwandler ---------- */
 const STILE = { natur: [0.4, false], pop: [0.75, false], effekt: [1, true] };
@@ -173,9 +67,11 @@ const pctl = (a, p) => { const s = Float64Array.from(a).sort(); return s.length 
 function messen(L, x, y) {
   const { wahr, ziel, noten } = L, n = wahr.length, a = tonhoehe(x, wahr), b = tonhoehe(y, wahr);
   const ce = v => (v > 0 ? 1200 * Math.log2(v / 440) : NaN), cin = Array.from(a.f, ce), cout = Array.from(b.f, ce);
-  const res = { noten: [] };
+  const res = { noten: [] }, gespr = new Uint8Array(n);
+  for (const nt of noten) if (nt.sprechen) gespr.fill(1, Math.round(nt.t0 * 100), Math.min(n, Math.round(nt.t1 * 100)));      // Gesprochenes misst I13
   for (const nt of noten) {
-    const i0 = Math.round(nt.t0 * 100), i1 = Math.round(nt.t1 * 100); let s0 = i0 + (nt.schleif ? 15 : 10), s1 = i1 - 6; if (s1 - s0 < 4) { s0 = i0 + 3; s1 = i1 - 2; }
+    if (nt.sprechen) continue;
+    const i0 = Math.round(nt.t0 * 100), i1 = Math.round(nt.t1 * 100); let s0 = i0 + (nt.schleif ? 15 : 10), s1 = i1 - (nt.rau ? 16 : 6);      // raues Ende misst I12 if (s1 - s0 < 4) { s0 = i0 + 3; s1 = i1 - 2; }
     const ei = [], eo = [], di = [], dout = []; let spr = 0;
     for (let i = s0; i < s1; i++) { const t = (ziel[i] - 69) * 100; if (isNaN(cin[i]) || isNaN(cout[i])) continue; ei.push(cin[i] - t); eo.push(cout[i] - t); if (i > s0 && !isNaN(cout[i - 1]) && Math.abs(cout[i] - cout[i - 1]) > 35) spr++; }
     const wackel = e => { if (e.length < 20) return NaN; const m = e.map((_, k) => { let s = 0, c = 0; for (let t = -7; t <= 7; t++) if (e[k + t] !== undefined) { s += e[k + t]; c++; } return s / c; }), d = e.map((v, k) => v - m[k]).slice(7, -7), mu = d.reduce((s, v) => s + v, 0) / d.length; return Math.sqrt(d.reduce((s, v) => s + (v - mu) ** 2, 0) / d.length); };
@@ -186,9 +82,9 @@ function messen(L, x, y) {
   const hx = biquad(biquad(x, 'hoch', 9000, 0.541), 'hoch', 9000, 1.307), hy = biquad(biquad(y, 'hoch', 9000, 0.541), 'hoch', 9000, 1.307);
   const B = 120, nb = Math.floor(x.length / B); let klick = 0, ges = 0; for (let i = 0; i < x.length; i++) ges += x[i] * x[i]; const boden = 10 * Math.log10(ges / x.length + 1e-14);
   for (let k = 0; k < nb; k++) { let ex = 1e-14, ey = 1e-14; for (let i = k * B; i < (k + 1) * B; i++) { ex += hx[i] * hx[i]; ey += hy[i] * hy[i]; } if (10 * Math.log10(ey / ex) > 12 && 10 * Math.log10(ey / B) > boden - 55) klick++; }
-  // Pegel je 10 ms im Stimmhaften; Gleichmaß der Perioden (Korrelation bei der Periode)
+  // Pegel je 10 ms im Stimmhaften (Fenster 30 ms, damit auch eine tiefe Stimme mehrere Perioden darin hat); Gleichmaß der Perioden
   const pg = [], qa = [], qb = [];
-  for (let i = 0; i < n; i++) { if (!(wahr[i] > 0)) continue; let ex = 0, ey = 0; for (let j = i * 480; j < (i + 1) * 480; j++) { ex += x[j] * x[j]; ey += y[j] * y[j]; } if (ex > 1e-9) pg.push(10 * Math.log10((ey + 1e-12) / ex)); if (a.q[i] > 0 && b.q[i] > 0) { qa.push(a.q[i]); qb.push(b.q[i]); } }
+  for (let i = 0; i < n; i++) { if (!(wahr[i] > 0) || gespr[i]) continue; let ex = 0, ey = 0; for (let j = Math.max(0, (i - 1) * 480); j < Math.min(x.length, (i + 2) * 480); j++) { ex += x[j] * x[j]; ey += y[j] * y[j]; } if (ex > 1e-9) pg.push(10 * Math.log10((ey + 1e-12) / ex)); if (a.q[i] > 0 && b.q[i] > 0) { qa.push(a.q[i]); qb.push(b.q[i]); } }
   res.klicks = klick; res.pegel = [median(pg), pctl(pg, 0.05), pctl(pg, 0.95)];
   res.perioden = qa.reduce((s, v) => s + v, 0) / qa.length - qb.reduce((s, v) => s + v, 0) / qb.length;
   return res;
@@ -205,10 +101,42 @@ function klangAbstand(y, ideal, wahr) {
   return median(d);
 }
 
+/* ---------- Liedtext, Gesprochenes, Musik im Mikrofon ---------- */
+const cent = v => (v > 0 ? 1200 * Math.log2(v / 440) : NaN);
+// Ausklang: Wie weit zieht das Stimmen ein Abfallen am Ende (raues Ende, die letzten 150 ms) zurück zum Ton? Verschiebung im
+// Ausklang (130 bis 20 ms vor dem Ende) gegen die im gehaltenen Teil, je Ton mit rauem Ende, in Cent (positiv: zurück zum Ton)
+function ausklang(L, x, y) {
+  const a = tonhoehe(x, L.wahr), b = tonhoehe(y, L.wahr), d = i => cent(b.f[i]) - cent(a.f[i]);
+  return L.noten.filter(nt => nt.rau).map(nt => {
+    const i0 = Math.round(nt.t0 * 100), i1 = Math.round(nt.t1 * 100), body = [], tail = [];
+    for (let i = i0 + 12; i < i1 - 16; i++) if (isFinite(d(i))) body.push(d(i));
+    for (let i = i1 - 13; i < i1 - 2; i++) if (isFinite(d(i))) tail.push(d(i));
+    return median(tail) - median(body);
+  });
+}
+// Gesprochenes: wie weit das Stimmen die Tonhöhe gesprochener Silben verändert (Cent je 10 ms: Mittel und 95 %)
+function gesprochen(L, x, y) {
+  const a = tonhoehe(x, L.wahr), b = tonhoehe(y, L.wahr), e = [];
+  for (const nt of L.noten.filter(n => n.sprechen)) for (let i = Math.round(nt.t0 * 100) + 2; i < Math.round(nt.t1 * 100) - 2; i++) if (a.f[i] > 0 && b.f[i] > 0) e.push(Math.abs(cent(b.f[i]) - cent(a.f[i])));
+  return [e.reduce((s, v) => s + v, 0) / e.length, pctl(e, 0.95)];
+}
+// Musik im Mikrofon: Der Tonhöhenwandler aus der Seite sucht seine Marken im Gemisch, verschiebt hier aber nur die Stimme (er ist
+// linear in dem, was er verschiebt). So misst der Test, was aus der Stimme wird, ohne dass die Musik die Messung stört.
+const nurStimme = datei => {
+  const s = fs.readFileSync(datei, 'utf8'), a = s.indexOf('    function psola(x, sr, f0, shift, onP) {'), b = s.indexOf('    const lib = {', a);
+  let ps = a < 0 || b < a ? '' : s.slice(a, b); const cut = ps.indexOf('        if (M.length < 4) continue;');
+  if (cut < 0 || !ps.includes('y = x.slice()')) { console.error(`Tonhöhenwandler in ${datei} nicht gefunden.`); process.exit(1); }
+  ps = ps.slice(0, cut).replace('function psola(x, sr, f0, shift, onP) {', 'function psola(x, sr, f0, shift, onP, xs) {').replace('y = x.slice()', 'y = xs.slice()') + ps.slice(cut).replace(/\bx\[/g, 'xs[');
+  return new Function(ps + '\nreturn psola;')();
+};
+const ALLEIN = { jetzt: nurStimme(path.join(ROOT, 'android/app/src/main/assets/www/index.html')), vorher: nurStimme(path.join(ROOT, 'web/schnittplatz.html')) };
+// Untertöne: Bilder, in denen die Tonhöhe der App mehr als 250 Cent neben der gesungenen liegt (Oktave, Quinte darunter)
+const fehlTon = (V, L, x16) => { const p = V.pitch(x16); let f = 0; for (let i = 0; i < L.wahr.length && i < p.f0.length; i++) if (L.wahr[i] > 0 && p.f0[i] > 0 && Math.abs(cent(p.f0[i]) - cent(L.wahr[i])) > 250) f++; return f; };
+
 /* ---------- Läufe ---------- */
 const E = {}, lieder = {};
 for (const [name, L] of Object.entries(LIEDER)) {
-  const S = singe(L), x16 = auf16k(S.x); lieder[name] = { ...S, x16 };
+  const S = sing(L), x16 = auf16k(S.x); lieder[name] = { ...S, x16 };
   E[name] = {};
   for (const stil of Object.keys(STILE)) {
     const j = stimmen(JETZT, S.x, x16, stil), v = stimmen(VORHER, S.x, x16, stil);
@@ -220,14 +148,14 @@ const roh = r => mittel(r, t => Math.abs(t.vorher));
 const zeile = (n, s) => `${n} ${z(roh(E[n][s].jetzt))} → vorher ${z(mittel(E[n][s].vorher))}, jetzt ${z(mittel(E[n][s].jetzt))} (höchstens ${z(maxi(E[n][s].jetzt))})`;
 
 // I1 gehaltene Töne
-const GEH = ['pop', 'tief', 'tonart', 'zimmer'], GR = { natur: [9, 14], pop: [2.5, 6], effekt: [2, 5] };
+const GEH = ['pop', 'tief', 'tonart', 'zimmer', 'hoch', 'bass'], GR = { natur: [9, 14], pop: [2.5, 6], effekt: [2, 5] };
 for (const s of Object.keys(STILE)) check(GEH.every(n => mittel(E[n][s].jetzt) <= GR[s][0] && maxi(E[n][s].jetzt) <= GR[s][1]),
   `I1 ${s === 'natur' ? 'Natürlich' : s === 'pop' ? 'Pop' : 'Effekt'}: gehaltene Töne im Mittel höchstens ${String(GR[s][0]).replace('.', ',')} Cent neben dem Ziel, keiner mehr als ${GR[s][1]}`, GEH.map(n => zeile(n, s)).join(' · '));
 // I2 schnelle Läufe
 check(Object.keys(STILE).every(s => mittel(E.schnell[s].jetzt) <= 9 && maxi(E.schnell[s].jetzt) <= 15 && mittel(E.schnell[s].jetzt) < mittel(E.schnell[s].vorher)),
   'I2 schnelle Läufe (Töne von 130 bis 200 ms): im Mittel höchstens 9 Cent daneben, keiner mehr als 15, besser als vorher', Object.keys(STILE).map(s => `${s}: ${zeile('schnell', s)}`).join(' · '));
 // I3 Vibrato bleibt (Natürlich, Pop)
-const vib = (s, w = 'jetzt') => Object.keys(LIEDER).flatMap(n => E[n][s][w].noten.filter(t => t.vib && isFinite(t.wi)).map(t => t.wo / t.wi));
+const vib = (s, w = 'jetzt') => Object.keys(LIEDER).filter(n => !LIEDER[n].musik).flatMap(n => E[n][s][w].noten.filter(t => t.vib && isFinite(t.wi)).map(t => t.wo / t.wi));
 const v3 = [...vib('natur'), ...vib('pop')];
 check(v3.length >= 12 && v3.every(r => r >= 0.9 && r <= 1.15), 'I3 Vibrato bleibt bei Natürlich und Pop (Tiefe nachher 0,9- bis 1,15-mal so groß)', `${v3.length} Töne, ${z(Math.min(...v3), 2)} bis ${z(Math.max(...v3), 2)}`);
 // I4 Effekt: Vibrato glatt, ohne Flattern zwischen zwei Tönen
@@ -252,7 +180,7 @@ const alle = Object.keys(LIEDER).flatMap(n => Object.keys(STILE).map(s => [n, s,
 check(alle.every(([, , r]) => r.klicks === 0 && r.pegel[1] >= -1.5 && r.pegel[2] <= 1.5 && r.perioden <= 0.01), 'I8 keine Klicks, Pegel im Stimmhaften ±1,5 dB (5 bis 95 %), Perioden so gleichmäßig wie vorher',
   `Klicks ${alle.reduce((s, [, , r]) => s + r.klicks, 0)}, Pegel ${z(Math.min(...alle.map(([, , r]) => r.pegel[1])))} bis ${z(Math.max(...alle.map(([, , r]) => r.pegel[2])))} dB, Perioden höchstens ${z(Math.max(...alle.map(([, , r]) => r.perioden)), 4)} schlechter`);
 const L8 = lieder.pop, fest = V => { const p = V.pitch(L8.x16), sh = new Float32Array(p.f0.length); for (let i = 0; i < sh.length; i++) if (p.f0[i]) sh[i] = 5; return { y: V.psola(L8.x, SR, p.f0, sh), sh }; };
-const k8j = fest(JETZT), k8v = fest(VORHER), ideal = singe(LIEDER.pop, Array.from(k8j.sh)).x;
+const k8j = fest(JETZT), k8v = fest(VORHER), ideal = sing(LIEDER.pop, Array.from(k8j.sh)).x;
 const g8 = { jetzt: klangAbstand(k8j.y, ideal, L8.wahr), vorher: klangAbstand(k8v.y, ideal, L8.wahr), roh: klangAbstand(L8.x, ideal, L8.wahr) };
 check(g8.jetzt <= g8.vorher - 0.2, 'I8 Tonhöhenwandler: um 5 Cent verschoben näher am Ideal (dieselbe Stimme, so gesungen) als vorher',
   `Abstand der Spektren ${z(g8.jetzt, 2)} dB, vorher ${z(g8.vorher, 2)} dB (unbearbeitet ${z(g8.roh, 2)} dB)`);
@@ -270,7 +198,42 @@ const zweit = V => {
 const g10 = { jetzt: zweit(JETZT), vorher: zweit(VORHER) }, gm = a => Math.max(...a.map(Math.abs));
 check(g10.jetzt.every(e => Math.abs(e) <= 6), 'I10 Zweitstimme (Terz darüber in C-Dur): jede Note auf ihrem Ton (höchstens 6 Cent daneben)', `jetzt höchstens ${z(gm(g10.jetzt))} Cent, vorher höchstens ${z(gm(g10.vorher))} Cent`);
 
-fs.writeFileSync(path.join(OUT, 'gesang.json'), JSON.stringify({ E, g6, g8, g10 }, null, 1));
+// I11 Liedtext: Konsonanten vor den Tönen, hauchige Einsätze, raue Enden
+const T11 = Object.keys(STILE).map(s => [s, E.text[s].jetzt]);
+check(T11.every(([s, r]) => mittel(r) <= GR[s][0] && maxi(r) <= GR[s][1] && r.klicks === 0 && r.noten.every(t => t.spr === 0)),
+  'I11 Liedtext (Konsonanten vor den Tönen, hauchige Einsätze, raue Enden): Töne so genau wie in I1, keine Klicks, keine Sprünge',
+  T11.map(([s, r]) => `${s}: ${zeile('text', s)}, Klicks ${r.klicks}, Sprünge ${r.noten.reduce((q, t) => q + t.spr, 0)}`).join(' · '));
+// I12 Ausklang: Abfallen und raues Ende bleiben bei Natürlich und Pop
+const g12 = {}; for (const s of ['natur', 'pop']) for (const [w, V] of [['jetzt', JETZT], ['vorher', VORHER]]) { const L = lieder.text; g12[s + ' ' + w] = ausklang(L, L.x, stimmen(V, L.x, L.x16, s).y); }
+check(['natur', 'pop'].every(s => g12[s + ' jetzt'].every(v => Math.abs(v) <= 15)), 'I12 Abfallen am Ende (raues Ende, 300 Cent in 150 ms) bleibt bei Natürlich und Pop: höchstens 15 Cent zurück zum Ton gezogen',
+  Object.entries(g12).map(([k, a]) => `${k} ${a.map(v => z(v)).join(', ')}`).join(' · '));
+// I13 Gesprochenes im Lied bleibt bei Natürlich und Pop; die gesungenen Zeilen werden gestimmt
+const g13 = {}; for (const s of Object.keys(STILE)) for (const [w, V] of [['jetzt', JETZT], ['vorher', VORHER]]) { const L = lieder.sprechen; g13[s + ' ' + w] = gesprochen(L, L.x, stimmen(V, L.x, L.x16, s).y); }
+check(['natur', 'pop'].every(s => g13[s + ' jetzt'][0] <= 2 && g13[s + ' jetzt'][1] <= 5) && mittel(E.sprechen.pop.jetzt) <= GR.pop[0] && maxi(E.sprechen.pop.jetzt) <= GR.pop[1],
+  'I13 gesprochene Sätze im Lied bleiben bei Natürlich und Pop (im Mittel höchstens 2 Cent, 95 % höchstens 5 Cent verändert); die gesungenen Zeilen dazwischen wie in I1 (Pop)',
+  `${Object.entries(g13).map(([k, [m, q]]) => `${k} ${z(m)}/${z(q)}`).join(' · ')}; gesungen: ${zeile('sprechen', 'pop')}`);
+// I14 Musik im Mikrofon (ein Klang in C-Dur, 15 und 10 dB unter der Stimme): keine Untertöne; die Stimme wird gestimmt, kein Ton
+// schlechter als gesungen; wo nur Musik klingt, bleibt alles, wie es war
+const L14 = { 'mikro': lieder.mikro }; for (const [k, l] of [['mikro 10 dB', { ...LIEDER.mikro, musik: 10 }], ['tief mit Musik', { ...LIEDER.tief, musik: 15 }]]) { const S = sing(l); L14[k] = { ...S, x16: auf16k(S.x) }; }
+const g14 = { fehl: {}, stimme: {}, luecken: 0 };
+for (const [n, L] of [...Object.keys(LIEDER).filter(k => k !== 'mikro').map(k => [k, lieder[k]]), ...Object.entries(L14)]) g14.fehl[n] = { jetzt: fehlTon(JETZT, L, L.x16), vorher: fehlTon(VORHER, L, L.x16) };
+for (const n of ['mikro', 'mikro 10 dB']) for (const s of Object.keys(STILE)) for (const [w, V] of [['jetzt', JETZT], ['vorher', VORHER]]) {
+  const L = L14[n], j = stimmen(V, L.x, L.x16, s), p = V.pitch(L.x16), yv = ALLEIN[w](L.x, SR, p.f0, j.sh, null, L.stimme), r = messen(L, L.stimme, yv);
+  g14.stimme[`${n} ${s} ${w}`] = { mittel: mittel(r), maxi: maxi(r), schlechter: Math.max(...r.noten.map(t => Math.abs(t.nachher) - Math.abs(t.vorher))) };
+  if (w === 'jetzt') for (let i = 30; i < L.wahr.length; i++) if (!L.wahr.slice(Math.max(0, i - 3), i + 4).some(v => v > 0)) for (let q = i * 480; q < (i + 1) * 480; q++) g14.luecken = Math.max(g14.luecken, Math.abs(j.y[q] - L.x[q]));
+}
+const s14 = k => g14.stimme[k];
+check(Object.values(g14.fehl).every(f => f.jetzt === 0) && s14('mikro pop jetzt').mittel <= 4 && s14('mikro 10 dB pop jetzt').mittel <= 6 && Object.entries(g14.stimme).filter(([k]) => k.endsWith('jetzt')).every(([, v]) => v.schlechter <= 3) && g14.luecken <= 1e-6,
+  'I14 Musik im Mikrofon (Klang in C-Dur, 15 und 10 dB unter der Stimme): die Tonhöhe der App liegt nie eine Oktave oder Quinte daneben (in keinem Lied); die Stimme nach dem Stimmen (Pop) im Mittel höchstens 4 bzw. 6 Cent daneben, kein Ton mehr als 3 Cent schlechter als gesungen; wo nur Musik klingt, bleibt sie unverändert',
+  `daneben (Bilder) jetzt ${Object.entries(g14.fehl).map(([k, f]) => k + ' ' + f.jetzt).join(', ')}; vorher mit Musik ${['mikro', 'mikro 10 dB', 'tief mit Musik'].map(k => k + ' ' + g14.fehl[k].vorher).join(', ')} · Stimme ${Object.entries(g14.stimme).filter(([k]) => / pop /.test(k)).map(([k, v]) => `${k.replace(' pop', '')} ${z(v.mittel)} (höchstens ${z(v.maxi)})`).join(', ')} · schlechter als gesungen höchstens ${z(Math.max(...Object.entries(g14.stimme).filter(([k]) => k.endsWith('jetzt')).map(([, v]) => v.schlechter)))} Cent · Lücken ${g14.luecken.toExponential(1)}`);
+// I15 lange Aufnahme (gut 3 Minuten): schnell genug, vollständig, Pegel bleibt
+const S15 = sing(LANG), x15 = auf16k(S15.x), j15 = stimmen(JETZT, S15.x, x15, 'pop'), sek = S15.x.length / SR, pg15 = [];
+for (let i = 0; i < S15.wahr.length; i++) { if (!(S15.wahr[i] > 0)) continue; let ex = 0, ey = 0; for (let q = i * 480; q < (i + 1) * 480; q++) { ex += S15.x[q] ** 2; ey += j15.y[q] ** 2; } if (ex > 1e-9) pg15.push(10 * Math.log10((ey + 1e-12) / ex)); }
+const g15 = { sek, ms10: j15.ms / sek * 10, ganz: j15.y.length === S15.x.length && j15.y.every(v => isFinite(v)), pegel: [pctl(pg15, 0.05), pctl(pg15, 0.95)] };
+check(g15.ms10 <= 1500 && g15.ganz && g15.pegel[0] >= -1.5 && g15.pegel[1] <= 1.5, 'I15 lange Aufnahme (gut 3 Minuten): Untersuchen und Stimmen höchstens 1,5 s je 10 s, Ergebnis vollständig, Pegel im Stimmhaften ±1,5 dB',
+  `${z(sek, 0)} s in ${z(j15.ms / 1000, 1)} s (${z(g15.ms10, 0)} ms je 10 s), ${g15.ganz ? 'vollständig' : 'UNVOLLSTÄNDIG'}, Pegel ${z(g15.pegel[0])} bis ${z(g15.pegel[1])} dB`);
+
+fs.writeFileSync(path.join(OUT, 'gesang.json'), JSON.stringify({ E, g6, g8, g10, g12, g13, g14, g15 }, null, 1));
 console.log(`  (${((Date.now() - t00) / 1000).toFixed(0)} s; Werte in tools/smoke/out/gesang.json)`);
 console.log(fails.length ? `\nGesang: ${fails.length} Prüfung(en) nicht bestanden.` : '\nGesang: alle Prüfungen bestanden.');
 process.exit(fails.length ? 1 : 0);

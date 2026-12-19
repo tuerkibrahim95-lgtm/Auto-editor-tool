@@ -238,6 +238,13 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
         const md = new Float64Array(m); for (let k = 0; k < m; k++) { const a = c[Math.max(0, k - 1)], b = c[k], d = c[Math.min(m - 1, k + 1)]; md[k] = Math.max(Math.min(a, b), Math.min(Math.max(a, b), d)); }
         const ob = new Float64Array(m); for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -4; t <= 4; t++) if (k + t >= 0 && k + t < m) { v += md[k + t]; q++; } ob[k] = (v / q - tun) / 100; }
         let lo = Infinity, hi = -Infinity; for (let k = 0; k < m; k++) { lo = Math.min(lo, ob[k]); hi = Math.max(hi, ob[k]); }
+        // Gesprochenes im Lied: Eine kurze Silbe (unter 350 ms), deren Tonhöhe nur gleitet (mindestens 60 Cent) und nirgends 80 ms
+        // ruhig liegt (höchstens 30 Cent), ist kein Ton. Natürlich und Pop lassen sie, wie sie ist; sonst würde der Satz zur Melodie.
+        // Effekt stimmt alles (so klingt der Effekt auch bei Sprechgesang).
+        if (!hard && !harm && m < 35 && (hi - lo) * 100 >= 60) {
+          let ruhig = false; for (let k = 0; k + 8 <= m && !ruhig; k++) { let u = Infinity, v = -Infinity; for (let q = k; q < k + 8; q++) { u = Math.min(u, md[q]); v = Math.max(v, md[q]); } ruhig = v - u <= 30; }
+          if (!ruhig) { i = j; continue; }
+        }
         const k0 = Math.floor(lo) - 1, S = Math.min(60, Math.ceil(hi) + 1 - k0 + 1), PEN = hard ? 6 : 9, SG = 2 * 0.33 * 0.33;
         const emit = (k, s) => { const e = Math.min(1.5, Math.abs(ob[k] - (k0 + s))); return e * e / SG; };
         let prev = new Float64Array(S); for (let s = 0; s < S; s++) prev[s] = emit(0, s);
@@ -277,11 +284,15 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
           body.sort((x, y) => x - y); const mid = body.length ? body[body.length >> 1] : c[a + (ln >> 1)];
           let t = ziel(mid) * 100 + tun; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
           let v = (t - mid) * ac; if (!harm && Math.abs(t - mid) > 320) v = 0;
+          // Wo die Stimme den Ton am Ende verlässt (Abfallen, raues Ende), folgt ihr das Wandern nicht; sonst zöge die Korrektur den
+          // Ausklang zurück auf den Ton. Das Ende des Tons: das letzte Bild, in dem die geglättete Tonhöhe (90 ms) höchstens 35 Cent
+          // neben der Mitte liegt. (Am Anfang reicht das Einschwingen von 120 ms; Hall vom Ton davor verschiebt dort den Beginn.)
+          let te = b - 1; while (te > a && Math.abs(ob[te] * 100 + tun - mid) > 35) te--;
           for (let k = a; k < b; k++) {
             let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = t;
             if (hard) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } vc[k] = t - y / r; continue; }
-            // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms)
-            const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6);
+            // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms, und nicht, wo die Stimme den Ton verlässt)
+            const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6, (te - k) / 6);
             vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w);
           }
         }
@@ -1137,6 +1148,91 @@ PATCHES = [
     ('Gesang: Tonhöhenwandler setzt die Körner auf Bruchteile von Abtastwerten (kubisch gelesen)',
      "          const c = Math.round(t) - a0; for (let q = -H; q <= H; q++) { const p = c + q; if (p < 0 || p >= buf.length) continue; const w = 0.5 + 0.5 * Math.cos(Math.PI * q / H); buf[p] += (x[M[k] + q] || 0) * w; nrm[p] += w; }",
      "          const tf = t - a0, c = Math.round(tf); for (let q = -H - 1; q <= H + 1; q++) { const p = c + q, u = p - tf; if (p < 0 || p >= buf.length || u <= -H || u >= H) continue; const w = 0.5 + 0.5 * Math.cos(Math.PI * u / H), sx = M[k] + u, i0 = Math.floor(sx), f = sx - i0, xm = x[i0 - 1] || 0, x0 = x[i0] || 0, x1 = x[i0 + 1] || 0, x2 = x[i0 + 2] || 0; buf[p] += (x0 + 0.5 * f * (x1 - xm + f * (2 * xm - 5 * x0 + 4 * x1 - x2 + f * (3 * (x0 - x1) + x2 - xm)))) * w; nrm[p] += w; }", 1),
+    # Härtung (19. Dezember 2026): Eine abgeschnittene Videodatei (Übertragung abgebrochen, Verzeichnis vorn) versprach
+    # zehn Sekunden, enthielt aber nur gut eine. Die App nahm die zehn Sekunden, hörte im fehlenden Rest Stille, schnitt sie
+    # als „Pausen“ heraus und meldete „Zwei Pausen raus.“ Jetzt gilt nur der lesbare Teil, und eine Meldung sagt es.
+    ('Härtung: lesbarer Teil einer abgeschnittenen Videodatei',
+     "  async function importVideo(file, id, note) {\n",
+     "  // Abgeschnittene Datei: Lesbar ist jede Spur bis zur ersten Probe, deren Daten hinter dem Dateiende lägen (ein Bild Vorsicht\n"
+     "  // wegen umgestellter Bilder). Es zählt die kürzere Spur, außer vom Ton ist fast nichts da (dann ist es ein Video ohne Ton).\n"
+     "  // null: das Bild ist vollständig.\n"
+     "  SP.lesbarBis = (dm, bytes) => {\n"
+     "    const bis = T => { if (!T || !T.off || !T.size || !T.dts) return null; for (let i = 0; i < T.n; i++) if (T.off[i] + T.size[i] > bytes) return Math.max(0, T.dts[i] - (T.step || 0)); return null; };\n"
+     "    const v = bis(dm && dm.video), a = bis(dm && dm.audio); if (v === null) return null; return a !== null && a >= 0.5 ? Math.min(v, a) : v;\n"
+     "  };\n"
+     "  // Gibt die lesbare Länge zurück (dur, wenn die Datei vollständig ist) und kürzt die Spuren auf die Proben, die ganz in der\n"
+     "  // Datei liegen. Sonst bricht der Ton-Decoder an der letzten halben Probe ab, und auch das Gelesene davor fehlt.\n"
+     "  SP.lesbar = (A, dm, bytes, dur) => {\n"
+     "    const bis = SP.lesbarBis(dm, bytes); if (bis === null || bis >= dur - 0.5) return dur;\n"
+     "    A.abgeschnitten = { dur, bis };\n"
+     "    const kurz = T => { if (!T || !T.off || !T.size) return T; let k = 0; while (k < T.n && T.off[k] + T.size[k] <= bytes) k++; if (k === T.n) return T; if (!k) return null; const s = x => (x && x.slice ? x.slice(0, k) : x); let end = 0; for (let i = 0; i < k; i++) end = Math.max(end, T.pts[i]); return { ...T, n: k, off: s(T.off), size: s(T.size), key: s(T.key), dts: s(T.dts), pts: s(T.pts), end: end + (T.step || 0) }; };\n"
+     "    dm.video = kurz(dm.video) || dm.video; dm.audio = kurz(dm.audio); dm.dur = Math.min(dm.dur || bis, bis);\n"
+     "    return bis;\n"
+     "  };\n"
+     "  async function importVideo(file, id, note) {\n", 1),
+    ('Härtung: abgeschnittene Datei, nur der lesbare Teil (mit Bildelement)',
+     "    Object.assign(A, { dur, w: v.videoWidth, h: v.videoHeight, rot: dm && dm.video ? dm.video.rot : 0, flip: !!(dm && dm.video && dm.video.flip), dm });",
+     "    if (dm) dur = SP.lesbar(A, dm, file.size, dur);      // abgeschnittene Datei: nur der lesbare Teil\n"
+     "    Object.assign(A, { dur, w: v.videoWidth, h: v.videoHeight, rot: dm && dm.video ? dm.video.rot : 0, flip: !!(dm && dm.video && dm.video.flip), dm });", 1),
+    ('Härtung: abgeschnittene Datei, nur der lesbare Teil (ohne Bildelement)',
+     "    const q = T.rot % 180; Object.assign(A, { dur: T.end, w: q ? T.h : T.w, h: q ? T.w : T.h, rot: T.rot, flip: T.flip, dm, webcodecs: true });",
+     "    const q = T.rot % 180; Object.assign(A, { dur: T.end, w: q ? T.h : T.w, h: q ? T.w : T.h, rot: T.rot, flip: T.flip, dm, webcodecs: true });\n"
+     "    A.dur = SP.lesbar(A, dm, file.size, A.dur);      // abgeschnittene Datei: nur der lesbare Teil", 1),
+    ('Härtung: Meldung bei einer abgeschnittenen Videodatei',
+     "        SP.A.set(id, A); if (A.kind === 'video' && !A.audio && A.dm && A.dm.audio) SP.toast(`Der Ton in „${file.name}“ ließ sich nicht lesen.`, { kind: 'fehler' });",
+     "        SP.A.set(id, A); if (A.kind === 'video' && !A.audio && A.dm && A.dm.audio) SP.toast(`Der Ton in „${file.name}“ ließ sich nicht lesen.`, { kind: 'fehler' });\n"
+     "        if (A.abgeschnitten) SP.toast(`„${file.name}“ ist nur bis ${SP.time(A.abgeschnitten.bis, 0)} vollständig, der Rest der Datei fehlt. Die App nimmt, was da ist.`, { kind: 'fehler' });", 1),
+    ('Gesang: Tonhöhe bei Musik im Mikrofon, Untertöne (Prüfung über die Obertöne)',
+     "      let top = -120;\n      for (let i = 0; i < n; i++) {\n        const s = i * HOP + (HOP >> 1) - (W >> 1);",
+     "      // Musik im Mikrofon: Liegt die Stimme auf einem Oberton eines Tons der Musik (G4 auf C3, H4 auf E3), ist das Gemisch bei einem\n"
+     "      // Vielfachen ihrer Periode gleichmäßiger als bei ihr selbst, und der tiefere Kandidat gewinnt: Die App hörte dann den Basston\n"
+     "      // und stimmte die Stimme nicht. Ein Kandidat mit dem 2- bis 16-fachen der Periode eines teureren gilt darum nur, wenn zwischen\n"
+     "      // dessen Obertönen auch etwas klingt (im Mittel der Pegel in dB höchstens 8 dB weniger); sonst ist er ein Unterton der\n"
+     "      // lauteren Quelle: Sie bekommt seine Kosten (ihre Periode ist durch ihn belegt, die Stimme bleibt also hörbar), er kostet\n"
+     "      // mehr. Eine tiefe Stimme mit schwachen ungeraden Obertönen bleibt so tief (dort fehlen höchstens wenige dB, bei Musik 14\n"
+     "      // bis 20 dB).\n"
+     "      const hr = new Float64Array(N), hi = new Float64Array(N), hw = new Float64Array(W); for (let j = 0; j < W; j++) hw[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * (j + 0.5) / W);\n"
+     "      // Auch eine schwache Mulde (normierte Differenz 0,62 bis 1) kann die lautere Quelle sein, wenn die Musik sie verdeckt; dann\n"
+     "      // kommt sie mit den Kosten des Untertons in die Liste (sonst bräche die Stimme dort ab und bliebe ungestimmt).\n"
+     "      const unter = (list, schwach, s) => {\n"
+     "        let sp = null; const alle = list.concat(schwach), n0 = list.length;\n"
+     "        for (let ci = 0; ci < n0; ci++) for (const t of alle) {\n"
+     "          const c = list[ci]; if (t[0] >= c[0] || t[1] <= c[1]) continue;\n"
+     "          const m = Math.round(c[0] / t[0]); if (m < 2 || m > 16 || Math.abs(c[0] / t[0] - m) > Math.min(0.35, 0.03 * m)) continue;\n"
+     "          if (!sp) { hr.fill(0); hi.fill(0); for (let j = 0; j < W; j++) hr[j] = (x[s + j] || 0) * hw[j]; fft(hr, hi, false); for (let k = 0; k < N / 2; k++) hr[k] = hr[k] * hr[k] + hi[k] * hi[k]; sp = hr; }\n"
+     "          const fl = SR / t[0] / m, df = SR / N, pw = []; let top = 0;\n"
+     "          for (let k = 1; k * fl < 3500; k++) { const q0 = Math.round(k * fl / df); let pk = 0; for (let q = q0 - 1; q <= q0 + 1; q++) pk = Math.max(pk, sp[q]); pw.push(pk); if (pk > top) top = pk; }\n"
+     "          let zw = 0, nz = 0, ob = 0, no = 0; pw.forEach((v, j) => { const l = 10 * Math.log10(v + top * 1e-7); if ((j + 1) % m) { zw += l; nz++; } else { ob += l; no++; } });\n"
+     "          if (no && nz && zw / nz < ob / no - 8) {\n"
+     "            // Die Periode der Stimme aus dem Vielfachen (m-mal genauer, und die Musik verbiegt die Mulde dort weniger), vom\n"
+     "            // gleichmäßigsten Unterton\n"
+     "            if (!t.u || c[1] < t.u) { t.u = c[1]; t[0] = c[0] / m; }\n"
+     "            const g = Math.min(c[1], t[1]); t[1] = g; c[1] = Math.max(c[1], g + 0.05); if (!list.includes(t)) list.push(t);\n"
+     "          }\n"
+     "        }\n"
+     "      };\n"
+     "      let top = -120;\n      for (let i = 0; i < n; i++) {\n        const s = i * HOP + (HOP >> 1) - (W >> 1);", 1),
+    ('Gesang: Untertöne prüfen, bevor die besten Kandidaten gewählt werden',
+     "list.push([lag, Math.max(0, (ok ? b - (a - c) * p / 4 : b)) + 0.035 * Math.log2(lag / 14)]); }\n        list.sort((a, b) => a[1] - b[1]);",
+     "(d[t] < 0.62 ? list : schwach).push([lag, Math.max(0, (ok ? b - (a - c) * p / 4 : b)) + 0.035 * Math.log2(lag / 14)]); }\n        if (list.length) unter(list, schwach, s);\n        list.sort((a, b) => a[1] - b[1]);", 1),
+    ('Gesang: schwache Mulden mitnehmen (nur für die Untertonprüfung)',
+     "const list = []; for (let t = 14; t < L; t++) if (d[t] < 0.62 && d[t] <= d[t - 1] && d[t] < d[t + 1]) {",
+     "const list = [], schwach = []; for (let t = 14; t < L; t++) if (d[t] < 1 && d[t] <= d[t - 1] && d[t] < d[t + 1]) {", 1),
+    ('Gesang: Periode genauer (Parabel durch die rohe Differenz wie bei YIN; die normierte zieht hohe Töne bis 3 Cent zu hoch)',
+     "d = new Float64Array(L + 1), K = 6,",
+     "d = new Float64Array(L + 1), rw = new Float64Array(L + 1), K = 6,", 1),
+    ('Gesang: rohe Differenz je Verzögerung merken',
+     "run += df; d[t] = run > 0 ? df * t / run : 1; }",
+     "run += df; rw[t] = df; d[t] = run > 0 ? df * t / run : 1; }", 1),
+    ('Gesang: Verzögerung aus der rohen Differenz (die Kosten bleiben aus der normierten)',
+     "den = a - 2 * b + c, p = den > 1e-9 ? (a - c) / (2 * den) : 0, ok = Math.abs(p) < 1, lag = t + (ok ? p : 0);",
+     "den = a - 2 * b + c, p = den > 1e-9 ? (a - c) / (2 * den) : 0, ok = Math.abs(p) < 1, ra = rw[t - 1], rb = rw[t], rc = rw[t + 1], rd = ra - 2 * rb + rc, pr = rd > 1e-12 ? (ra - rc) / (2 * rd) : 0, lag = t + (Math.abs(pr) < 1 ? pr : ok ? p : 0);", 1),
+    ('Härtung: Endkontrolle verkleinert die Probebilder sauber (bei feinen Mustern meldete sie sonst Abweichungen, die es nicht gab)',
+     "const px = pc.getContext('2d', { alpha: false, willReadFrequently: true });",
+     "const px = pc.getContext('2d', { alpha: false, willReadFrequently: true }); px.imageSmoothingQuality = 'high';", 1),
+    ('Härtung: Endkontrolle verkleinert das fertige Bild ebenso',
+     "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;",
+     "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); x.imageSmoothingQuality = 'high'; let worst = 0;", 1),
 ]
 
 
