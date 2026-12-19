@@ -1,0 +1,796 @@
+{
+ "korpus": [
+  {
+   "soll": "bleibt",
+   "text": "Und dann kam bla bla bla, das Übliche.",
+   "ok": true,
+   "ist": "Und dann kam bla bla bla, das Übliche."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er hat bla bla bla erzählt und ist gegangen.",
+   "ok": true,
+   "ist": "Er hat bla bla bla erzählt und ist gegangen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Bla, bla, bla, immer dasselbe.",
+   "ok": true,
+   "ist": "Bla, bla, bla, immer dasselbe."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann bla bla bla bla und so weiter.",
+   "ok": true,
+   "ist": "Und dann bla bla bla bla und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt so bla bla / bla bla und fertig.",
+   "ok": true,
+   "ist": "Und dann kommt so bla bla bla bla und fertig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt bla bla bla, bla bla bla, die ganze Zeit.",
+   "ok": true,
+   "ist": "Und dann kommt bla bla bla, bla bla bla, die ganze Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt bla, blablabla, bla, blablabla, die ganze Zeit.",
+   "ok": true,
+   "ist": "Und dann kommt bla, blablabla, bla, blablabla, die ganze Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er hat gesagt, bla bla bla. Und ich so, bla bla bla.",
+   "ok": true,
+   "ist": "Er hat gesagt, bla bla bla. Und ich so, bla bla bla."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Blabla, blabla, das kennt man.",
+   "ok": true,
+   "ist": "Blabla, blabla, das kennt man."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das war sehr sehr gut.",
+   "ok": true,
+   "ist": "Das war sehr sehr gut."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist ganz ganz wichtig für mich.",
+   "ok": true,
+   "ist": "Das ist ganz ganz wichtig für mich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist ganz, ganz, ganz wichtig für mich.",
+   "ok": true,
+   "ist": "Das ist ganz, ganz, ganz wichtig für mich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist wirklich, wirklich wichtig.",
+   "ok": true,
+   "ist": "Das ist wirklich, wirklich wichtig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wirklich wirklich schön hier.",
+   "ok": true,
+   "ist": "Wirklich wirklich schön hier."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Viel viel mehr als gedacht.",
+   "ok": true,
+   "ist": "Viel viel mehr als gedacht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein nein nein, so nicht.",
+   "ok": true,
+   "ist": "Nein nein nein, so nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein, nein, nein, so geht das nicht.",
+   "ok": true,
+   "ist": "Nein, nein, nein, so geht das nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein, nein, nein, nein, so nicht.",
+   "ok": true,
+   "ist": "Nein, nein, nein, nein, so nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ja ja, ich weiß.",
+   "ok": true,
+   "ist": "Ja ja, ich weiß."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ja, ja, ja, ja, schon gut.",
+   "ok": true,
+   "ist": "Ja, ja, ja, ja, schon gut."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich weiß, ich weiß.",
+   "ok": true,
+   "ist": "Ich weiß, ich weiß."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Schnell schnell, wir müssen los.",
+   "ok": true,
+   "ist": "Schnell schnell, wir müssen los."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Los, los, los!",
+   "ok": true,
+   "ist": "Los, los, los!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Komm, komm, komm, wir fangen an.",
+   "ok": true,
+   "ist": "Komm, komm, komm, wir fangen an."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Weiter, weiter, nicht stehen bleiben.",
+   "ok": true,
+   "ist": "Weiter, weiter, nicht stehen bleiben."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hallo hallo, hört ihr mich?",
+   "ok": true,
+   "ist": "Hallo hallo, hört ihr mich?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hallo, Hallo, hört ihr mich?",
+   "ok": true,
+   "ist": "Hallo, Hallo, hört ihr mich?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Danke, danke, danke!",
+   "ok": true,
+   "ist": "Danke, danke, danke!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Bitte bitte, hilf mir.",
+   "ok": true,
+   "ist": "Bitte bitte, hilf mir."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mama, Mama, schau mal!",
+   "ok": true,
+   "ist": "Mama, Mama, schau mal!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Oh nein, oh nein, oh nein!",
+   "ok": true,
+   "ist": "Oh nein, oh nein, oh nein!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Gut, gut, gut, dann machen wir weiter.",
+   "ok": true,
+   "ist": "Gut, gut, gut, dann machen wir weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "So so, das ist also dein Plan.",
+   "ok": true,
+   "ist": "So so, das ist also dein Plan."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Na na na, nicht so schnell.",
+   "ok": true,
+   "ist": "Na na na, nicht so schnell."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hey hey hey, schön dass ihr da seid.",
+   "ok": true,
+   "ist": "Hey hey hey, schön dass ihr da seid."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mega mega gut geworden.",
+   "ok": true,
+   "ist": "Mega mega gut geworden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Lange, lange her.",
+   "ok": true,
+   "ist": "Lange, lange her."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Haha, haha, sehr witzig.",
+   "ok": true,
+   "ist": "Haha, haha, sehr witzig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ha ha ha, sehr witzig.",
+   "ok": true,
+   "ist": "Ha ha ha, sehr witzig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Lalala, ich hör dich nicht.",
+   "ok": true,
+   "ist": "Lalala, ich hör dich nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "La la la, ich hör dich nicht.",
+   "ok": true,
+   "ist": "La la la, ich hör dich nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mehr, mehr, mehr, das will jeder.",
+   "ok": true,
+   "ist": "Mehr, mehr, mehr, das will jeder."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Toll, toll, toll, wirklich toll.",
+   "ok": true,
+   "ist": "Toll, toll, toll, wirklich toll."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Klick, klick, klick, und fertig ist das Video.",
+   "ok": true,
+   "ist": "Klick, klick, klick, und fertig ist das Video."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir haben gearbeitet, gearbeitet und gearbeitet.",
+   "ok": true,
+   "ist": "Wir haben gearbeitet, gearbeitet und gearbeitet."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Immer und immer wieder.",
+   "ok": true,
+   "ist": "Immer und immer wieder."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es wurde mehr und mehr.",
+   "ok": true,
+   "ist": "Es wurde mehr und mehr."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Schritt für Schritt, Wort für Wort.",
+   "ok": true,
+   "ist": "Schritt für Schritt, Wort für Wort."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hin und her, hin und her.",
+   "ok": true,
+   "ist": "Hin und her, hin und her."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und so weiter und so fort.",
+   "ok": true,
+   "ist": "Und so weiter und so fort."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und so weiter, und so weiter.",
+   "ok": true,
+   "ist": "Und so weiter, und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst die Pausen, dann die Untertitel, und so weiter, und so weiter.",
+   "ok": true,
+   "ist": "Erst die Pausen, dann die Untertitel, und so weiter, und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ganz langsam, ganz ruhig, ganz entspannt.",
+   "ok": true,
+   "ist": "Ganz langsam, ganz ruhig, ganz entspannt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich mag Kaffee, ich mag Tee, ich mag Kakao.",
+   "ok": true,
+   "ist": "Ich mag Kaffee, ich mag Tee, ich mag Kakao."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er sagt, sie sagt, alle sagen was.",
+   "ok": true,
+   "ist": "Er sagt, sie sagt, alle sagen was."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das sind die Leute, die die Videos schneiden.",
+   "ok": true,
+   "ist": "Das sind die Leute, die die Videos schneiden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich hoffe, dass das das Richtige ist.",
+   "ok": true,
+   "ist": "Ich hoffe, dass das das Richtige ist."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Tausend und abertausend Bilder.",
+   "ok": true,
+   "ist": "Tausend und abertausend Bilder."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] ich habe das gemacht.",
+   "ok": true,
+   "ist": "[Ich] ich habe das gemacht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] wir gehen jetzt los.",
+   "ok": true,
+   "ist": "[Wir] wir gehen jetzt los."
+  },
+  {
+   "soll": "weg",
+   "text": "Das ist [ein] ein großes Problem.",
+   "ok": true,
+   "ist": "Das ist [ein] ein großes Problem."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [zeige] [ich] / heute zeige ich dir, wie das geht.",
+   "ok": true,
+   "ist": "[Heute] [zeige] [ich] heute zeige ich dir, wie das geht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [Video] | das Video ist fertig.",
+   "ok": true,
+   "ist": "[Das] [Video] das Video ist fertig."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [schneiden] [die] | wir schneiden alle Pausen heraus.",
+   "ok": true,
+   "ist": "[Wir] [schneiden] [die] wir schneiden alle Pausen heraus."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [dann,] [äh,] und dann habe ich das Video geschnitten.",
+   "ok": true,
+   "ist": "[Und] [dann,] [äh,] und dann habe ich das Video geschnitten."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [zeige] [euch] [heute,] ich zeige euch heute, wie man schneidet.",
+   "ok": true,
+   "ist": "[Ich] [zeige] [euch] [heute,] ich zeige euch heute, wie man schneidet."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [Video] | Video ist fertig.",
+   "ok": true,
+   "ist": "Das [Video] Video ist fertig."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [ist] [neu.] | / Das ist neu, und es geht ganz schnell.",
+   "ok": true,
+   "ist": "[Das] [ist] [neu.] Das ist neu, und es geht ganz schnell."
+  },
+  {
+   "soll": "weg",
+   "text": "[Vi-] Videos schneiden ist leicht.",
+   "ok": true,
+   "ist": "[Vi-] Videos schneiden ist leicht."
+  },
+  {
+   "soll": "weg",
+   "text": "Und dann, [ähm,] haben wir das gemacht.",
+   "ok": true,
+   "ist": "Und dann, [ähm,] haben wir das gemacht."
+  }
+ ],
+ "aufnahmen": {
+  "w": {
+   "saetze": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "woerter": [
+    {
+     "t": "Viele",
+     "s": 0.61,
+     "e": 0.92
+    },
+    {
+     "t": "Leute",
+     "s": 0.92,
+     "e": 1.25
+    },
+    {
+     "t": "reden",
+     "s": 1.25,
+     "e": 1.61
+    },
+    {
+     "t": "in",
+     "s": 1.61,
+     "e": 1.76
+    },
+    {
+     "t": "ihren",
+     "s": 1.76,
+     "e": 2.03
+    },
+    {
+     "t": "Videos",
+     "s": 2.03,
+     "e": 2.57
+    },
+    {
+     "t": "einfach",
+     "s": 2.6,
+     "e": 3.05
+    },
+    {
+     "t": "drauflos.",
+     "s": 3.05,
+     "e": 3.68
+    },
+    {
+     "t": "Und",
+     "s": 4.01,
+     "e": 4.22
+    },
+    {
+     "t": "dann",
+     "s": 4.25,
+     "e": 4.37
+    },
+    {
+     "t": "kommt",
+     "s": 4.37,
+     "e": 4.76
+    },
+    {
+     "t": "bla,",
+     "s": 5,
+     "e": 5.27
+    },
+    {
+     "t": "bla,",
+     "s": 5.27,
+     "e": 5.69
+    },
+    {
+     "t": "bla,",
+     "s": 5.86,
+     "e": 6.08
+    },
+    {
+     "t": "bla,",
+     "s": 6.08,
+     "e": 6.35
+    },
+    {
+     "t": "bla,",
+     "s": 6.35,
+     "e": 6.77
+    },
+    {
+     "t": "die",
+     "s": 7,
+     "e": 7.1
+    },
+    {
+     "t": "ganze",
+     "s": 7.1,
+     "e": 7.49
+    },
+    {
+     "t": "Zeit.",
+     "s": 7.49,
+     "e": 7.92
+    },
+    {
+     "t": "Nein,",
+     "s": 8.35,
+     "e": 8.78
+    },
+    {
+     "t": "nein,",
+     "s": 8.93,
+     "e": 9.37
+    },
+    {
+     "t": "nein,",
+     "s": 9.52,
+     "e": 9.96
+    },
+    {
+     "t": "so",
+     "s": 10.13,
+     "e": 10.28
+    },
+    {
+     "t": "geht",
+     "s": 10.28,
+     "e": 10.58
+    },
+    {
+     "t": "das",
+     "s": 10.61,
+     "e": 10.76
+    },
+    {
+     "t": "nicht.",
+     "s": 10.76,
+     "e": 11.1
+    },
+    {
+     "t": "Das",
+     "s": 11.45,
+     "e": 11.6
+    },
+    {
+     "t": "ist",
+     "s": 11.6,
+     "e": 11.81
+    },
+    {
+     "t": "wirklich,",
+     "s": 11.81,
+     "e": 12.38
+    },
+    {
+     "t": "wirklich",
+     "s": 12.56,
+     "e": 13.04
+    },
+    {
+     "t": "wichtig.",
+     "s": 13.04,
+     "e": 13.54
+    },
+    {
+     "t": "Komm,",
+     "s": 13.92,
+     "e": 14.24
+    },
+    {
+     "t": "komm,",
+     "s": 14.49,
+     "e": 14.82
+    },
+    {
+     "t": "komm,",
+     "s": 15.07,
+     "e": 15.39
+    },
+    {
+     "t": "wir",
+     "s": 15.6,
+     "e": 15.77
+    },
+    {
+     "t": "fangen",
+     "s": 15.77,
+     "e": 16.1
+    },
+    {
+     "t": "an.",
+     "s": 16.1,
+     "e": 16.36
+    },
+    {
+     "t": "Erst",
+     "s": 16.72,
+     "e": 17.06
+    },
+    {
+     "t": "die",
+     "s": 17.12,
+     "e": 17.21
+    },
+    {
+     "t": "Pausen,",
+     "s": 17.21,
+     "e": 17.66
+    },
+    {
+     "t": "dann",
+     "s": 17.83,
+     "e": 17.99
+    },
+    {
+     "t": "die",
+     "s": 17.99,
+     "e": 18.11
+    },
+    {
+     "t": "Untertitel.",
+     "s": 18.11,
+     "e": 18.83
+    },
+    {
+     "t": "Und",
+     "s": 18.99,
+     "e": 19.19
+    },
+    {
+     "t": "so",
+     "s": 19.19,
+     "e": 19.43
+    },
+    {
+     "t": "weiter,",
+     "s": 19.43,
+     "e": 19.83
+    },
+    {
+     "t": "und",
+     "s": 20.03,
+     "e": 20.24
+    },
+    {
+     "t": "so",
+     "s": 20.24,
+     "e": 20.45
+    },
+    {
+     "t": "weiter.",
+     "s": 20.45,
+     "e": 20.88
+    },
+    {
+     "t": "Am",
+     "s": 21.28,
+     "e": 21.44
+    },
+    {
+     "t": "Ende",
+     "s": 21.44,
+     "e": 21.74
+    },
+    {
+     "t": "bleibt",
+     "s": 21.74,
+     "e": 22.16
+    },
+    {
+     "t": "ein",
+     "s": 22.16,
+     "e": 22.34
+    },
+    {
+     "t": "kurzes,",
+     "s": 22.34,
+     "e": 22.88
+    },
+    {
+     "t": "klares",
+     "s": 23.1,
+     "e": 23.54
+    },
+    {
+     "t": "Video",
+     "s": 23.54,
+     "e": 24.02
+    },
+    {
+     "t": "üblich.",
+     "s": 24.05,
+     "e": 24.48
+    }
+   ],
+   "heal": [
+    1
+   ],
+   "schnitte": [],
+   "angeschnitten": []
+  },
+  "w-gegenprobe": {
+   "saetze": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "woerter": 12,
+   "angeschnitten": [
+    "bla",
+    "bla",
+    "bla",
+    "Nein",
+    "nein",
+    "nein",
+    "so",
+    "geht",
+    "das",
+    "nicht",
+    "Das",
+    "ist",
+    "wirklich",
+    "wirklich",
+    "wichtig",
+    "Komm",
+    "komm",
+    "wir",
+    "fangen",
+    "an",
+    "Erst",
+    "die",
+    "Pausen",
+    "dann",
+    "die",
+    "Untertitel",
+    "und",
+    "so",
+    "weiter",
+    "und",
+    "so",
+    "weiter"
+   ]
+  },
+  "c-ende-20": {
+   "woerter": 60,
+   "pausen": 5,
+   "angeschnitten": []
+  },
+  "c-ende-26": {
+   "woerter": 61,
+   "pausen": 6,
+   "angeschnitten": []
+  },
+  "c-ende-26-gegenprobe": {
+   "angeschnitten": [
+    "bewegt",
+    "gewartet"
+   ]
+  },
+  "c-anfang-20": {
+   "woerter": 61,
+   "pausen": 2,
+   "angeschnitten": []
+  }
+ }
+}

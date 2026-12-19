@@ -1,0 +1,427 @@
+{
+ "rows": [
+  {
+   "ok": true,
+   "what": "J1 gedreht: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 90°, 4 s, Ton 4.1 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 quer: gelesen wie gefilmt",
+   "info": "1920 × 1080, Drehung 0°, 4 s, Ton 4.1 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 60fps: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 0°, 4 s, Ton 4.1 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 vfr: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 0°, 4 s, Ton 4.1 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 mono44: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 0°, 4 s, Ton 4.11 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 bildschirm: gelesen wie gefilmt",
+   "info": "1080 × 2400, Drehung 0°, 4 s, Ton 4.1 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 hoch4k: gelesen wie gefilmt",
+   "info": "2160 × 3840, Drehung 0°, 2 s, Ton 2.09 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 kurz: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 0°, 0.8 s, Ton 0.9 s"
+  },
+  {
+   "ok": true,
+   "what": "J1 ohne-ton: gelesen wie gefilmt",
+   "info": "720 × 1280, Drehung 0°, 4 s, Ton keiner"
+  },
+  {
+   "ok": true,
+   "what": "J2 gedreht: Das fertige Video steht richtig herum (roter Streifen oben)",
+   "info": "oben [224,79,63], unten [118,122,124]"
+  },
+  {
+   "ok": true,
+   "what": "J3 quer: fertig in 1080 × 1920, ohne Fehler",
+   "info": "1080 × 1920, 3.5 s"
+  },
+  {
+   "ok": true,
+   "what": "J4 ohne Ton: fertig, „Es musste nichts raus.“, keine Meldung über fehlenden Ton",
+   "info": "4 s"
+  },
+  {
+   "ok": true,
+   "what": "J5 abgeschnittene Datei: der lesbare Teil zählt (Bild und Ton bis ans Ende), eine Meldung sagt es",
+   "info": "Kopf verspricht 10.0 s, lesbar 3.10 s, App nimmt 3.09 s, Ton 3.2 s (zuletzt -25.3 dB); „„abgeschnitten.mp4“ ist nur bis 0:03 vollständig, der Rest der Datei fehlt. Die App nimmt, was da ist.“"
+  },
+  {
+   "ok": true,
+   "what": "J5 abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): klare Meldung, „Anderes Video wählen“, kein Hänger",
+   "info": "„Dieses Video ließ sich nicht öffnen. Nimm ein anderes.“ nach 1 s"
+  },
+  {
+   "ok": true,
+   "what": "J6 Tondatei statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik",
+   "info": "„Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik oder Bilder dazu“ darunter.“; danach Musik keine"
+  },
+  {
+   "ok": true,
+   "what": "J7 ein Video, das dieses Gerät nicht lesen kann: klare Meldung, „Anderes Video wählen“, kein Hänger",
+   "info": "„Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer.“ nach 1 s"
+  },
+  {
+   "ok": true,
+   "what": "J8 Gesang über den einfachen Weg: als Gesang erkannt, gestimmt und fertig ohne Fehler",
+   "info": "„Als Gesang geschnitten, Ton abgemischt.“, 10.73 s"
+  }
+ ],
+ "E": {
+  "gedreht": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 90,
+    "dur": 4,
+    "ton": 4.1,
+    "abgeschnitten": null,
+    "tonEnde": -23.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "quer": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 1920,
+    "h": 1080,
+    "rot": 0,
+    "dur": 4,
+    "ton": 4.1,
+    "abgeschnitten": null,
+    "tonEnde": -23.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "60fps": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 4,
+    "ton": 4.1,
+    "abgeschnitten": null,
+    "tonEnde": -23.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "vfr": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 4,
+    "ton": 4.1,
+    "abgeschnitten": null,
+    "tonEnde": -23.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "mono44": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 4,
+    "ton": 4.11,
+    "abgeschnitten": null,
+    "tonEnde": -20.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "bildschirm": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 1080,
+    "h": 2400,
+    "rot": 0,
+    "dur": 4,
+    "ton": 4.1,
+    "abgeschnitten": null,
+    "tonEnde": -23.3
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "hoch4k": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 2160,
+    "h": 3840,
+    "rot": 0,
+    "dur": 2,
+    "ton": 2.09,
+    "abgeschnitten": null,
+    "tonEnde": -23.9
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "kurz": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 0.8,
+    "ton": 0.9,
+    "abgeschnitten": null,
+    "tonEnde": -28.7
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "ohne-ton": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 4,
+    "ton": null,
+    "abgeschnitten": null,
+    "tonEnde": null
+   },
+   "hinweis": "",
+   "meldungen": []
+  },
+  "J2": {
+   "screen": "fertig",
+   "text": "Dein Clip ist fertig\nNeues Video\n0:04\n0:04\n\nEine Pause raus.\n\nVideo sichern\n\nLandet in deiner Galerie im Ordner Schnittplatz.\n\nTeilen\nEtwas ändern\nAlle Werkzeuge für Profis",
+   "video": {
+    "w": 1080,
+    "h": 1920,
+    "frames": 106,
+    "dur": 3.53
+   },
+   "pruefung": [],
+   "oben": [
+    224,
+    79,
+    63
+   ],
+   "unten": [
+    118,
+    122,
+    124
+   ]
+  },
+  "J3": {
+   "screen": "fertig",
+   "text": "Dein Clip ist fertig\nNeues Video\n0:04\n0:04\n\nEine Pause raus.\n\nVideo sichern\n\nLandet in deiner Galerie im Ordner Schnittplatz.\n\nTeilen\nEtwas ändern\nAlle Werkzeuge für Profis",
+   "video": {
+    "w": 1080,
+    "h": 1920,
+    "frames": 105,
+    "dur": 3.5
+   },
+   "pruefung": [],
+   "oben": [
+    14,
+    30,
+    33
+   ],
+   "unten": [
+    14,
+    30,
+    33
+   ]
+  },
+  "J4": {
+   "screen": "fertig",
+   "text": "Dein Clip ist fertig\nNeues Video\n0:04\n0:04\n\nEs musste nichts raus.\n\nVideo sichern\n\nLandet in deiner Galerie im Ordner Schnittplatz.\n\nTeilen\nEtwas ändern\nAlle Werkzeuge für Profis",
+   "video": {
+    "w": 1080,
+    "h": 1920,
+    "frames": 120,
+    "dur": 4
+   },
+   "pruefung": [],
+   "oben": [
+    9,
+    11,
+    10
+   ],
+   "unten": [
+    9,
+    11,
+    10
+   ]
+  },
+  "J5": {
+   "screen": "stil",
+   "takes": 1,
+   "musik": false,
+   "assets": [
+    "video"
+   ],
+   "A": {
+    "w": 720,
+    "h": 1280,
+    "rot": 0,
+    "dur": 3.09,
+    "ton": 3.2,
+    "abgeschnitten": {
+     "dur": 10,
+     "bis": 3.093344680851064
+    },
+    "tonEnde": -25.3
+   },
+   "hinweis": "",
+   "meldungen": [
+    "„abgeschnitten.mp4“ ist nur bis 0:03 vollständig, der Rest der Datei fehlt. Die App nimmt, was da ist."
+   ],
+   "echtVoll": 3.1
+  },
+  "J5ende": {
+   "screen": "stil",
+   "takes": 0,
+   "musik": false,
+   "assets": [],
+   "A": null,
+   "hinweis": "Dieses Video ließ sich nicht öffnen. Nimm ein anderes.",
+   "meldungen": [
+    "„ohne-index.mp4“ kann dieses Gerät nicht abspielen. MP4 (H.264) oder WebM geht immer."
+   ],
+   "sek": 0.924
+  },
+  "J6": {
+   "a": {
+    "screen": "stil",
+    "takes": 0,
+    "musik": true,
+    "assets": [
+     "audio"
+    ],
+    "A": null,
+    "hinweis": "Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik oder Bilder dazu“ darunter.",
+    "meldungen": []
+   },
+   "b": {
+    "screen": "stil",
+    "takes": 1,
+    "musik": false,
+    "assets": [
+     "video"
+    ],
+    "A": {
+     "w": 720,
+     "h": 1280,
+     "rot": 0,
+     "dur": 0.8,
+     "ton": 0.9,
+     "abgeschnitten": null,
+     "tonEnde": -28.7
+    },
+    "hinweis": "",
+    "meldungen": []
+   }
+  },
+  "J7": {
+   "screen": "stil",
+   "takes": 0,
+   "musik": false,
+   "assets": [],
+   "A": null,
+   "hinweis": "Dieses Video ließ sich nicht öffnen. Nimm ein anderes.",
+   "meldungen": [
+    "Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer."
+   ],
+   "sek": 0.988
+  },
+  "J8": {
+   "screen": "fertig",
+   "text": "Dein Clip ist fertig\nNeues Video\n0:11\n0:11\n\nAls Gesang geschnitten, Ton abgemischt.\n\nVideo sichern\n\nLandet in deiner Galerie im Ordner Schnittplatz.\n\nTeilen\nEtwas ändern\nAlle Werkzeuge für Profis",
+   "video": {
+    "w": 1080,
+    "h": 1920,
+    "frames": 322,
+    "dur": 10.73
+   },
+   "pruefung": [],
+   "oben": [
+    85,
+    100,
+    73
+   ],
+   "unten": [
+    93,
+    97,
+    69
+   ]
+  }
+ }
+}

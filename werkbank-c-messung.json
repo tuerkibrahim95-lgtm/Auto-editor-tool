@@ -1,0 +1,1318 @@
+{
+ "ergebnisse": [
+  {
+   "id": "U5",
+   "gruppe": "Untertitel",
+   "name": "Trefferquote",
+   "wert": "4.9 % Wortfehler bei 61 Wörtern (3 falsch, 0 fehlen, 0 zu viel)",
+   "grenze": "",
+   "ok": null,
+   "hinweis": "Fehler: „Rad“→„Art“, „entdecken“→„entwecken“, „Reiher“→„Eier“",
+   "bekannt": false
+  },
+  {
+   "id": "U1",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Wörter",
+   "wert": "100 % von 58 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 43 ms, Mitte -1 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U6",
+   "gruppe": "Untertitel",
+   "name": "Untertitel-Datei richtig geschrieben",
+   "wert": "6 Untertitel, ohne Fehler",
+   "grenze": "Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U2",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Untertitel (Datei)",
+   "wert": "100 % von 6 Untertiteln höchstens 67 ms daneben, 90 % höchstens 15 ms, größte 15 ms, Mitte -12 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U3",
+   "gruppe": "Untertitel",
+   "name": "Standzeit eines Untertitels (Datei)",
+   "wert": "2.84 bis 5.11 s, 0 von 6 kürzer als 5/6 s",
+   "grenze": "mindestens 5/6 s, höchstens 7 s",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U4",
+   "gruppe": "Untertitel",
+   "name": "Lesetempo (Datei)",
+   "wert": "höchstens 16.4 Zeichen/s; über 17: 0 so schnell wie gesprochen, 0 zu schnell",
+   "grenze": "höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf",
+   "ok": true,
+   "hinweis": "Sprechtempo der Aufnahme 15.3 Zeichen/s",
+   "bekannt": false
+  },
+  {
+   "id": "U7",
+   "gruppe": "Untertitel",
+   "name": "Karten im Bild ohne verwaiste Wörter",
+   "wert": "22 Karten, 0 mit einem einzelnen Wort mitten im Satz",
+   "grenze": "ein Wort steht nur allein, wenn es allein eine Phrase ist",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "W1",
+   "gruppe": "Schnitt (Vergleichsaufnahme)",
+   "name": "Schnitt an der Wortgrenze",
+   "wert": "98 % von 56 Schnitten höchstens 30 ms daneben, 90 % höchstens 24 ms, größte 32 ms",
+   "grenze": "90 % höchstens 30 ms, keiner über 80 ms",
+   "ok": true,
+   "hinweis": "jedes Wort einzeln herausgeschnitten wie beim Löschen im Text",
+   "bekannt": false
+  }
+ ],
+ "einzeln": {
+  "woerter": [
+   {
+    "wort": "Wenn",
+    "soll": 0.6136,
+    "ist": 0.6,
+    "abweichung": -0.0136,
+    "nach_pause": true
+   },
+   {
+    "wort": "du",
+    "soll": 0.861,
+    "ist": 0.86,
+    "abweichung": -0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "morgens",
+    "soll": 1.018,
+    "ist": 1.01,
+    "abweichung": -0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "mit",
+    "soll": 1.5964,
+    "ist": 1.58,
+    "abweichung": -0.0164,
+    "nach_pause": true
+   },
+   {
+    "wort": "dem",
+    "soll": 1.798,
+    "ist": 1.82,
+    "abweichung": 0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "zur",
+    "soll": 2.5492,
+    "ist": 2.54,
+    "abweichung": -0.0092,
+    "nach_pause": true
+   },
+   {
+    "wort": "Arbeit",
+    "soll": 2.817,
+    "ist": 2.84,
+    "abweichung": 0.023,
+    "nach_pause": false
+   },
+   {
+    "wort": "fährst",
+    "soll": 3.24,
+    "ist": 3.23,
+    "abweichung": -0.01,
+    "nach_pause": false
+   },
+   {
+    "wort": "merkst",
+    "soll": 3.9311,
+    "ist": 3.92,
+    "abweichung": -0.0111,
+    "nach_pause": true
+   },
+   {
+    "wort": "du",
+    "soll": 4.371,
+    "ist": 4.37,
+    "abweichung": -0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "schnell",
+    "soll": 4.523,
+    "ist": 4.52,
+    "abweichung": -0.003,
+    "nach_pause": false
+   },
+   {
+    "wort": "wie",
+    "soll": 5.1683,
+    "ist": 5.16,
+    "abweichung": -0.0083,
+    "nach_pause": true
+   },
+   {
+    "wort": "viel",
+    "soll": 5.323,
+    "ist": 5.33,
+    "abweichung": 0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "man",
+    "soll": 5.673,
+    "ist": 5.69,
+    "abweichung": 0.017,
+    "nach_pause": false
+   },
+   {
+    "wort": "unterwegs",
+    "soll": 5.871,
+    "ist": 5.87,
+    "abweichung": -0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "kann",
+    "soll": 7.087,
+    "ist": 7.07,
+    "abweichung": -0.017,
+    "nach_pause": false
+   },
+   {
+    "wort": "Gestern",
+    "soll": 7.7624,
+    "ist": 7.75,
+    "abweichung": -0.0124,
+    "nach_pause": true
+   },
+   {
+    "wort": "stand",
+    "soll": 8.155,
+    "ist": 8.18,
+    "abweichung": 0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "am",
+    "soll": 8.567,
+    "ist": 8.54,
+    "abweichung": -0.027,
+    "nach_pause": false
+   },
+   {
+    "wort": "Fluss",
+    "soll": 8.718,
+    "ist": 8.75,
+    "abweichung": 0.032,
+    "nach_pause": false
+   },
+   {
+    "wort": "ein",
+    "soll": 9.064,
+    "ist": 9.05,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "im",
+    "soll": 9.555,
+    "ist": 9.53,
+    "abweichung": -0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "flachen",
+    "soll": 9.693,
+    "ist": 9.71,
+    "abweichung": 0.017,
+    "nach_pause": false
+   },
+   {
+    "wort": "Wasser",
+    "soll": 10.108,
+    "ist": 10.13,
+    "abweichung": 0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "und",
+    "soll": 10.5909,
+    "ist": 10.55,
+    "abweichung": -0.0409,
+    "nach_pause": true
+   },
+   {
+    "wort": "hat",
+    "soll": 10.801,
+    "ist": 10.79,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "sich",
+    "soll": 11.035,
+    "ist": 11.06,
+    "abweichung": 0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "kein",
+    "soll": 11.238,
+    "ist": 11.24,
+    "abweichung": 0.002,
+    "nach_pause": false
+   },
+   {
+    "wort": "bisschen",
+    "soll": 11.577,
+    "ist": 11.57,
+    "abweichung": -0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "bewegt",
+    "soll": 12.01,
+    "ist": 11.99,
+    "abweichung": -0.02,
+    "nach_pause": false
+   },
+   {
+    "wort": "Ich",
+    "soll": 12.9356,
+    "ist": 12.93,
+    "abweichung": -0.0056,
+    "nach_pause": true
+   },
+   {
+    "wort": "habe",
+    "soll": 13.078,
+    "ist": 13.1,
+    "abweichung": 0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "angehalten",
+    "soll": 13.431,
+    "ist": 13.46,
+    "abweichung": 0.029,
+    "nach_pause": false
+   },
+   {
+    "wort": "die",
+    "soll": 14.3224,
+    "ist": 14.31,
+    "abweichung": -0.0124,
+    "nach_pause": true
+   },
+   {
+    "wort": "Kamera",
+    "soll": 14.423,
+    "ist": 14.42,
+    "abweichung": -0.003,
+    "nach_pause": false
+   },
+   {
+    "wort": "ausgepackt",
+    "soll": 15.088,
+    "ist": 15.11,
+    "abweichung": 0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "und",
+    "soll": 15.9188,
+    "ist": 15.89,
+    "abweichung": -0.0288,
+    "nach_pause": true
+   },
+   {
+    "wort": "einfach",
+    "soll": 16.154,
+    "ist": 16.16,
+    "abweichung": 0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "gewartet",
+    "soll": 16.649,
+    "ist": 16.64,
+    "abweichung": -0.009,
+    "nach_pause": false
+   },
+   {
+    "wort": "Nach",
+    "soll": 17.615,
+    "ist": 17.6,
+    "abweichung": -0.015,
+    "nach_pause": true
+   },
+   {
+    "wort": "ein",
+    "soll": 17.895,
+    "ist": 17.9,
+    "abweichung": 0.005,
+    "nach_pause": false
+   },
+   {
+    "wort": "paar",
+    "soll": 18.064,
+    "ist": 18.08,
+    "abweichung": 0.016,
+    "nach_pause": false
+   },
+   {
+    "wort": "Minuten",
+    "soll": 18.373,
+    "ist": 18.38,
+    "abweichung": 0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "ist",
+    "soll": 18.869,
+    "ist": 18.86,
+    "abweichung": -0.009,
+    "nach_pause": false
+   },
+   {
+    "wort": "er",
+    "soll": 19.113,
+    "ist": 19.07,
+    "abweichung": -0.043,
+    "nach_pause": false
+   },
+   {
+    "wort": "losgeflogen",
+    "soll": 19.206,
+    "ist": 19.22,
+    "abweichung": 0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "direkt",
+    "soll": 20.224,
+    "ist": 20.22,
+    "abweichung": -0.004,
+    "nach_pause": true
+   },
+   {
+    "wort": "über",
+    "soll": 20.681,
+    "ist": 20.69,
+    "abweichung": 0.009,
+    "nach_pause": false
+   },
+   {
+    "wort": "meinen",
+    "soll": 20.938,
+    "ist": 20.96,
+    "abweichung": 0.022,
+    "nach_pause": false
+   },
+   {
+    "wort": "Kopf",
+    "soll": 21.241,
+    "ist": 21.23,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "hinweg",
+    "soll": 21.644,
+    "ist": 21.65,
+    "abweichung": 0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "Genau",
+    "soll": 22.5637,
+    "ist": 22.55,
+    "abweichung": -0.0137,
+    "nach_pause": true
+   },
+   {
+    "wort": "für",
+    "soll": 22.817,
+    "ist": 22.82,
+    "abweichung": 0.003,
+    "nach_pause": false
+   },
+   {
+    "wort": "solche",
+    "soll": 23.056,
+    "ist": 23.09,
+    "abweichung": 0.034,
+    "nach_pause": false
+   },
+   {
+    "wort": "Momente",
+    "soll": 23.46,
+    "ist": 23.48,
+    "abweichung": 0.02,
+    "nach_pause": false
+   },
+   {
+    "wort": "lohnt",
+    "soll": 23.909,
+    "ist": 23.9,
+    "abweichung": -0.009,
+    "nach_pause": false
+   },
+   {
+    "wort": "sich",
+    "soll": 24.266,
+    "ist": 24.29,
+    "abweichung": 0.024,
+    "nach_pause": false
+   },
+   {
+    "wort": "Geduld",
+    "soll": 24.486,
+    "ist": 24.5,
+    "abweichung": 0.014,
+    "nach_pause": false
+   }
+  ],
+  "zeilen": [
+   {
+    "text": "Wenn du morgens mit dem Art zur Arbeit fährst,",
+    "soll": 0.6136,
+    "ist": 0.6,
+    "abweichung": -0.0136
+   },
+   {
+    "text": "merkst du schnell, wie viel man unterwegs entwecken kann.",
+    "soll": 3.9311,
+    "ist": 3.92,
+    "abweichung": -0.0111
+   },
+   {
+    "text": "Gestern stand am Fluss ein Eier im flachen Wasser und hat sich kein bisschen bewegt.",
+    "soll": 7.7624,
+    "ist": 7.75,
+    "abweichung": -0.0124
+   },
+   {
+    "text": "Ich habe angehalten, die Kamera ausgepackt und einfach gewartet.",
+    "soll": 12.9356,
+    "ist": 12.93,
+    "abweichung": -0.0056
+   },
+   {
+    "text": "Nach ein paar Minuten ist er losgeflogen, direkt über meinen Kopf hinweg.",
+    "soll": 17.615,
+    "ist": 17.6,
+    "abweichung": -0.015
+   },
+   {
+    "text": "Genau für solche Momente lohnt sich Geduld.",
+    "soll": 22.5637,
+    "ist": 22.55,
+    "abweichung": -0.0137
+   }
+  ],
+  "schnitte": [
+   {
+    "wort": "du",
+    "von": 0.87,
+    "bis": 1.01,
+    "soll_von": [
+     0.861,
+     0.861
+    ],
+    "soll_bis": [
+     1.018,
+     1.018
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "morgens",
+    "von": 1.01,
+    "bis": 1.505,
+    "soll_von": [
+     1.018,
+     1.018
+    ],
+    "soll_bis": [
+     1.4567,
+     1.5964
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "mit",
+    "von": 1.505,
+    "bis": 1.81,
+    "soll_von": [
+     1.4567,
+     1.5964
+    ],
+    "soll_bis": [
+     1.798,
+     1.798
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "dem",
+    "von": 1.81,
+    "bis": 2.06,
+    "soll_von": [
+     1.798,
+     1.798
+    ],
+    "soll_bis": [
+     2.032,
+     2.032
+    ],
+    "abweichung": 0.028
+   },
+   {
+    "wort": "zur",
+    "von": 2.502,
+    "bis": 2.83,
+    "soll_von": [
+     2.3696,
+     2.5492
+    ],
+    "soll_bis": [
+     2.817,
+     2.817
+    ],
+    "abweichung": 0.013
+   },
+   {
+    "wort": "Arbeit",
+    "von": 2.83,
+    "bis": 3.24,
+    "soll_von": [
+     2.817,
+     2.817
+    ],
+    "soll_bis": [
+     3.24,
+     3.24
+    ],
+    "abweichung": 0.013
+   },
+   {
+    "wort": "fährst",
+    "von": 3.24,
+    "bis": 3.81,
+    "soll_von": [
+     3.24,
+     3.24
+    ],
+    "soll_bis": [
+     3.7365,
+     3.9311
+    ],
+    "abweichung": 0.0
+   },
+   {
+    "wort": "merkst",
+    "von": 3.872,
+    "bis": 4.38,
+    "soll_von": [
+     3.7365,
+     3.9311
+    ],
+    "soll_bis": [
+     4.371,
+     4.371
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "du",
+    "von": 4.38,
+    "bis": 4.52,
+    "soll_von": [
+     4.371,
+     4.371
+    ],
+    "soll_bis": [
+     4.523,
+     4.523
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "schnell",
+    "von": 4.52,
+    "bis": 5.05,
+    "soll_von": [
+     4.523,
+     4.523
+    ],
+    "soll_bis": [
+     4.9637,
+     5.1683
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "wie",
+    "von": 5.102,
+    "bis": 5.33,
+    "soll_von": [
+     4.9637,
+     5.1683
+    ],
+    "soll_bis": [
+     5.323,
+     5.323
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "viel",
+    "von": 5.33,
+    "bis": 5.675,
+    "soll_von": [
+     5.323,
+     5.323
+    ],
+    "soll_bis": [
+     5.673,
+     5.673
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "man",
+    "von": 5.675,
+    "bis": 5.855,
+    "soll_von": [
+     5.673,
+     5.673
+    ],
+    "soll_bis": [
+     5.871,
+     5.871
+    ],
+    "abweichung": 0.016
+   },
+   {
+    "wort": "unterwegs",
+    "von": 5.855,
+    "bis": 6.49,
+    "soll_von": [
+     5.871,
+     5.871
+    ],
+    "soll_bis": [
+     6.522,
+     6.522
+    ],
+    "abweichung": 0.032
+   },
+   {
+    "wort": "kann",
+    "von": 7.085,
+    "bis": 7.65,
+    "soll_von": [
+     7.087,
+     7.087
+    ],
+    "soll_bis": [
+     7.3633,
+     7.7624
+    ],
+    "abweichung": 0.002
+   },
+   {
+    "wort": "Gestern",
+    "von": 7.502,
+    "bis": 8.165,
+    "soll_von": [
+     7.3633,
+     7.7624
+    ],
+    "soll_bis": [
+     8.155,
+     8.155
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "stand",
+    "von": 8.165,
+    "bis": 8.54,
+    "soll_von": [
+     8.155,
+     8.155
+    ],
+    "soll_bis": [
+     8.5356,
+     8.567
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "am",
+    "von": 8.54,
+    "bis": 8.735,
+    "soll_von": [
+     8.5356,
+     8.567
+    ],
+    "soll_bis": [
+     8.718,
+     8.718
+    ],
+    "abweichung": 0.017
+   },
+   {
+    "wort": "Fluss",
+    "von": 8.735,
+    "bis": 9.04,
+    "soll_von": [
+     8.718,
+     8.718
+    ],
+    "soll_bis": [
+     9.064,
+     9.064
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "ein",
+    "von": 9.04,
+    "bis": 9.25,
+    "soll_von": [
+     9.064,
+     9.064
+    ],
+    "soll_bis": [
+     9.241,
+     9.241
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "im",
+    "von": 9.53,
+    "bis": 9.7,
+    "soll_von": [
+     9.5234,
+     9.555
+    ],
+    "soll_bis": [
+     9.693,
+     9.693
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "flachen",
+    "von": 9.7,
+    "bis": 10.115,
+    "soll_von": [
+     9.693,
+     9.693
+    ],
+    "soll_bis": [
+     10.108,
+     10.108
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "Wasser",
+    "von": 10.115,
+    "bis": 10.505,
+    "soll_von": [
+     10.108,
+     10.108
+    ],
+    "soll_bis": [
+     10.4512,
+     10.5909
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "und",
+    "von": 10.505,
+    "bis": 10.8,
+    "soll_von": [
+     10.4512,
+     10.5909
+    ],
+    "soll_bis": [
+     10.801,
+     10.801
+    ],
+    "abweichung": 0.001
+   },
+   {
+    "wort": "hat",
+    "von": 10.8,
+    "bis": 11.03,
+    "soll_von": [
+     10.801,
+     10.801
+    ],
+    "soll_bis": [
+     11.035,
+     11.035
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "sich",
+    "von": 11.03,
+    "bis": 11.24,
+    "soll_von": [
+     11.035,
+     11.035
+    ],
+    "soll_bis": [
+     11.238,
+     11.238
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "kein",
+    "von": 11.24,
+    "bis": 11.585,
+    "soll_von": [
+     11.238,
+     11.238
+    ],
+    "soll_bis": [
+     11.577,
+     11.577
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "bisschen",
+    "von": 11.585,
+    "bis": 12.005,
+    "soll_von": [
+     11.577,
+     11.577
+    ],
+    "soll_bis": [
+     12.01,
+     12.01
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "bewegt",
+    "von": 12.005,
+    "bis": 12.82,
+    "soll_von": [
+     12.01,
+     12.01
+    ],
+    "soll_bis": [
+     12.5515,
+     12.9356
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "Ich",
+    "von": 12.692,
+    "bis": 13.085,
+    "soll_von": [
+     12.5515,
+     12.9356
+    ],
+    "soll_bis": [
+     13.078,
+     13.078
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "habe",
+    "von": 13.085,
+    "bis": 13.44,
+    "soll_von": [
+     13.078,
+     13.078
+    ],
+    "soll_bis": [
+     13.431,
+     13.431
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "angehalten",
+    "von": 13.44,
+    "bis": 14.21,
+    "soll_von": [
+     13.431,
+     13.431
+    ],
+    "soll_bis": [
+     14.1179,
+     14.3224
+    ],
+    "abweichung": 0.009
+   },
+   {
+    "wort": "die",
+    "von": 14.262,
+    "bis": 14.435,
+    "soll_von": [
+     14.1179,
+     14.3224
+    ],
+    "soll_bis": [
+     14.423,
+     14.423
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "Kamera",
+    "von": 14.435,
+    "bis": 15.095,
+    "soll_von": [
+     14.423,
+     14.423
+    ],
+    "soll_bis": [
+     15.088,
+     15.088
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "ausgepackt",
+    "von": 15.095,
+    "bis": 15.83,
+    "soll_von": [
+     15.088,
+     15.088
+    ],
+    "soll_bis": [
+     15.7791,
+     15.9188
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "und",
+    "von": 15.83,
+    "bis": 16.16,
+    "soll_von": [
+     15.7791,
+     15.9188
+    ],
+    "soll_bis": [
+     16.154,
+     16.154
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "einfach",
+    "von": 16.16,
+    "bis": 16.655,
+    "soll_von": [
+     16.154,
+     16.154
+    ],
+    "soll_bis": [
+     16.649,
+     16.649
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "gewartet",
+    "von": 16.655,
+    "bis": 17.5,
+    "soll_von": [
+     16.649,
+     16.649
+    ],
+    "soll_bis": [
+     17.1959,
+     17.615
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "Nach",
+    "von": 17.332,
+    "bis": 17.885,
+    "soll_von": [
+     17.1959,
+     17.615
+    ],
+    "soll_bis": [
+     17.895,
+     17.895
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "ein",
+    "von": 17.885,
+    "bis": 18.09,
+    "soll_von": [
+     17.895,
+     17.895
+    ],
+    "soll_bis": [
+     18.064,
+     18.064
+    ],
+    "abweichung": 0.026
+   },
+   {
+    "wort": "paar",
+    "von": 18.09,
+    "bis": 18.37,
+    "soll_von": [
+     18.064,
+     18.064
+    ],
+    "soll_bis": [
+     18.373,
+     18.373
+    ],
+    "abweichung": 0.026
+   },
+   {
+    "wort": "Minuten",
+    "von": 18.37,
+    "bis": 18.85,
+    "soll_von": [
+     18.373,
+     18.373
+    ],
+    "soll_bis": [
+     18.869,
+     18.869
+    ],
+    "abweichung": 0.019
+   },
+   {
+    "wort": "ist",
+    "von": 18.85,
+    "bis": 19.085,
+    "soll_von": [
+     18.869,
+     18.869
+    ],
+    "soll_bis": [
+     19.0816,
+     19.113
+    ],
+    "abweichung": 0.019
+   },
+   {
+    "wort": "er",
+    "von": 19.085,
+    "bis": 19.21,
+    "soll_von": [
+     19.0816,
+     19.113
+    ],
+    "soll_bis": [
+     19.206,
+     19.206
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "losgeflogen",
+    "von": 19.21,
+    "bis": 20.11,
+    "soll_von": [
+     19.206,
+     19.206
+    ],
+    "soll_bis": [
+     20.0195,
+     20.224
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "direkt",
+    "von": 20.162,
+    "bis": 20.675,
+    "soll_von": [
+     20.0195,
+     20.224
+    ],
+    "soll_bis": [
+     20.681,
+     20.681
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "über",
+    "von": 20.675,
+    "bis": 20.94,
+    "soll_von": [
+     20.681,
+     20.681
+    ],
+    "soll_bis": [
+     20.938,
+     20.938
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "meinen",
+    "von": 20.94,
+    "bis": 21.245,
+    "soll_von": [
+     20.938,
+     20.938
+    ],
+    "soll_bis": [
+     21.241,
+     21.241
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "Kopf",
+    "von": 21.245,
+    "bis": 21.64,
+    "soll_von": [
+     21.241,
+     21.241
+    ],
+    "soll_bis": [
+     21.644,
+     21.644
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "hinweg",
+    "von": 21.64,
+    "bis": 22.45,
+    "soll_von": [
+     21.644,
+     21.644
+    ],
+    "soll_bis": [
+     22.1646,
+     22.5637
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "Genau",
+    "von": 22.302,
+    "bis": 22.82,
+    "soll_von": [
+     22.1646,
+     22.5637
+    ],
+    "soll_bis": [
+     22.817,
+     22.817
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "für",
+    "von": 22.82,
+    "bis": 23.05,
+    "soll_von": [
+     22.817,
+     22.817
+    ],
+    "soll_bis": [
+     23.056,
+     23.056
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "solche",
+    "von": 23.05,
+    "bis": 23.465,
+    "soll_von": [
+     23.056,
+     23.056
+    ],
+    "soll_bis": [
+     23.46,
+     23.46
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "Momente",
+    "von": 23.465,
+    "bis": 23.91,
+    "soll_von": [
+     23.46,
+     23.46
+    ],
+    "soll_bis": [
+     23.909,
+     23.909
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "lohnt",
+    "von": 23.91,
+    "bis": 24.26,
+    "soll_von": [
+     23.909,
+     23.909
+    ],
+    "soll_bis": [
+     24.266,
+     24.266
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "sich",
+    "von": 24.26,
+    "bis": 24.5,
+    "soll_von": [
+     24.266,
+     24.266
+    ],
+    "soll_bis": [
+     24.486,
+     24.486
+    ],
+    "abweichung": 0.014
+   }
+  ]
+ }
+}
