@@ -5,7 +5,8 @@
 //   J2  gedreht: das fertige Video steht richtig herum
 //   J3  quer: fertig in 1080 × 1920, ohne Fehler
 //   J4  ohne Ton: fertig, „Es musste nichts raus.“, keine Meldung über fehlenden Ton
-//   J5  abgeschnittene Datei (Übertragung abgebrochen): der lesbare Teil zählt, eine Meldung sagt es, der Ton reicht bis ans Ende
+//   J5  abgeschnittene Datei (Übertragung abgebrochen): der lesbare Teil zählt, eine Meldung sagt es, der Ton reicht bis ans Ende;
+//       abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): klare Meldung, kein Hänger
 //   J6  Tondatei statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne diese Datei als Musik
 //   J7  ein Video, das dieses Gerät nicht lesen kann (hier HEVC, in der App am Handy meist lesbar): klare Meldung, kein Hänger
 //   J8  Gesang über den einfachen Weg: als Gesang erkannt, gestimmt und fertig ohne Fehler
@@ -45,8 +46,12 @@ ff('-t', '4', '-i', S, '-vf', 'scale=1080:-2,pad=1080:2400:0:(oh-ih)/2', ...x264
 ff('-t', '2', '-i', S, '-vf', 'scale=2160:3840', ...x264, ...aac, V('hoch4k'));
 ff('-ss', '2', '-t', '0.8', '-i', S, ...x264, ...aac, V('kurz'));
 ff('-t', '4', '-i', S, '-an', ...x264, V('ohne-ton'));
-ff('-t', '10', '-i', S, ...x264, ...aac, V('voll'));
+ff('-t', '10', '-i', S, ...x264, ...aac, '-movflags', '+faststart', V('voll'));      // Index (moov) vorn, wie Messenger Videos weitergeben
 fs.writeFileSync(V('abgeschnitten'), fs.readFileSync(V('voll')).subarray(0, 60000));                  // die ersten 60 KB: rund 3 s lesbar
+{ // Index am Ende (so schreiben Kameras), abgebrochen vor dem Index: ftyp und der Anfang der Daten, kein moov
+  const b = fs.readFileSync(V('voll')), box = {}; for (let i = 0; i + 8 <= b.length; ) { const n = b.readUInt32BE(i); box[b.toString('latin1', i + 4, i + 8)] = [i, n]; if (n < 8) break; i += n; }
+  fs.writeFileSync(V('ohne-index'), Buffer.concat([b.subarray(box.ftyp[0], box.ftyp[0] + box.ftyp[1]), b.subarray(box.mdat[0], box.mdat[0] + 60000)]));
+}
 ff('-f', 'lavfi', '-i', 'sine=f=440:d=6', '-c:a', 'aac', path.join(DIR, 'ton.m4a')); fs.copyFileSync(path.join(DIR, 'ton.m4a'), V('ton'));   // Ton in einer .mp4
 ff('-t', '4', '-i', S, '-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', 'log-level=error', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p', ...aac, V('hevc'));
 { // Gesang: das Pop-Lied aus tools/smoke/gesang-synth.mjs unter einem Testbild
@@ -161,6 +166,16 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
   const m = L.meldungen.find(x => /nur bis \d+:\d\d vollständig/.test(x)) || '';
   check(L.A && L.A.abgeschnitten && Math.abs(L.A.dur - echtVoll) < 0.25 && L.A.abgeschnitten.dur > 9 && L.A.ton >= L.A.dur - 0.2 && L.A.tonEnde > -60 && m && !errors.length, 'J5 abgeschnittene Datei: der lesbare Teil zählt (Bild und Ton bis ans Ende), eine Meldung sagt es',
     L.A ? `Kopf verspricht ${L.A.abgeschnitten ? L.A.abgeschnitten.dur.toFixed(1) : '–'} s, lesbar ${echtVoll.toFixed(2)} s, App nimmt ${L.A.dur} s, Ton ${L.A.ton} s (zuletzt ${L.A.tonEnde} dB); „${m}“` : 'nicht gelesen');
+  await ctx.close();
+}
+
+{ // J5, Index am Ende: Ohne Index ist nichts lesbar; dann eine klare Meldung und kein Hänger
+  const { ctx, page, errors } = await seite(), t = Date.now();
+  await waehlen(page, V('ohne-index')); await gelesen(page);
+  const L = await lage(page), sek = (Date.now() - t) / 1000; E.J5ende = { ...L, sek };
+  const knopf = await page.evaluate(() => [...document.querySelectorAll('#einfach button')].some(b => /Anderes Video wählen/.test(b.textContent)));
+  check(!L.A && /ließ sich nicht öffnen/.test(L.hinweis) && knopf && sek < 60 && !errors.length, 'J5 abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): klare Meldung, „Anderes Video wählen“, kein Hänger',
+    `„${L.hinweis}“ nach ${sek.toFixed(0)} s${errors.length ? ' · ' + errors[0] : ''}`);
   await ctx.close();
 }
 

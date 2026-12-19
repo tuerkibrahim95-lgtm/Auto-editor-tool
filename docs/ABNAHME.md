@@ -500,7 +500,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | J2 | Gedreht: Das fertige Video steht richtig herum | der rote Streifen oben im Bild ist oben, Endkontrolle ohne Fehler | E |
 | J3 | Quer: fertig im Hochformat | 1080 × 1920, Endkontrolle ohne Fehler | E |
 | J4 | Ohne Ton: fertig | „Es musste nichts raus.“, keine Meldung über fehlenden Ton | E |
-| J5 | Abgeschnittene Datei: der lesbare Teil zählt | Länge höchstens 0,25 s neben dem lesbaren Teil, Ton bis ans Ende, eine Meldung sagt es | E |
+| J5 | Abgeschnittene Datei: der lesbare Teil zählt (Index vorn, wie Messenger Videos weitergeben); abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): nichts lesbar | Länge höchstens 0,25 s neben dem lesbaren Teil, Ton bis ans Ende, eine Meldung sagt es; ohne Index eine klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
 | J6 | Tondatei statt Video | der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik | E |
 | J7 | Ein Video, das dieses Gerät nicht lesen kann (hier HEVC, in der App am Handy meist lesbar) | klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
 | J8 | Gesang über den einfachen Weg | als Gesang erkannt, gestimmt, fertig ohne Fehler | E |
@@ -876,7 +876,7 @@ Gemessen am 19. Dezember 2026, alle J1 bis J8 bestanden. Gelesen wie gefilmt: ge
 0,8 s kurz und ohne Ton, jeweils Länge und Ton höchstens 0,1 s daneben (J1). Gedreht steht das fertige Video richtig herum
 (J2), quer wird es 1080 × 1920 (J3), ohne Ton „Es musste nichts raus.“ (J4). Abgeschnittene Datei: Der Kopf verspricht 10 s,
 lesbar sind 3,10 s, die App nimmt 3,09 s, der Ton reicht bis 3,2 s, und die Meldung sagt „ist nur bis 0:03 vollständig“
-(J5; vorher ein Video von 1,1 s). Tondatei: „Das ist eine Tondatei, kein Video.“, das nächste Video beginnt ohne Musik (J6).
+(J5; vorher ein Video von 1,1 s). Ohne Index nach 1 s „Dieses Video ließ sich nicht öffnen. Nimm ein anderes.“ Tondatei: „Das ist eine Tondatei, kein Video.“, das nächste Video beginnt ohne Musik (J6).
 HEVC: nach 1 s „Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer.“ (J7). Gesang über den
 einfachen Weg: „Als Gesang geschnitten, Ton abgemischt.“ (J8).
 
