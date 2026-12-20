@@ -27,6 +27,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Hintergrund und Laden | `node tools/smoke/hintergrund.mjs`: die Seite der App in Chrome mit Handy-Maßen. Der einfache Weg mit Vergleichsaufnahme A einmal sichtbar und einmal verdeckt. „Verdeckt“ ist nachgestellt, wie Chrome es mit verdeckten Seiten hält: kein Bildtakt, Zeitgeber frühestens zur nächsten vollen Sekunde, `visibilityState` „hidden“. Verglichen werden Schnitte, Wörter, Untertitel, Zahl der Bilder, Länge und Dauer. Die App-Brücke ist eine Attrappe und schreibt mit, was der App gemeldet wird. Zum Laden: ein Video von zwei Minuten (Bild und Ton im Sekundentakt abwechselnd wie vom Handy), gezählt wird, was aus der Datei gelesen wird. Für den Platz: fünf kleine Videos nacheinander, danach die Kopien im Speicher der Seite gezählt. `SP_NUR=laden`, `l3` oder `speicher` misst nur einen Teil |
 | Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
 | Belichtung und Kontrast | `node tools/smoke/belichtung.mjs`: die Seite der App in Chrome mit Handy-Maßen. Zeichnet einen Sprecher vor einer Wand (richtig belichtet, dann wie von einer Kamera verdorben) und Bilder, die bleiben sollen; misst jedes wie die App (24 Vorschaubilder) und zeichnet es mit dem Grader der App, ohne Look und mit den Looks der vier Stile. Gegenprobe im selben Lauf ohne `web/app/belichtung.js`. Dazu der Regler „Bildbearbeitung“ bei 0, 25, 50, 75 und 100 % am selben Bild mit dem Stil Hollywood; im einfachen Modus misst `tools/smoke/bedienung.mjs` die Vorschau des Reglers. Kontaktbogen in `tools/smoke/out/belichtung.jpg`, Werte in `belichtung.json` (B4 bis B17) |
+| Gesang stimmen | `node tools/smoke/gesang.mjs`: ohne Browser. Der Rechen-Arbeiter für Stimme und Musik aus der gebauten Seite rechnet wie `SP.prepareVoice` (Tonhöhe, Tonart und Stimmung, Ziel je 10 ms, Tonhöhenwandler) an künstlichem Gesang mit bekannter Wahrheit (`tools/smoke/gesang-synth.mjs`): zehn Lieder (Pop mit Frauenstimme, tiefe Männerstimme in Moll, Töne außerhalb der Tonart, schnelle Läufe, Zimmer mit Hall und Rauschen, Sopran, Bass, Liedtext mit Konsonanten, Hauch und rauen Enden, gesprochene Sätze zwischen gesungenen Zeilen, Musik im Mikrofon), jede Note absichtlich verstimmt, dazu Vibrato, Anschleifen, Legato, Konsonanten und Atmer, und eine Aufnahme von drei Minuten. Die Tonhöhe des Ergebnisses misst der Test selbst (Autokorrelation bei 48 kHz mit Parabel, rund 1 Cent genau). Bei Musik im Mikrofon misst er die Stimme allein: Der Tonhöhenwandler sucht seine Marken im Gemisch und verschiebt dieselben Stellen der Stimme ohne Musik. Gegenprobe im selben Lauf mit dem Arbeiter aus `web/schnittplatz.html`. Werte in `tools/smoke/out/gesang.json` (I1 bis I15) |
+| Ungewöhnliche Videos | `node tools/smoke/eingaben.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt Videos, wie Handys und Messenger sie liefern (ffmpeg macht sie im Lauf): gedreht (Drehung nur im Kopf der Datei), quer, 60 Bilder/s, wechselnde Bildrate, Ton mono mit 44,1 kHz, Bildschirmaufnahme 1080 × 2400, 4K hochkant, 0,8 s kurz, ohne Ton, abgeschnitten (die ersten 60 KB), eine Tondatei mit der Endung .mp4, HEVC und Gesang. Jedes geht den einfachen Weg (Auswählen, Los geht’s, fertig); geprüft werden Größe, Drehung, Länge und Ton, das fertige Video, die Endkontrolle und die Meldungen. Werte in `tools/smoke/out/eingaben.json` (J1 bis J8) |
 | Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -431,6 +433,78 @@ gemessen (24 Vorschaubilder, der Kopf bewegt sich) und mit dem Grader der App ge
 | B16 | Weißabgleich lässt Weiß weiß (Wärme ±0,3, Tönung ±0,3) | reines Weiß bleibt mindestens 253 und neutral (Kanäle höchstens 2 auseinander); fast Weißes (245) und die Mitten bekommen den Abgleich, fast Weißes wird dabei nicht grau (Helligkeit mindestens 240) | E |
 | B17 | Bildbearbeitung mit einem Regler (Ibo: „wie viel bearbeitet werden soll und wie viel nicht“): von 0 % (das Original) bis 100 % (alles, was die App am Bild macht: Belichtung und Kontrast der Automatik, Farben des Stils, Schärfe, Korn, dunkle Ränder, Schein). Im einfachen Modus ein Tipp von „Was soll anders sein?“ mit Vorschau aus dem Video, in den Profi-Werkzeugen unter Farbe. Gilt mit „Übernehmen“ und auch für die nächsten Videos; „Zurück, nichts ändern“ verwirft sie | 0 %: der Grader bleibt weg; 100 %: Punkt für Punkt wie vor dem Regler; dazwischen jeder Bildpunkt höchstens 2 Stufen neben der Mischung aus Original und voller Bearbeitung, mehr Stärke heißt mehr Abstand vom Original; die Vorschau mischt ebenso (40 %: höchstens 2 Stufen daneben); die Stärke bleibt beim Speichern und Öffnen (alte Projekte und unsinnige Werte: voll); der Ersatzweg ohne WebGL2 nimmt sie anteilig mit | E |
 
+### Gesang stimmen (18. Dezember 2026)
+
+Ibo: „Geh nochmal dem Gesangsautotune nach.“ Nachgemessen an künstlichem Gesang mit bekannter Wahrheit: Die Korrektur
+rechnete mit einer über 190 ms geglätteten Tonhöhe und rückte jeden Ton nur um den Anteil der Stärke zum Ziel. „Natürlich“
+ließ die Töne darum hörbar daneben (im Mittel 11 bis 22 Cent), „Pop“ 6 bis 13 Cent. In schnellen Läufen verwischten
+benachbarte Töne (14 bis 16 Cent daneben). Lag ein Ton fast zwischen zwei Halbtönen, wurde er manchmal zum falschen gezogen
+(bis 100 Cent daneben, also ein anderer Ton). Ein sauber gesungener Ton außerhalb der Tonart wurde zum Nachbarton gezogen
+(77 Cent). Und in einer kurzen Aufnahme galten wenige lange, etwas zu tief gesungene Töne als andere Stimmung: Danach wurde
+jeder Ton 16 Cent zu tief gestimmt.
+
+Jetzt sucht die Korrektur erst die Töne (Viterbi über Halbtöne mit Kosten für jeden Wechsel; ein Schleifer gehört zu dem Ton,
+in den er gleitet; zwei ruhige Stufen unter einem Halbton werden getrennt) und stimmt dann je Ton: Seine Mitte rückt zum Ziel
+(Natürlich zu 78 %, ab Pop ganz), das langsame Wandern darin anteilig, Vibrato, Schleifer und Ausklang bleiben. Effekt stimmt
+jede 10 ms genau. Zielton ist der nächste Halbton; die Tonart entscheidet nur, was fast genau zwischen zwei Halbtönen liegt.
+Tonart und Stimmung gelten erst ab 4 s gehaltener Töne, eine Stimmung neben A = 440 Hz nur, wenn die Töne alle gleich weit
+danebenliegen. Der Tonhöhenwandler (TD-PSOLA) setzt Marken und Körner auf Bruchteile von Abtastwerten.
+
+Zweite Runde (19. Dezember 2026), Ibo: „Besonderen Fokus auf Gesangs-Autotune.“ Gemessen an dem, was beim echten Singen
+vorkommt. **Musik im Mikrofon:** Wer zu Musik aus einem Lautsprecher singt, hat sie mit im Handy. Lag die Stimme auf einem
+Oberton eines Tons der Musik (G4 auf C3, H4 auf E3), war das Gemisch bei einem Vielfachen ihrer Periode gleichmäßiger als
+bei ihr selbst, und die App hörte den tiefen Ton (eine Oktave oder Duodezime darunter): bei Musik 15 dB unter der Stimme in
+111 von 685 gesungenen 10 ms, bei 10 dB in 457. Jetzt gilt ein tieferer Kandidat nur, wenn zwischen den Obertönen des höheren
+auch etwas klingt; sonst ist er ein Unterton der lauteren Quelle, und die Periode der Stimme kommt aus ihm. **Hohe Stimmen:**
+Die Parabel für die genaue Periode lag durch die normierte Differenz von YIN; bei kurzen Perioden (Sopran, ein „i“) las die
+App die Tonhöhe darum bis 4 Cent zu hoch, gestimmt kam der Ton bis 4 Cent zu tief an. Jetzt liegt sie durch die rohe
+Differenz, wie YIN es vorsieht. **Abfallen am Ende:** Ein Ton, der am Ende abfällt oder rau wird, wurde zurück zum Ton
+gezogen (Stand von PR #31: Natürlich 27 bis 35 Cent, Pop 50 bis 65); jetzt folgt das Wandern der Stimme nur, solange sie
+höchstens 35 Cent neben der Mitte des Tons liegt. **Gesprochenes im Lied:** Eine kurze Silbe (unter 350 ms), deren Tonhöhe
+nur gleitet und nirgends 80 ms ruhig liegt, ist kein Ton; Natürlich und Pop lassen sie, wie sie ist (vorher wurde aus dem
+Satz eine Melodie, im Mittel 15 bis 19 Cent verändert). Effekt stimmt alles, so klingt der Effekt auch bei Sprechgesang.
+Der Messgesang setzt an Konsonanten in 12 ms ab und wieder ein, wie eine Stimme beim Sprechen; brach er hart ab, knackte
+schon der Eingang.
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| I1 | Gehaltene Töne kommen zum Ziel, in den Stilen Natürlich, Pop und Effekt (sechs Lieder, mit Sopran und Bass) | im Mittel höchstens 9, 2,5 und 2 Cent neben dem Ziel, keiner mehr als 14, 6 und 5 | E; ab etwa 5 bis 10 Cent hört man einen Ton als verstimmt |
+| I2 | Schnelle Läufe (Töne von 130 bis 200 ms) | in jedem Stil im Mittel höchstens 9 Cent daneben, keiner mehr als 15, besser als vorher | E |
+| I3 | Vibrato bleibt bei Natürlich und Pop (alle Lieder außer dem mit Musik im Mikrofon, dort misst I14) | Tiefe nachher 0,9- bis 1,15-mal so groß wie gesungen | E |
+| I4 | Effekt macht das Vibrato glatt, ohne Flattern zwischen zwei Tönen | höchstens 6 Cent Wackeln, höchstens 40 % des gesungenen | E |
+| I5 | Anschleifen von unten bleibt bei Natürlich und Pop | 75 bis 125 % der gesungenen Tiefe | E |
+| I6 | Sauber gesungene Töne außerhalb der Tonart bleiben, auch wenn die Tonart erkannt ist (Fis und B in C-Dur) | höchstens 8 Cent daneben | E |
+| I7 | Tonart und Stimmung erst bei genug gehaltenen Tönen | im kurzen Lauf (unter 4 s gehaltene Töne) alle Halbtöne und A = 440 Hz; im Pop-Lied C-Dur | E |
+| I8 | Klang: keine Klicks, Pegel bleibt, Perioden so gleichmäßig wie vorher; der Tonhöhenwandler verändert den Klang weniger als vorher | 0 Klicks (Energie über 9 kHz mindestens 12 dB über dem Eingang), Pegel im Stimmhaften ±1,5 dB (5 bis 95 %, je 10 ms über 30 ms gemessen, damit auch eine tiefe Stimme mehrere Perioden darin hat; Gesprochenes misst I13); um 5 Cent verschoben mindestens 0,2 dB näher an derselben Stimme, so gesungen | E |
+| I9 | Alle Lieder als Gesang erkannt (sonst stimmt die App nicht); schnell genug | Untersuchen und Stimmen höchstens 1,5 s je 10 s Gesang (Node, ein Kern) | E |
+| I10 | Eine erzeugte Zweitstimme (Terz darüber in C-Dur, wie im Bereich Stimmen) liegt auf ihrem Ton | jede Note höchstens 6 Cent daneben | E |
+| I11 | Liedtext: Konsonanten vor den Tönen (50 ms ohne Stimme), hauchige Einsätze, raue Enden | Töne so genau wie in I1, 0 Klicks, keine Sprünge über 35 Cent von 10 ms zu 10 ms | E |
+| I12 | Abfallen am Ende bleibt bei Natürlich und Pop (raues Ende: 300 Cent in 150 ms, dazu Schimmern und Flattern) | höchstens 15 Cent zurück zum Ton gezogen | E |
+| I13 | Gesprochene Sätze im Lied bleiben bei Natürlich und Pop; die gesungenen Zeilen dazwischen werden gestimmt | Tonhöhe der gesprochenen Silben im Mittel höchstens 2 Cent verändert, 95 % höchstens 5 Cent; gesungen wie I1 (Pop) | E |
+| I14 | Musik im Mikrofon (ein Klang in C-Dur, 15 und 10 dB unter der Stimme): keine Untertöne; die Stimme wird gestimmt; wo nur Musik klingt, bleibt alles | in keinem Lied eine 10 ms mehr als 250 Cent neben der gesungenen Tonhöhe; die Stimme nach dem Stimmen (Pop) im Mittel höchstens 4 bzw. 6 Cent daneben, kein Ton mehr als 3 Cent schlechter als gesungen; in den Lücken unverändert | E |
+| I15 | Lange Aufnahme (gut 3 Minuten) | Untersuchen und Stimmen höchstens 1,5 s je 10 s, Ergebnis vollständig, Pegel im Stimmhaften ±1,5 dB | E |
+
+### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
+
+Teil der Härtungsrunde: Videos, wie Handys und Messenger sie liefern, durch den einfachen Weg. Eine abgeschnittene Datei
+(Übertragung abgebrochen, die ersten 60 KB von 205) gab vorher ein Video von 1,1 s mit „Zwei Pausen raus.“: Die App nahm
+die Länge aus dem Kopf der Datei (10 s), das Lesen des Tons brach nach 1,6 s ab. Jetzt nimmt sie nur die vollständig
+lesbaren Bilder und Töne. Eine Tondatei statt eines Videos blieb als Musik liegen, auch für das nächste Video. Die
+Endkontrolle meldete bei feinen Mustern „Bild weicht von der Vorlage ab“, obwohl das Bild stimmte: Sie verkleinerte
+Probebild und fertiges Bild grob auf 24 × 24 Punkte (bei einem kurzen Testbild 11 bis 15 von 255 im Mittel, Grenze 14);
+jetzt mit glatter Verkleinerung (9 bis 10).
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| J1 | Gelesen wie gefilmt: gedreht (Drehung nur im Kopf der Datei), quer 16:9, 60 Bilder/s, wechselnde Bildrate, Ton mono mit 44,1 kHz, Bildschirmaufnahme 1080 × 2400, 4K hochkant, 0,8 s kurz, ohne Ton | Größe und Drehung genau, Länge und Ton höchstens 0,15 s daneben (wechselnde Bildrate 0,25 s), keine Meldung | E |
+| J2 | Gedreht: Das fertige Video steht richtig herum | der rote Streifen oben im Bild ist oben, Endkontrolle ohne Fehler | E |
+| J3 | Quer: fertig im Hochformat | 1080 × 1920, Endkontrolle ohne Fehler | E |
+| J4 | Ohne Ton: fertig | „Es musste nichts raus.“, keine Meldung über fehlenden Ton | E |
+| J5 | Abgeschnittene Datei: der lesbare Teil zählt (Index vorn, wie Messenger Videos weitergeben); abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): nichts lesbar | Länge höchstens 0,25 s neben dem lesbaren Teil, Ton bis ans Ende, eine Meldung sagt es; ohne Index eine klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
+| J6 | Tondatei statt Video | der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik | E |
+| J7 | Ein Video, das dieses Gerät nicht lesen kann (hier HEVC, in der App am Handy meist lesbar) | klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
+| J8 | Gesang über den einfachen Weg | als Gesang erkannt, gestimmt, fertig ohne Fehler | E |
+
 ### Am Handy
 
 | Nr. | Kriterium | Grenze | Herkunft |
@@ -460,6 +534,7 @@ gemessen (24 Vorschaubilder, der Kopf bewegt sich) und mit dem Grader der App ge
 | H25 | Regie ohne „Danke“ am Handy: ein Video mit drei Ansagen (zum Beispiel „Regie, das eben raus“, „Regie, Bild zwei“, „Regie, zurück“), nach jeder sofort weiterreden, ohne „Danke“ und ohne Pause | alle drei umgesetzt; keine Ansage hörbar; der Satz danach ganz im Video | E |
 | H26 | Bild am Handy: ein Video mit hellem Fenster oder heller Wand hinter dir und eines wie gewohnt, beide im Stil Hollywood fertig machen | das Gesicht ist gut zu sehen und nicht blass, Schwarz bleibt schwarz (nicht grau, nicht petrol), die Wand bleibt hell, aber nicht weiß ausgefressen; das gewohnte Video sieht mindestens so gut aus wie vorher | E |
 | H27 | Regler „Bildbearbeitung“ am Handy: Etwas ändern → Bildbearbeitung, den Regler langsam von 100 % auf 0 % ziehen, auf 50 % stellen und übernehmen; danach ein neues Video fertig machen | die Vorschau folgt dem Finger ohne Ruckeln, bei 0 % sieht sie aus wie das Original in der Galerie; das fertige Video liegt sichtbar zwischen Original und voller Bearbeitung; das neue Video beginnt wieder mit 50 % | E |
+| H28 | Gesang am Handy: ein Stück zweimal singen, einmal ruhig mit Vibrato und Schleifern, einmal schnell; im Modus Gesang mit Natürlich, Pop und Effekt fertig machen und mit Kopfhörern anhören | Natürlich und Pop: Die Töne sitzen, Vibrato und Schleifer klingen wie gesungen, nichts klingt blechern; Effekt: hörbar gestimmt, die Töne springen sauber; nirgends ein Knacken | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -750,6 +825,61 @@ im Gesicht, Schwarz und Weiß wie oben. „Vorher“ ist 2.0.91.
 | Zweiter Clip (helle Wand), ohne Look | Gesicht 0,43 bis 0,52, Weiß 0,91 bis 0,97 | Gesicht 0,41 bis 0,50 (dunkler), Weiß 0,87 bis 0,92 | Gesicht 0,47 bis 0,56, Weiß 0,92 bis 0,97 |
 | Zweiter Clip, Hollywood | fast Schwarzes bunt 0,07 bis 0,09 | Schwarz 0,030 bis 0,041, fast Schwarzes bunt 0,11 bis 0,12 (petrol); Weiß 0,90 bis 0,94 | Schwarz 0,020 bis 0,036, bunt 0,07 bis 0,10; Weiß 0,95 bis 0,97 |
 
+### Gesang stimmen (`tools/smoke/gesang.mjs`, Node)
+
+Gemessen am 19. Dezember 2026. „Vorher“ ist der Rechen-Arbeiter aus `web/schnittplatz.html`, also so, wie `main` (2.0.96)
+stimmt. Fehler in Cent neben dem Ziel (A = 440 Hz), im Mittel und höchstens, ohne die Töne außerhalb der Tonart. Das Lied
+mit den schnellen Läufen hat Atmer in der Phrase; seit der Messgesang dort weich absetzt, ist es gesungen etwas genauer
+(18,0 statt 21,2 Cent).
+
+| Lied | gesungen | Natürlich vorher → jetzt | Pop vorher → jetzt | Effekt vorher → jetzt |
+| --- | --- | --- | --- | --- |
+| Pop (Frauenstimme, C-Dur) | 31,9 / 49,4 | 22,1 / 69,7 → 7,4 / 11,5 | 13,1 / 87,6 → 0,5 / 1,9 | 6,9 / 100,6 → 0,2 / 0,8 |
+| tief (Männerstimme, a-Moll, ein weites Vibrato) | 31,7 / 49,2 | 20,1 / 33,8 → 6,7 / 11,0 | 9,4 / 27,2 → 0,6 / 1,4 | 0,2 / 0,4 → 0,1 / 0,2 |
+| Töne außerhalb der Tonart | 16,4 / 26,0 | 11,0 / 21,0 → 3,7 / 6,4 | 6,4 / 20,1 → 0,5 / 1,7 | 3,2 / 3,4 → 0,1 / 0,2 |
+| schnelle Läufe | 18,0 / 31,9 | 15,3 / 28,4 → 4,3 / 7,8 | 14,3 / 22,7 → 2,7 / 9,0 | 16,3 / 17,0 → 0,1 / 0,2 |
+| Zimmer (Hall, Rauschen) | 24,9 / 37,7 | 16,4 / 32,3 → 5,2 / 8,4 | 8,6 / 31,4 → 0,7 / 1,6 | 0,8 / 4,6 → 0,2 / 0,6 |
+| hoch (Sopran, E5 bis C6) | 25,4 / 41,1 | 16,5 / 35,2 → 5,7 / 10,0 | 8,3 / 30,1 → 0,5 / 1,0 | 1,9 / 2,7 → 0,2 / 0,5 |
+| Bass (G2 bis D3) | 26,9 / 34,8 | 16,3 / 23,7 → 5,6 / 7,0 | 7,2 / 12,3 → 0,3 / 0,6 | 0,1 / 0,2 → 0,1 / 0,2 |
+| Liedtext (Konsonanten, Hauch, raue Enden) | 24,8 / 37,2 | 15,1 / 22,3 → 5,4 / 8,7 | 6,6 / 9,5 → 0,6 / 2,2 | 0,5 / 2,1 → 0,2 / 0,3 |
+| gesungene Zeilen zwischen gesprochenen Sätzen | 26,5 / 35,3 | 16,0 / 21,4 → 6,3 / 8,8 | 7,0 / 9,2 → 0,7 / 2,6 | 0,2 / 0,6 → 0,1 / 0,3 |
+
+Vibrato bei Natürlich und Pop 0,98- bis 1,08-mal so tief wie gesungen (I3), bei Effekt höchstens 4,7 Cent Wackeln (I4).
+Anschleifen bleibt zu 86 bis 96 % (I5). Fis und B in C-Dur: vorher 78 und 76 Cent zum Nachbarton gezogen, jetzt 0,0 und
+0,5 Cent daneben (I6). Kurzer Lauf: vorher G-Dur und Stimmung −16 Cent, jetzt alle Halbtöne und 440 Hz (I7). 0 Klicks,
+Pegel −1,0 bis +0,9 dB; um 5 Cent verschoben 2,74 dB von derselben Stimme, so gesungen, entfernt, vorher 3,17 dB
+(unbearbeitet 2,21 dB, I8). Untersuchen und Stimmen höchstens 0,4 s je 10 s Gesang (I9). Erzeugte Zweitstimme (Terz
+darüber): jetzt jede Note höchstens 1,9 Cent daneben, vorher eine 199 Cent, also zwei Halbtöne daneben (I10).
+
+Zweite Runde. Stand von PR #31 heißt: die Korrektur vom 18. Dezember, mit demselben Messgesang gemessen.
+
+- **Liedtext** (I11): Natürlich 5,4 / 8,7, Pop 0,6 / 2,2, Effekt 0,2 / 0,3 Cent, 0 Klicks, keine Sprünge.
+- **Abfallen am Ende** (I12, drei Töne mit rauem Ende), so weit zurück zum Ton gezogen: Natürlich jetzt 1,1, 7,5 und
+  3,9 Cent, Pop 2,5, 12,5 und 10,1. Stand von PR #31: 30, 27 und 35 bzw. 52, 50 und 65. `main`: 5, 26 und 10 bzw. 9, 46
+  und 13.
+- **Gesprochene Sätze** (I13), Tonhöhe der Silben verändert, im Mittel und 95 %: Natürlich und Pop jetzt 0,0 / 0,0.
+  Stand von PR #31: 14,7 / 25,6 und 19,1 / 34,0. `main`: 13,5 / 21,9 und 21,8 / 37,6. Effekt jetzt 44,8 / 97,7, so
+  gewollt. Die gesungenen Zeilen dazwischen: Pop 0,7 / 2,6.
+- **Musik im Mikrofon** (I14): Untertöne jetzt in keinem Lied; vorher (`main` und PR #31, dieselbe Tonhöhe) 111 von 685
+  gesungenen 10 ms bei Musik 15 dB unter der Stimme, 457 bei 10 dB. Die Stimme allein nach dem Stimmen (Pop), im Mittel
+  und höchstens: 15 dB jetzt 2,7 / 22,3, 10 dB 3,5 / 22,3. `main`: 16,4 / 87,3 und 16,3 / 85,3, dabei Töne bis 38 Cent
+  schlechter als gesungen. Stand von PR #31: 2,7 und 3,0 im Mittel; sie stimmte dort den Unterton, und der trug dieselbe
+  Verstimmung wie die Stimme. Jetzt ist kein Ton schlechter als gesungen. Der Ton mit 22,3 Cent ist ein „i“ auf H4: Dort
+  klingt die Musik lauter als die Stimme, die App findet sie nicht und lässt den Ton, wie er gesungen ist. Wo nur Musik
+  klingt, ist das Ergebnis gleich dem Eingang.
+- **Drei Minuten** (I15): 178 s in 3,7 s untersucht und gestimmt, vollständig, Pegel −0,6 bis +0,5 dB.
+
+### Ungewöhnliche Videos (`tools/smoke/eingaben.mjs`, Chrome)
+
+Gemessen am 19. Dezember 2026, alle J1 bis J8 bestanden. Gelesen wie gefilmt: gedreht 720 × 1280 (Drehung 270°), quer
+1920 × 1080, 60 Bilder/s, wechselnde Bildrate, Ton mono mit 44,1 kHz, Bildschirmaufnahme 1080 × 2400, 4K 2160 × 3840,
+0,8 s kurz und ohne Ton, jeweils Länge und Ton höchstens 0,1 s daneben (J1). Gedreht steht das fertige Video richtig herum
+(J2), quer wird es 1080 × 1920 (J3), ohne Ton „Es musste nichts raus.“ (J4). Abgeschnittene Datei: Der Kopf verspricht 10 s,
+lesbar sind 3,10 s, die App nimmt 3,09 s, der Ton reicht bis 3,2 s, und die Meldung sagt „ist nur bis 0:03 vollständig“
+(J5; vorher ein Video von 1,1 s). Ohne Index nach 1 s „Dieses Video ließ sich nicht öffnen. Nimm ein anderes.“ Tondatei: „Das ist eine Tondatei, kein Video.“, das nächste Video beginnt ohne Musik (J6).
+HEVC: nach 1 s „Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer.“ (J7). Gesang über den
+einfachen Weg: „Als Gesang geschnitten, Ton abgemischt.“ (J8).
+
 ### Zweiter Rechner (dieselbe Fassung von Chrome, Intel Xeon mit AVX-512, ohne Grafikkarte)
 
 Alles wie oben, nur B2 **verfehlt**: 9 von 255, Blau kommt als 0, 0, 182 statt 0, 0, 191 heraus. Siehe unten.
@@ -902,6 +1032,23 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
   Flächen (das blaustichige Testbild zu A1) korrigiert er weiter nicht.
 - **Gewollt:** Die Looks mit Fade (Doku, Matt, Retro, Pastell, S/W weich) heben Schwarz weiter an; das ist ihr Stil.
 - **Gemessen an gezeichneten Bildern und zwei echten Clips.** Wie es am Handy an neuen Aufnahmen aussieht, zeigt H26.
+
+### Gesang: was offen bleibt
+
+- **Gemessen an künstlichem Gesang.** Wie es an echten Stimmen klingt, zeigt H28 am Handy.
+- **Zwei Töne einen Halbton auseinander, gegeneinander verstimmt** (etwa C 45 Cent zu tief und danach H 40 Cent zu hoch),
+  sind fast derselbe Ton; das kann keine Korrektur trennen. Die Messlieder sind darum nie so verstimmt.
+- **Die Stimmung kommt aus dem Gesang, nicht aus der Musik.** Singt jemand sehr genau zu Musik in 432 Hz, erkennt die App
+  das; singt jemand ungenau dazu, stimmt sie auf 440 Hz.
+- **Musik im Mikrofon ist ein gehaltener Klang in C-Dur** (C3, E3, G3, C4), 15 und 10 dB unter der Stimme. Schlagzeug,
+  eine Basslinie oder eine zweite Stimme in der Musik sind nicht gemessen; singt in der Musik jemand mit, kann die App die
+  beiden Stimmen nicht trennen.
+- **Wo die Musik lauter klingt als die Stimme,** findet die App die Stimme nicht und lässt den Ton, wie er gesungen ist
+  (im Messlied ein „i“ auf H4, 22 Cent daneben). Schlechter wird kein Ton.
+- **Gesprochenes erkennt die App an der Silbe:** kurz, gleitend, nirgends 80 ms ruhig. Eine gesprochene Silbe, die ruhig
+  liegt, wird wie ein Ton gestimmt (höchstens bis zum nächsten Halbton). Effekt stimmt auch Gesprochenes; das ist Absicht.
+- **Konsonanten setzen im Messgesang in 12 ms ab und wieder ein.** Eine Stimme, die in einem Abtastwert abbricht, gibt es
+  so nicht; dort knackte schon der Eingang.
 
 ### Zurück zum Kern: was offen bleibt
 
@@ -1141,7 +1288,28 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Vorbereitet für Google Play (18. Dezember 2026)
+### In dieser Runde: Härten und schärfen, Schwerpunkt Gesang (19. Dezember 2026)
+
+Ibo: „Nicht neu erfinden, sondern härten und schärfen das, was wir schon haben“, dann: „Besonderen Fokus auf
+Gesangs-Autotune.“ Keine neue Funktion.
+
+- **Musik im Mikrofon.** Lag die Stimme auf einem Oberton eines Tons der Musik, hörte die App den tiefen Ton der Musik
+  (bei Musik 15 dB unter der Stimme in 16 % der gesungenen Zeit, bei 10 dB in 67 %). Jetzt nie (I14); die Stimme wird so
+  genau gestimmt wie ohne Musik, kein Ton schlechter als gesungen, wo nur Musik klingt, bleibt alles, wie es war.
+- **Hohe Stimmen genauer.** Bei Sopran und einem „i“ las die App die Tonhöhe bis 4 Cent zu hoch, gestimmt kam der Ton
+  darum zu tief an. Jetzt unter 1 Cent (I1 mit Sopran und Bass).
+- **Abfallen am Ende bleibt** (I12): vorher bis 65 Cent zurück zum Ton gezogen, jetzt höchstens 13.
+- **Gesprochenes im Lied bleibt** bei Natürlich und Pop (I13): vorher wurde aus einem gesprochenen Satz eine Melodie.
+- **Liedtext, hauchige Einsätze, raue Enden und drei Minuten lange Aufnahmen** gemessen: ohne Fehler (I11, I15).
+- **Eine abgeschnittene Videodatei** (Übertragung abgebrochen) gab ein Video von 1,1 s; jetzt zählt der lesbare Teil, Bild
+  und Ton bis ans Ende, und eine Meldung sagt es (J5).
+- **Eine Tondatei statt eines Videos** blieb als Musik liegen; jetzt sagt der Bildschirm, was es ist, und das nächste Video
+  beginnt ohne sie (J6).
+- **Endkontrolle ohne falschen Alarm:** Bei feinen Mustern meldete sie „Bild weicht von der Vorlage ab“, obwohl das Bild
+  stimmte (J2).
+- **Neue Messung für ungewöhnliche Videos vom Handy** (J1 bis J8, bei jedem Lauf).
+
+### Runde davor: Vorbereitet für Google Play (18. Dezember 2026)
 
 Ibo will die App für 1,99 € in Google Play anbieten („Genau bereite bitte alles vor“). Vorbereitet, ohne neue Funktion im
 Schneiden:
