@@ -278,6 +278,8 @@
     // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
     const nummern = S.regie === 'an' && SP && SP.P && RG() && RG().bildNummern ? RG().bildNummern(SP).filter(b => !(SP.P.demoAssets || []).includes(b.asset)) : [];
     const kaputt = !m.laedt && !m.n;
+    // Keine Videodatei, sondern Ton (etwa eine Sprachaufnahme als .mp4): sagen, was es ist, und wo Musik hingehört
+    const nurTon = kaputt && SP && SP.P && Object.values(SP.P.assets || {}).some(a => a.kind === 'audio');
     // Mehrere Videos: die Reihenfolge, in der sie aneinandergehängt werden. Am Anfang die der Aufnahme (waehlen), hier zum Umstellen.
     const folge = SP && SP.P && !S.demo && !m.laedt ? SP.P.takes.filter(k => (SP.P.assets[k.asset] || {}).kind === 'video') : [];
     // Namen in der Liste: der Dateiname, bei Namen vom Handy die Zeit der Aufnahme (mit Sekunden, wenn zwei in derselben Minute liegen)
@@ -305,7 +307,7 @@
           nummern.length > 8 ? el('span', { class: 'ef-bildnr-e mehr' }, 'und ' + (nummern.length - 8) + ' mehr') : null) : null,
         el('div', { class: 'ef-zeile' }, icon('sprache'), el('div', { class: 'ef-zeile-t' }, el('span', null, 'Gesprochen wird'), el('span', null, lang)), el('button', { type: 'button', class: 'ef-klein', onclick: () => go('sprache') }, 'Ändern'))),
       el('div', { class: 'ef-spacer' }),
-      kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null,
+      kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, nurTon ? 'Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik oder Bilder dazu“ darunter.' : 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null,
       kaputt ? btn('Anderes Video wählen', waehlen, { cls: 'primary', icon: 'kamera' }) : btn('Los geht’s', () => rechnen({ auto: true }), { cls: 'primary', after: 'pfeil', disabled: !m.laedt && !m.n, id: 'ef-los' }));   // geht sofort: Das Video wird hinter dem Fortschritt zu Ende gelesen (L3)
   };
 
@@ -558,7 +560,9 @@
     const SP = await warte();
     SP.pick('video/*,.mp4,.mov,.m4v,.webm,.mkv', true, async files => {
       if (S.work) return;
-      if (SP.P.demo || SP.P.takes.length || videoLaedt()) SP.startFresh();       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel: sonst nähme es dessen Titel mit
+      // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel (sonst nähme es dessen Titel mit)
+      // und nach einer Datei, die kein Video war: Eine Tondatei würde sonst als Musik unter dem nächsten Video liegen bleiben
+      if (SP.P.demo || SP.P.takes.length || videoLaedt() || Object.values(SP.P.assets || {}).some(a => a.kind === 'audio' || a.kind === 'video')) SP.startFresh();
       S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
       S.waehlt = true; ladeP = 0;
       go('stil', { reset: true }); S.stack = ['start'];
