@@ -529,10 +529,10 @@ Gesang erkannt: gestimmt und abgemischt.“).
 | I20 | Abspielen und umschalten | die Stelle läuft; „Original“ und „Bearbeitet“ wechseln ohne Halt und sind gleich laut (höchstens 0,5 LU Unterschied, nichts übersteuert); „Original“ ist die Aufnahme, unbearbeitet (Gleichlauf mindestens 0,98) | E |
 | I21 | Der Regler | beim Bewegen folgen Zahl, Name, Abweichung und Bild in höchstens 1,5 s, ohne dass neu gestimmt wird (das Projekt bleibt); beim Loslassen ist der Ausschnitt in höchstens 8 s neu gestimmt und spielt weiter; das Video wird dabei nicht neu berechnet | E |
 | I22 | In der App so genau wie im Arbeiter allein: die gestimmte Stimme (vor Hall und Mischung) gegen die Wahrheit | im Mittel und höchstens: 40 % 9 und 14 Cent, 75 % 2,5 und 6, 90 % 2,5 und 6 mit ruhigerem Vibrato (0,4- bis 0,7-mal), 100 % 2 und 5 mit höchstens 0,4-mal; 0 Klicks | E |
-| I23 | „Übernehmen“: Das fertige Video klingt an der Stelle wie die Vorschau | Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders; die Stärke ist gemerkt | E |
+| I23 | „Übernehmen“: Das fertige Video klingt an der Stelle wie die Vorschau | beim Berechnen stehen die Schritte des Lieds da (nicht „Versprecher, Ähms und Pausen raus“); Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders; die Stärke ist gemerkt | E |
 | I24 | „Zurück“ verwirft | die Stärke steht wie vorher; das fertige Video gilt weiter (kein „Neu berechnen“) | E |
-| I25 | „Etwas ändern“ bei Gesang | kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik; die Zeile „Gesang stimmen“ nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“ | E |
-| I26 | Sprechvideo: von Hand einschalten und zurück | „Gesang stimmen“ sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang, mit der gemerkten Stärke, die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo | E |
+| I25 | „Etwas ändern“ bei Gesang | kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik; die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“ | E |
+| I26 | Sprechvideo: von Hand einschalten und zurück | unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile (dort braucht man sie selten); der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang, mit der gemerkten Stärke, die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo | E |
 | I27 | Der Regler, bevor die Vorschau bereit ist (in den ersten Augenblicken nach dem Öffnen) | die Vorschau kommt mit der gewählten Stärke, nicht mit der alten; Zahl und Abweichung passen dazu | E |
 | I28 | Ein Projekt als Gesang, dessen Stimme die App für gesprochen hält | die Zeile sagt „Gesang nicht gestimmt“; „Trotzdem stimmen“ schaltet das Stimmen ein, mit derselben Tonart und Stimmung wie „Als Gesang bearbeiten“; die Vorschau geht; „Zurück“ verwirft | E |
 | I29 | Bedienung auf den Bildschirmen, die nur ein gesungenes Video zeigt: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen), „Etwas ändern“ | wie E2, E3, E6: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48 | E |
@@ -1450,6 +1450,10 @@ Ibo: „Du musst einem schon die Möglichkeit geben, eine Funktion zu aktivieren
   statt „0:11 wird zu 0:11“, und der Satz sagt, was geschah: „Als Gesang erkannt: gestimmt und abgemischt.“
 - **In der App so genau wie im Arbeiter allein** (I22): Bisher maß der Test den Arbeiter ohne die App; jetzt auch die
   Stimme, wie die App sie liest (einmal als AAC verpackt), stimmt und ins Video schreibt.
+- **Beim neuen Berechnen eines Lieds standen die Schritte des Sprechvideos da** („Zuhören und mitschreiben“,
+  „Versprecher, Ähms und Pausen raus“), auch nach der Bildbearbeitung. Mit „Gesang stimmen“ sähe man das bei jedem
+  Übernehmen; jetzt stehen dort die Schritte des Lieds (I23), und wer von Hand „Als Gesang bearbeiten“ wählt, sieht sie von
+  Anfang an (I26).
 - **In der Prüfrunde gefunden und behoben:** Wer den Regler in den ersten Augenblicken bewegte, bevor die Vorschau bereit
   war, hörte danach die alte Stärke, obwohl Regler und Projekt die neue zeigten (I27). „Trotzdem stimmen“ (ein Projekt als
   Gesang, dessen Stimme der App als gesprochen gilt) schaltete das Stimmen ein, ließ das Projekt aber ohne Tonart; jetzt

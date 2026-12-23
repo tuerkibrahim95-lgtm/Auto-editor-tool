@@ -409,6 +409,9 @@
     // Gesang (mehrere Spuren übereinander): Dort wird nichts herausgeschnitten, Untertitel gibt es nur mit Liedtext, und die
     // Musik ist eine der Spuren. Diese Abschnitte stehen darum nur beim Sprechvideo.
     const lied = !!P.multi, liedtext = lied && ((P.words || {})[P.multi.base] || []).length > 0, gl = gesangLage(), G = GS();
+    // „Gesang stimmen“: beim Lied die erste Zeile (dort geht es darum), beim Sprechvideo die letzte (dort schaltet sie das
+    // Stimmen nur von Hand ein, falls die App ein Lied für gesprochen hält)
+    const gesangReihe = gl && G ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('gesang'), id: 'ef-gesang' }, icon('mikro'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Gesang stimmen'), el('span', null, gl === 'stimmbar' ? G.zeile(gesangStaerke()) + ' Anhören und ändern.' : gl === 'offen' ? 'Aus. Die App hat keinen Gesang erkannt.' : 'Aus. Wird in deinem Video gesungen?')), icon('rechts', 20, 2))) : null;
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück, nichts ändern', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Was soll anders sein?')),
       lied ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
@@ -418,11 +421,12 @@
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
       el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
-        gl && G ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('gesang'), id: 'ef-gesang' }, icon('mikro'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Gesang stimmen'), el('span', null, gl === 'stimmbar' ? G.zeile(gesangStaerke()) + ' Anhören und ändern.' : gl === 'offen' ? 'Aus. Die App hat keinen Gesang erkannt.' : 'Aus. Wird in deinem Video gesungen?')), icon('rechts', 20, 2))) : null,
+        lied ? gesangReihe : null,
         el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('bild'), id: 'ef-bild' }, icon('licht'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Bildbearbeitung'), el('span', null, bildZeile(staerke()))), icon('rechts', 20, 2))),
         TON() && !lied ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('schnittton'), id: 'ef-schnittton' }, icon('musik'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Ton am Schnitt'), el('span', null, TON().ARTEN[tonJetzt()].name + '. Such dir einen anderen aus.')), icon('rechts'))) : null,
         worte ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => { wortOffen = null; wortFrage = null; wortMax = 200; go('woerter'); }, id: 'ef-woerter' }, icon('stift'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Untertitel prüfen'), el('span', null, 'Ein Wort steht falsch da? Schreib es richtig.')), icon('rechts', 20, 2))) : null,
-        runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) ,
+        runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null,
+        lied ? null : gesangReihe),
       el('div', { class: 'ef-spacer' }),
       btn('Übernehmen', uebernehmen, { cls: 'primary', id: 'ef-uebernehmen' }));
   };
@@ -753,7 +757,9 @@
     if (!laedt && !SP.P.takes.length) return;
     if (SP.locked && SP.locked()) { SP.toast('Gerade läuft noch etwas. Versuch es gleich noch einmal.'); return; }
     const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' || S.screen === 'bild' || S.screen === 'gesang' ? 'fertig' : S.screen;
-    const w = S.work = { ctl: new AbortController(), phase: laedt ? 'laden' : o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
+    // Die Schritte auf dem Bildschirm: die des Lieds, wenn ein Lied nur neu berechnet wird (etwa nach „Gesang stimmen“) oder
+    // von Hand als Gesang gilt; sonst die des Sprechvideos, bis die Automatik Stimmen übereinanderlegt (fortschritt)
+    const w = S.work = { ctl: new AbortController(), phase: laedt ? 'laden' : o.auto ? 'auto' : 'export', p: 0, rest: 0, art: (o.auto ? S.art === 'gesang' : !!SP.P.multi) ? 'musik' : 'sprache', auto: !!o.auto };
     S.fehler = ''; go('arbeit', { replace: true });
     let fertig = false;
     try {

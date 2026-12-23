@@ -172,7 +172,9 @@ check(Object.values(G22).every(Boolean) && G22[0.4].mittel <= 9 && G22[0.4].maxi
 /* I23: übernehmen, dann das fertige Video gegen die Vorschau */
 await regler(page, 90, true); await gestimmt(page, 0.9);
 const P23 = await page.evaluate(() => { const zz = window.SP_GESANG.offen().z; return { d: window.__s16(zz.fertig.getChannelData(0)), T0: zz.ort.T0, T1: zz.ort.T1, pegel: zz.pegel }; });
-await page.locator('#ef-gs-ok').tap(); const t23 = Date.now(), ok23 = await arbeit(page); E.lauf2 = (Date.now() - t23) / 1000;
+const schritte = pg => pg.evaluate(() => [...document.querySelectorAll('#ef-schritte li')].map(li => li.textContent.trim()));      // die Schritte, die beim Berechnen dastehen
+await page.locator('#ef-gs-ok').tap(); const t23 = Date.now(); await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 15000); await kurz(400); const s23 = await schritte(page);
+const ok23 = await arbeit(page); E.lauf2 = (Date.now() - t23) / 1000;
 const L23 = await lage(page), X23 = await page.evaluate(async () => { const E2 = SP.exportState; if (!E2.res || !E2.res.blob) return null; const b = await SP.audioCtx().decodeAudioData(await E2.res.blob.arrayBuffer()); return { sr: b.sampleRate, d: window.__s16(b.getChannelData(0)), offen: !!window.SP_GESANG.offen(), ruhe: !!SP.voxRuhe, pruefung: (E2.res.check || []).filter(c => !c.ok).map(c => c.text) }; });
 let G23 = null;
 if (X23 && X23.sr === SR) {
@@ -182,10 +184,10 @@ if (X23 && X23.sr === SR) {
   const exa = new Float32Array(N); for (let i = 0; i < n; i++) exa[i] = (ex[o + i + lag] || 0) / 32768; let xy = 0, xx = 0, yy = 0; for (let i = 24000; i < n - 24000; i++) { xy += vor[i] * exa[i]; xx += vor[i] * vor[i]; yy += exa[i] * exa[i]; }
   const a = toene(vor), c = toene(exa); G23 = { lag, korr: xy / Math.sqrt(xx * yy + 1e-20), pegel: 10 * Math.log10((yy + 1e-20) / (xx + 1e-20)), ton: Math.max(...a.je.map((v, i) => Math.abs(v - c.je[i]))), vib: [a.vib, c.vib] };
 }
-E.I23 = { G23, zeile: L23.zeile, lauf: E.lauf2, pruefung: X23 && X23.pruefung };
-check(ok23 && L23.screen === 'fertig' && /Gesang gestimmt: 90 % \(Deutlich\)/.test(L23.zeile) && L23.multi.tune === 0.9 && L23.gemerkt === 0.9 && L23.sichern && !L23.neu && X23 && !X23.offen && !X23.ruhe && !X23.pruefung.length
+E.I23 = { G23, zeile: L23.zeile, lauf: E.lauf2, pruefung: X23 && X23.pruefung, schritte: s23 };
+check(ok23 && s23.length === 5 && s23[2] === 'Gesang stimmen und abmischen' && !s23.some(t => /Versprecher|mitschreiben/.test(t)) && L23.screen === 'fertig' && /Gesang gestimmt: 90 % \(Deutlich\)/.test(L23.zeile) && L23.multi.tune === 0.9 && L23.gemerkt === 0.9 && L23.sichern && !L23.neu && X23 && !X23.offen && !X23.ruhe && !X23.pruefung.length
   && G23 && G23.korr >= 0.99 && Math.abs(G23.pegel) <= 0.5 && G23.ton <= 3 && Math.abs(G23.vib[0] - G23.vib[1]) <= 0.08,
-  'I23 „Übernehmen“ bei 90 %: Das fertige Video klingt an der Stelle wie die Vorschau (Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders); die Stärke ist gemerkt',
+  'I23 „Übernehmen“ bei 90 %: Beim Berechnen stehen die Schritte des Lieds da; das fertige Video klingt an der Stelle wie die Vorschau (Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders); die Stärke ist gemerkt',
   G23 ? `Gleichlauf ${z(G23.korr, 4)}, Pegel ${z(G23.pegel, 2)} dB, Töne höchstens ${z(G23.ton)} Cent anders, Vibrato ${z(G23.vib[0], 2)} und ${z(G23.vib[1], 2)}; „${(L23.zeile || '').replace(/\n/g, ' · ')}“; neu berechnet in ${z(E.lauf2, 0)} s` : 'kein Ton im fertigen Video');
 
 /* I27: der Regler, bevor die Vorschau bereit ist (Öffnen und Stellen in einem Zug: Die Vorschau hat noch nichts gerechnet) */
@@ -207,12 +209,13 @@ check(C1.multi.tune === 0.4 && C2.screen === 'fertig' && C2.multi.tune === 0.9 &
 
 /* I25: „Etwas ändern“ bei Gesang */
 await page.locator('#ef-aendern').tap(); await kurz(300); await bedienung(page, 'Etwas ändern (Gesang)'); const D1 = await lage(page), z25 = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || '');
+const reihen = pg => pg.evaluate(() => [...document.querySelectorAll('#einfach .ef-mehrliste li > button')].map(b => b.id)), o25 = await reihen(page);
 await page.locator('#ef-gesang').tap(); await bereit(page); await regler(page, 60, true); await gestimmt(page, 0.6); await zurueck(page);
 const D2 = await lage(page), z25b = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''); await zurueck(page); const D3 = await lage(page);
-E.I25 = { text: D1.text, zeile: z25, zeile2: z25b, nach: D3.multi };
-check(D1.screen === 'aendern' && !/Wie viel rausschneiden/.test(D1.text) && !/Musik hinzufügen/.test(D1.text) && !/Untertitel/.test(D1.text) && /Stil/.test(D1.text) && /Bildbearbeitung/.test(D1.text) && /Gesang stimmen\s+90 %, Deutlich\./.test(z25)
+E.I25 = { text: D1.text, zeile: z25, zeile2: z25b, nach: D3.multi, reihen: o25 };
+check(D1.screen === 'aendern' && o25[0] === 'ef-gesang' && !/Wie viel rausschneiden/.test(D1.text) && !/Musik hinzufügen/.test(D1.text) && !/Untertitel/.test(D1.text) && /Stil/.test(D1.text) && /Bildbearbeitung/.test(D1.text) && /Gesang stimmen\s+90 %, Deutlich\./.test(z25)
   && D2.screen === 'aendern' && D2.multi.tune === 0.6 && /60 %, Pop\./.test(z25b) && D3.screen === 'fertig' && D3.multi.tune === 0.9 && D3.sichern && !D3.neu,
-  'I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
+  'I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
   `„${z25.replace(/\n/g, ' · ')}“ → „${z25b.replace(/\n/g, ' · ')}“ → nach „Zurück, nichts ändern“ ${D3.multi.tune}`);
 await page.close();
 
@@ -220,9 +223,10 @@ await page.close();
 /* I26: von Hand einschalten, gemerkte Stärke, und zurück */
 const p2 = await seite();
 await waehlen(p2, V('sprache')); const okS = await los(p2), F0 = await lage(p2);
-await p2.locator('#ef-aendern').tap(); await kurz(300); const F1 = await p2.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || '');
+await p2.locator('#ef-aendern').tap(); await kurz(300); const F1 = await p2.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''), o26 = await reihen(p2);
 await p2.locator('#ef-gesang').tap(); await kurz(300); const F2 = await lage(p2); await bedienung(p2, 'Gesang stimmen (Sprechvideo)');
-await p2.locator('#ef-gs-an').tap(); const okG = await arbeit(p2), F3 = await lage(p2);
+await p2.locator('#ef-gs-an').tap(); await until(p2, () => window.SP.einfach.bildschirm() === 'arbeit', 15000); await kurz(300); const s26 = await schritte(p2);
+const okG = await arbeit(p2), F3 = await lage(p2);
 if (F3.zeile) await p2.locator('#ef-gesang').tap(); const bG = await bereit(p2), F4 = await p2.evaluate(() => { const g = window.SP_GESANG.offen(), zz = g ? g.z : null; return { bereit: !!(zz && zz.bereit), fehler: zz ? zz.fehler : 'keine Vorschau', keine: !!(zz && zz.keine), regler: (document.getElementById('ef-gs-regler') || {}).value, link: !!document.getElementById('ef-gs-sprache') }; });
 /* I28: ein Projekt als Gesang, dessen Stimme die App für gesprochen hält. So sähe es aus, wenn die Automatik (oder jemand in
    den Werkzeugen für Profis) „Gesang“ gewählt hätte, ohne „Als Gesang bearbeiten“: nichts gestimmt, keine Tonart. */
@@ -245,11 +249,11 @@ check(T19.plan === T19.neu && K0.art === 'sprache' && !K0.singt && /Gesang nicht
 
 if (K5.zeile) await p2.locator('#ef-gesang').tap(); await bereit(p2);
 if (F4.link) await p2.locator('#ef-gs-sprache').tap(); const okZ = await arbeit(p2), F5 = await lage(p2);
-E.I26 = { F0: { mode: F0.mode, zeile: F0.zeile }, F1, F2: F2.text, F3: { mode: F3.mode, multi: F3.multi, zeile: F3.zeile, art: F3.art }, F4, F5: { mode: F5.mode, multi: F5.multi, art: F5.art } };
-check(okS && F0.mode === 'sprache' && !F0.zeile && /Gesang stimmen\s+Aus\. Wird in deinem Video gesungen\?/.test(F1) && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
-  && okG && F3.screen === 'fertig' && F3.mode === 'gesang' && F3.multi && F3.multi.alle && F3.multi.tune === 0.9 && F3.art === 'gesang' && /Gesang gestimmt: 90 %/.test(F3.zeile) && bG && F4.bereit && !F4.fehler && F4.regler === '90'
+E.I26 = { F0: { mode: F0.mode, zeile: F0.zeile }, F1, reihen: o26, schritte: s26, F2: F2.text, F3: { mode: F3.mode, multi: F3.multi, zeile: F3.zeile, art: F3.art }, F4, F5: { mode: F5.mode, multi: F5.multi, art: F5.art } };
+check(okS && F0.mode === 'sprache' && !F0.zeile && /Gesang stimmen\s+Aus\. Wird in deinem Video gesungen\?/.test(F1) && o26.length > 1 && o26[o26.length - 1] === 'ef-gesang' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
+  && s26[0] === 'Stimmen erkennen' && okG && F3.screen === 'fertig' && F3.mode === 'gesang' && F3.multi && F3.multi.alle && F3.multi.tune === 0.9 && F3.art === 'gesang' && /Gesang gestimmt: 90 %/.test(F3.zeile) && bG && F4.bereit && !F4.fehler && F4.regler === '90'
   && okZ && F5.screen === 'fertig' && F5.mode === 'sprache' && !F5.multi && F5.art === 'sprache',
-  'I26 Sprechvideo: „Gesang stimmen“ sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',
+  'I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',
   `erst „${F0.mode}“, Zeile „${F1.replace(/\n/g, ' · ')}“ → „${F3.mode}“ mit ${F3.multi ? Math.round(F3.multi.tune * 100) + ' %' : '–'} → wieder „${F5.mode}“`);
 const meld = await p2.evaluate(() => window.__t.meldungen); await p2.close();
 
