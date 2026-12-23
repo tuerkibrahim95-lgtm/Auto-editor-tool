@@ -221,15 +221,19 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
     // Tonhöhe (90 ms). So zerfällt ein schneller Lauf in seine Töne, und ein weites Vibrato springt nicht zum Nachbarton.
     // Dann je Ton: Seine Mitte (Median ohne Anschleifen und Ausklang) rückt zum Zielton, das langsame Wandern darin anteilig;
     // Vibrato, Schleifer und Ausklang bleiben, wie gesungen. Hart (Effekt): jede 10 ms genau aufs Ziel, ohne Vibrato.
+    // Die Stärke ist stufenlos (0 bis 1): bis 0,75 rückt die Mitte der Töne immer genauer aufs Ziel (Natürlich 0,4, Pop 0,75),
+    // darüber kommt Griff dazu: Vibrato, Schleifer und Übergänge werden anteilig geglättet (0,85: um 40 %), bei 1 ist es der
+    // harte Effekt.
     // Zielton: der nächste Halbton. Liegt er außerhalb der Tonart und wurde klar getroffen (höchstens 40 Cent daneben), war
     // er gewollt und bleibt. Nur was fast genau zwischen zwei Halbtönen liegt, entscheidet die Tonart.
     function targets(f0, act, st, o) {
       const harm = o.steps || o.semi, up = (note, steps, mask) => { const d = Math.sign(steps); let k = note, c = Math.abs(steps); while (c > 0) { k += d; if (mask >> (((k + 9) % 12 + 12) % 12) & 1) c--; } return k; };
-      const n = f0.length, shift = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0, hard = !!o.hard;
+      const am = Math.max(0, Math.min(1, o.amount || 0)), hard = !!o.hard || am >= 0.999, griff = hard ? 1 : Math.max(0, (am - 0.75) / 0.25);
+      const n = f0.length, shift = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0;
       const inS = k => (mask >> (((k + 9) % 12 + 12) % 12)) & 1;
       const ziel = c => { const k = Math.round((c - tun) / 100), e = c - tun - k * 100; if (inS(k) || Math.abs(e) <= 40) return k; const a = e > 0 ? k + 1 : k - 1, b = e > 0 ? k - 1 : k + 1; return inS(a) ? a : inS(b) ? b : k; };
       // Stärke: die Mitte eines Tons schon bei wenig Korrektur fast ganz (Natürlich 0,4 → 78 %, Pop 0,75 → 100 %), das Wandern anteilig
-      const am = Math.max(0, Math.min(1, o.amount || 0)), q0 = 1 - Math.min(am, 0.75) / 0.75, ac = hard || harm ? 1 : 1 - q0 * q0, ad = hard || harm ? 1 : am;
+      const q0 = 1 - Math.min(am, 0.75) / 0.75, ac = hard || harm ? 1 : 1 - q0 * q0, ad = hard || harm ? 1 : am;
       let sb = 0, sa = 0, sc = 0;
       for (let i = 0; i < n; ) {
         if (!f0[i]) { i++; continue; } let j = i; while (j < n && f0[j]) j++; const m = j - i; if (m < 5) { i = j; continue; }
@@ -278,7 +282,7 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
           seg.splice(g, 1);
         }
         // 2. je Ton: Mitte, Ziel, Verschiebung der Mitte und des Wanderns
-        const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m);
+        const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m), hc = griff > 0 && !hard ? new Float64Array(m) : null;
         for (const [a, b] of seg) {
           const ln = b - a, h0 = a + Math.min(12, Math.floor(ln / 4)), h1 = b - Math.min(6, Math.floor(ln / 7)), body = []; for (let k = h0; k < h1; k++) body.push(c[k]);
           body.sort((x, y) => x - y); const mid = body.length ? body[body.length >> 1] : c[a + (ln >> 1)];
@@ -290,7 +294,7 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
           let te = b - 1; while (te > a && Math.abs(ob[te] * 100 + tun - mid) > 35) te--;
           for (let k = a; k < b; k++) {
             let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = t;
-            if (hard) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } vc[k] = t - y / r; continue; }
+            if (hard || hc) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } if (hard) { vc[k] = t - y / r; continue; } hc[k] = t - y / r; }
             // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms, und nicht, wo die Stimme den Ton verlässt)
             const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6, (te - k) / 6);
             vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w);
@@ -299,7 +303,11 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
         // Übergänge: Die Verschiebung der Mitte wechselt weich (± 50 ms), hart sofort
         const L = hard ? 0 : 5;
         for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -L; t <= L; t++) if (k + t >= 0 && k + t < m) { const w = L + 1 - Math.abs(t); v += vc[k + t] * w; q += w; } shift[i + k] = v / q + dr[k]; }
-        for (let k = 0; k < m; k++) if (!harm && st[i + k] && act[i + k]) { const e = T[k] - lp[k]; if (Math.abs(e) < 160) { sb += Math.abs(e); sa += Math.abs(e - shift[i + k]); sc++; } }
+        // Griff (Stärke über 0,75): anteilig die harte Korrektur, die jede 10 ms aufs Ziel setzt
+        if (hc) for (let k = 0; k < m; k++) shift[i + k] = shift[i + k] * (1 - griff) + hc[k] * griff;
+        // Was es gebracht hat (für die Anzeige): Abstand der Tonhöhe zum Ziel vorher und nachher, beide über 190 ms geglättet
+        // (Vibrato zählt nicht als Abstand; sonst stünde beim Effekt, der es glättet, ein Rest, den es nicht gibt)
+        if (!harm) for (const [a, b] of seg) for (let k = a; k < b; k++) if (st[i + k] && act[i + k]) { const e = T[k] - lp[k]; if (Math.abs(e) < 160) { let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += shift[i + k + u]; q++; } sb += Math.abs(e); sa += Math.abs(e - x / q); sc++; } }
         i = j;
       }
       if (o.cents) for (let i = 0; i < n; i++) if (f0[i]) shift[i] += o.cents;
@@ -1233,6 +1241,99 @@ PATCHES = [
     ('Härtung: Endkontrolle verkleinert das fertige Bild ebenso',
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;",
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); x.imageSmoothingQuality = 'high'; let worst = 0;", 1),
+    # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
+    # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
+    # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein
+    # Vorschau-Tonstück, das mitten in der Spur beginnt (spOff).
+    ('Gesang: Skript für die Vorschau laden',
+     '<script src="app/schnittton.js"></script>\n', '<script src="app/schnittton.js"></script>\n<script src="app/gesang.js"></script>\n', 1),
+    ('Gesang: Arbeiter verschiebt auf Wunsch nur einen Ausschnitt (ab Bild m.ab); das Ziel kommt immer aus der ganzen Spur',
+     "else if (m.op === 'tune') { const sh = m.o.amount > 0 || m.o.steps || m.o.semi || m.o.cents ? targets(m.f0, m.act, m.st, m.o) : null, y = sh ? psola(m.x, m.sr, m.f0, sh, P) : m.x.slice(); if (m.gain) for (let i = 0, hop = m.sr / 100; i < y.length; i++) { const p = i / hop - 0.5,",
+     "else if (m.op === 'ziel') { const sh = targets(m.f0, m.act, m.st, m.o); postMessage({ id: m.id, done: true, r: { shift: sh, dev: sh.dev } }); }\n"
+     "        else if (m.op === 'tune') { const sh = m.o.amount > 0 || m.o.steps || m.o.semi || m.o.cents ? targets(m.f0, m.act, m.st, m.o) : null, teil = m.ab !== undefined, ab = m.ab || 0, nb = Math.ceil(m.x.length / (m.sr / 100)), y = sh ? psola(m.x, m.sr, teil ? m.f0.subarray(ab, ab + nb) : m.f0, teil ? sh.subarray(ab, ab + nb) : sh, P) : m.x.slice(); if (m.gain) for (let i = 0, hop = m.sr / 100; i < y.length; i++) { const p = i / hop - 0.5 + ab,", 1),
+    ('Gesang: Vorschau-Tonstück vor dem gerechneten (nie bei „roh“)',
+     "  SP.trackAudio = k => { const A = SP.A.get(k.asset); if (!A || !A.audio) return null; if (SP.audioRaw && !k.harm) return A.audio; const x = vox.get(k.id); return x && x.key === voxKey(k) ? x.buf : k.harm ? null : A.audio; };",
+     "  SP.trackAudio = k => { const A = SP.A.get(k.asset); if (!A || !A.audio) return null; if (SP.audioRaw && !k.harm) return A.audio; const pr = SP.voxProbe && SP.voxProbe.get(k.id); if (pr) return pr; const x = vox.get(k.id); return x && x.key === voxKey(k) ? x.buf : k.harm ? null : A.audio; };", 1),
+    ('Gesang: „auch Gesprochenes stimmen“ gehört zum Schlüssel des Gerechneten',
+     "return JSON.stringify([q.tune, q.hard, q.gate, q.nr, key.scale, m.tuning || 0, k.asset, h ? [h.steps, h.semi, h.cents, key.root, key.minor] : 0]); };",
+     "return JSON.stringify([q.tune, q.hard, q.gate, q.nr, key.scale, m.tuning || 0, k.asset, h ? [h.steps, h.semi, h.cents, key.root, key.minor] : 0, q.alle ? 1 : 0]); };\n"
+     "  // Der Auftrag an den Arbeiter für eine Stimme: wie stark, welche Tonart, welche Stimmung. Gestimmt wird, was als Gesang\n"
+     "  // erkannt ist; hat jemand im einfachen Weg „Als Gesang bearbeiten“ gewählt (klang.alle), auch was die App für Sprache hält.\n"
+     "  const auftrag = (k, v, q) => { const m = M(), h = k.harm, kind = SP.voiceKind(v), singt = kind === 'gesang' || (!!q.alle && kind === 'sprache'); return { amount: singt ? q.tune : 0, hard: q.hard, speed: 0.055, scale: h && h.steps ? dia(m.key) : (m.key && m.key.scale) || 4095, tuning: m.tuning || 0, steps: h ? h.steps : 0, semi: h ? h.semi : 0, cents: h ? h.cents : 0 }; };", 1),
+    ('Gesang: SP.prepareVoice nimmt den gemeinsamen Auftrag',
+     "o: { amount: kind === 'gesang' ? q.tune : 0, hard: q.hard, speed: 0.055, scale: h && h.steps ? full : scale, tuning, steps: h ? h.steps : 0, semi: h ? h.semi : 0, cents: h ? h.cents : 0 } }, [x.buffer], t => onP && onP(0.3 + t * 0.7));",
+     "o: auftrag(k, v, q) }, [x.buffer], t => onP && onP(0.3 + t * 0.7));", 1),
+    ('Gesang: Vorschau eines Ausschnitts mit anderer Stärke (Eingang, Ziel, Tonstück)',
+     "  // Viele lange Stimmen: als Mono halten, sonst wird der Speicher knapp",
+     "  /* ---------- Vorschau im einfachen Weg (app/gesang.js): ein Ausschnitt, gestimmt mit einer anderen Stärke ---------- */\n"
+     "  // Der Eingang einer Stimme, wie SP.prepareVoice ihn stimmt (mono, entrauscht). Bleibt, solange die Vorschau offen ist.\n"
+     "  const ein = new Map();\n"
+     "  SP.voxEingang = k => {\n"
+     "    const A = SP.A.get(k.asset), q = SP.klangOf(k); if (!A || !A.audio) return Promise.resolve(null);\n"
+     "    const key = k.asset + '|' + (q.nr ? 1 : 0), old = ein.get(k.id); if (old && old.key === key && old.A === A) return old.p;\n"
+     "    const p = (async () => { const v = await SP.voiceAnalyse(A), sr = A.audio.sampleRate; let x = SP.monoOf(A.audio); const nr = q.nr ? SP.voiceNr(v) : 0; if (nr > 0) { const c = await SP.denoiseMono(x, sr, nr, v); if (c) x = c; } return { x, sr, v }; })();\n"
+     "    ein.set(k.id, { key, A, p }); p.catch(() => { const e = ein.get(k.id); if (e && e.p === p) ein.delete(k.id); }); return p;\n"
+     "  };\n"
+     "  SP.voxVergiss = () => { ein.clear(); SP.voxProbe = null; };\n"
+     "  // Wird diese Stimme überhaupt gestimmt (Gesang, oder von Hand als Gesang gewählt)?\n"
+     "  SP.voxSingt = k => { const A = SP.A.get(k.asset), v = A && A.va; return !!v && k.role === 'stimme' && auftrag(k, v, { ...SP.klangOf(k), tune: 1 }).amount > 0; };\n"
+     "  // Ziel je 10 ms für eine Stimme bei dieser Stärke (für das Bild der Tonhöhe und die Zahl „vorher, nachher“)\n"
+     "  SP.voxZiel = async (k, tune) => { const A = SP.A.get(k.asset), v = A && (await SP.voiceAnalyse(A)); if (!v) return null; const o = auftrag(k, v, { ...SP.klangOf(k), tune, hard: false }); if (!(o.amount > 0)) return { shift: null, dev: null }; return SP.voiceCall({ op: 'ziel', f0: v.f0, act: v.act, st: v.st, o }); };\n"
+     "  // Bilder i0 bis i1 einer Stimme mit dieser Stärke stimmen: ein Tonstück, das bei spOff Sekunden der Spur beginnt\n"
+     "  SP.voxTeil = async (k, i0, i1, tune) => {\n"
+     "    const E = await SP.voxEingang(k); if (!E) return null; const { x, sr, v } = E, q = { ...SP.klangOf(k), tune, hard: false }, hop = sr / 100, s0 = Math.max(0, Math.round(i0 * hop)), s1 = Math.min(x.length, Math.round(i1 * hop)); if (s1 - s0 < hop) return null;\n"
+     "    const part = x.slice(s0, s1), r = await SP.voiceCall({ op: 'tune', x: part, sr, f0: v.f0, act: v.act, st: v.st, gain: q.gate && SP.voiceKind(v) !== 'schlag' ? SP.gateCurve(v) : null, ab: Math.round(s0 / hop), o: auftrag(k, v, q) }, [part.buffer]);\n"
+     "    const b = new AudioBuffer({ length: r.y.length, numberOfChannels: 1, sampleRate: sr }); b.copyToChannel(r.y, 0); b.spOff = s0 / sr; return { buf: b, shift: r.shift, dev: r.dev };\n"
+     "  };\n"
+     "  // Viele lange Stimmen: als Mono halten, sonst wird der Speicher knapp", 1),
+    ('Gesang: Solange die Vorschau offen ist, rechnet im Hintergrund nichts die ganzen Spuren neu (sonst stockt der Regler)',
+     "const m = M(); if (!m || SP.locked() || (SP.auto && SP.auto.run)) return; const med = k => SP.A.get(k.asset), need",
+     "const m = M(); if (!m || SP.locked() || (SP.auto && SP.auto.run) || SP.voxRuhe) return; const med = k => SP.A.get(k.asset), need", 1),
+    ('Gesang: Tonstück der Vorschau beginnt mitten in der Spur (spOff); der Entzischer rechnet weiter in der Zeit der Spur',
+     "const skip = Math.max(0, T - t0), when = at + t0 + skip - T, d = t1 - t0 - skip, so = src + skip * rate; if (d < 0.004 || so >= buf.duration) continue;",
+     "const skip = Math.max(0, T - t0), when = at + t0 + skip - T, d = t1 - t0 - skip, so = src + skip * rate, sp = so - (buf.spOff || 0), vor = sp < 0 ? -sp / rate : 0; if (d - vor < 0.004 || sp >= buf.duration) continue;", 1),
+    ('Gesang: Quelle startet an der Stelle im Tonstück',
+     "s.start(when, so, Math.min(d * rate, buf.duration - so)); nodes.push(s); }]);",
+     "s.start(when + vor, Math.max(0, sp), Math.min((d - vor) * rate, buf.duration - Math.max(0, sp))); nodes.push(s); }]);", 1),
+    ('Gesang: „auch Gesprochenes stimmen“ bleibt beim Laden eines Projekts erhalten',
+     "tight: bool(kl.tight, true), nr: bool(kl.nr, true) }, bpm:",
+     "tight: bool(kl.tight, true), nr: bool(kl.nr, true), alle: bool(kl.alle, false) }, bpm:", 1),
+    ('Gesang: Die Automatik nimmt die gemerkte Stärke und die Wahl „Als Gesang bearbeiten“ aus dem einfachen Weg',
+     "klang: { ...SP.KLANGS[opt.klang in SP.KLANGS ? opt.klang : 'pop'].d, tight: !!opt.tight } }); });",
+     "klang: { ...SP.KLANGS[opt.klang in SP.KLANGS ? opt.klang : 'pop'].d, tight: !!opt.tight, ...(typeof opt.tune === 'number' && isFinite(opt.tune) ? { tune: SP.clamp(opt.tune, 0, 1), hard: false } : {}), ...(opt.alle ? { alle: true } : {}) } }); });", 1),
+    ('Gesang: Tonart auch aus Stimmen, die von Hand als Gesang gelten',
+     "  SP.multiPlan = async (kind, ids, mus, onP, extra = []) => {",
+     "  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {", 1),
+    ('Gesang: … die als Sprache erkannten zählen dann mit',
+     "S = (kind === 'musikvideo' ? [ref] : vid).map(va).filter(v => SP.voiceKind(v) === 'gesang'); let key = null, tuning = 0;",
+     "S = (kind === 'musikvideo' ? [ref] : vid).map(va).filter(v => SP.voiceKind(v) === 'gesang' || (alle && SP.voiceKind(v) === 'sprache')); let key = null, tuning = 0;", 1),
+    ('Gesang: Die Automatik reicht die Wahl an die Planung weiter',
+     "}, src.extra)); halt(); gone(); const now = SP.multiSources();",
+     "}, src.extra, !!opt.alle)); halt(); gone(); const now = SP.multiSources();", 1),
+    ('Gesang: Nach der Vorschau die ganzen Spuren im Hintergrund nachrechnen (für die Werkzeuge für Profis)',
+     "  SP.on('change', ({ live }) => { if (live) return; const m = M(), ids = new Set(m ? m.tracks.map(k => k.id) : []); for (const id of [...vox.keys()]) if (!ids.has(id)) vox.delete(id); if (m) vlater(); });",
+     "  SP.voxNach = () => { if (M()) vlater(); };\n"
+     "  SP.on('change', ({ live }) => { if (live) return; const m = M(), ids = new Set(m ? m.tracks.map(k => k.id) : []); for (const id of [...vox.keys()]) if (!ids.has(id)) vox.delete(id); if (m) vlater(); });", 1),
+    ('Gesang: Werkzeuge für Profis zeigen, dass 100 % der Effekt ist (die Stärke ist stufenlos)',
+     "U.slider({ id: 'ktune', label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: SP.KLANG0.tune, fmt: n => (n > 0 ? pc(n) : 'aus'), get: () => SP.P.multi.klang.tune, set: K('tune') })",
+     "U.slider({ id: 'ktune', label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: SP.KLANG0.tune, fmt: n => (n >= 0.995 ? 'Effekt' : n > 0 ? pc(n) : 'aus'), get: () => SP.P.multi.klang.tune, set: K('tune') })", 1),
+    ('Gesang: ebenso je Spur',
+     "label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: m.klang.tune, fmt: n => (n > 0 ? pc(n) : 'aus'),",
+     "label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: m.klang.tune, fmt: n => (n >= 0.995 ? 'Effekt' : n > 0 ? pc(n) : 'aus'),", 1),
+    ('Gesang: Hinweis am Schalter „Harte Korrektur“',
+     "U.toggle({ label: 'Harte Korrektur', hint: 'Springt sofort auf den Ton, hörbar als Effekt', get: () => q.hard, set: K('hard') })",
+     "U.toggle({ label: 'Harte Korrektur', hint: 'Springt sofort auf den Ton, hörbar als Effekt. Dasselbe wie Tonhöhe ganz rechts; ab 80 % kommt der Effekt stufenlos dazu', get: () => q.hard, set: K('hard') })", 1),
+    ('Gesang: Tonart und Stimmung an einer Stelle (die Planung und „Trotzdem stimmen“ im einfachen Weg rechnen gleich)',
+     "  // Erkennen und Synchronisieren, ohne das Projekt anzufassen\n  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {",
+     "  // Tonart und Stimmung aus den untersuchten Stimmen\n"
+     "  SP.tonartVon = async S => { const k = await SP.songKey(S); let x = 0, y = 0, w = 0; for (const v of S) if (v.tuneConf > 0.5) { const a = v.tuning / 100 * 2 * Math.PI, q = v.stable * v.voiced; x += Math.cos(a) * q; y += Math.sin(a) * q; w += q; } return { key: { root: k.root, minor: k.minor, scale: k.scale, conf: +k.conf.toFixed(3) }, tuning: w > 0 && Math.hypot(x, y) / w > 0.6 ? +(Math.atan2(y, x) / (2 * Math.PI) * 100).toFixed(1) : 0 }; };\n"
+     "  // Dasselbe für das offene Projekt: aus den Stimmen, die gestimmt werden (mit alle auch, was die App für gesprochen hält).\n"
+     "  // Für „Trotzdem stimmen“ im einfachen Weg: Ein Projekt ohne erkannten Gesang hat noch keine Tonart.\n"
+     "  SP.voxTonart = async alle => { const m = SP.P.multi; if (!m) return null; const S = []; for (const id of new Set(m.tracks.filter(k => k.role === 'stimme' && !k.harm).map(k => k.asset))) { const A = SP.A.get(id); if (!A || !A.audio) continue; const v = A.va || (await SP.voiceAnalyse(A)), art = SP.voiceKind(v); if (art === 'gesang' || (alle && art === 'sprache')) S.push(v); } return S.length ? SP.tonartVon(S) : null; };\n"
+     "  // Erkennen und Synchronisieren, ohne das Projekt anzufassen\n  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {", 1),
+    ('Gesang: Die Planung nimmt die gemeinsame Rechnung',
+     "    if (S.length) { const k = await SP.songKey(S); key = { root: k.root, minor: k.minor, scale: k.scale, conf: +k.conf.toFixed(3) }; let x = 0, y = 0, w = 0; for (const v of S) if (v.tuneConf > 0.5) { const a = v.tuning / 100 * 2 * Math.PI, q = v.stable * v.voiced; x += Math.cos(a) * q; y += Math.sin(a) * q; w += q; } tuning = w > 0 && Math.hypot(x, y) / w > 0.6 ? +(Math.atan2(y, x) / (2 * Math.PI) * 100).toFixed(1) : 0; }\n    say(1, ''); return { sync, ref, key, tuning, seq };",
+     "    if (S.length) ({ key, tuning } = await SP.tonartVon(S));\n    say(1, ''); return { sync, ref, key, tuning, seq };", 1),
 ]
 
 

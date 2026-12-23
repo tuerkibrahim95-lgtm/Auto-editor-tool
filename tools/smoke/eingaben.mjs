@@ -206,7 +206,7 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
 /* ---------- J8: Gesang über den einfachen Weg ---------- */
 {
   const { r, errors } = await durch('gesang'); E.J8 = r;
-  check(r && r.screen === 'fertig' && r.video && /Als Gesang geschnitten/.test(r.text) && Math.abs(r.video.dur - 10.7) < 0.6 && !r.pruefung.length && !errors.length, 'J8 Gesang über den einfachen Weg: als Gesang erkannt, gestimmt und fertig ohne Fehler',
+  check(r && r.screen === 'fertig' && r.video && /Als Gesang erkannt: gestimmt und abgemischt/.test(r.text) && Math.abs(r.video.dur - 10.7) < 0.6 && !r.pruefung.length && !errors.length, 'J8 Gesang über den einfachen Weg: als Gesang erkannt, gestimmt und fertig ohne Fehler',
     r ? `„${(r.text.match(/Als Gesang[^\n]*/) || [''])[0]}“, ${r.video ? r.video.dur + ' s' : 'kein Video'}` : 'nicht fertig');
 }
 

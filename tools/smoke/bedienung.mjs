@@ -2,7 +2,7 @@
 // frisch wie beim ersten Öffnen, mit der App-Brücke als Attrappe (wie im Smoke-Test).
 //   E1  einfacher Weg mit Vergleichsaufnahme A: Taps bis zum gesicherten Video, Auswahl im Dateidialog mitgezählt
 //   E2  je Bildschirm des einfachen Modus: gelbe Knöpfe und Bedienelemente (Auswahlreihe und Liste zählen als eins)
-//   E3  Fachwörter im einfachen Modus (Liste FACH unten, dieselbe wie in docs/ABNAHME.md)
+//   E3  Fachwörter im einfachen Modus (Liste FACH in tools/smoke/bedien-mass.mjs, dieselbe wie in docs/ABNAHME.md)
 //   E4  jede Werkzeug-Seite und jeder benannte Bereich der Profi-Werkzeuge mit „?“; Fachwörter darin erklärt
 //   E5  jede Erklärung höchstens 2 Sätze, Wiener Sachtextformel (1. WSTF) höchstens 7
 //   E6  Tippflächen: einfacher Modus mindestens 48 × 48 px, sonst mindestens 44 × 44 px
@@ -22,6 +22,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fachIn, scanIn as scan } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -42,10 +43,7 @@ const CSP = (fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/de/schni
 if (!CSP) { console.error('CSP in AssetServer.java nicht gefunden.'); process.exit(1); }
 fs.mkdirSync(SHOTS, { recursive: true });
 
-// E3: Fachwörter (Stämme; ganze Wörter, Groß- und Kleinschreibung egal)
-const FACH = ['LUFS', 'LKFS', 'dB', 'dBFS', 'dBTP', 'Codecs?', 'H\\.264', 'H\\.265', 'HEVC', 'AAC', 'Opus', 'Bitrate', 'kbit', 'Mbit', 'fps', 'B/s', 'Bildrate', 'LUTs?', 'Keyframes?', 'Exports?', 'exportier\\p{L}*', 'render\\p{L}*', 'Timeline', 'Zeitleiste', 'Spur', 'Spuren', 'Ducking', 'Gain', 'Pegel', 'Sättigung', 'Gamma', 'Transkripts?', 'Sendelautheit', 'Encoder', 'Overlays?', 'Takes?', 'Marker', 'Inspektor'];
-const FACH_RE = new RegExp(`(?<![\\p{L}\\p{N}])(${FACH.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
-const fachIn = t => [...new Set([...String(t).matchAll(FACH_RE)].map(m => m[1]))];
+// E3: Fachwörter (Liste FACH in tools/smoke/bedien-mass.mjs)
 // Ein gefundenes Fachwort gilt als erklärt, wenn sein Stamm in der Erklärung vorkommt („Spuren“ erklärt „Spur“)
 const stamm = w => { const l = w.toLowerCase(), s = l.replace(/(ieren|iert|en|es|e|s|n)$/, ''); return s.length >= 3 ? s : l; };
 const erklaert = (wort, text) => String(text).toLowerCase().includes(stamm(wort));
@@ -103,26 +101,8 @@ const screen = () => page.evaluate(() => window.SP && window.SP.einfach ? window
 const until = async (fn, ms, what) => { const t = Date.now(); for (;;) { if (await fn()) return true; if (Date.now() - t > ms) { console.log(`     (Zeit abgelaufen: ${what})`); return false; } await page.waitForTimeout(200); } };
 const shot = n => page.screenshot({ path: path.join(SHOTS, n + '.png') });
 
-// Im Browser: Bedienelemente, gelbe Knöpfe, Fachwörter, Tippflächen eines Bereichs
-const scanIn = (sel, min) => page.evaluate(([sel, min]) => {
-  const root = document.querySelector(sel); if (!root) return null;
-  const visible = e => { if (e.closest('[hidden]')) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
-  const name = e => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || e.id || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
-  const Q = 'button, a[href], input, select, textarea, summary, [role=switch], [role=tab], [role=radio], [tabindex]:not([tabindex="-1"])';
-  const ctrls = [...root.querySelectorAll(Q)].filter(e => visible(e) && !(e.tagName === 'INPUT' && (e.type === 'hidden' || e.type === 'file')) && e.tagName !== 'CANVAS' && !e.closest('[inert]'));
-  const groups = new Set(); let n = 0;
-  for (const e of ctrls) { const g = e.closest('[role=radiogroup],[role=group],[role=tablist],ul,ol'); if (g && root.contains(g)) { if (!groups.has(g)) { groups.add(g); n++; } } else n++; }
-  const gelb = ctrls.filter(e => getComputedStyle(e).backgroundColor === 'rgb(242, 189, 59)').map(name);
-  const klein = [];
-  for (const e of ctrls) {
-    let box = e; if (e.tagName === 'INPUT' && (e.type === 'checkbox' || e.type === 'radio') && e.closest('label')) box = e.closest('label');
-    if (e.tagName === 'A' && e.closest('p')) continue;             // Wort im Fließtext
-    if (e.closest('.tx') && /^inline/.test(getComputedStyle(e).display)) continue;   // Wörter und Pausen im Fließtext des Transkripts
-    const r = box.getBoundingClientRect(); if (r.width < min - 0.5 || r.height < min - 0.5) klein.push(`${name(e)} ${Math.round(r.width)}×${Math.round(r.height)}`);
-  }
-  const text = [root.innerText, ...[...root.querySelectorAll('[aria-label],[title],[alt]')].map(e => [e.getAttribute('aria-label'), e.getAttribute('title'), e.getAttribute('alt')].filter(Boolean).join(' '))].join(' ');
-  return { n, gelb, klein, text, alle: ctrls.length };
-}, [sel, min]);
+// Im Browser: Bedienelemente, gelbe Knöpfe, Fachwörter, Tippflächen eines Bereichs (tools/smoke/bedien-mass.mjs)
+const scanIn = (sel, min) => scan(page, sel, min);
 const simple = async (label) => {
   await page.waitForTimeout(250);
   const s = await scanIn('#einfach', 48); await shot('einfach-' + label);

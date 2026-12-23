@@ -39,6 +39,7 @@
     frage: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/>',
     zahnrad: '<circle cx="12" cy="12" r="3"/><path d="M10.19 5.24 10.66 2.49h2.68l.47 2.75 1.69.7 2.28-1.61 1.89 1.89-1.61 2.28.7 1.69 2.75.47v2.68l-2.75.47-.7 1.69 1.61 2.28-1.89 1.89-2.28-1.61-1.69.7-.47 2.75h-2.68l-.47-2.75-1.69-.7-2.28 1.61-1.89-1.89 1.61-2.28-.7-1.69-2.75-.47v-2.68l2.75-.47.7-1.69-1.61-2.28 1.89-1.89 2.28 1.61z"/>',
     regie: '<path d="M4 11h16v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="m4 11-.6-2.9a1.4 1.4 0 0 1 1.1-1.7l13.3-2.8a1.4 1.4 0 0 1 1.7 1.1l.5 2.4L4 11z"/><path d="m8.6 6 2 4.2M13.4 5l2 4.2"/>',
+    mikro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
   };
   const icon = (n, s = 22, w = 1.9) => { const t = el('span', { class: 'ef-i', 'aria-hidden': 'true' }); t.innerHTML = `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`; return t; };
@@ -89,10 +90,15 @@
     schnittton: typeof merk.schnittton === 'string' && /^[a-z]{2,12}$/.test(merk.schnittton) ? merk.schnittton : '',
     // Bildbearbeitung: wie stark, 0 (Original) bis 1 (voll). Gilt auch für die nächsten Videos
     bild: typeof merk.bild === 'number' && merk.bild >= 0 && merk.bild <= 1 ? merk.bild : 1,
+    // Gesang stimmen: wie stark, 0 (aus) bis 1 (Effekt). Leer: noch nichts gewählt, dann gilt „Pop“ (0,75). Gilt auch für die nächsten Videos
+    gesang: typeof merk.gesang === 'number' && merk.gesang >= 0 && merk.gesang <= 1 ? merk.gesang : undefined,
+    // Nur für dieses Video: von Hand gewählt, was es ist ('gesang' oder 'sprache'); leer: Die App hört selbst hinein.
+    // alle: auch Stimmen stimmen, die die App für gesprochen hält
+    art: undefined, alle: false,
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl, bild: S.bild })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl, bild: S.bild, gesang: S.gesang })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Filmlook, sanfte Fahrten'], ['tiktok', 'TikTok', 'Schnell, große Wörter'], ['podcast', 'Podcast', 'Ruhig, Text auf Fläche'], ['doku', 'Doku', 'Sachlich, klare Schrift']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -110,7 +116,7 @@
   // Schritte, wie sie im einfachen Modus heißen (die Automatik kennt mehr und feinere)
   const SCHRITTE = {
     sprache: ['Zuhören und mitschreiben', 'Versprecher, Ähms und Pausen raus', 'Untertitel, Titel und Bilder setzen', 'Farbe und Ton verbessern', 'Prüfen und Video fertig machen'],
-    musik: ['Stimmen erkennen', 'Aufnahmen übereinanderlegen', 'Gesang abmischen', 'Farbe und Schnitt', 'Prüfen und Video fertig machen']
+    musik: ['Stimmen erkennen', 'Aufnahmen übereinanderlegen', 'Gesang stimmen und abmischen', 'Farbe und Schnitt', 'Prüfen und Video fertig machen']
   };
   const STUFE = { hoeren: 0, schneiden: 1, sync: 1, regie: 2, gesang: 2, bild: 3, ton: 3, pruefen: 4, export: 4 };
   const ART = { fuell: 'Ähm', stotter: 'Gestockt', abbruch: 'Neu angesetzt', doppelt: 'Doppelt gesagt', marke: 'Zwischenruf', vorlauf: 'Vor dem Anfang', nachlauf: 'Nach dem Ende', claude: 'Von Claude gekürzt', auftrag: 'Auf deine Ansage' };
@@ -141,6 +147,7 @@
   };
   const back = () => {
     if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
+    if (S.screen === 'gesang' && S.stack[S.stack.length - 1] !== 'aendern') { verwerfen(); return true; }   // direkt vom fertigen Video geöffnet: ebenso
     if (!S.stack.length) return false;
     // Vom fertigen Clip zurück zum Anfang: Ist er nicht gesichert, erst fragen (siehe erstFragen)
     if (S.screen === 'fertig' && ungesichert()) { erstFragen('Trotzdem zurück').then(ok => { if (ok && S.screen === 'fertig' && S.stack.length) { S.screen = S.stack.pop(); rueck = true; render(true); } }); return true; }
@@ -148,7 +155,11 @@
   };
   // Ein fertiger Clip aus deinem Video, der noch nicht in der Galerie ist (und zum jetzigen Stand passt): Wer zum Anfang geht,
   // müsste ihn später neu berechnen lassen. Dann erst fragen, sonst nicht (auch nicht beim Beispiel)
-  const ungesichert = () => { const SP = SPx(), E = SP && SP.exportState; return !!(!S.demo && S.bericht && E && E.res && !S.gespeichert && !(E.stand && E.stand !== JSON.stringify(SP.P))); };
+  // Passt das berechnete Video noch zum Projekt? Die Zeit der letzten Änderung zählt nicht: Wer etwas ändert und es mit
+  // „Zurück“ verwirft, hat dasselbe Projekt wie vorher, nur mit neuer Zeit; sonst stünde dort „Neu berechnen“.
+  const ohneZeit = s => String(s).replace(/"updated":\d+,?/, '');
+  const veraltet = () => { const SP = SPx(), E = SP && SP.exportState; return !!(E && E.stand && ohneZeit(E.stand) !== ohneZeit(JSON.stringify(SP.P))); };
+  const ungesichert = () => { const SP = SPx(), E = SP && SP.exportState; return !!(!S.demo && S.bericht && E && E.res && !S.gespeichert && !veraltet()); };
   const erstFragen = ja => (ungesichert() ? SPx().ask('Noch nicht gesichert', 'Dein Clip ist noch nicht in deiner Galerie. Ohne Sichern musst du ihn später neu berechnen lassen.', ja, 'Abbrechen') : Promise.resolve(true));
   let tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false, wortOffen = null, wortFrage = null, wortMax = 200;
   // Videos, die gerade gelesen werden (Kennung → Anteil). Gilt in jeder Ansicht: Wer während des Lesens in die
@@ -159,7 +170,8 @@
     // Ergebnis, Ändern und Herausgeschnittenes gehören zu einem Projekt. Ist inzwischen ein anderes offen (Messlauf,
     // „Projekte“ in den Profi-Werkzeugen), beginnt der einfache Modus wieder vorn.
     const SP = SPx();
-    if (['fertig', 'aendern', 'raus', 'woerter', 'ansagen', 'bild'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    if (['fertig', 'aendern', 'raus', 'woerter', 'ansagen', 'bild', 'gesang'].includes(S.screen) && SP && SP.P && S.projekt !== SP.P.id && !S.work) { S.screen = 'start'; S.stack = []; S.entwurf = null; top = true; }
+    if (S.screen !== 'gesang') gesangZu();      // die Vorschau zum Gesang spielt nur auf ihrem Bildschirm
     const make = SCREENS[S.screen] || SCREENS.start, y = root.scrollTop;
     // Beim Auffrischen an Ort und Stelle (Ladefortschritt) bleibt der Fokus, wo er war (Tastatur, Vorlesen)
     const akt = D.activeElement, fid = !top && akt && root.contains(akt) ? (akt.id ? '#' + CSS.escape(akt.id) : akt.hasAttribute('data-fokus') ? '[data-fokus]' : '') : '';
@@ -336,7 +348,7 @@
   const daumenIn = (v, c) => { try { const x = v.getContext('2d'), s = Math.max(v.width / c.width, v.height / c.height); x.fillStyle = '#000'; x.fillRect(0, 0, v.width, v.height); x.drawImage(c, (v.width - c.width * s) / 2, (v.height - c.height * s) / 2, c.width * s, c.height * s); } catch (e) { /* ohne Bild */ } };
 
   SCREENS.fertig = () => {
-    const SP = SPx(), E = SP.exportState, r = S.bericht, alt = !E.res || (E.stand && E.stand !== JSON.stringify(SP.P));
+    const SP = SPx(), E = SP.exportState, r = S.bericht, alt = !E.res || veraltet();
     const neu = frisch; frisch = false;      // der Moment „fertig“: nur beim ersten Erscheinen nach dem Rechnen
     const f = SP.canvasSize ? SP.canvasSize() : { w: 9, h: 16 }, ww = Math.min(240, Math.round(391 * f.w / f.h)), hh = Math.round(ww * f.h / f.w);
     const spieler = el('div', { class: 'ef-spieler', style: `width:${ww}px;height:${hh}px` });
@@ -348,7 +360,10 @@
       if (S.poster) v.poster = S.poster;
       spieler.append(v, b);
     } else if (S.poster) spieler.append(el('img', { src: S.poster, alt: 'Vorschau deines Videos' }));
-    const zeiten = r && r.before ? el('div', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 22, 2)), zaehlen(el('span', null, zeit(r.after || SP.tl.dur)), neu ? r.before : 0, r.after || SP.tl.dur)) : null;
+    // Wurde nichts kürzer (Gesang, oder es musste nichts raus), steht die Länge einmal da statt „0:11 wird zu 0:11“
+    const nach = r ? r.after || SP.tl.dur : 0, gleich = r && r.before && zeit(r.before) === zeit(nach);
+    const zeiten = !r || !r.before ? null : gleich ? el('div', { class: 'ef-zeiten' }, el('span', null, zeit(nach)))
+      : el('div', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 22, 2)), zaehlen(el('span', null, zeit(nach)), neu ? r.before : 0, nach));
     const share = teilenGeht(), saved = !!S.gespeichert && !alt;
     const main = alt ? btn('Neu berechnen', () => rechnen({ auto: false }), { cls: 'primary', icon: 'pfeil', id: 'ef-neu' })
       : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: 'primary', icon: 'sichern', id: 'ef-sichern' });
@@ -357,7 +372,7 @@
       el('div', { class: 'ef-kopf' }, el('h1', { class: 'ef-h1 mittel ohne', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), el('button', { type: 'button', class: 'ef-klein ohne-rand', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video')),
       spieler, zeiten,
       el('p', { class: 'ef-summe' }, zusammenfassung(r)),
-      ansagenZeile(),
+      ansagenZeile(), gesangZeile(),
       el('div', { class: 'ef-spacer' }),
       main, el('p', { class: 'ef-hinweis' }, hint),
       el('div', { class: share ? 'ef-zwei' : 'ef-eins' },
@@ -367,7 +382,14 @@
   };
   function zusammenfassung(r) {
     if (!r) return '';
-    if (r.mode && r.mode !== 'sprache') { const SP = SPx(); return 'Als ' + ((SP.MODES || {})[r.mode] || 'Musik') + ' geschnitten, Ton abgemischt.'; }
+    // Gesang und Musik: sagen, was die App erkannt (oder auf Wunsch so behandelt) und getan hat. Ob gestimmt wurde, hängt an der
+    // Stärke (Bildschirm „Gesang stimmen“) und daran, ob es eine Stimme zum Stimmen gibt.
+    if (r.mode && r.mode !== 'sprache') {
+      const SP = SPx(), wie = S.art === r.mode ? 'bearbeitet' : 'erkannt', stimmt = gesangLage() === 'stimmbar' && gesangStaerke() >= 0.005;
+      if (r.mode === 'musikvideo') return `Als Musikvideo ${wie}: Bild auf deine Tonaufnahme gelegt${stimmt ? ', Gesang gestimmt' : ''}.`;
+      if (r.mode === 'acapella') return `Als A cappella ${wie}: Stimmen übereinandergelegt, ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt'}.`;
+      return `Als ${(SP.MODES || {})[r.mode] || 'Musik'} ${wie}: ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt, nicht gestimmt'}.`;
+    }
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
     // ohne eigene Funde der Automatik: „Es musste nichts raus“, aber nicht, wenn deine Ansagen etwas herausgeschnitten haben
     const s = l.length ? und(l) + ' raus' : r.ansagenOk ? '' : 'Es musste nichts raus';
@@ -384,17 +406,21 @@
     const SP = SPx(), d = S.entwurf, P = SP.P, mu = P.music && P.assets[P.music.asset];
     const seg = (label, key, opts) => el('div', { class: 'ef-seg', role: 'group', 'aria-label': label }, opts.map(([k, l]) => el('button', { type: 'button', 'aria-pressed': String(d[key] === k), onclick: () => { d[key] = k; render(); } }, l)));
     const runs = runsOhneAnsage().length, worte = d.schrift !== 'aus' && zeilen().length > 0;
+    // Gesang (mehrere Spuren übereinander): Dort wird nichts herausgeschnitten, Untertitel gibt es nur mit Liedtext, und die
+    // Musik ist eine der Spuren. Diese Abschnitte stehen darum nur beim Sprechvideo.
+    const lied = !!P.multi, liedtext = lied && ((P.words || {})[P.multi.base] || []).length > 0, gl = gesangLage(), G = GS();
     return el('div', { class: 'ef-s' },
       el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück, nichts ändern', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Was soll anders sein?')),
-      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
-      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Untertitel'), el('p', null, 'Wort für Wort zum Mitlesen, auch ohne Ton.'), seg('Untertitel', 'schrift', [['aus', 'Aus'], ['normal', 'Normal'], ['gross', 'Groß']])),
-      el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Musik'),
+      lied ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Weniger lässt mehr Pausen zum Atmen. Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
+      lied && !liedtext ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Untertitel'), el('p', null, 'Wort für Wort zum Mitlesen, auch ohne Ton.'), seg('Untertitel', 'schrift', [['aus', 'Aus'], ['normal', 'Normal'], ['gross', 'Groß']])),
+      lied ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Musik'),
         mu ? [el('p', { class: 'ef-name' }, mu.name), el('div', { class: 'ef-reihe' }, seg('Musik', 'musik', [['leiser', 'Leiser'], ['normal', 'Normal'], ['lauter', 'Lauter']]), ib('weg', 'Musik entfernen', musikWeg, { cls: 'ef-weg' }))]
           : [el('p', null, 'Nur Musik, die du verwenden darfst.'), el('button', { type: 'button', class: 'ef-klein links', onclick: musikDazu }, icon('musik', 20, 1.8), 'Musik hinzufügen')]),
       el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Stil'), el('div', { class: 'ef-chips', role: 'radiogroup', 'aria-label': 'Stil' }, STILE.map(([k, name]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(d.stil === k), onclick: () => { d.stil = k; render(); } }, name)))),
       el('ul', { class: 'ef-abschnitt ohne-linie ef-mehrliste' },
+        gl && G ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('gesang'), id: 'ef-gesang' }, icon('mikro'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Gesang stimmen'), el('span', null, gl === 'stimmbar' ? G.zeile(gesangStaerke()) + ' Anhören und ändern.' : gl === 'offen' ? 'Aus. Die App hat keinen Gesang erkannt.' : 'Aus. Wird in deinem Video gesungen?')), icon('rechts', 20, 2))) : null,
         el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('bild'), id: 'ef-bild' }, icon('licht'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Bildbearbeitung'), el('span', null, bildZeile(staerke()))), icon('rechts', 20, 2))),
-        TON() ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('schnittton'), id: 'ef-schnittton' }, icon('musik'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Ton am Schnitt'), el('span', null, TON().ARTEN[tonJetzt()].name + '. Such dir einen anderen aus.')), icon('rechts'))) : null,
+        TON() && !lied ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('schnittton'), id: 'ef-schnittton' }, icon('musik'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Ton am Schnitt'), el('span', null, TON().ARTEN[tonJetzt()].name + '. Such dir einen anderen aus.')), icon('rechts'))) : null,
         worte ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => { wortOffen = null; wortFrage = null; wortMax = 200; go('woerter'); }, id: 'ef-woerter' }, icon('stift'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Untertitel prüfen'), el('span', null, 'Ein Wort steht falsch da? Schreib es richtig.')), icon('rechts', 20, 2))) : null,
         runs ? el('li', null, el('button', { type: 'button', class: 'ef-mehr', onclick: () => go('raus'), id: 'ef-raus' }, icon('schere'), el('span', { class: 'ef-zeile-t' }, el('span', null, 'Herausgeschnittenes ansehen'), el('span', null, runs === 1 ? 'Eine Stelle. Ein Tipp holt sie zurück.' : `${runs} Stellen. Ein Tipp holt eine zurück.`)), icon('rechts', 20, 2))) : null) ,
       el('div', { class: 'ef-spacer' }),
@@ -464,6 +490,106 @@
       el('div', { class: 'ef-enden', 'aria-hidden': 'true' }, el('span', null, 'Original'), el('span', null, 'Voll')),
       el('div', { class: 'ef-spacer' }),
       btn('Übernehmen', () => { r.dispatchEvent(new Event('change')); uebernehmen(); }, { cls: 'primary', id: 'ef-bild-ok' }));
+  };
+
+  /* ---------- Gesang stimmen (docs/ABNAHME.md, I19 bis I29) ---------- */
+  // Ein Regler von 0 % (die Töne bleiben, wie gesungen) bis 100 % (der harte Effekt). Sofort zu hören, ohne das Video neu zu
+  // berechnen: app/gesang.js stimmt nur eine Stelle des Lieds neu und spielt sie in der Schleife, „Original“ und „Bearbeitet“
+  // im Wechsel und gleich laut. Dazu das Bild der Tonhöhe, wie gesungen und wie gestimmt. Wie bei der Bildbearbeitung gilt die
+  // Wahl erst mit „Übernehmen“; gemerkt wird sie auch für die nächsten Videos.
+  const GS = () => window.SP_GESANG || null;
+  let gs = null, gsRaf = 0, gsProjekt = '';
+  // Was es zu stimmen gibt: 'stimmbar' (Gesang im Projekt), 'offen' (eine Stimme, die die App für gesprochen hält),
+  // 'sprache' (ein Sprechvideo mit Ton), '' (nichts: das Beispiel, kein Ton, ein Musikvideo ohne eigene Stimme)
+  const gesangLage = () => {
+    const SP = SPx(); if (!GS() || !SP || !SP.P || SP.P.demo || S.demo || !SP.voxSingt) return '';
+    const P = SP.P, m = P.multi, ton = id => { const A = SP.A.get(id); return A && A.audio ? A : null; };
+    if (!m) return P.takes.some(k => ton(k.asset)) ? 'sprache' : '';
+    const V = m.tracks.filter(k => k.role === 'stimme' && !k.harm && ton(k.asset)); if (!V.length) return '';
+    return V.some(k => SP.voxSingt(k)) ? 'stimmbar' : V.some(k => { const v = ton(k.asset).va; return v && SP.voiceKind(v) === 'sprache'; }) ? 'offen' : '';
+  };
+  const gesangStaerke = () => { const SP = SPx(), m = SP && SP.P && SP.P.multi; return !m ? 0.75 : m.klang.hard ? 1 : Math.max(0, Math.min(1, +m.klang.tune || 0)); };
+  // Die Stärke ins Projekt: gilt für alle Stimmen (eine eigene Stärke je Spur aus den Werkzeugen für Profis weicht ihr)
+  function gesangSetzen(x) {
+    const SP = SPx(), m = SP.P.multi; if (!m) return; if (S.entwurf) S.entwurf.gesang = x;
+    if (Math.abs(gesangStaerke() - x) < 0.004 && !m.tracks.some(k => k.tune !== undefined && k.tune !== null)) return;
+    SP.edit('Gesang stimmen', P => { P.multi.klang.tune = x; P.multi.klang.hard = false; for (const k of P.multi.tracks) delete k.tune; });
+  }
+  const gesangZu = () => { cancelAnimationFrame(gsRaf); gsRaf = 0; if (gs) { gs.zu(); gs = null; } };
+  const gesangBild = () => { const c = D.getElementById('ef-gs-bild'); if (c && gs) GS().malen(c, gs.bild(), { welche: gs.hoert(), pos: gs.pos() }); };
+  const gesangZahl = () => { const dv = gs && gs.dev(), v = gs && gs.z.vorher; return dv ? `Deine Töne liegen im Mittel ${Math.round(dv[0])} Cent neben dem Ton, gestimmt ${Math.round(dv[1])} Cent. Ein Halbton hat 100.` : typeof v === 'number' ? `Deine Töne liegen im Mittel ${Math.round(v)} Cent neben dem Ton. Ein Halbton hat 100.`
+    // von Hand als Gesang, aber nirgends ein gehaltener Ton (etwa ein Sprechvideo): Die Zeile bleibt nicht leer
+    : gs && gs.z.bereit && !gs.z.keine ? 'In dieser Aufnahme hört die App keine gehaltenen Töne. Darum kann sie nicht sagen, wie weit du neben dem Ton liegst.' : ''; };
+  // Zustand der Vorschau in die Anzeige (ohne den Bildschirm neu aufzubauen: Der Regler behält den Finger)
+  function gesangNeu() {
+    if (S.screen !== 'gesang' || !gs) return; const z = gs.z, $ = id => D.getElementById(id), an = gs.spielt();
+    const p = $('ef-gs-play'); if (p) { p.disabled = !z.bereit; if (p.dataset.an !== String(an)) { p.dataset.an = String(an); p.replaceChildren(icon(an ? 'pause' : 'play', 26)); p.setAttribute('aria-label', an ? 'Anhalten' : 'Abspielen'); } }
+    for (const n of ['roh', 'fertig']) { const b = $('ef-gs-' + n); if (b) { b.setAttribute('aria-pressed', String(gs.hoert() === n)); b.disabled = !z.bereit; } }
+    const w = $('ef-gs-warte'), text = z.fehler || (z.keine ? 'Hier gibt es keine Stimme zum Stimmen.' : !z.bereit ? 'Die Stelle wird vorbereitet …' : z.rechnet ? 'Wird neu gestimmt …' : '');
+    if (w && w.textContent !== text) w.textContent = text; if (w) w.classList.toggle('unten', !!z.bereit);
+    const st = $('ef-gs-stelle'); if (st) { st.hidden = z.stellen.length < 2; st.disabled = !z.bereit; st.textContent = `Andere Stelle (${z.i + 1} von ${z.stellen.length})`; }
+    const zl = $('ef-gs-zahl'), zt = gesangZahl(); if (zl && zl.textContent !== zt) zl.textContent = zt;
+    gesangBild();
+    if (an && !gsRaf) { const f = () => { gsRaf = 0; gesangBild(); if (S.screen === 'gesang' && gs && gs.spielt()) gsRaf = requestAnimationFrame(f); }; gsRaf = requestAnimationFrame(f); }
+  }
+  addEventListener('resize', () => { if (S.screen === 'gesang') gesangBild(); });
+  SCREENS.gesang = () => {
+    const SP = SPx(), G = GS(), lage = gesangLage(), d = S.entwurf;
+    const kopf = el('div', { class: 'ef-kopf zurueck' }, ib('links', 'Zurück', () => back()), el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Gesang stimmen'));
+    // Ein Sprechvideo, oder eine Stimme, die die App für gesprochen hält: Hier lässt sich das Stimmen einschalten
+    if (lage !== 'stimmbar' || !G) {
+      gesangZu();
+      // „Trotzdem stimmen“: Tonart und Stimmung kommen jetzt auch aus dieser Stimme, wie bei „Als Gesang bearbeiten“
+      const an = lage === 'offen' ? async () => {
+        let t = null; try { t = SP.voxTonart ? await SP.voxTonart(true) : null; } catch (e) { t = null; }
+        if (S.screen !== 'gesang' || gesangLage() !== 'offen') return;      // inzwischen woanders, oder zweimal getippt
+        SP.edit('Gesang stimmen', P => { P.multi.klang.alle = true; if (t) { P.multi.key = t.key; P.multi.tuning = t.tuning; } });
+        if (S.entwurf) S.entwurf.alle = true; haptik('tipp'); render(true);
+      } : () => { if (d) { d.art = 'gesang'; uebernehmen(); } };
+      return el('div', { class: 'ef-s' }, kopf,
+        el('p', { class: 'ef-lead klein' }, lage === 'sprache' ? 'Die App hat in diesem Video Sprache gehört, keinen Gesang. Darum hat sie geschnitten und nichts gestimmt.' : lage === 'offen' ? 'Die App hält diese Stimme für gesprochen und hat sie darum nicht gestimmt.' : 'In diesem Video gibt es keine Stimme zum Stimmen.'),
+        lage ? el('section', { class: 'ef-karte ef-gs-an' }, el('h2', null, 'Wird hier gesungen?'), el('p', null, lage === 'sprache' ? 'Dann bearbeitet die App das Video als Gesang: Sie stimmt die Töne und mischt die Stimme ab. Versprecher und Pausen schneidet sie dann nicht heraus, und Untertitel gibt es nicht.' : 'Dann stimmt die App die Töne trotzdem. Wie stark, stellst du danach ein.')) : null,
+        el('div', { class: 'ef-spacer' }),
+        lage ? btn(lage === 'sprache' ? 'Als Gesang bearbeiten' : 'Trotzdem stimmen', an, { cls: 'primary', icon: 'mikro', id: 'ef-gs-an' }) : null);
+    }
+    // Die Vorschau gehört zu diesem Besuch und diesem Projekt
+    if (!gs || gsProjekt !== SP.P.id) { gesangZu(); gsProjekt = SP.P.id; gs = G.oeffne(SP, gesangStaerke(), () => gesangNeu()); if (gs) gs.start(); }
+    const x = gs ? gs.gezeigt() : gesangStaerke(), fuell = r => r.style.setProperty('--b', r.value + '%');
+    const wert = el('strong', { id: 'ef-gs-wert' }, G.prozent(x)), text = el('p', { class: 'ef-gs-text', id: 'ef-gs-text' }, el('b', null, G.stufe(x).name + '. '), G.stufe(x).text);
+    const zeig = y => { const s = G.stufe(y); wert.textContent = G.prozent(y); text.replaceChildren(el('b', null, s.name + '. '), s.text); r.setAttribute('aria-valuetext', G.prozent(y) + ', ' + s.name); fuell(r); };
+    const r = el('input', { type: 'range', class: 'ef-regler', id: 'ef-gs-regler', min: '0', max: '100', step: '1', value: String(Math.round(x * 100)), 'aria-label': 'Wie stark stimmen', 'aria-valuetext': G.prozent(x) + ', ' + G.stufe(x).name,
+      oninput: () => { const y = +r.value / 100; zeig(y); if (gs) gs.zeige(y); },
+      onchange: () => { const y = +r.value / 100; gesangSetzen(y); if (gs) gs.setze(y); } });
+    fuell(r);
+    const hoer = n => () => { if (gs) { gs.welche(n); haptik('tipp'); } };
+    Promise.resolve().then(gesangNeu);
+    return el('div', { class: 'ef-s' }, kopf,
+      el('p', { class: 'ef-lead klein' }, 'Die App rückt jeden Ton auf seine Höhe. Hör dir an, was das ausmacht, und stell ein, wie stark.'),
+      el('div', { class: 'ef-gs' },
+        el('canvas', { id: 'ef-gs-bild', class: 'ef-gs-cv', role: 'img', 'aria-label': 'Die Tonhöhe an dieser Stelle des Lieds: hell, wie du singst, gelb, wie die App stimmt. Die Linien sind die Töne der Tonart.' }),
+        el('p', { class: 'ef-gs-leg', 'aria-hidden': 'true' }, el('span', null, el('i'), 'gesungen'), el('span', null, el('i', { class: 'g' }), 'gestimmt')),
+        el('p', { class: 'ef-gs-warte', id: 'ef-gs-warte', role: 'status' }, 'Die Stelle wird vorbereitet …')),
+      el('div', { class: 'ef-gs-hoer' },
+        el('button', { type: 'button', class: 'ef-gs-play', id: 'ef-gs-play', 'aria-label': 'Abspielen', disabled: true, onclick: () => { if (!gs) return; if (gs.spielt()) gs.halt(); else gs.spiel(); } }, icon('play', 26)),
+        el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Was du hörst' },
+          el('button', { type: 'button', id: 'ef-gs-roh', 'aria-pressed': 'false', disabled: true, onclick: hoer('roh') }, 'Original'),
+          el('button', { type: 'button', id: 'ef-gs-fertig', 'aria-pressed': 'true', disabled: true, onclick: hoer('fertig') }, 'Bearbeitet'))),
+      el('p', { class: 'ef-gs-hin' }, 'Original: wie aufgenommen. Bearbeitet: wie im fertigen Video. Beide sind gleich laut.'),
+      el('button', { type: 'button', class: 'ef-klein links ef-gs-stelle', id: 'ef-gs-stelle', hidden: true, onclick: () => { if (gs) gs.naechste(); } }, 'Andere Stelle'),
+      el('div', { class: 'ef-wert' }, el('span', null, 'Autotune'), wert),
+      r,
+      el('div', { class: 'ef-enden', 'aria-hidden': 'true' }, el('span', null, 'Aus'), el('span', null, 'Effekt')),
+      text,
+      el('p', { class: 'ef-gs-zahl', id: 'ef-gs-zahl' }, gesangZahl()),
+      el('div', { class: 'ef-spacer' }),
+      btn('Übernehmen', () => { gesangSetzen(+r.value / 100); uebernehmen(); }, { cls: 'primary', id: 'ef-gs-ok' }),
+      SP.P.multi && SP.P.multi.kind === 'gesang' && d ? btn('Hier wird gesprochen, nicht gesungen', () => { d.art = 'sprache'; uebernehmen(); }, { cls: 'link', id: 'ef-gs-sprache' }) : null);
+  };
+  // Die Zeile unter dem fertigen Video: was mit dem Gesang geschehen ist, und der Weg zum Anhören
+  const gesangZeile = () => {
+    const lage = gesangLage(), G = GS(); if (!G || (lage !== 'stimmbar' && lage !== 'offen')) return null; const x = gesangStaerke();
+    return el('button', { type: 'button', class: 'ef-mehr', onclick: () => { aendern(); go('gesang', { replace: true }); }, id: 'ef-gesang' }, icon('mikro'),
+      el('span', { class: 'ef-zeile-t' }, el('span', null, lage === 'offen' ? 'Gesang nicht gestimmt' : x < 0.005 ? 'Autotune ist aus' : `Gesang gestimmt: ${G.prozent(x)} (${G.stufe(x).name})`), el('span', null, lage === 'offen' ? 'Die App hat keinen Gesang erkannt.' : 'Anhören und Stärke wählen')), icon('rechts', 20, 2));
   };
 
   /* ---------- Untertitel prüfen (docs/ABNAHME.md, N1 bis N7) ---------- */
@@ -563,7 +689,7 @@
       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel (sonst nähme es dessen Titel mit)
       // und nach einer Datei, die kein Video war: Eine Tondatei würde sonst als Musik unter dem nächsten Video liegen bleiben
       if (SP.P.demo || SP.P.takes.length || videoLaedt() || Object.values(SP.P.assets || {}).some(a => a.kind === 'audio' || a.kind === 'video')) SP.startFresh();
-      S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
+      S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
       S.waehlt = true; ladeP = 0;
       go('stil', { reset: true }); S.stack = ['start'];
       try {
@@ -584,7 +710,7 @@
   async function beispiel() {
     const SP = await warte();
     if (!SP.P.demo || SP.history.undo.length) await SP.loadDemo();
-    S.demo = true; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null;
+    S.demo = true; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
     go('stil', { reset: true }); S.stack = ['start'];
   }
   async function extrasDazu() {
@@ -626,7 +752,7 @@
     if (laedt && !o.auto) { SP.toast('Dein Video wird noch geladen.'); return; }
     if (!laedt && !SP.P.takes.length) return;
     if (SP.locked && SP.locked()) { SP.toast('Gerade läuft noch etwas. Versuch es gleich noch einmal.'); return; }
-    const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' || S.screen === 'bild' ? 'fertig' : S.screen;
+    const zurueckZu = S.screen === 'arbeit' ? 'stil' : S.screen === 'aendern' || S.screen === 'bild' || S.screen === 'gesang' ? 'fertig' : S.screen;
     const w = S.work = { ctl: new AbortController(), phase: laedt ? 'laden' : o.auto ? 'auto' : 'export', p: 0, rest: 0, art: 'sprache', auto: !!o.auto };
     S.fehler = ''; go('arbeit', { replace: true });
     let fertig = false;
@@ -638,7 +764,7 @@
       }
       if (o.auto) {
         // Das Beispiel ist gezeichnet und spricht mit Pieptönen: ohne feste Art hielte die Automatik es für Gesang
-        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, bild: S.bild, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : 'auto', schnitt: S.schnittton || undefined, regie: S.regie === 'an' });
+        const X = SP.auto, res = await X.start({ style: S.stil, menge: S.menge, bild: S.bild, caps: S.schrift !== 'aus', export: false, mode: S.demo ? 'sprache' : S.art || 'auto', alle: S.art === 'gesang' || !!S.alle, tune: typeof S.gesang === 'number' ? S.gesang : undefined, schnitt: S.schnittton || undefined, regie: S.regie === 'an' });
         if (!res) { if (X.err) S.fehler = X.err; return; }
         S.liefRegie = S.regie;
         S.bericht = res; S.projekt = SP.P.id; S.musikBasis = SP.P.music ? SP.P.music.vol : null;
@@ -737,7 +863,7 @@
 
   function aendern() {
     const SP = SPx();
-    S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton };
+    S.entwurf = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, art: S.art };
     paar = null; paarFehler = false;
     S.schnapp = JSON.stringify(SP.P); S.schnappZ = S.zurueck.map(z => ({ ...z })); S.schnappMusik = SP.P.music ? SP.P.music.asset : null; S.schnappRegie = RG() ? RG().stand(SP.P) : '';
     go('aendern');
@@ -752,12 +878,15 @@
     const SP = SPx(), d = S.entwurf; if (!d) return;
     const musik = (SP.P.music ? SP.P.music.asset : null) !== S.schnappMusik;
     const regie = !!(RG() && RG().geaendert(SP.P, S.schnappRegie));   // eine Ansage an- oder ausgeschaltet
-    const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik || regie || (S.liefRegie !== undefined && S.liefRegie !== S.regie);
+    // art: „Als Gesang bearbeiten“ oder „Hier wird gesprochen“ (Bildschirm Gesang): Die Automatik läuft neu, mit dieser Art
+    const auto = d.stil !== S.stil || d.menge !== S.menge || (d.schrift === 'aus') !== (S.schrift === 'aus') || musik || regie || (S.liefRegie !== undefined && S.liefRegie !== S.regie) || d.art !== S.art;
     const sonst = d.schrift !== S.schrift || d.musik !== S.musik || JSON.stringify(SP.P) !== S.schnapp;
-    const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, bild: S.bild };
-    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik, schnittton: d.schnittton || '', bild: staerke() }); merken();
+    const vorher = { stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, bild: S.bild, gesang: S.gesang, art: S.art, alle: S.alle };
+    Object.assign(S, { stil: d.stil, menge: d.menge, schrift: d.schrift, musik: d.musik, schnittton: d.schnittton || '', bild: staerke(), art: d.art, alle: S.alle || !!d.alle });
+    if (typeof d.gesang === 'number') S.gesang = d.gesang;      // die Stärke fürs Stimmen, wenn sie hier gewählt wurde
+    merken();
     S.entwurf = null; S.schnapp = null;
-    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter', 'schnittton', 'bild'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
+    while (S.stack.length && ['aendern', 'ansagen', 'raus', 'woerter', 'schnittton', 'bild', 'gesang'].includes(S.stack[S.stack.length - 1])) S.stack.pop();
     S.stack.pop();
     if (!auto && !sonst) { S.screen = 'fertig'; rueck = true; render(true); return; }
     rechnen({ auto, vorher });
@@ -771,6 +900,7 @@
   }
 
   function zuProfi() {
+    gesangZu();
     S.vonEinfach = true; S.modus = 'profi'; merken(); sicht(false);
     const SP = SPx(); if (SP && SP.renderPanel) { SP.showTab(SP.tab || 'auto'); requestAnimationFrame(() => { if (SP.player && SP.player.resize) SP.player.resize(); if (SP.timeline && SP.timeline.resize) SP.timeline.resize(); }); }
   }
@@ -862,7 +992,7 @@
       arbeit: () => { const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
       an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi,
       // Wird gerade ein Video gelesen? Anteil 0 bis 1, sonst null (für die Benachrichtigung, app/hintergrund.js)
-      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, stack: S.stack.slice(), zurueck: S.zurueck.length })
+      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, gesang: S.gesang, art: S.art, stack: S.stack.slice(), zurueck: S.zurueck.length })
     });
     // Fortschritt des Lesens zeigen: höchstens alle 120 ms (gedrosselt, nicht aufgeschoben: bei dichten Meldungen käme
     // sonst nie eine an), auch am Start, und nie mitten in einem Tippen (der Knopf unter dem Finger bliebe sonst stumm)
@@ -881,7 +1011,7 @@
     });
     SP.on('asset', bald); SP.on('thumb', bald);
     SP.on('exported', () => setTimeout(inertNow, 0));
-    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter', 'bild'].includes(S.screen)) render(true); }, 0));
+    SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter', 'bild', 'gesang'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();
     inertNow();
     SP.whenReady.then(() => { if (!root.hidden && S.screen === 'start') render(); });
@@ -1007,6 +1137,19 @@ li.jetzt .ef-punkt { border: 2.5px solid var(--gelb); background: radial-gradien
 #ef-ansagen { margin-top: 14px; }
 /* Untertitel prüfen */
 .ef-mehrliste { list-style: none; margin: 0; gap: 10px; }
+/* Gesang stimmen: Bild der Tonhöhe, Abspielen, Umschalter */
+#ef-gesang { margin-top: 14px; } .ef-mehrliste #ef-gesang { margin-top: 0; }
+.ef-gs { position: relative; margin-top: 14px; border-radius: 14px; background: var(--b1); border: 1px solid var(--b3); overflow: hidden; }
+.ef-gs-cv { display: block; width: 100%; height: 168px; }
+.ef-gs-leg { display: flex; gap: 18px; margin: 0; padding: 2px 12px 10px 30px; font-size: 13px; line-height: 18px; color: var(--t2); } .ef-gs-leg i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--t1); } .ef-gs-leg i.g { background: var(--gelb); }
+.ef-gs-warte { position: absolute; left: 12px; right: 12px; top: 70px; margin: 0; text-align: center; color: var(--t2); font-size: 15px; line-height: 20px; pointer-events: none; } .ef-gs-warte.unten { top: auto; bottom: 8px; left: auto; text-align: right; font-size: 13px; } .ef-gs-warte:empty { display: none; }
+.ef-gs-hoer { margin-top: 12px; display: flex; align-items: center; gap: 10px; } .ef-gs-hoer .ef-seg { flex: 1; margin-top: 0; } .ef-gs-hoer .ef-seg button:disabled { opacity: .5; }
+.ef-gs-play { flex: none; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--li2); color: var(--t1); display: grid; place-items: center; } .ef-gs-play:disabled { opacity: .45; }
+.ef-gs-hin { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--t2); }
+.ef-gs-stelle { margin-top: 8px; align-self: flex-start; } .ef-gs-stelle[hidden] { display: none; }
+.ef-gs-text { margin: 10px 0 0; min-height: 42px; font-size: 15px; line-height: 21px; color: var(--t2); } .ef-gs-text b { color: var(--t1); font-weight: 600; }
+.ef-gs-zahl { margin: 6px 0 0; min-height: 40px; font-size: 14px; line-height: 20px; color: var(--t2); }
+.ef-gs-an { margin-top: 16px; padding: 14px 16px; } .ef-gs-an h2 { margin: 0; font: 600 17px/22px var(--f); } .ef-gs-an p { margin: 6px 0 0; font-size: 15px; line-height: 21px; color: var(--t2); }
 /* Bildbearbeitung: Vorschau und Regler */
 .ef-bild { position: relative; margin-top: 16px; border-radius: 14px; overflow: hidden; background: var(--b1); display: grid; place-items: center; }
 .ef-bild canvas { display: block; width: auto; height: auto; max-width: 100%; max-height: min(50vh, 560px); opacity: 0; transition: opacity .2s; } .ef-bild canvas.da { opacity: 1; }
