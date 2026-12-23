@@ -948,22 +948,24 @@ die geglättete Tonhöhe mit einer Korrektur, die das Vibrato schon herausnimmt.
 
 ### Gesang hören (`tools/smoke/gesang-hoeren.mjs`, Chrome)
 
-Gemessen am 23. Dezember 2026, alle I19 bis I29 bestanden (der Lauf dauert gut acht Minuten, davon fünf für das
-zweimalige Berechnen des Videos).
+Gemessen am 23. Dezember 2026, alle I19 bis I29 bestanden (der Lauf dauert knapp neun Minuten, davon fünf für das
+zweimalige Berechnen des Videos; die Zeiten aus drei Läufen).
 
-- **Öffnen** (I19): Vorschau bereit nach 0,9 s (Stelle 10,7 s, gestimmt in 0,6 s); „Deine Töne liegen im Mittel 28 Cent
-  neben dem Ton, gestimmt 2 Cent.“
+- **Öffnen** (I19): Vorschau bereit nach 0,7 bis 0,9 s (Stelle 10,7 s, gestimmt in 0,6 s); „Deine Töne liegen im Mittel
+  28 Cent neben dem Ton, gestimmt 2 Cent.“
 - **Abspielen und umschalten** (I20): Original und Bearbeitet je −14,0 LUFS, Spitze 0,61; das Original läuft mit der
   gelesenen Aufnahme gleich (1,000).
 - **Regler** (I21): bewegt auf 92 %: Zahl, Name und Bild nach 0,2 s (die Linie im Bild im Mittel 9,5 Cent anders, ihr Weg
-  auf und ab 3603 statt 5191 Cent); losgelassen: neu gestimmt nach 1,0 s, spielt weiter.
+  auf und ab 3603 statt 5191 Cent); losgelassen: neu gestimmt nach 0,8 bis 1,0 s, spielt weiter.
 - **Genauigkeit in der App** (I22, die gestimmte Stimme vor der Mischung, im Mittel / höchstens): gesungen 32,0 / 49,4
   Cent; 40 % 7,3 / 11,5; 75 % 0,5 / 2,8; 90 % 0,3 / 1,5 mit Vibrato 0,55-mal; 100 % 0,2 / 0,8 mit 0,22-mal. Das sind die
   Werte des Arbeiters allein (I16), obwohl der Ton hier einmal als AAC verpackt und wieder gelesen ist.
 - **Vorschau gegen fertiges Video** (I23, bei 90 %): Gleichlauf der Wellenform 0,9997, Pegel 0,00 dB anders, kein Ton mehr
-  als 0,6 Cent anders, Vibrato 0,51 und 0,51.
+  als 0,6 Cent anders, Vibrato 0,51 und 0,51. Beim Berechnen stehen da: „Stimmen erkennen“, „Aufnahmen
+  übereinanderlegen“, „Gesang stimmen und abmischen“, „Farbe und Schnitt“, „Prüfen und Video fertig machen“.
 - **Zurück, Etwas ändern, von Hand** (I24 bis I26): wie verlangt; das Sprechvideo wird „gesang“ mit den gemerkten 90 % und
-  wieder „sprache“.
+  wieder „sprache“. „Gesang stimmen“ steht bei Gesang als erste Zeile (vor der Bildbearbeitung), beim Sprechvideo als
+  letzte (nach Bildbearbeitung, Ton am Schnitt, Untertitel prüfen).
 - **Regler vor der Vorschau** (I27): geöffnet bei 90 %, im selben Augenblick auf 40 % gestellt (die Vorschau hat noch
   nichts gerechnet): Die Vorschau kommt mit 40 %, „… gestimmt 7 Cent“. Vorher blieb sie bei 90 %, während Regler und
   Projekt 40 % sagten, bis man den Regler noch einmal bewegte.
@@ -975,6 +977,12 @@ zweimalige Berechnen des Videos).
 - **Bedienung** (I29): fertiges Video 1 gelber Knopf, 7 Bedienelemente; „Gesang stimmen“ mit Regler 1 und 6; „Etwas
   ändern“ bei Gesang 1 und 4; „Gesang stimmen“ beim Sprechvideo und bei der Stimme, die als gesprochen gilt, je 1 und 2;
   nirgends ein Fachwort, keine Tippfläche unter 48 × 48.
+
+Verständlichkeit der Texte auf den neuen Bildschirmen, von Hand mit der Formel aus E5 gemessen (Wiener Sachtextformel,
+Grenze dort 7): Einleitung −1,2, Hinweis zu „Original“ und „Bearbeitet“ 5,0 (vorher 10,5: „Original: wie aufgenommen.
+Bearbeitet: wie im fertigen Video.“), die Stufen Aus 2,3, Natürlich 3,2, Pop 5,2, Deutlich 6,8, Effekt 3,6 (vorher 7,7),
+die Zeile mit der Abweichung 0,5, ohne gehaltene Töne 1,9, die Bildschirme zum Einschalten von Hand höchstens 3,8. Der
+Satz unter dem fertigen Video („Als Gesang erkannt: gestimmt und abgemischt.“) hat 8,8: fünf Wörter, drei davon lang.
 
 Mit eigenen Proben dazu gemessen (nicht im Lauf): ein Lied von 63 s: öffnen 0,6 s, andere Stärke 0,5 s, andere Stelle
 0,6 s, das Ziel allein (für das Bild beim Bewegen) 23 ms; dasselbe Lied mit Rauschen (die App entrauscht): öffnen 1,8 s,

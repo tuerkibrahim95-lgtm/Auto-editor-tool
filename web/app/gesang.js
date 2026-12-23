@@ -17,7 +17,7 @@
     { ab: 0.005, name: 'Natürlich', text: 'Kaum hörbar. Schiefe Töne rücken näher an ihren Ton.' },
     { ab: 0.595, name: 'Pop', text: 'Sauber gestimmt. Vibrato und Schleifer bleiben, wie du singst.' },
     { ab: 0.795, name: 'Deutlich', text: 'Hörbar gestimmt. Die Töne sitzen fest, das Vibrato wird ruhiger.' },
-    { ab: 0.995, name: 'Effekt', text: 'Hart auf den Ton, ohne Vibrato. Der bekannte Autotune-Klang.' }
+    { ab: 0.995, name: 'Effekt', text: 'Hart auf den Ton, ohne Vibrato. So kennt man Autotune aus vielen Liedern.' }
   ];
   const stufe = x => { let s = STUFEN[0]; for (const q of STUFEN) if (x >= q.ab) s = q; return s; };
   const klemme = (x, a, b) => (x < a ? a : x > b ? b : x);

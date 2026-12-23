@@ -578,7 +578,7 @@
         el('div', { class: 'ef-seg', role: 'group', 'aria-label': 'Was du hörst' },
           el('button', { type: 'button', id: 'ef-gs-roh', 'aria-pressed': 'false', disabled: true, onclick: hoer('roh') }, 'Original'),
           el('button', { type: 'button', id: 'ef-gs-fertig', 'aria-pressed': 'true', disabled: true, onclick: hoer('fertig') }, 'Bearbeitet'))),
-      el('p', { class: 'ef-gs-hin' }, 'Original: wie aufgenommen. Bearbeitet: wie im fertigen Video. Beide sind gleich laut.'),
+      el('p', { class: 'ef-gs-hin' }, 'Original: so hast du es aufgenommen. Bearbeitet: so klingt es im Video. Beide sind gleich laut.'),
       el('button', { type: 'button', class: 'ef-klein links ef-gs-stelle', id: 'ef-gs-stelle', hidden: true, onclick: () => { if (gs) gs.naechste(); } }, 'Andere Stelle'),
       el('div', { class: 'ef-wert' }, el('span', null, 'Autotune'), wert),
       r,

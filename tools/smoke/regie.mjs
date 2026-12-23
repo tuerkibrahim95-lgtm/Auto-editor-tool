@@ -20,6 +20,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { fachIn } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -81,11 +82,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const fails = [], rows = [];
 const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${what}${info ? ': ' + info : ''}`); rows.push({ ok: !!ok, what, info }); if (!ok) fails.push(what); };
 
-// E3 und E5 wie in tools/smoke/bedienung.mjs (dieselbe Liste, dieselbe Formel)
-const BED = fs.readFileSync(path.join(ROOT, 'tools/smoke/bedienung.mjs'), 'utf8');
-const FACH = new Function('return ' + BED.match(/const FACH = (\[[^\n]*\]);/)[1])();
-const FACH_RE = new RegExp(`(?<![\\p{L}\\p{N}])(${FACH.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
-const fachIn = t => [...new Set([...String(t).matchAll(FACH_RE)].map(m => m[1]))];
+// E3 und E5 wie in tools/smoke/bedienung.mjs (dieselbe Liste aus tools/smoke/bedien-mass.mjs, dieselbe Formel)
 const silben = w => { const s = w.toLowerCase().replace(/qu/g, 'kw').replace(/[^a-zäöüßéèêàâ]/g, ''); if (!s) return 0; const m = s.match(/(äu|au|eu|ei|ai|ie|ey|ay|[aeiouyäöüéèêàâ])/g); return Math.max(1, m ? m.length : 0); };
 const wstf = text => {
   const satz = Math.max(1, (String(text).match(/[.!?](?=\s|$)/g) || []).length);
