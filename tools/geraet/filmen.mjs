@@ -8,6 +8,7 @@
 //   K3  Android beendet die App, während die Kamera offen ist: Der Start bietet die Aufnahme an, ein Tipp, und sie ist da
 //   K4  aufgenommen, dann Zurück statt des Hakens: ebenso
 //   K5  die App hat dabei kein Kamera-Recht (und fragt nach keinem)
+//   Z5, Z8, Z9  das matte Glas auf dem Gerät: bis zum Rand, beim Rechnen entsteht das Bild, der fertige Clip läuft
 //
 // Aufruf: node tools/geraet/filmen.mjs <app.apk>   (ein Gerät oder Emulator hängt an adb; die App muss eine Debug-Fassung
 // sein, nur dann lässt sich in ihre Web-Ansicht schauen)
@@ -111,6 +112,9 @@ try {
   foto('start');
   const S0 = await js(`({ film: !!(window.SPApp && window.SPApp.film), knopf: (document.getElementById('ef-filmen') || {}).innerText || '', breite: innerWidth, hoehe: innerHeight, passt: (r => r.scrollHeight <= r.clientHeight + 1)(document.querySelector('#einfach .ef-rolle')) })`);
   check(S0.film && /Jetzt filmen/.test(S0.knopf) && S0.passt, 'E13 K1 Das Handy hat eine Kamera, also steht „Jetzt filmen“ da; der Start passt ohne Rollen auf den Bildschirm', `${S0.breite} × ${S0.hoehe}`);
+  // Z8 auf dem Gerät: Die Seite reicht bis hinter die Systemleisten und weiß, wie hoch sie sind; kein Knopf liegt darunter
+  const Z8 = await js(`(() => { const s = getComputedStyle(document.documentElement), o = parseFloat(s.getPropertyValue('--ro')), u = parseFloat(s.getPropertyValue('--ru')), k = [...document.querySelectorAll('#einfach button')].map(b => b.getBoundingClientRect()).filter(r => r.width); return { o, u, oben: Math.min(...k.map(r => r.top)), unten: Math.max(...k.map(r => r.bottom)), hoehe: innerHeight, geraet: Math.round(screen.height) }; })()`); werte.Z8 = Z8;
+  check(Z8.o >= 20 && Z8.u >= 10 && Math.abs(Z8.hoehe - Z8.geraet) <= 1 && Z8.oben >= Z8.o && Z8.unten <= Z8.hoehe - Z8.u, 'Z8 Auf dem Gerät: Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter', `Seite ${Z8.hoehe} von ${Z8.geraet} hoch, Leisten ${Z8.o} und ${Z8.u}, Knöpfe von ${Math.round(Z8.oben)} bis ${Math.round(Z8.unten)}`);
 
   /* K1: aufnehmen */
   const vorher = galerie().length;
@@ -121,7 +125,8 @@ try {
   // E9 auf dem Gerät: Schritt 2 zeigt das eigene Video in jedem Stil (der Emulator rechnet ohne Grafikkarte, deshalb großzügig)
   const t9 = Date.now(), bilder = da1 ? await until(() => js(`document.getElementById('ef-vor').classList.contains('da') && document.querySelectorAll('#einfach .ef-stil canvas.da').length === 4`), 30000, 'Bilder der Stile') : null; werte.stile = Date.now() - t9;
   await kurz(700); foto('schritt-2'); if (da1) try { adb('pull', `/sdcard/DCIM/Camera/${da1.name}`, path.join(OUT, 'aufnahme.mp4')); } catch { /* dann ohne die Datei */ }
-  check(!!bilder, 'E9 Auf dem Gerät: Schritt 2 zeigt die Aufnahme in jedem der vier Stile', `nach ${(werte.stile / 1000).toFixed(1)} s`);
+  const hoch = da1 ? await js(`Math.round(Math.min(...[...document.querySelectorAll('#einfach .ef-stil canvas')].map(c => c.getBoundingClientRect().height)))`) : 0;      // auch zu sehen, nicht nur gezeichnet
+  check(!!bilder && hoch >= 40, 'E9 Auf dem Gerät: Schritt 2 zeigt die Aufnahme in jedem der vier Stile', `nach ${(werte.stile / 1000).toFixed(1)} s, jedes Bild ${hoch} px hoch`);
   const G1 = galerie(), e1 = G1.find(g => da1 && g.name === da1.name); werte.K1 = { lage: da1, galerie: e1 };
   check(!!da1 && da1.dauer >= 2 && da1.w > 0, 'E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp', da1 ? `${werte.kamera}; ${da1.name}, ${da1.dauer} s, ${da1.w} × ${da1.h}, ${da1.ton ? 'mit Ton' : 'ohne Ton'}` : 'nichts angekommen');
   check(!!e1 && G1.length === vorher + 1 && e1.ordner === 'DCIM/Camera/' && e1.groesse > 10000 && /^VID_20\d{6}_\d{6}\.mp4$/.test(e1.name), 'E13 K1 Die Aufnahme liegt genau einmal in der Galerie, im Ordner der Kamera, mit dem üblichen Namen', e1 ? `${e1.ordner}${e1.name}, ${Math.round(e1.groesse / 1024)} KB` : `${G1.length - vorher} neue Einträge`);
@@ -161,6 +166,18 @@ try {
   /* K5: Rechte */
   const R = sh(`dumpsys package ${PKG}`, false), rechte = [...new Set([...R.matchAll(/android\.permission\.([A-Z_]+)/g)].map(m => m[1]))].sort(); werte.rechte = rechte;
   check(rechte.length > 0 && !rechte.some(r => /CAMERA|RECORD_AUDIO|MEDIA_VIDEO|STORAGE/.test(r)), 'E13 K5 Die App hat dabei kein Recht auf Kamera, Mikrofon oder Speicher', rechte.join(', '));
+  /* Z5, Z9: das Beispiel bis zum fertigen Clip, mit dem Rechenwerk des Geräts (die Aufnahmen der Emulator-Kamera haben Ton in AMR,
+     den keine Web-Ansicht liest; Handys nehmen AAC) */
+  if ((await schirm()) !== 'start') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); }
+  const kann = await js(`(async () => { try { const r = await VideoEncoder.isConfigSupported({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: 8e6, framerate: 30 }); return !!r.supported; } catch (e) { return false; } })()`); werte.encoder = kann;
+  await tipp('#ef-beispiel'); await until(async () => (await schirm()) === 'stil', 30000, 'Beispiel'); await until(() => js(`document.getElementById('ef-vor').classList.contains('da')`), 60000, 'Bilder der Stile'); await kurz(800); foto('beispiel-stil');
+  const tR = Date.now(); await tipp('#ef-los'); await kurz(2500); foto('beispiel-arbeit');
+  const W5 = await js(`(() => { const l = document.getElementById('ef-live'), k = document.getElementById('ef-kante'); return l && k ? { clip: l.style.clipPath.slice(0, 20), linie: getComputedStyle(k).transform !== 'none', breit: l.width } : null; })()`);
+  let halb = false; const fertig = await until(async () => { const s = await schirm(); if (!halb && s === 'arbeit' && (await js(`(window.SP.einfach.arbeit() || {}).p || 0`)) > 0.85) { halb = true; foto('beispiel-arbeit-spaet'); } return s !== 'arbeit' ? s : null; }, 1200000, 'Beispiel berechnet'); werte.beispiel = { sekunden: Math.round((Date.now() - tR) / 1000), schirm: fertig };
+  await kurz(2600); foto('beispiel-fertig');
+  const F9 = fertig === 'fertig' ? await js(`(() => { const v = document.querySelector('#einfach video'), s = document.querySelector('#einfach .ef-spieler').getBoundingClientRect(), b = document.querySelector('#einfach .ef-blatt').getBoundingClientRect(); return { t: v ? v.currentTime : 0, w: v ? v.videoWidth : 0, zu: document.querySelector('.ef-laeuft') ? 1 : 0, frei: (Math.min(b.top, s.bottom) - Math.max(0, s.top)) / s.height }; })()`) : null; werte.Z9 = F9;
+  if (kann || fertig === 'fertig') check(fertig === 'fertig' && !!W5 && /polygon/.test(W5.clip) && W5.linie && !!F9 && F9.t > 0 && F9.w > 0 && F9.frei >= 0.65, 'Z5/Z9 Auf dem Gerät: Beim Rechnen des Beispiels steht die Schnittkante im Bild, der fertige Clip läuft von selbst und füllt den Bildschirm', F9 ? `gerechnet in ${werte.beispiel.sekunden} s, ${F9.w} px breit, läuft bei ${F9.t.toFixed(1)} s, ${Math.round(F9.frei * 100)} % frei` : `Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s`);
+  else sag(`     (Dieses Gerät kann kein H.264 schreiben: Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s, nicht gewertet)`);
   const abst = sh('logcat -d -b crash', false).split('\n').filter(z => z.includes(PKG) || /AndroidRuntime/.test(z)).slice(0, 6);
   check(!abst.length, 'Kein Absturz der App', abst.join(' | ').slice(0, 400));
 } catch (e) {

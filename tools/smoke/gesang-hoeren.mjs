@@ -27,7 +27,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { singe, LIEDER, SR } from './gesang-synth.mjs';
 import { messen } from './gesang-mass.mjs';
-import { fachIn, scanIn } from './bedien-mass.mjs';
+import { fachIn, glasFehler, glasIn, scanIn } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -99,7 +99,7 @@ const zurueck = async page => { await page.locator('#einfach .ef-kopf button').f
 const N = LIED.x.length, f32 = b64 => { const b = Buffer.from(b64, 'base64'), i = new Int16Array(b.buffer, b.byteOffset, b.length >> 1), x = new Float32Array(N); for (let k = 0; k < Math.min(N, i.length); k++) x[k] = i[k] / 32768; return x; };
 // I29: Bedienung je Bildschirm, nach denselben Regeln wie tools/smoke/bedienung.mjs
 // (dazu je Bildschirm ein Bild nach tools/smoke/out/gesang-hoeren/, zum Ansehen)
-const BED = [], bedienung = async (pg, name) => { await kurz(250); const s = await scanIn(pg, '#einfach', 48); BED.push({ name, n: s ? s.n : -1, gelb: s ? s.gelb : [], klein: s ? s.klein : ['kein Bildschirm'], fach: s ? fachIn(s.text) : [] }); await pg.screenshot({ path: path.join(DIR, `bild-${BED.length}.png`) }).catch(() => {}); };
+const BED = [], bedienung = async (pg, name) => { await kurz(250); const s = await scanIn(pg, '#einfach', 48); BED.push({ name, n: s ? s.n : -1, gelb: s ? s.gelb : [], klein: s ? s.klein : ['kein Bildschirm'], fach: s ? fachIn(s.text) : [], glas: glasFehler(await glasIn(pg)) }); await pg.screenshot({ path: path.join(DIR, `bild-${BED.length}.png`) }).catch(() => {}); };
 const toene = y => { const r = messen(LIED, LIED.x, y), T = r.noten.filter(t => isFinite(t.nachher)), vb = r.noten.filter(t => t.vib && isFinite(t.wi) && t.wi > 0).map(t => t.wo / t.wi); return { mittel: T.reduce((s, t) => s + Math.abs(t.nachher), 0) / T.length, maxi: Math.max(...T.map(t => Math.abs(t.nachher))), vib: vb.reduce((s, v) => s + v, 0) / vb.length, klicks: r.klicks, je: r.noten.map(t => t.nachher) }; };
 
 /* ---------- ein gesungenes Video ---------- */
@@ -290,10 +290,10 @@ check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang
 const meld = await p2.evaluate(() => window.__t.meldungen); await p2.close();
 
 /* I29: Bedienung auf den Bildschirmen, die nur ein gesungenes Video zeigt (E2, E3, E6 wie in tools/smoke/bedienung.mjs) */
-E.I29 = BED; const schlecht29 = BED.filter(b => b.gelb.length > 1 || b.n > 8 || b.n < 1 || b.fach.length || b.klein.length);
+E.I29 = BED; const schlecht29 = BED.filter(b => b.gelb.length > 1 || b.n > 8 || b.n < 1 || b.fach.length || b.klein.length || b.glas.length);
 check(BED.length === 5 && !schlecht29.length,
   'I29 Bedienung: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen) und „Etwas ändern“ bei Gesang haben höchstens 1 gelben Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48',
-  BED.map(b => `${b.name}: ${b.gelb.length} gelb, ${b.n} Bedienelemente${b.fach.length ? ', Fachwörter: ' + b.fach.join(', ') : ''}${b.klein.length ? ', zu klein: ' + b.klein.slice(0, 4).join('; ') : ''}`).join(' · '));
+  BED.map(b => `${b.name}: ${b.gelb.length} gelb, ${b.n} Bedienelemente${b.fach.length ? ', Fachwörter: ' + b.fach.join(', ') : ''}${b.klein.length ? ', zu klein: ' + b.klein.slice(0, 4).join('; ') : ''}${b.glas.length ? ', Glas: ' + b.glas.join('; ') : ''}`).join(' · '));
 
 /* I37: ein echtes gesungenes Video (eine Stimme aus vocadito, 9 s) geht den einfachen Weg */
 {

@@ -152,7 +152,7 @@
     return c;
   }
   // Untertitel im Stil, so groß und so hoch wie im fertigen Video
-  const karteMalen = (SP, x, W, H, stil, karte, y = 0.73) => { const { label, ...cap } = SP.CAPS[SP.auto.STYLES[stil].caps]; SP.drawCard(x, W, H, 0.75, karte, { ...SP.P.captions, ...cap, on: true, y }); };
+  const karteMalen = (SP, x, W, H, stil, karte, y = 0.73, mal = 1) => { const { label, ...cap } = SP.CAPS[SP.auto.STYLES[stil].caps]; SP.drawCard(x, W, H, 0.75, karte, { ...SP.P.captions, ...cap, on: true, y, size: cap.size * mal, stroke: (cap.stroke || 0) * mal }); };
   const graderFuer = SP => { try { return SP.grader ? SP.grader('stil') : null; } catch (e) { return null; } };
   async function stilHolen() {
     const SP = SPx(); if (!SP || !SP.P || !SP.still || !SP.gradeFor || !SP.drawCard || (SP.importing && SP.importing())) return;
@@ -174,7 +174,10 @@
   // Die Bilder in die Flächen zeichnen: groß auf die Bühne (ganz), klein in die Auswahl (ein Ausschnitt um die Augenhöhe, ohne die Untertitel)
   const stilBild = (c, quelle) => {
     const x = c.getContext('2d', { alpha: false }), sw = quelle.width, sh = Math.min(quelle.height, Math.round(sw * c.height / c.width)), sy = Math.round(Math.max(0, Math.min(quelle.height - sh, quelle.height * 0.42 - sh / 2)));
-    x.imageSmoothingQuality = 'high'; x.drawImage(quelle, 0, sy, sw, sh, 0, 0, c.width, c.height); c.classList.add('da');
+    x.imageSmoothingQuality = 'high'; x.drawImage(quelle, 0, sy, sw, sh, 0, 0, c.width, c.height);
+    // dazu ein Wort in der Schrift des Stils, größer als im Video, damit man es hier noch erkennt
+    try { karteMalen(SPx(), x, c.width, c.height, c.dataset.stil, { i: 0, t0: 0, end: 9, words: [{ text: 'Clip', t0: 0, t1: 0.9 }] }, 0.8, 2.3); } catch (e) { /* nur die Farbe */ }
+    c.classList.add('da');
   };
   const stilBilder = () => { const SP = SPx(); return SP && SP.P && stilVor && stilVor.key === stilKey(SP) ? stilVor.bilder : null; };
   function stilMalen() {
@@ -337,12 +340,21 @@
     if (fid) { const e = root.querySelector(fid); if (e) e.focus({ preventScroll: true }); }
     // Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht
     const neu = root.firstElementChild, rolle = root.querySelector('.ef-rolle'); if (rolle && !top) rolle.scrollTop = y;
-    aufbauen();                                   // das Bild an seinen Platz, das Glas davor
+    aufbauen(); gezeigt = S.screen === 'stil' || S.screen === 'start' ? kennung() : '';      // das Bild an seinen Platz, das Glas davor
     if (top && lage0) gleiten(lage0, bild0);
     if (top && neu) { neu.classList.add('ef-neu'); if (rueck) neu.classList.add('ef-zur'); blattWachsen(root.querySelector('.ef-blatt'), h0); } rueck = false;
     cancelAnimationFrame(tickRaf); clearTimeout(tickUhr); if (S.screen === 'arbeit') tick();
     const f = root.querySelector('[data-fokus]'); if (f && top) f.focus({ preventScroll: true });
   }
+  // Was Schritt 2 und der Start gerade zeigen, als kurze Kennung. Beim Lesen eines Videos kommen viele Meldungen (jedes Vorschaubild
+  // ist eine); neu gezeichnet wird nur, wenn sich davon etwas ändert
+  let gezeigt = '';
+  const kennung = () => {
+    const SP = SPx(); if (!SP || !SP.P) return ''; const P = SP.P, da = id => { const A = SP.A.get(id); return A ? (A.thumbs && A.thumbs[0] ? 2 : 1) + (A.bitmap ? 4 : 0) : 0; };
+    return [S.screen, P.id, P.name, videoLaedt() ? 'laedt' : '', SP.importing && SP.importing() ? 1 : 0, S.demo, S.regie, S.bericht ? 1 : 0, SP.ready ? 1 : 0, SP.asr ? SP.asr.lang : '', P.takes.map(k => k.id + ':' + (k.b0 - k.a0).toFixed(1)).join(), Object.entries(P.assets).map(([id, a]) => id + a.kind + a.name + da(id)).join(), P.music ? P.music.asset : '', S.screen === 'start' ? wartetSeit() : 0].join('|');
+  };
+  const ladeTitel = () => (material().laedt ? 'Dein Video wird geladen, ' + Math.round(ladeP * 100) + ' %' : '');
+  const ladeZeile = () => (!eigenes() && videoLaedt() ? `Dein Video wird geladen, ${Math.round(ladeP * 100)} %` : '');
   const warte = async () => { while (!SPx() || !SPx().whenReady) await new Promise(r => setTimeout(r, 50)); await SPx().whenReady; return SPx(); };
 
   /* ---------- Bühne und Glas (docs/ABNAHME.md, Z1 bis Z9) ---------- */
@@ -413,7 +425,8 @@
       lage = { x: (innerWidth - w) / 2, y, w, h };
     }
     buehneLage = lage;
-    const q = hinter || START.fertig; if (q) M.setze(q, lage, { sofort: !!o.sofort }); M.legen(root); schrift();
+    // Gibt es noch kein Bild (das Video wird gerade gelesen), steht die ganze Fläche als dunkles, weiches Glas da
+    buehneLeer = !box || !box.querySelector('canvas.da, video'); const q = hinter || START.fertig; if (q) M.setze(q, buehneLeer ? null : lage, { sofort: !!o.sofort }); M.legen(root); schrift();
     blattH = blatt ? blatt.offsetHeight : 0; if (waechter && blatt && blatt !== waechter.blatt) { waechter.disconnect(); waechter.blatt = blatt; waechter.observe(blatt); }
   }
   // Wird das Blatt auf demselben Bildschirm höher oder niedriger (etwa weil ein Tipp dazukommt), rückt das Bild nach
@@ -425,8 +438,8 @@
     const e = D.activeElement; if (e && e.matches('input, textarea') && root.contains(e)) e.scrollIntoView({ block: 'center' });
   });
   // Die Zeichen der Statusleiste (Uhr, Akku) sind dunkel, wenn das Bild dahinter hell ist (AppBridge.bars)
-  let leiste = null;
-  const schrift = () => { const M = MA(), N = window.SPAppNative, hell = !root.hidden && !!M && M.oben() > 150; if (hell === leiste) return; leiste = hell; try { if (N && typeof N.bars === 'function') N.bars(hell); } catch (e) { /* ohne */ } };
+  let leiste = null, buehneLeer = true;
+  const schrift = () => { const M = MA(), N = window.SPAppNative, hell = !root.hidden && !!M && !buehneLeer && M.oben() > 150; if (hell === leiste) return; leiste = hell; try { if (N && typeof N.bars === 'function') N.bars(hell); } catch (e) { /* ohne */ } };
   // Das Blatt wächst oder schrumpft zum nächsten Bildschirm, statt neu zu erscheinen: dasselbe Element, neuer Inhalt
   function blattWachsen(blatt, von) {
     if (!blatt || !von || !bewegt() || D.visibilityState !== 'visible') return; const zu = blatt.offsetHeight; if (Math.abs(zu - von) < 6) return;
@@ -500,7 +513,7 @@
       inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Video rein, Clip raus'),
         el('p', { class: 'ef-lead' }, 'Versprecher und Pausen fliegen raus, Untertitel kommen dazu. Dein Video bleibt auf deinem Handy.'),
         own ? zeile('ef-weiter', daumen(material().thumb, 36, 48, 'ef-weiter-d'), 'Weitermachen', weiterMit(own), weiter, { cls: 'ef-weiter' })
-          : laedt ? zeile('ef-weiter', 'galerie', 'Weitermachen', `Dein Video wird geladen, ${Math.round(ladeP * 100)} %`, weiter, { cls: 'ef-weiter' }) : null],
+          : laedt ? zeile('ef-weiter', 'galerie', 'Weitermachen', ladeZeile(), weiter, { cls: 'ef-weiter' }) : null],
       fuss: [wartet ? btn('Deine Aufnahme von ' + wannKurz(new Date(wartet)), () => waehlen({ abholen: true }), { cls: 'primary', icon: 'kamera', id: 'ef-aufnahme' }) : null,
         btn('Video auswählen', () => waehlen(), { cls: wartet ? '' : 'primary', icon: 'galerie', id: 'ef-waehlen' }),
         film ? btn('Jetzt filmen', () => go('filmen'), { icon: 'kamera', id: 'ef-filmen' }) : btn('Beim Filmen Regie führen', () => go('karte'), { cls: 'link', icon: 'regie', id: 'ef-karte' }),
@@ -585,7 +598,7 @@
 
   SCREENS.stil = () => {
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
-    const titel = m.laedt ? 'Dein Video wird geladen, ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
+    const titel = m.laedt ? ladeTitel() : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && 'Musik', imgs && (imgs === 1 ? 'ein Bild' : imgs + ' Bilder')].filter(Boolean); })() : [];
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
     // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
@@ -1380,7 +1393,13 @@
     // Fortschritt des Lesens zeigen: höchstens alle 120 ms (gedrosselt, nicht aufgeschoben: bei dichten Meldungen käme
     // sonst nie eine an), auch am Start, und nie mitten in einem Tippen (der Knopf unter dem Finger bliebe sonst stumm)
     let tm = 0, unten = 0, offen = false;
-    const neu = () => { if (root.hidden || (S.screen !== 'stil' && S.screen !== 'start')) return; if (unten && performance.now() - unten < 4000) { offen = true; return; } render(); };
+    const neu = () => {
+      if (root.hidden || (S.screen !== 'stil' && S.screen !== 'start')) return; if (unten && performance.now() - unten < 4000) { offen = true; return; }
+      if (root.querySelector('.ef-alt')) { bald(); return; }      // eine Blende läuft: erst danach
+      // Es hat sich nichts geändert, was hier zu sehen ist (oder nur der Ladefortschritt): Der Bildschirm bleibt stehen
+      if (gezeigt && gezeigt === kennung()) { const z = root.querySelector(S.screen === 'stil' ? '.ef-mittel-t > span' : '#ef-weiter .ef-zeile-t > span + span'), t = S.screen === 'stil' ? ladeTitel() : ladeZeile(); if (z && t && z.textContent !== t) z.textContent = t; if (S.screen === 'stil') { stilHolen(); vorBald(); } return; }
+      render();
+    };
     const bald = () => { if (!tm) tm = setTimeout(() => { tm = 0; neu(); }, 120); };
     root.addEventListener('pointerdown', () => { unten = performance.now(); }, true);
     // erst kurz nach dem Loslassen wieder auffrischen: Der Klick kommt nach dem Loslassen, der Knopf muss dann noch da sein
@@ -1474,7 +1493,7 @@
 .ef-vor { touch-action: pan-y; }
 .ef-stil-hin { margin: 0; font-size: 15px; line-height: 21px; color: var(--t2); }
 .ef-stile { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.ef-stil { min-height: 48px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 7px; text-align: left; border-radius: 14px; } .ef-stil b { font: 500 14px/18px var(--f); color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ef-stil { min-height: 48px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: stretch; gap: 7px; text-align: left; border-radius: 14px; } .ef-stil b { font: 500 14px/18px var(--f); color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ef-stil-b { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: var(--k1); }
 .ef-stil-b canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .ef-stil-b canvas.da { opacity: 1; }
 .ef-stil-b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 0 var(--gelb); } .ef-stil[aria-checked="true"] .ef-stil-b::after { box-shadow: inset 0 0 0 3px var(--gelb); } .ef-stil[aria-checked="true"] b { color: #fff; font-weight: 600; }

@@ -662,8 +662,8 @@ der einfache Weg neu entstanden:
 - **Gelb ist selten:** der eine wichtige Knopf, die Auswahl, der Fortschritt. Alles andere ist Weiß in drei Stärken auf Glas.
 - **Beim Rechnen siehst du deinen Clip entstehen:** links der Kante fertig, rechts, wie er aus der Kamera kam. Was die App
   gerade hört, steht schon als Untertitel im gewählten Stil auf dem Bild, danach laufen dort die fertigen Bilder.
-- **Fertig heißt: Der Clip füllt den Bildschirm.** Sichern, Teilen und Ändern liegen in einer Reihe; solange der Clip läuft,
-  liegt nichts über ihm. „Für Profis“ steht am Start, nicht mehr unter jedem Clip.
+- **Fertig heißt: Der Clip füllt den Bildschirm.** Sichern, Teilen und Ändern liegen in einer Reihe (der Knopf hieß bisher
+  „Etwas ändern“); solange der Clip läuft, liegt nichts über ihm. „Für Profis“ steht am Start, nicht mehr unter jedem Clip.
 
 Was aus den Vorlagen geworden ist: Bestätigen mit einem Puls („Gesichert“), dasselbe Element wächst (das Blatt wird höher oder
 niedriger, statt neu zu erscheinen), Zeichen gehen unscharf ineinander über (Abspielen und Anhalten), Gummiband am Ende (Wischen

@@ -15,10 +15,12 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
 1. **Video auswählen** oder **Jetzt filmen**: drei kurze Filmtipps, dann geht die Kamera deines Handys auf. Nach dem Haken ist die Aufnahme gleich da; sie liegt auch in deiner Galerie.
-2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die Vorschau zeigt ein Bild aus deinem eigenen Video in jedem Stil, mit seinen Farben und Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
+2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) oder über das Bild wischen, dann **Los geht's**. Dein eigenes Video füllt den Bildschirm, in den Farben des Stils und mit seinen Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video. Dabei siehst du es entstehen: links der Linie fertig, rechts noch roh.
 3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
-**Etwas ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört. „Da fehlt etwas“: Ein Tipp holt jede herausgeschnittene Stelle einzeln zurück. „Zu hell, zu dunkel, zu bunt“: ein Regler für die Bildbearbeitung. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Ein Wort ist falsch“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+Die Bedienung liegt als mattes Glas vor deinem Bild. Das Glas nimmt die Farben dahinter an und tönt sich selbst so, dass jede Schrift lesbar bleibt (`web/app/mattscheibe.js`, Kriterien Z1 bis Z9 in `docs/ABNAHME.md`).
+
+**Ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört. „Da fehlt etwas“: Ein Tipp holt jede herausgeschnittene Stelle einzeln zurück. „Zu hell, zu dunkel, zu bunt“: ein Regler für die Bildbearbeitung. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Ein Wort ist falsch“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Für Profis** (am Start) öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
 ### Regie per Ansage
 
@@ -40,13 +42,13 @@ Weitere Ansagen gelten weiter, stehen aber nicht mehr auf der Karte und werden n
 
 ### Ton am Schnitt
 
-Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Etwas ändern“ → **Das Geräusch beim Schnitt stört** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
+Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Ändern“ → **Das Geräusch beim Schnitt stört** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
 
 ### Gesang stimmen
 
 Singst du in deinem Video, erkennt die App das, stimmt die Töne (Autotune) und mischt die Stimme ab. Unter dem fertigen Video steht dann **„Gesang gestimmt: 75 % (Pop)“**. Ein Tipp darauf öffnet **Gesang stimmen**: Eine Stelle deines Lieds spielt in der Schleife, und du schaltest beim Hören zwischen **Original** und **Bearbeitet** um, beide gleich laut. Der Regler stellt ein, wie stark gestimmt wird: „Aus“ (0 %), „Natürlich“, „Pop“ (die Töne sitzen, Vibrato und Schleifer bleiben), „Deutlich“ (ab 80 %, das Vibrato wird ruhiger) bis „Effekt“ (100 %, hart auf den Ton). Der Ton folgt dem Regler schon beim Ziehen: Eine neue Stärke hörst du nach etwa einer Sekunde, eine, die du schon gehört hast, sofort, ohne dass das Video neu berechnet wird; ein Bild zeigt deine Tonhöhe, wie gesungen und wie gestimmt. Mit „Übernehmen“ rechnet die App das Video neu und merkt sich die Stärke für die nächsten Videos.
 
-Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Etwas ändern“ → **Hier wird gesungen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
+Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Ändern“ → **Hier wird gesungen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
 
 ### Claude (freiwillig)
 
@@ -63,6 +65,8 @@ web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, C
                            Kopien alter Videos aufräumen
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
+web/app/mattscheibe.js     Mattes Glas über dem eigenen Bild (gerechnet, nicht gefiltert) und die schräge Schnittkante
+web/app/startbild.svg      Die Figur am Start, solange es noch keinen eigenen Clip gibt
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“
 web/app/studio.js          Studio-Look: teilt ein Video an harten Schnitten mit anderem Licht und misst jede Szene einzeln
@@ -73,7 +77,8 @@ web/fonts/                 Schriften lokal (statt Google Fonts), erzeugt mit too
 web/asr/                   Beschreibung des Sprachmodells (Whisper small, int8, ONNX)
 tools/prepare_assets.py    Baut die Inhalte der App: passt die Seite für die App an, lädt die Modelle (geprüft per SHA-256)
 tools/smoke/smoke.mjs      Prüft die Seite in Chrome: Selbsttest, Sichern, Claude-Weg, Tippen, Export, echtes Mitschreiben
-tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege
+tools/smoke/bedienung.mjs  Misst die Bedienung: Taps bis zum fertigen Video, Fachwörter, Erklärungen, Tippflächen, Rückwege,
+                           dazu auf jedem Bildschirm das matte Glas (Kontrast, eine Kartenart, keine Verläufe)
 tools/smoke/hintergrund.mjs Misst Hintergrund und Laden: der einfache Weg bei verdeckter Seite, Meldungen an die App, Lesemenge
 tools/smoke/belichtung.mjs Misst Belichtung und Kontrast an gezeichneten Bildern (Gegenlicht, zu dunkel, zu hell, flau, Looks)
 tools/smoke/gesang.mjs     Misst das Stimmen von Gesang an künstlichem Gesang (Natürlich, Pop, Effekt; ohne Browser)
