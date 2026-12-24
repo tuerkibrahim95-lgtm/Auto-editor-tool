@@ -42,6 +42,8 @@ const baum = () => {
   return [];
 };
 const tippen = (x, y) => sh(`input tap ${Math.round(x)} ${Math.round(y)}`);
+// „… reagiert nicht“ einer fremden App (auf dem langsamen Emulator etwa der Startbildschirm von Android): warten lassen
+const dialogWeg = () => { const w = baum().find(n => /aerr_wait$/.test(n.id)); if (w) { sag('     (Dialog von Android weggetippt)'); tippen(w.x, w.y); return true; } return false; };
 
 /* ---------- in die Web-Ansicht der App schauen (nur Debug-Fassung) ---------- */
 let ws = null, seq = 0; const offen = new Map();
@@ -92,8 +94,8 @@ async function aufnehmen(sek) {
 const galerie = () => sh('content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration:owner_package_name', false).split('\n').filter(z => z.startsWith('Row:')).map(z => { const g = k => (new RegExp(`${k}=(.*?)(?:, \\w+=|$)`).exec(z) || [])[1]; return { name: g('_display_name'), ordner: g('relative_path'), groesse: +g('_size') || 0, dauer: +g('duration') || 0, von: g('owner_package_name') }; });
 
 /* ---------- App starten ---------- */
-const starten = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await verbinden(); const da = await until(async () => (await schirm()) === 'start', 90000, 'Startbildschirm'); await kurz(800); eckeSuchen(); return da; };
-const zurTipps = async () => { await tipp('#ef-filmen'); return until(async () => (await schirm()) === 'filmen', 10000, 'Filmtipps'); };
+const starten = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await verbinden(); const da = await until(async () => (await schirm()) === 'start', 90000, 'Startbildschirm'); await kurz(800); if (dialogWeg()) await kurz(1500); eckeSuchen(); return da; };
+const zurTipps = async () => { await tipp('#ef-filmen'); if (await until(async () => (await schirm()) === 'filmen', 8000, 'Filmtipps')) return true; if (dialogWeg()) await kurz(1500); await tipp('#ef-filmen'); return until(async () => (await schirm()) === 'filmen', 8000, 'Filmtipps, zweiter Versuch'); };
 const lage = () => js(`(() => { const SP = window.SP, P = SP.P, k = P.takes[0], a = k && P.assets[k.asset]; return { schirm: SP.einfach.bildschirm(), takes: P.takes.length, name: a ? a.name : '', dauer: a ? +a.dur.toFixed(2) : 0, w: a ? a.w : 0, h: a ? a.h : 0, ton: !!(a && SP.A.get(k.asset) && SP.A.get(k.asset).audio), projekt: P.name }; })()`);
 
 try {

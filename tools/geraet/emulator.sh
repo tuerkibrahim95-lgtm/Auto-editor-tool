@@ -36,6 +36,14 @@ timeout 300 adb wait-for-device
 for _ in $(seq 1 180); do
   if [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; then
     adb shell input keyevent 82 > /dev/null 2>&1 || true      # Sperrbildschirm weg
+    # Gleich nach dem Hochfahren arbeitet Android noch viel; der Startbildschirm meldet dann „reagiert nicht“ und legt seinen
+    # Dialog über alles. Solche Dialoge fremder Apps ausblenden und warten, bis es ruhiger wird.
+    adb shell settings put global hide_error_dialogs 1 || true
+    for _ in $(seq 1 30); do
+      last=$(adb shell cat /proc/loadavg | cut -d' ' -f1 | cut -d. -f1)
+      [ "${last:-99}" -lt 4 ] && break
+      sleep 3
+    done
     echo "Android $(adb shell getprop ro.build.version.release | tr -d '\r') läuft nach $SECONDS s, WebView $(adb shell dumpsys webviewupdate | sed -n 's/.*Current WebView package.*: (\(.*\)).*/\1/p' | tr -d '\r')"
     exit 0
   fi
