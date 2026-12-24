@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -60,6 +61,7 @@ public final class MainActivity extends Activity {
     private static final int MIN_WEBVIEW = 110;
     private static final String PREFS = "app";
     private static final String ASKED_NOTIFY = "nach_benachrichtigungen_gefragt";
+    private static final String EDGE = "bis_zum_rand";
 
     private FrameLayout root;
     private WorkWebView web;
@@ -74,6 +76,8 @@ public final class MainActivity extends Activity {
     private Aufnahme aufnahme;
     private ValueCallback<Uri[]> pickCallback;
     private Object backCallback;
+    /** Die Seite reicht bis hinter Statusleiste und Knopfleiste (einfacher Weg). Sonst hält die App dort Abstand. */
+    private boolean edge;
     /** Zeitpunkte der letzten Abstürze der Ansicht: nach dem dritten in einer Minute wird nicht mehr neu geladen. */
     private final long[] gone = new long[2];
 
@@ -103,10 +107,21 @@ public final class MainActivity extends Activity {
         checkWebViewVersion(wv);
     }
 
-    /** Inhalt bis unter die Systemleisten, Abstand per Insets (ab Android 15 ohnehin Pflicht). */
+    /**
+     * Inhalt bis unter die Systemleisten, Abstand per Insets (ab Android 15 ohnehin Pflicht). Im einfachen Weg füllt das
+     * Bild den ganzen Bildschirm: Dann bekommt die Seite die ganze Fläche und erfährt, wie hoch die Leisten sind
+     * (rand), damit kein Knopf darunter liegt. Die Tastatur schiebt die Seite immer hoch. Unter Android 10 bleibt es
+     * beim Abstand.
+     */
+    @SuppressWarnings("deprecation")
     private void edgeToEdge() {
         if (Build.VERSION.SDK_INT >= 30) {
+            edge = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(EDGE, true);
             getWindow().setDecorFitsSystemWindows(false);
+            // Hinter den Leisten steht der Grund der App (Profi-Werkzeuge) oder das Bild (einfacher Weg)
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarContrastEnforced(false);
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
                 c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
@@ -117,13 +132,40 @@ public final class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 Insets ime = insets.getInsets(WindowInsets.Type.ime());
-                v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                boolean keyboard = ime.bottom > bars.bottom;
+                if (edge) v.setPadding(bars.left, 0, bars.right, keyboard ? ime.bottom : 0);
+                else v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                margins(edge ? bars.top : 0, edge && !keyboard ? bars.bottom : 0);
                 return WindowInsets.CONSUMED;
             }
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
+    }
+
+    /** Sagt der Seite, wie viel oben und unten hinter den Systemleisten liegt (in ihren Punkten). */
+    private void margins(int top, int bottom) {
+        if (web == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript(String.format(Locale.ROOT, "window.__spApp&&window.__spApp.rand&&window.__spApp.rand(%.2f,%.2f)", top / d, bottom / d), null);
+    }
+
+    /** Die Seite wechselt zwischen einfachem Weg (bis zum Rand) und Profi-Werkzeugen (mit Abstand). */
+    void edge(boolean on) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        if (edge != on) getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(EDGE, on).apply();
+        edge = on;
+        root.requestApplyInsets();
+    }
+
+    /** Uhr und Akku dunkel zeichnen, wenn das Bild dahinter hell ist. */
+    void bars(boolean dark) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+        c.setSystemBarsAppearance(dark ? light : 0, light);
     }
 
     /**

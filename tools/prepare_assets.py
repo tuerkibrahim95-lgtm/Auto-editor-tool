@@ -441,7 +441,7 @@ PATCHES = [
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
     ('Hintergrund, App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
      '<script>window.SP_DEMO=', '<script src="app/hintergrund.js"></script>\n<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
-     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
+     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "

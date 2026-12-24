@@ -31,13 +31,15 @@
       return [out, n];
     }
   };
-  window.SP_WORTSCHUTZ = words => {
+  const rein = words => {
     let n = 0;
     const out = (words || []).map(w => { let t = String(w.t); for (const [re, to] of SCHUTZ) t = t.replace(re, to); if (t === w.t) return w; n++; return { ...w, t }; });
     const [fertig, m] = window.SP_SCHREIBWEISEN.anwenden(out);
-    window.SP_WORTSCHUTZ.zuletzt = n; window.SP_WORTSCHUTZ.gemerkt = m;
-    return fertig;
+    return { fertig, n, m };
   };
+  window.SP_WORTSCHUTZ = words => { const r = rein(words); window.SP_WORTSCHUTZ.zuletzt = r.n; window.SP_WORTSCHUTZ.gemerkt = r.m; return r.fertig; };
+  // Dasselbe für den Text, der schon beim Zuhören auf dem Bild steht (app/einfach.js), ohne mitzuzählen
+  window.SP_WORTSCHUTZ.text = s => rein(String(s || '').split(/\s+/).filter(Boolean).map(t => ({ t }))).fertig.map(w => w.t).join(' ');
 
   const BASE = 'asr/vosk/', LIST = BASE + 'de/dateien.json', DE = 50261, SR = 16000;
   // Vosk rechnet in Schritten von 30 ms und setzt Wortgrenzen im Mittel 20 ms nach der echten Grenze: gemessen an drei
