@@ -762,7 +762,8 @@
           runs ? el('li', null, zeile('ef-raus', 'schere', 'Da fehlt etwas', runs === 1 ? 'Eine Stelle ist raus. Hol sie zurück.' : `${runs} Stellen sind raus. Hol sie zurück.`, () => go('raus'))) : null,
           el('li', null, zeile('ef-bild', 'licht', 'Zu hell, zu dunkel, zu bunt', 'Bildbearbeitung: ' + knapp(bildZeile(staerke())), () => go('bild'))),
           TON() && !lied ? el('li', null, zeile('ef-schnittton', 'ton', 'Das Geräusch beim Schnitt stört', 'Ton am Schnitt: ' + TON().ARTEN[tonJetzt()].name + '.', () => go('schnittton'))) : null,
-          lied ? null : gesangReihe),
+          lied ? null : gesangReihe,
+          el('li', null, zeile('ef-profi', 'regler', 'Etwas anderes', 'Alle Werkzeuge für Profis öffnen.', anderes))),
         el('div', { class: 'ef-karte ef-gruppe' },
           lied ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Wie viel rausschneiden?'), el('p', null, 'Mehr macht dein Video schneller.'), seg('Wie viel rausschneiden?', 'menge', [['weniger', 'Weniger'], ['normal', 'Normal'], ['mehr', 'Mehr']])),
           lied && !liedtext ? null : el('section', { class: 'ef-abschnitt' }, el('h2', null, 'Untertitel'), seg('Untertitel', 'schrift', [['aus', 'Aus'], ['normal', 'Normal'], ['gross', 'Groß']])),
@@ -1293,6 +1294,9 @@
     render();
   }
 
+  // „Etwas anderes“: weiter in den Werkzeugen für Profis. Was hier schon berichtigt ist (Wörter, Bild, Stellen), bleibt im Projekt;
+  // zurück im einfachen Weg steht dann „Neu berechnen“
+  function anderes() { S.entwurf = null; S.schnapp = null; S.screen = S.stack.pop() || 'fertig'; zuProfi(); }
   function zuProfi() {
     gesangZu(); vorStop();
     S.vonEinfach = true; S.modus = 'profi'; merken(); sicht(false);
@@ -1456,7 +1460,7 @@
 .ef-schild { box-sizing: border-box; min-width: 0; min-height: 48px; margin: 0; padding: 0 18px; border: 0; border-radius: 24px; display: flex; align-items: center; font: 500 15px/20px var(--f); }
 .ef-schild > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Das Blatt unten: Nur der Teil in der Mitte rollt, der Hauptknopf bleibt stehen */
-.ef-vorn { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--ro) - 12px); display: flex; flex-direction: column; align-items: center; pointer-events: none; } .ef-vorn > * { pointer-events: auto; }
+.ef-vorn { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--ro) - 70px); display: flex; flex-direction: column; align-items: center; pointer-events: none; } .ef-vorn > * { pointer-events: auto; }
 .ef-blatt { box-sizing: border-box; flex: 0 1 auto; width: 100%; max-width: 480px; min-height: 0; display: flex; flex-direction: column; border-radius: 28px 28px 0 0; padding-bottom: var(--ru); }
 .ef-blatt::after { box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
 .ef-voll .ef-vorn { max-height: calc(100% - var(--ro) - 40px); }

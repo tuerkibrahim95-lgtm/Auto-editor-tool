@@ -176,6 +176,19 @@ try {
   let halb = false; const fertig = await until(async () => { const s = await schirm(); if (!halb && s === 'arbeit' && (await js(`(window.SP.einfach.arbeit() || {}).p || 0`)) > 0.85) { halb = true; foto('beispiel-arbeit-spaet'); } return s !== 'arbeit' ? s : null; }, 1200000, 'Beispiel berechnet'); werte.beispiel = { sekunden: Math.round((Date.now() - tR) / 1000), schirm: fertig };
   await kurz(2600); foto('beispiel-fertig');
   const F9 = fertig === 'fertig' ? await js(`(() => { const v = document.querySelector('#einfach video'), s = document.querySelector('#einfach .ef-spieler').getBoundingClientRect(), b = document.querySelector('#einfach .ef-blatt').getBoundingClientRect(); return { t: v ? v.currentTime : 0, w: v ? v.videoWidth : 0, zu: document.querySelector('.ef-laeuft') ? 1 : 0, frei: (Math.min(b.top, s.bottom) - Math.max(0, s.top)) / s.height }; })()`) : null; werte.Z9 = F9;
+  // Ist im fertigen Clip wirklich das Bild zu sehen? Und falls nicht: Woran liegt es, am Lesen oder am Schreiben?
+  const hellesBild = fertig === 'fertig' ? await js(`(async () => {
+    const SP = window.SP, c = document.createElement('canvas'); c.width = 36; c.height = 64; const x = c.getContext('2d', { willReadFrequently: true });
+    const mess = q => { x.fillStyle = '#000'; x.fillRect(0, 0, 36, 64); x.drawImage(q, 0, 0, 36, 64); const d = x.getImageData(0, 0, 36, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return Math.round(s / (d.length / 4 * 3)); };
+    const out = { fertig: [], leser: [], element: [], still: null, video: '', quelle: '' };
+    try { const v = document.createElement('video'); v.muted = true; v.src = SP.exportState.url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); for (const t of [0.5, 2, 5, 9]) { await SP.seekVideo(v, t); out.fertig.push(mess(v)); } out.video = (SP.exportState.res.report || {}).video + ' ' + (SP.exportState.res.report || {}).hw; } catch (e) { out.fertig.push(String(e && e.message)); }
+    const k = SP.P.takes[0], A = SP.A.get(k.asset); out.quelle = [A.webcodecs, A.decodeFailed, A.dm && A.dm.video && A.dm.video.codec, A.w, A.h].join(' ');
+    try { const r = new SP.FrameReader(A.file, A.dm.video); for (let i = 0; i < 40; i++) { const f = await r.at(0.5 + i / 30); out.leser.push(f ? mess(f) : -1); } r.close(); } catch (e) { out.leser.push(String(e && e.message)); }
+    try { const v = SP.makeVideo(A.url); await new Promise(ok => { if (v.readyState >= 2) ok(); else v.addEventListener('loadeddata', ok, { once: true }); }); for (const t of [0.5, 1, 2, 5]) { await SP.seekVideo(v, t); out.element.push(mess(v)); } } catch (e) { out.element.push(String(e && e.message)); }
+    try { out.still = mess(await SP.still(1)); } catch (e) { out.still = String(e && e.message); }
+    try { const th = SP.thumbAt(A, 1); out.daumen = th ? mess(th) : null; } catch (e) { out.daumen = String(e && e.message); }
+    return out;
+  })()`).catch(e => ({ fehler: String(e.message) })) : null; werte.bild = hellesBild; sag('     Helligkeit: ' + JSON.stringify(hellesBild));
   if (kann || fertig === 'fertig') check(fertig === 'fertig' && !!W5 && /polygon/.test(W5.clip) && W5.linie && !!F9 && F9.t > 0 && F9.w > 0 && F9.frei >= 0.65, 'Z5/Z9 Auf dem Gerät: Beim Rechnen des Beispiels steht die Schnittkante im Bild, der fertige Clip läuft von selbst und füllt den Bildschirm', F9 ? `gerechnet in ${werte.beispiel.sekunden} s, ${F9.w} px breit, läuft bei ${F9.t.toFixed(1)} s, ${Math.round(F9.frei * 100)} % frei` : `Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s`);
   else sag(`     (Dieses Gerät kann kein H.264 schreiben: Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s, nicht gewertet)`);
   const abst = sh('logcat -d -b crash', false).split('\n').filter(z => z.includes(PKG) || /AndroidRuntime/.test(z)).slice(0, 6);

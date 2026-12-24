@@ -282,7 +282,7 @@ check(T19.plan === T19.neu && K0.art === 'sprache' && !K0.singt && /Gesang nicht
 if (K5.zeile) await p2.locator('#ef-gesang').tap(); await bereit(p2);
 if (F4.link) await p2.locator('#ef-gs-sprache').tap(); const okZ = await arbeit(p2), F5 = await lage(p2);
 E.I26 = { F0: { mode: F0.mode, zeile: F0.zeile }, F1, reihen: o26, schritte: s26, F2: F2.text, F3: { mode: F3.mode, multi: F3.multi, zeile: F3.zeile, art: F3.art }, F4, F5: { mode: F5.mode, multi: F5.multi, art: F5.art } };
-check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang stimmen: aus\./.test(F1) && o26.length > 1 && o26[o26.length - 1] === 'ef-gesang' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
+check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang stimmen: aus\./.test(F1) && o26.length > 2 && o26.at(-2) === 'ef-gesang' && o26.at(-1) === 'ef-profi' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
   && s26[0] === 'Stimmen erkennen' && okG && F3.screen === 'fertig' && F3.mode === 'gesang' && F3.multi && F3.multi.alle && F3.multi.tune === 0.9 && F3.art === 'gesang' && /Gesang gestimmt: 90 %/.test(F3.zeile) && bG && F4.bereit && !F4.fehler && F4.regler === '90'
   && okZ && F5.screen === 'fertig' && F5.mode === 'sprache' && !F5.multi && F5.art === 'sprache',
   'I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',
