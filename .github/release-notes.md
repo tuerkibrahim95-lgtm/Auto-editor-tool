@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Leichter für dein erstes Video.** In Schritt 2 siehst du jetzt dein eigenes Video in jedem der vier Stile, mit Farben und Untertiteln, statt gezeichneter Figuren. Ein Tipp wechselt den Stil, die Vorschau folgt sofort. Der fertige Clip läuft von selbst los, und beim Warten steht ein Tipp fürs nächste Video da. „Etwas ändern“ beginnt mit dem, was am häufigsten stört: ein falsches Wort im Untertitel, ein fehlender Satz.
+
 **Autotune für echte Stimmen.** Die App erkennt jetzt auch Gesang, bei dem die Stimme im Ton wackelt, wie bei fast allen Menschen. Bisher hielt sie solche Lieder oft für gesprochen und stimmte nichts. Beim Stimmen erfindet sie keine Tonschritte mehr: Ein Ton, den du etwas zu tief ansetzt oder der am Ende absackt, bleibt ein Ton und rückt als Ganzes an seinen Platz. Ein langes Anschleifen schießt nicht mehr über den Ton hinaus, und am Ende eines Tons knackt nichts mehr. Gemessen ist das zum ersten Mal an echten Stimmen.
 
 **Der Ton folgt dem Finger.** Ziehst du in „Gesang stimmen“ am Regler, hörst du die neue Stärke schon beim Ziehen, nicht erst nach dem Loslassen. Was du schon einmal gehört hast, kommt sofort.

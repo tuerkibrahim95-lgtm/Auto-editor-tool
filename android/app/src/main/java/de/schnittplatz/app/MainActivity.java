@@ -56,6 +56,7 @@ public final class MainActivity extends Activity {
     static final int BG = 0xFF151617;
     private static final int PICK = 7301;
     private static final int ASK_NOTIFY = 7302;
+    private static final int FILMEN = 7303;
     private static final int MIN_WEBVIEW = 110;
     private static final String PREFS = "app";
     private static final String ASKED_NOTIFY = "nach_benachrichtigungen_gefragt";
@@ -70,6 +71,7 @@ public final class MainActivity extends Activity {
     private boolean serviceDenied;
     private AssetServer assets;
     private AppBridge bridge;
+    private Aufnahme aufnahme;
     private ValueCallback<Uri[]> pickCallback;
     private Object backCallback;
     /** Zeitpunkte der letzten Abstürze der Ansicht: nach dem dritten in einer Minute wird nicht mehr neu geladen. */
@@ -79,6 +81,9 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         assets = new AssetServer(this);
+        aufnahme = new Aufnahme(this);
+        // Ohne gemerkten Zustand beginnt die App neu: Auf eine Antwort der Kamera braucht dann niemand mehr zu warten
+        if (state == null) aufnahme.aufraeumen();
         bridge = new AppBridge(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
@@ -270,11 +275,23 @@ public final class MainActivity extends Activity {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (pickCallback != null) pickCallback.onReceiveValue(null);
+            pickCallback = null;
+            String[] types = mimeTypes(params.getAcceptTypes());
+            // Die Seite holt sich eine Aufnahme ab, die auf sie wartet (siehe onActivityResult): ohne Auswahl
+            if (types.length == 1 && Aufnahme.NEHMEN.equals(types[0])) {
+                final Uri u = aufnahme.nehmen();
+                view.post(() -> callback.onReceiveValue(u == null ? null : new Uri[] {u}));
+                return true;
+            }
             pickCallback = callback;
+            // „Jetzt filmen“: Die Seite verlangt eine Aufnahme statt einer Datei (<input capture>)
+            if (params.isCaptureEnabled()) {
+                filmen();
+                return true;
+            }
             Intent i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-            String[] types = mimeTypes(params.getAcceptTypes());
             if (types.length == 1) {
                 i.setType(types[0]);
             } else {
@@ -292,7 +309,7 @@ public final class MainActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            request.deny(); // Kamera und Mikrofon braucht der Schnittplatz nicht
+            request.deny(); // Kamera und Mikrofon bekommt die Seite nicht: Gefilmt wird in der Kamera-App des Handys (Aufnahme)
         }
 
         @Override
@@ -339,8 +356,55 @@ public final class MainActivity extends Activity {
         return out.toArray(new String[0]);
     }
 
+    /* ---------- „Jetzt filmen“ (docs/ABNAHME.md, E13) ---------- */
+
+    Aufnahme aufnahme() {
+        return aufnahme;
+    }
+
+    /** Die Kamera-App öffnen. Die Antwort kommt in onActivityResult an. */
+    private void filmen() {
+        try {
+            startActivityForResult(aufnahme.oeffnen(), FILMEN);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w(TAG, "Keine Kamera-App", e);
+            aufnahme.zurueck(false, null, u -> { });       // den leeren Eintrag wieder wegnehmen
+            ValueCallback<Uri[]> cb = pickCallback;
+            pickCallback = null;
+            if (cb != null) cb.onReceiveValue(null);
+            runJs("window.__spApp&&window.__spApp.keineKamera()");
+        }
+    }
+
+    /**
+     * Die Kamera ist zu. Wartet die Seite von vorhin noch, bekommt sie die Aufnahme wie eine ausgewählte Datei. Sonst (Android
+     * hat die App oder die Ansicht beim Filmen beendet, oder jemand hat nach dem Aufnehmen Zurück statt des Hakens getippt)
+     * wartet die Aufnahme, und der Startbildschirm bietet sie an.
+     */
+    private void gefilmt(boolean ok, Intent data) {
+        final ValueCallback<Uri[]> cb = pickCallback;
+        aufnahme.zurueck(ok, data, u -> {
+            boolean da = cb != null && cb == pickCallback;
+            if (da) {
+                pickCallback = null;
+                cb.onReceiveValue(ok && u != null ? new Uri[] {u} : null);
+            }
+            if (u == null) return;
+            if (ok && da) {
+                aufnahme.vergessen();
+            } else {
+                aufnahme.merken(u);
+                runJs("window.__spApp&&window.__spApp.aufnahme()");
+            }
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILMEN) {
+            gefilmt(resultCode == RESULT_OK, data);
+            return;
+        }
         if (requestCode != PICK) {
             super.onActivityResult(requestCode, resultCode, data);
             return;

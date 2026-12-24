@@ -245,7 +245,7 @@ const reihen = pg => pg.evaluate(() => [...document.querySelectorAll('#einfach .
 await page.locator('#ef-gesang').tap(); await bereit(page); await regler(page, 60, true); await gestimmt(page, 0.6); await zurueck(page);
 const D2 = await lage(page), z25b = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''); await zurueck(page); const D3 = await lage(page);
 E.I25 = { text: D1.text, zeile: z25, zeile2: z25b, nach: D3.multi, reihen: o25 };
-check(D1.screen === 'aendern' && o25[0] === 'ef-gesang' && !/Wie viel rausschneiden/.test(D1.text) && !/Musik hinzufügen/.test(D1.text) && !/Untertitel/.test(D1.text) && /Stil/.test(D1.text) && /Bildbearbeitung/.test(D1.text) && /Gesang stimmen\s+90 %, Deutlich\./.test(z25)
+check(D1.screen === 'aendern' && o25[0] === 'ef-gesang' && !/Wie viel rausschneiden/.test(D1.text) && !/Musik hinzufügen/.test(D1.text) && !/Untertitel/.test(D1.text) && /Stil/.test(D1.text) && /Bildbearbeitung/.test(D1.text) && /^Der Gesang soll anders klingen\s+Gesang stimmen: 90 %, Deutlich\./.test(z25)
   && D2.screen === 'aendern' && D2.multi.tune === 0.6 && /60 %, Pop\./.test(z25b) && D3.screen === 'fertig' && D3.multi.tune === 0.9 && D3.sichern && !D3.neu,
   'I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
   `„${z25.replace(/\n/g, ' · ')}“ → „${z25b.replace(/\n/g, ' · ')}“ → nach „Zurück, nichts ändern“ ${D3.multi.tune}`);
@@ -282,7 +282,7 @@ check(T19.plan === T19.neu && K0.art === 'sprache' && !K0.singt && /Gesang nicht
 if (K5.zeile) await p2.locator('#ef-gesang').tap(); await bereit(p2);
 if (F4.link) await p2.locator('#ef-gs-sprache').tap(); const okZ = await arbeit(p2), F5 = await lage(p2);
 E.I26 = { F0: { mode: F0.mode, zeile: F0.zeile }, F1, reihen: o26, schritte: s26, F2: F2.text, F3: { mode: F3.mode, multi: F3.multi, zeile: F3.zeile, art: F3.art }, F4, F5: { mode: F5.mode, multi: F5.multi, art: F5.art } };
-check(okS && F0.mode === 'sprache' && !F0.zeile && /Gesang stimmen\s+Aus\. Wird in deinem Video gesungen\?/.test(F1) && o26.length > 1 && o26[o26.length - 1] === 'ef-gesang' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
+check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang stimmen: aus\./.test(F1) && o26.length > 1 && o26[o26.length - 1] === 'ef-gesang' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
   && s26[0] === 'Stimmen erkennen' && okG && F3.screen === 'fertig' && F3.mode === 'gesang' && F3.multi && F3.multi.alle && F3.multi.tune === 0.9 && F3.art === 'gesang' && /Gesang gestimmt: 90 %/.test(F3.zeile) && bG && F4.bereit && !F4.fehler && F4.regler === '90'
   && okZ && F5.screen === 'fertig' && F5.mode === 'sprache' && !F5.multi && F5.art === 'sprache',
   'I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',

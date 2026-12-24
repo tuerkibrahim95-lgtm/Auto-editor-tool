@@ -166,7 +166,7 @@
     }
   };
   try { Object.defineProperty(navigator, 'wakeLock', { value: wakeLock, configurable: true }); } catch (e) { /* bleibt beim Browser */ }
-  const watchAsr = () => setInterval(() => { const SP = window.SP, on = !!(SP && SP.asr && SP.asr.run); if (on !== hearing) { hearing = on; syncWake(); } }, 1000);
+  const watchAsr = () => setInterval(() => { const SP = window.SP, on = !!(SP && SP.asr && SP.asr.run && !SP.asr.run.vor); if (on !== hearing) { hearing = on; syncWake(); } }, 1000);
 
   /* ---------- Vollbild: die Seite füllt die App (eigener Weg der Seite), die App blendet die Systemleisten aus ---------- */
   // Echtes Element-Vollbild bräuchte in der WebView eine eigene Ansicht; der Weg der Seite (Klasse „vollbild“) ist robuster.
@@ -353,10 +353,16 @@
     busy: () => measuring || locks > 0 || saving > 0,
     // Zahnrad → Messlauf: Prüfmuster rechnen und sichern
     measure,
+    // „Jetzt filmen“ (Aufnahme.java): Eine Aufnahme wartet, weil die Seite von vorhin nicht mehr da war. Der Startbildschirm bietet sie an
+    aufnahme() { const SP = window.SP; if (SP && SP.einfach && SP.einfach.aufnahmeDa) SP.einfach.aufnahmeDa(); },
+    keineKamera() { const SP = window.SP; if (SP && SP.toast) SP.toast('Auf diesem Handy hat sich keine Kamera-App gemeldet. Filme mit deiner Kamera und wähl das Video dann aus.', { kind: 'fehler' }); },
     // Die App meldet, wenn in den Einstellungen ein Schlüssel dazukam oder gelöscht wurde
     key(on) { autoClaude(!!on); }
   };
-  window.SPApp = Object.freeze({ info, settings: () => N.openSettings(), share: typeof N.shareLast === 'function' ? title => { try { return !!N.shareLast(String(title || '')); } catch (e) { return false; } } : null });
+  // film: Hat das Handy eine Kamera? wartet(): Seit wann eine Aufnahme auf die Seite wartet (Millisekunden, 0: keine)
+  const kannFilmen = (() => { try { return typeof N.canFilm === 'function' && !!N.canFilm(); } catch (e) { return false; } })();
+  const wartet = () => { try { const s = kannFilmen && typeof N.recording === 'function' ? N.recording() : ''; return s ? +(JSON.parse(s).seit) || 0 : 0; } catch (e) { return 0; } };
+  window.SPApp = Object.freeze({ info, film: kannFilmen, wartet, settings: () => N.openSettings(), share: typeof N.shareLast === 'function' ? title => { try { return !!N.shareLast(String(title || '')); } catch (e) { return false; } } : null });
 
   /* ---------- Nach dem Laden: Zahnrad oben, Ort beim Sichern ---------- */
   const hook = () => {

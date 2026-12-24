@@ -154,6 +154,18 @@ final class AppBridge {
         activity.runOnUiThread(() -> Settings.show(activity, secrets));
     }
 
+    /** Hat das Handy eine Kamera, gibt es den Knopf „Jetzt filmen“ (Aufnahme). */
+    @JavascriptInterface
+    public boolean canFilm() {
+        return activity.aufnahme().kann();
+    }
+
+    /** Wartet eine Aufnahme darauf, dass die Seite sie abholt? {"seit": Millisekunden} oder "" (Aufnahme.offen). */
+    @JavascriptInterface
+    public String recording() {
+        return activity.aufnahme().offen();
+    }
+
     /** Tastimpuls: „tipp“ zu einer Auswahl, „fertig“ oder „fehler“ zu einem Ergebnis. */
     @JavascriptInterface
     public void haptic(String kind) {

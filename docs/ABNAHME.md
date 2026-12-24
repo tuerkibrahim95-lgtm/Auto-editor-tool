@@ -589,6 +589,39 @@ Was sich gezeigt hat, und was jetzt anders ist:
 | I36 | Der Ton folgt dem Regler schon beim Ziehen | eine neue Stärke ist nach höchstens 8 s zu hören, ohne loszulassen (im Raster von 5 %); eine, die schon dran war, und ihre Nachbarn nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter; das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat | E |
 | I37 | Ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg | als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“; die Vorschau geht und spielt; bei 75 % sinkt die Abweichung mindestens auf die Hälfte | E |
 
+### Leichter Einstieg: für das erste Video (24. Dezember 2026)
+
+Ibo: „Das Interface muss noch smoother und intuitiver sein für Leute, die das erste Mal Content erstellen.“ Dazu bin ich
+den einfachen Weg Bildschirm für Bildschirm durchgegangen wie jemand, der noch nie ein Video gemacht hat. Vier Stellen,
+an denen so jemand hängen bleibt, und was jetzt anders ist:
+
+- **Schritt 2 zeigt jeden Stil am eigenen Video.** Bisher standen dort vier gezeichnete Figuren mit Wörtern wie „Filmlook“
+  und „sanfte Fahrten“; wer noch nie geschnitten hat, kann sich darunter nichts vorstellen. Jetzt steht oben ein Bild aus
+  dem eigenen Video im gewählten Stil, darunter die vier Stile nebeneinander, wie man es von Filtern kennt. Jedes Bild
+  kommt aus dem Video, hat die Farben des Stils (derselbe Weg wie im fertigen Video) und seine Untertitel, so groß und so
+  hoch wie später (drei Wörter als Beispiel). Ein Tipp wechselt, die Vorschau folgt sofort, ein Satz darunter sagt in
+  Alltagsworten, was der Stil tut. Die gezeichneten Figuren bleiben nur, bis das Bild da ist.
+- **Der fertige Clip läuft von selbst los.** Bisher stand er still, und man musste erst den Knopf finden. Jetzt beginnt er
+  einmal von selbst, mit Ton, sobald er fertig ist. Nur wenn die App zu sehen ist: Wird im Hintergrund fertig gerechnet,
+  bleibt er still und läuft los, wenn man zurückkommt. Nach „Video sichern“ läuft er weiter (derselbe Spieler), und die
+  Meldung „Video gesichert“, die dort die Überschrift verdeckte, entfällt: Knopf und Zeile sagen es schon.
+- **Beim Warten ein Tipp fürs nächste Video** (nur beim Sprechvideo, alle neun Sekunden ein anderer; sechs Tipps wie „Sag im
+  ersten Satz, worum es geht“). Die Zeile „Gerade“ sagt „Die Spracherkennung wird geladen, 12 %“ statt „Sprachmodell
+  laden, 12 % von 261 MB“: Das klang nach Herunterladen, dabei liegt alles in der App.
+- **„Was soll anders sein?“ beginnt mit dem, was am häufigsten stört:** ein falsches Wort („Untertitel prüfen“) und ein
+  fehlender Satz („Herausgeschnittenes ansehen. Fehlt dir etwas? …“), dann Bild und Geräusch („Ton am Schnitt. Das
+  Geräusch beim Schnitt: …“); die Einstellungen stehen darunter. Bisher standen diese Zeilen ganz unten.
+- **Der Startbildschirm spielt einmal vor, was die App tut:** „Ähm“, „Pause“ und „Versprecher“ leuchten auf und verblassen,
+  dann rücken die guten Stücke zusammen. Danach steht das Bild still (keine Schleife; ohne Bewegung, wenn das Handy so
+  eingestellt ist).
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| E9 | Schritt 2 zeigt jeden Stil am eigenen Video | vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s nach dem Laden, jedes mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen (412 × 915) | E |
+| E10 | Der fertige Clip läuft von selbst los | in höchstens 6 s, der Knopf heißt dann „Anhalten“; verdeckt bleibt er still und beginnt, sobald die Seite wieder zu sehen ist; nach „Video sichern“ derselbe Spieler, kein Rücksprung; keine Meldung über der Überschrift | E |
+| E11 | Beim Warten ein Tipp fürs nächste Video | steht da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte; keine Fachwörter (E3) | E |
+| E12 | „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört | Reihenfolge der Zeilen: Untertitel prüfen, Herausgeschnittenes ansehen, Bildbearbeitung, Ton am Schnitt (beim Sprechvideo zuletzt Gesang stimmen); kein Satz in den Zeilen ist abgeschnitten; die Einstellungen stehen darunter; weiter höchstens 8 Bedienelemente (E2) | E |
+
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 
 Teil der Härtungsrunde: Videos, wie Handys und Messenger sie liefern, durch den einfachen Weg. Eine abgeschnittene Datei
@@ -642,6 +675,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H28 | Gesang am Handy: ein Stück zweimal singen, einmal ruhig mit Vibrato und Schleifern, einmal schnell; im Modus Gesang mit Natürlich, Pop und Effekt fertig machen und mit Kopfhörern anhören | Natürlich und Pop: Die Töne sitzen, Vibrato und Schleifer klingen wie gesungen, nichts klingt blechern; Effekt: hörbar gestimmt, die Töne springen sauber; nirgends ein Knacken | E |
 | H29 | Regler „Gesang stimmen“ am Handy: ein Lied singen (gern auch zu Musik aus einem Lautsprecher), fertig machen, unter dem fertigen Video „Gesang gestimmt“ antippen; abspielen, zwischen „Original“ und „Bearbeitet“ wechseln, den Regler langsam von 0 auf 100 % ziehen, bei einer Stärke, die dir gefällt, „Übernehmen“; danach ein zweites Lied fertig machen | die Stelle beginnt in wenigen Sekunden zu spielen; beim Umschalten kein Knacken und kein Lautstärkesprung; der Unterschied zwischen 40, 75 und 90 % ist zu hören, 100 % klingt wie der bekannte Effekt; nach dem Loslassen des Reglers klingt die neue Stärke nach höchstens zwei Sekunden; das fertige Video klingt an der Stelle wie die Vorschau; das zweite Lied ist gleich mit deiner Stärke gestimmt | E |
 | H30 | Der Ton folgt dem Regler, am Handy: „Gesang stimmen“ öffnen, abspielen, den Regler ziehen und halten, ohne loszulassen; dann zwischen zwei Stellen hin und her | beim ersten Mal ist die neue Stärke nach wenigen Sekunden zu hören („Wird neu gestimmt …“), beim Zurückziehen sofort; nichts stockt, nichts knackt | E |
+| H31 | Erster Clip, am Handy: ein Video wählen; in Schritt 2 die vier Stile antippen; „Los geht’s“; warten; den fertigen Clip ansehen | Schritt 2 zeigt nach wenigen Sekunden dein eigenes Bild in jedem Stil, und man sieht den Unterschied; beim Warten steht ein Tipp da; der fertige Clip läuft von selbst los, mit Ton; nichts ruckelt | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand

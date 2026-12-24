@@ -49,7 +49,8 @@
     if (E) return { text: E.text, p: pc(E.p), ask: true };
     const X = SP.exportState && SP.exportState.run; if (X) return { text: 'Video wird berechnet', p: pc(X.p), ask: true };
     const A = SP.auto && SP.auto.run; if (A) return { text: A.text || 'Automatik', p: pc(A.p), ask: true };
-    const H = SP.asr && SP.asr.run; if (H) return { text: 'Zuhören und mitschreiben', p: pc(H.p), ask: true };
+    // Vorhören in Schritt 2 (app/einfach.js, E15) ist kein Vorgang, den jemand gestartet hat: keine Benachrichtigung, keine Frage
+    const H = SP.asr && SP.asr.run; if (H && !H.vor) return { text: 'Zuhören und mitschreiben', p: pc(H.p), ask: true };
     if (window.__spApp && window.__spApp.busy && window.__spApp.busy()) return { text: '', p: -1 };      // Messlauf, Sichern großer Dateien
     if (SP.importing && SP.importing()) {
       // Liest gerade ein Video? Dann steht der Anteil im Text. Der Balken bleibt dem Vorgang danach vorbehalten (er läuft nie zurück).

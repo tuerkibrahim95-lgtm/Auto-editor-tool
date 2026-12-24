@@ -1,0 +1,165 @@
+// Prüft „Jetzt filmen“ auf einem echten Android (docs/ABNAHME.md, E13): App installieren, mit dem Finger bedienen, in der
+// Kamera-App des Geräts aufnehmen und nachsehen, was in Schnittplatz ankommt. Dazu die Wege, die man am Rechner nicht
+// nachstellen kann: Kamera ohne Aufnahme geschlossen, Zurück statt des Hakens, Android beendet die App beim Filmen.
+//
+//   K1  „Jetzt filmen“ → „Kamera öffnen“ öffnet die Kamera-App; die Aufnahme steht danach in Schritt 2 und in der Galerie
+//       (DCIM/Camera), mit dem Namen, den Handys vergeben
+//   K2  Kamera ohne Aufnahme geschlossen: zurück bei den Tipps, kein leerer Eintrag in der Galerie
+//   K3  Android beendet die App, während die Kamera offen ist: Der Start bietet die Aufnahme an, ein Tipp, und sie ist da
+//   K4  aufgenommen, dann Zurück statt des Hakens: ebenso
+//   K5  die App hat dabei kein Kamera-Recht (und fragt nach keinem)
+//
+// Aufruf: node tools/geraet/filmen.mjs <app.apk>   (ein Gerät oder Emulator hängt an adb; die App muss eine Debug-Fassung
+// sein, nur dann lässt sich in ihre Web-Ansicht schauen)
+// Ergebnis: tools/geraet/out/geraet.txt, geraet.json und Bildschirmfotos
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const APK = process.argv[2], PKG = 'de.schnittplatz.app', OUT = path.join(import.meta.dirname, 'out');
+if (!APK || !fs.existsSync(APK)) { console.error('Aufruf: node tools/geraet/filmen.mjs <app.apk>'); process.exit(2); }
+fs.mkdirSync(OUT, { recursive: true });
+const zeilen = [], fails = [], werte = {};
+const sag = t => { console.log(t); zeilen.push(t); };
+const check = (ok, was, info = '') => { sag(`${ok ? 'OK  ' : 'FEHL'} ${was}${info ? ': ' + info : ''}`); if (!ok) fails.push(was); };
+const kurz = ms => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms, was) => { const t = Date.now(); for (;;) { let r = null; try { r = await fn(); } catch { r = null; } if (r) return r; if (Date.now() - t > ms) { sag(`     (Zeit abgelaufen: ${was})`); return null; } await kurz(400); } };
+
+/* ---------- das Gerät ---------- */
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 120000 });
+const sh = (befehl, streng = true) => { const r = spawnSync('adb', ['shell', befehl], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 120000 }); if (streng && r.status !== 0) throw new Error(`adb shell ${befehl}: ${r.stderr || r.stdout}`); return String(r.stdout || '').replace(/\r/g, ''); };
+let nr = 0;
+const foto = name => { try { fs.writeFileSync(path.join(OUT, `${String(++nr).padStart(2, '0')}-${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20, timeout: 60000 })); } catch (e) { sag('     (kein Bildschirmfoto: ' + e.message.slice(0, 80) + ')'); } };
+// Welche App ist vorn?
+const vorn = () => { const m = /(?:topResumedActivity|mResumedActivity)[=:].*? ([\w.]+)\/([\w.$]+)/.exec(sh('dumpsys activity activities', false)); return m ? { app: m[1], bild: m[2] } : { app: '', bild: '' }; };
+// Alles, was auf dem Bildschirm steht, als Liste (Text, Kennung, Beschreibung, Fläche)
+const baum = () => {
+  for (let i = 0; i < 4; i++) {
+    const r = spawnSync('adb', ['exec-out', 'uiautomator dump /dev/tty'], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 60000 }), x = String(r.stdout || '');
+    if (!x.includes('<hierarchy')) continue;
+    return [...x.matchAll(/<node ([^>]*?)\/?>/g)].map(m => { const a = {}; for (const [, k, v] of m[1].matchAll(/([\w-]+)="([^"]*)"/g)) a[k] = v; const b = /\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/.exec(a.bounds || ''); return { text: a.text || '', id: a['resource-id'] || '', was: a['content-desc'] || '', art: a.class || '', an: a.clickable === 'true', x: b ? (+b[1] + +b[3]) / 2 : 0, y: b ? (+b[2] + +b[4]) / 2 : 0, l: b ? +b[1] : 0, o: b ? +b[2] : 0 }; });
+  }
+  return [];
+};
+const tippen = (x, y) => sh(`input tap ${Math.round(x)} ${Math.round(y)}`);
+
+/* ---------- in die Web-Ansicht der App schauen (nur Debug-Fassung) ---------- */
+let ws = null, seq = 0; const offen = new Map();
+async function verbinden() {
+  if (ws) { try { ws.close(); } catch { /* schon zu */ } ws = null; }
+  return until(async () => {
+    const pid = sh(`pidof ${PKG}`, false).trim().split(/\s+/)[0]; if (!pid) return null;
+    adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
+    const L = await (await fetch('http://127.0.0.1:9333/json')).json(), p = L.find(q => q.type === 'page' && /index\.html/.test(q.url)); if (!p) return null;
+    const w = new WebSocket(p.webSocketDebuggerUrl.replace(/\/\/[^/]*\//, '//127.0.0.1:9333/'));
+    await new Promise((ok, no) => { w.onopen = ok; w.onerror = () => no(new Error('keine Verbindung')); });
+    w.onmessage = e => { const m = JSON.parse(e.data), j = offen.get(m.id); if (j) { offen.delete(m.id); if (m.error) j.no(new Error(m.error.message)); else j.ok(m.result); } };
+    w.onclose = () => { for (const j of offen.values()) j.no(new Error('Verbindung zu')); offen.clear(); if (ws === w) ws = null; };
+    ws = w; return pid;
+  }, 60000, 'Web-Ansicht');
+}
+const cdp = (method, params = {}) => new Promise((ok, no) => { if (!ws) { no(new Error('nicht verbunden')); return; } const id = ++seq; offen.set(id, { ok, no }); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (offen.delete(id)) no(new Error('keine Antwort: ' + method)); }, 20000); });
+const js = async ausdruck => { const r = await cdp('Runtime.evaluate', { expression: ausdruck, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ' ' + ((r.exceptionDetails.exception || {}).description || '').slice(0, 200)); return r.result.value; };
+const schirm = () => js('window.SP && window.SP.ready ? window.SP.einfach.bildschirm() : ""');
+// Wo liegt die Web-Ansicht auf dem Bildschirm (unter der Statusleiste)?
+let ecke = null;
+const eckeSuchen = () => { const w = baum().find(n => n.art === 'android.webkit.WebView'); if (w) ecke = { l: w.l, o: w.o }; return ecke; };
+// Ein Tipp mit dem Finger auf etwas in der Seite: echte Berührung an dessen Stelle auf dem Bildschirm
+async function tipp(sel) {
+  const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), d = devicePixelRatio; return { x: (b.left + b.width / 2) * d, y: (b.top + b.height / 2) * d, text: e.innerText }; })()`);
+  if (!r) throw new Error('nicht da: ' + sel);
+  tippen((ecke ? ecke.l : 0) + r.x, (ecke ? ecke.o : 0) + r.y); return r.text;
+}
+
+/* ---------- die Kamera-App des Geräts ---------- */
+const AUSLOESER = n => /shutter_button$/.test(n.id) || (n.an && /shutter|auslöser|start.*record|record.*video/i.test(n.was));
+const HAKEN = n => /(done_button|btn_done|shutter_done)$/.test(n.id) || /^(done|fertig|ok)$/i.test(n.was || n.text);
+// Fragen beim ersten Öffnen (Standort merken, Tipps) wegtippen, bis der Auslöser da ist
+async function kameraBereit() {
+  return until(async () => {
+    const V = vorn(); if (V.app === PKG || !V.app) return null;
+    const B = baum(), a = B.find(AUSLOESER); if (a) return { ...a, app: V.app, bild: V.bild };
+    const weg = B.find(n => /^(next|weiter|skip|überspringen|got it|ok|no thanks|nein danke|deny|don.t allow|while using the app|only this time|allow)$/i.test(n.text.trim())); if (weg) tippen(weg.x, weg.y);
+    return null;
+  }, 60000, 'Auslöser der Kamera');
+}
+async function aufnehmen(sek) {
+  const a = await kameraBereit(); if (!a) return null;
+  await kurz(1500); tippen(a.x, a.y); await kurz(sek * 1000); foto('kamera-nimmt-auf'); tippen(a.x, a.y);      // dieselbe Stelle beendet die Aufnahme
+  const h = await until(() => baum().find(HAKEN), 30000, 'Haken nach der Aufnahme'); foto('kamera-fertig'); return h ? { ausloeser: a, haken: h } : null;
+}
+// Was in der Galerie steht: Name, Ordner, Größe, Länge
+const galerie = () => sh('content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration:owner_package_name', false).split('\n').filter(z => z.startsWith('Row:')).map(z => { const g = k => (new RegExp(`${k}=(.*?)(?:, \\w+=|$)`).exec(z) || [])[1]; return { name: g('_display_name'), ordner: g('relative_path'), groesse: +g('_size') || 0, dauer: +g('duration') || 0, von: g('owner_package_name') }; });
+
+/* ---------- App starten ---------- */
+const starten = async () => { sh(`am start -W -n ${PKG}/.MainActivity`); await verbinden(); const da = await until(async () => (await schirm()) === 'start', 90000, 'Startbildschirm'); await kurz(800); eckeSuchen(); return da; };
+const zurTipps = async () => { await tipp('#ef-filmen'); return until(async () => (await schirm()) === 'filmen', 10000, 'Filmtipps'); };
+const lage = () => js(`(() => { const SP = window.SP, P = SP.P, k = P.takes[0], a = k && P.assets[k.asset]; return { schirm: SP.einfach.bildschirm(), takes: P.takes.length, name: a ? a.name : '', dauer: a ? +a.dur.toFixed(2) : 0, w: a ? a.w : 0, h: a ? a.h : 0, ton: !!(a && SP.A.get(k.asset) && SP.A.get(k.asset).audio), projekt: P.name }; })()`);
+
+try {
+  sag(`Android ${sh('getprop ro.build.version.release').trim()} (API ${sh('getprop ro.build.version.sdk').trim()}), ${sh('getprop ro.product.model').trim()}`);
+  adb('install', '-r', '-g', APK);
+  // Die Kamera-App soll beim ersten Öffnen nicht erst nach Rechten fragen (das tut sie auf einem Handy, das schon benutzt wird, auch nicht)
+  for (const app of ['com.android.camera2', 'com.google.android.GoogleCamera']) for (const r of ['CAMERA', 'RECORD_AUDIO', 'READ_MEDIA_VIDEO', 'READ_MEDIA_IMAGES', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) sh(`pm grant ${app} android.permission.${r}`, false);
+  sh('logcat -c', false);
+  check(await starten(), 'Die App startet auf dem Gerät und zeigt den Start', await js('navigator.userAgent.replace(/.*Chrome\\/([\\d.]+).*/, "WebView $1")'));
+  foto('start');
+  const S0 = await js(`({ film: !!(window.SPApp && window.SPApp.film), knopf: (document.getElementById('ef-filmen') || {}).innerText || '', breite: innerWidth, hoehe: innerHeight, passt: document.getElementById('einfach').scrollHeight <= innerHeight + 1 })`);
+  check(S0.film && /Jetzt filmen/.test(S0.knopf) && S0.passt, 'E13 K1 Das Handy hat eine Kamera, also steht „Jetzt filmen“ da; der Start passt ohne Rollen auf den Bildschirm', `${S0.breite} × ${S0.hoehe}`);
+
+  /* K1: aufnehmen */
+  const vorher = galerie().length;
+  await zurTipps(); await kurz(500); foto('filmen'); await tipp('#ef-kamera');
+  const A1 = await aufnehmen(4); werte.kamera = A1 && A1.ausloeser.app;
+  if (A1) tippen(A1.haken.x, A1.haken.y);
+  const da1 = await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2');
+  await kurz(3500); foto('schritt-2'); const G1 = galerie(), e1 = G1.find(g => da1 && g.name === da1.name); werte.K1 = { lage: da1, galerie: e1 };
+  check(!!da1 && da1.dauer >= 2 && da1.w > 0, 'E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp', da1 ? `${werte.kamera}; ${da1.name}, ${da1.dauer} s, ${da1.w} × ${da1.h}, ${da1.ton ? 'mit Ton' : 'ohne Ton'}` : 'nichts angekommen');
+  check(!!e1 && G1.length === vorher + 1 && e1.ordner === 'DCIM/Camera/' && e1.groesse > 10000 && /^VID_20\d{6}_\d{6}\.mp4$/.test(e1.name), 'E13 K1 Die Aufnahme liegt genau einmal in der Galerie, im Ordner der Kamera, mit dem üblichen Namen', e1 ? `${e1.ordner}${e1.name}, ${Math.round(e1.groesse / 1024)} KB` : `${G1.length - vorher} neue Einträge`);
+
+  /* K2: Kamera auf, nichts aufgenommen, Zurück */
+  sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'zurück zum Start'); await kurz(500);
+  await zurTipps(); await tipp('#ef-kamera'); const k2 = await kameraBereit(); await kurz(1000); sh('input keyevent 4');
+  const z2 = await until(() => vorn().app === PKG, 20000, 'zurück in der App'); await kurz(2500); foto('nichts-aufgenommen');
+  const L2 = await lage(), G2 = galerie(), T2 = await js(`[...document.querySelectorAll('#toasts .toast')].map(t => t.textContent)`); werte.K2 = { L2, neu: G2.length - G1.length, leer: G2.filter(g => !g.groesse).length };
+  check(!!k2 && !!z2 && L2.schirm === 'filmen' && G2.length === G1.length && !G2.some(g => !g.groesse) && !T2.length, 'E13 K2 Kamera ohne Aufnahme geschlossen: Es geht bei den Tipps weiter, ohne Meldung und ohne leeren Eintrag in der Galerie', `Bildschirm „${L2.schirm}“, ${G2.length - G1.length} neue Einträge`);
+
+  /* K3: Android beendet die App, während die Kamera offen ist */
+  sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'zurück zum Start'); await kurz(500);
+  await zurTipps(); await tipp('#ef-kamera'); const k3 = await kameraBereit(), alt = sh(`pidof ${PKG}`, false).trim();
+  if (k3) {
+    adb('root'); await kurz(2500); adb('wait-for-device'); sh(`kill -9 ${alt.split(/\s+/)[0]}`, false); await kurz(1200);
+    const tot = sh(`pidof ${PKG}`, false).trim() !== alt;
+    const A3 = await aufnehmen(4); if (A3) tippen(A3.haken.x, A3.haken.y);
+    await until(() => vorn().app === PKG, 30000, 'App kommt zurück'); await verbinden();
+    const S3 = await until(async () => ((await schirm()) === 'start' ? js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`) : null), 60000, 'Angebot am Start'); await kurz(600); eckeSuchen(); foto('app-war-beendet');
+    if (S3) await tipp('#ef-aufnahme');
+    const l3 = S3 ? await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2') : null; await kurz(800); foto('angeboten-und-genommen');
+    werte.K3 = { tot, angebot: S3, lage: l3 };
+    check(tot && !!A3 && /^Weiter mit deiner Aufnahme von \d\d:\d\d$/.test(S3 || '') && !!l3 && l3.dauer >= 2, 'E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2', `„${S3 || ''}“${l3 ? `, ${l3.name}, ${l3.dauer} s` : ''}`);
+  } else check(false, 'E13 K3 Android hat die App beim Filmen beendet', 'die Kamera ging nicht auf');
+
+  /* K4: aufgenommen, dann Zurück statt des Hakens */
+  await kurz(500); sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'zurück zum Start'); await kurz(500);
+  const weg = await js(`!document.getElementById('ef-aufnahme')`);
+  await zurTipps(); await tipp('#ef-kamera'); const A4 = await aufnehmen(3);
+  for (let i = 0; i < 4 && A4 && vorn().app !== PKG; i++) { sh('input keyevent 4'); await kurz(1500); }
+  await until(() => vorn().app === PKG, 20000, 'zurück in der App'); await kurz(3000);
+  if ((await schirm()) === 'filmen') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); }
+  await kurz(600); foto('zurueck-statt-haken'); const S4 = await js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`), G4 = galerie(); werte.K4 = { angebot: S4, galerie: G4.map(g => g.name + ' ' + g.groesse) };
+  check(weg && !!A4 && /^Weiter mit deiner Aufnahme von \d\d:\d\d$/.test(S4) && !G4.some(g => !g.groesse), 'E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr)', `„${S4}“`);
+
+  /* K5: Rechte */
+  const R = sh(`dumpsys package ${PKG}`, false), rechte = [...new Set([...R.matchAll(/android\.permission\.([A-Z_]+)/g)].map(m => m[1]))].sort(); werte.rechte = rechte;
+  check(rechte.length > 0 && !rechte.some(r => /CAMERA|RECORD_AUDIO|MEDIA_VIDEO|STORAGE/.test(r)), 'E13 K5 Die App hat dabei kein Recht auf Kamera, Mikrofon oder Speicher', rechte.join(', '));
+  const abst = sh('logcat -d -b crash', false).split('\n').filter(z => z.includes(PKG) || /AndroidRuntime/.test(z)).slice(0, 6);
+  check(!abst.length, 'Kein Absturz der App', abst.join(' | ').slice(0, 400));
+} catch (e) {
+  foto('fehler'); check(false, 'Der Lauf ging bis zum Ende', String((e && e.stack) || e).slice(0, 600));
+  try { sag('     vorn: ' + JSON.stringify(vorn())); sag('     Bildschirm: ' + baum().filter(n => n.text || n.was || n.id).slice(0, 40).map(n => `${n.id.replace(/.*:id\//, '')}|${n.text}|${n.was}`).join(' ; ').slice(0, 1800)); } catch { /* dann ohne */ }
+}
+try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), sh('logcat -d -v time', false).split('\n').filter(z => /Schnittplatz|chromium|AndroidRuntime|ActivityTaskManager|MediaProvider|CAM_|camera2/i.test(z)).slice(-1500).join('\n')); } catch { /* ohne */ }
+if (ws) ws.close();
+sag(fails.length ? `\n${fails.length} Prüfungen nicht bestanden.` : '\nAlle Prüfungen bestanden.');
+fs.writeFileSync(path.join(OUT, 'geraet.txt'), zeilen.join('\n') + '\n'); fs.writeFileSync(path.join(OUT, 'geraet.json'), JSON.stringify({ werte, fails }, null, 1));
+process.exit(fails.length ? 1 : 0);

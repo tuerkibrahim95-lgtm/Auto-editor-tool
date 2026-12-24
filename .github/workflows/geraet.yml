@@ -1,0 +1,111 @@
+name: Android-Gerät
+
+# „Jetzt filmen“ auf einem echten Android prüfen (docs/ABNAHME.md, E13): Die App läuft auf einem Emulator, wird mit dem Finger
+# bedient, die Kamera-App des Geräts nimmt auf, und die Aufnahme muss in Schnittplatz und in der Galerie ankommen. Die
+# Messsuite in Chrome (android.yml) kann das nicht: Dort gibt es keine Kamera-App, und niemand beendet die App beim Filmen.
+# Läuft bei Änderungen am App-Teil, an der Brücke und am einfachen Weg, rund zehn Minuten. Ohne Sprachmodell: Es geht um
+# den Weg des Videos in die App, nicht um das Mitschreiben.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'android/**'
+      - 'web/app/einfach.js'
+      - 'web/app/bridge.js'
+      - 'tools/geraet/**'
+      - 'tools/prepare_assets.py'
+      - '.github/workflows/geraet.yml'
+      - '!**.md'
+  workflow_dispatch:
+
+# Oben nur lesen (docs/ABNAHME.md, C1). Schreiben darf allein der Lauf unten: Er legt sein Ergebnis in den Zweig geraet.
+permissions:
+  contents: read
+
+concurrency:
+  group: geraet-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  filmen:
+    name: Jetzt filmen auf einem Android-Emulator
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+      # Die Debug-Fassung: derselbe Code, nur darf der Test in die Web-Ansicht schauen. Veröffentlicht wird sie nie.
+      # Der Bau verlangt eine Liste des Sprachmodells; hier genügt eine leere.
+      - name: App bauen (Debug-Fassung, ohne Sprachmodell)
+        run: |
+          set -o pipefail
+          python3 tools/prepare_assets.py --no-model
+          mkdir -p android/model/src/main/assets/www/asr
+          [ -f android/model/src/main/assets/www/asr/manifest.json ] || echo '{}' > android/model/src/main/assets/www/asr/manifest.json
+          cd android
+          chmod +x gradlew
+          for versuch in 1 2; do
+            if ./gradlew --no-daemon :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/bau.log" | tail -5; then break; fi
+            [ "$versuch" = 2 ] && { grep -E "error:|FAILURE|What went wrong" -A 4 "$RUNNER_TEMP/bau.log" | head -30; exit 1; }
+            echo "Erster Versuch hat nicht geklappt, in 30 Sekunden noch einmal."; sleep 30
+          done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/app.apk"
+          ls -la "$RUNNER_TEMP/app.apk"
+
+      # Der Emulator braucht die Virtualisierung des Rechners, sonst startet er in Stunden statt in Minuten
+      - name: Virtualisierung freigeben (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Android-Emulator starten
+        env:
+          SP_AUSGABE: ${{ runner.temp }}
+        run: bash tools/geraet/emulator.sh
+
+      - name: Jetzt filmen (aufnehmen, abbrechen, App beim Filmen beendet)
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          node tools/geraet/filmen.mjs "$RUNNER_TEMP/app.apk"
+
+      # Ergebnis und Bildschirmfotos zum Nachsehen: immer nur der letzte Lauf, als einzelner Commit (wie messdateien)
+      - name: Ergebnis in den Zweig geraet
+        if: always() && github.actor != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/geraet
+          cp tools/geraet/out/* /tmp/geraet/ 2> /dev/null || true
+          for f in emulator.log sdkmanager.log avd.log bau.log; do [ -f "$RUNNER_TEMP/$f" ] && tail -c 60000 "$RUNNER_TEMP/$f" > "/tmp/geraet/$f"; done
+          echo "Lauf $GITHUB_RUN_NUMBER, Commit $GITHUB_SHA, Zweig $GITHUB_REF_NAME" > /tmp/geraet/LAUF.txt
+          cd /tmp/geraet
+          git init -q -b geraet
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Prüfung auf dem Android-Gerät von Lauf $GITHUB_RUN_NUMBER ($GITHUB_REF_NAME)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" geraet

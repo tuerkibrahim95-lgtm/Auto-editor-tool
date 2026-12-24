@@ -661,13 +661,13 @@ const lauf = async verdeckt => {
   if (verdeckt) await page.evaluate(() => window.__hg.set(true));
   const fertig = await until(page, () => !window.SP.einfach.arbeit(), 1500000, 'fertig');
   const sek = (Date.now() - t0) / 1000;
-  const blind = verdeckt ? await page.evaluate(() => ({ vis: document.visibilityState, screen: window.SP.einfach.bildschirm() })) : null;
+  const blind = verdeckt ? await page.evaluate(() => { const v = document.querySelector('#einfach video'); return { vis: document.visibilityState, screen: window.SP.einfach.bildschirm(), laeuft: v ? !v.paused : null }; }) : null;
   await new Promise(r => setTimeout(r, 2500));                    // die Meldung „fertig“ an die App kommt gut eine Sekunde nach der Arbeit
   if (verdeckt) await page.evaluate(() => window.__hg.set(false));
   await new Promise(r => setTimeout(r, 600));
   const s = await stand(page);
   let spielt = null;
-  if (verdeckt && s.screen === 'fertig') spielt = await page.evaluate(async () => { const v = document.querySelector('#einfach video'); if (!v) return { da: false }; await new Promise(ok => { if (v.readyState >= 1) ok(); else { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 8000); } }); return { da: true, dur: v.duration, w: v.videoWidth, h: v.videoHeight }; });
+  if (verdeckt && s.screen === 'fertig') spielt = await page.evaluate(async () => { const v = document.querySelector('#einfach video'); if (!v) return { da: false }; await new Promise(ok => { if (v.readyState >= 1) ok(); else { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 8000); } }); await new Promise(ok => setTimeout(ok, 700)); return { da: true, dur: v.duration, w: v.videoWidth, h: v.videoHeight, laeuft: !v.paused || v.currentTime > 0 }; });
   await ctx.close();
   return { sofort, arbeit, fertig, sek, blind, spielt, errors, ...s };
 };
@@ -697,6 +697,8 @@ for (const [name, R] of [['sichtbar', A], ['verdeckt', B]]) {
 }
 // G4: zurück im Vordergrund
 check(B.screen === 'fertig' && B.spielt && B.spielt.da && B.spielt.dur > 1 && B.spielt.w > 0, 'G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen', B.spielt ? `${B.spielt.w}×${B.spielt.h}, ${(B.spielt.dur || 0).toFixed(1)} s` : B.screen);
+// E10, verdeckt: Wird im Hintergrund fertig gerechnet, bleibt der Clip still (kein Ton aus der Tasche) und läuft los, sobald man zurückkommt
+check(B.blind && B.blind.laeuft === false && B.spielt && B.spielt.laeuft === true, 'E10 verdeckt fertig geworden: Der Clip läuft nicht los, solange die Seite verdeckt ist, und beginnt von selbst, sobald sie wieder zu sehen ist', `verdeckt: ${B.blind ? (B.blind.laeuft ? 'läuft' : 'still') : '–'}, zurück: ${B.spielt ? (B.spielt.laeuft ? 'läuft' : 'still') : '–'}`);
 check(!A.errors.length && !B.errors.length, 'Beide Läufe ohne Fehler der Seite', [...A.errors, ...B.errors].slice(0, 3).join(' | '));
 
 }

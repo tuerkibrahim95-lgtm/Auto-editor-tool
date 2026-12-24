@@ -15,10 +15,10 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
 1. **Video auswählen.**
-2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die App hört zu, nimmt Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
-3. **Video sichern.** Es landet in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
+2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die Vorschau zeigt ein Bild aus deinem eigenen Video in jedem Stil, mit seinen Farben und Untertiteln. Die App hört zu, nimmt Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
+3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
-**Etwas ändern** fragt in Alltagssprache: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. Unter „Untertitel prüfen“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+**Etwas ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört: ein falsches Wort, ein fehlender Satz. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. Unter „Untertitel prüfen“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
 ### Regie per Ansage
 

@@ -1403,6 +1403,27 @@ PATCHES = [
     ('Gesang: der Tonhöhenwandler springt am Ende eines Tons nicht mehr zum Original',
      "v = low > 0 ? buf[q] * 1.2 : nrm[q] > 0.05 ? buf[q] / nrm[q] : x[a0 + q];",
      "v = low > 0 ? buf[q] * 1.2 : nrm[q] >= 0.25 ? buf[q] / nrm[q] : (buf[q] + x[a0 + q] * (0.25 - nrm[q])) * 4;", 1),
+    # Vorhören (24. Dezember 2026, docs/ABNAHME.md, E15): Im einfachen Weg hört die App schon zu, während man in Schritt 2 den
+    # Stil aussucht (app/einfach.js, vorhoeren). Startet dann die Automatik, übernimmt sie dieses Zuhören: Ihre Anzeige hängt
+    # sich an (hoert), und sie wartet auf dessen Ergebnis (fertig). Läuft es für ein anderes Video oder in einer anderen
+    # Sprache, hört es auf, und das Mitschreiben beginnt wie sonst.
+    ('Vorhören: die Automatik übernimmt, was schon gehört wird',
+     "async function start(assetId, opt = {}) {\n    if (R.run) return false;",
+     "async function start(assetId, opt = {}) {\n"
+     "    const V = R.run; if (V && V.vor && !opt.vor) { if (V.asset === assetId && V.sprache === R.lang && !opt.lied && !V.ctl.signal.aborted) { V.vor = false; V.hoert = opt.onStep; if (V.hoert) V.hoert(V); return V.fertig; } V.ctl.abort(); while (R.run === V) await SP.sleep(30); }\n"
+     "    if (R.run) return false;", 1),
+    ('Vorhören: der Fortschritt geht an den, der zuhört',
+     "opt.onStep && opt.onStep(run); };", "const f = run.hoert || opt.onStep; f && f(run); };", 1),
+    # Ein Text, der inzwischen anders ins Projekt kam, bleibt. Und das Vorhören ist kein eigener Schritt im Verlauf: „Rückgängig“
+    # (etwa nach „Video entfernt“) nähme sonst den Text zurück statt der letzten Änderung von Hand.
+    ('Vorhören: vorhandener Text bleibt',
+     "if (SP.P.id !== pid || !SP.P.assets[assetId]) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });\n      R.run = null;",
+     "if (SP.P.id !== pid || !SP.P.assets[assetId] || (run.vor && (SP.P.words[assetId] || []).length)) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });\n      R.run = null;", 1),
+    ('Vorhören: kein eigener Schritt im Verlauf',
+     "SP.autoPlace(); SP.end(); done = true;",
+     "SP.autoPlace(); SP.end(); if (run.vor) { const u = SP.history.undo; if (u.length && u[u.length - 1].label === 'Mitgeschrieben') u.pop(); } done = true;", 1),
+    ('Vorhören: bei Gesang braucht es niemand',
+     "res.mode = mode; X.run.steps =", "res.mode = mode; if (mode !== 'sprache' && SP.asr.run && SP.asr.run.vor) SP.asr.run.ctl.abort(); X.run.steps =", 1),
 ]
 
 
