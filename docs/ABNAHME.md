@@ -741,6 +741,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H30 | Der Ton folgt dem Regler, am Handy: „Gesang stimmen“ öffnen, abspielen, den Regler ziehen und halten, ohne loszulassen; dann zwischen zwei Stellen hin und her | beim ersten Mal ist die neue Stärke nach wenigen Sekunden zu hören („Wird neu gestimmt …“), beim Zurückziehen sofort; nichts stockt, nichts knackt | E |
 | H31 | Erster Clip, am Handy: ein Video wählen; in Schritt 2 die vier Stile antippen; „Los geht’s“; warten; den fertigen Clip ansehen | Schritt 2 zeigt nach wenigen Sekunden dein eigenes Bild in jedem Stil, und man sieht den Unterschied; die Stile lassen sich flüssig antippen, obwohl die App schon zuhört (E15); beim Warten steht ein Tipp da; der fertige Clip läuft von selbst los, mit Ton; nichts ruckelt | E |
 | H32 | „Jetzt filmen“, am Handy: Kamera öffnen, einen Satz sagen, Haken. Danach noch einmal: aufnehmen und in der Kamera Zurück tippen | die Kamera deines Handys geht auf, am besten gleich die vordere; nach dem Haken steht das Video in Schritt 2, mit Ton und aufrecht; es liegt auch in der Galerie; nach Zurück bietet der Start die Aufnahme an | E |
+| H33 | Mattes Glas, am Handy: vom Start bis zum fertigen Clip durchgehen, in Schritt 2 über das Bild wischen, beim Rechnen zusehen, den fertigen Clip laufen lassen und antippen | das Bild reicht bis hinter die Uhr; das Glas nimmt die Farben dahinter an, jede Schrift ist gut zu lesen; Wischen, Wechseln und das Blatt laufen flüssig, auch während die App rechnet; solange der Clip läuft, liegt nichts darüber | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -1356,6 +1357,16 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 - **Gewollt:** Die Looks mit Fade (Doku, Matt, Retro, Pastell, S/W weich) heben Schwarz weiter an; das ist ihr Stil.
 - **Gemessen an gezeichneten Bildern und zwei echten Clips.** Wie es am Handy an neuen Aufnahmen aussieht, zeigt H26.
 
+### Leichter Einstieg und mattes Glas: was offen bleibt
+
+- **Am Handy noch nicht gesehen** (H31 bis H33). Gemessen ist in Chrome am Rechner und auf einem Android-Emulator (Android 15,
+  Web-Ansicht 124), beide ohne Grafikkarte. Wie flüssig es sich auf einem echten Handy anfühlt, kann nur jemand mit Handy sagen.
+- **Android 10:** Dort bleibt der Abstand zu Statusleiste und Knopfleiste wie bisher; das Bild reicht nicht dahinter.
+- **Kameras, die Ton in AMR schreiben** (sehr alte Handys, Video „für MMS“, der Emulator): Den liest keine Web-Ansicht. Die App sagt
+  „Der Ton in … ließ sich nicht lesen“ und schneidet das Video ohne Ton.
+- **Das Glas folgt einem laufenden Clip vier- bis fünfmal je Sekunde,** nicht bei jedem Bild. Bei einem harten Schnitt wechselt die
+  Farbe des Glases bis zu eine Viertelsekunde später.
+
 ### Gesang: was offen bleibt
 
 - **Echte Stimmen: sieben Aufnahmen, eine davon mit Noten.** Seit dem 23. Dezember 2026 misst `tools/smoke/gesang-echt.mjs`
@@ -1658,6 +1669,25 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Beim Umbau auf mattes Glas (24. Dezember 2026)
+
+Gefunden beim Messen, bevor jemand es sehen konnte:
+
+- **Vor kräftigen Farben war die Schrift zu schwach.** Das Glas begrenzte seine Helligkeit so, wie man Grau misst; ein volles Rot
+  zählte als dunkel und war es nicht (2,7 : 1 statt 4,5 : 1). Jetzt gilt die Leuchtdichte, mit der auch der Kontrast gerechnet
+  wird (Z2: neun Bilder, kleinster Wert 4,8 : 1).
+- **Auf Android fehlten die vier kleinen Bilder der Stile.** Nur dort, in der Web-Ansicht 124: Knöpfe richten ihren Inhalt in
+  älteren Fassungen links aus, statt ihn zu strecken, und die Bilder wurden null Punkte breit. Gefunden auf dem Android-Emulator;
+  die Prüfung dort misst jetzt auch, wie hoch die Bilder zu sehen sind.
+- **Uhr und Akku standen dunkel auf dunklem Grund,** solange ein Video gelesen wurde und noch kein Bild da war.
+- **Die Linie der Schnittkante lief dem Bild voraus.** Zwei getrennte Animationen bleiben nicht im selben Takt; jetzt rechnet
+  ein Ablauf beide (Z4: 0 px auseinander).
+- **Schritt 2 baute sich beim Lesen dutzendfach neu auf,** bei jedem fertigen Vorschaubild einmal, und brach dabei eine laufende
+  Blende ab. Jetzt entsteht er nur neu, wenn sich etwas ändert, das dort zu sehen ist.
+- **Der Android-Emulator stürzte beim Prüfen ab,** sobald die Web-Ansicht ein Video entschlüsselte (kein Fehler der App: Das ganze
+  Gerät war weg). Mit einem anderen Rechenweg für die Grafik (`swangle_indirect`) hält er durch; `geraet.yml` probiert der Reihe
+  nach mehrere.
 
 ### In dieser Runde: echte Stimmen, und der Ton folgt dem Regler (23. Dezember 2026, zweite Runde)
 
