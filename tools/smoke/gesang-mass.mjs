@@ -1,7 +1,21 @@
 // Messen am Messgesang (tools/smoke/gesang-synth.mjs): Tonhöhe je 10 ms nahe der bekannten Wahrheit, je Ton der Abstand zum
 // Ziel vorher und nachher, Vibrato, Schleifer, Klicks, Pegel. Gemeinsam für tools/smoke/gesang.mjs (der Arbeiter allein, ohne
 // Browser) und tools/smoke/gesang-hoeren.mjs (die App in Chrome: Vorschau und fertiges Video).
+import fs from 'node:fs';
 import { SR, biquad } from './gesang-synth.mjs';
+
+// Der Rechen-Arbeiter für Stimme und Musik aus einer Seite: von „function worker()“ bis „SP._voiceWorker = worker;“
+// ohne: für Gegenproben; bekommt den Text des Arbeiters und gibt ihn ohne eine Regel zurück (null: Regel nicht gefunden)
+export const arbeiter = (datei, ohne = null) => {
+  const s = fs.readFileSync(datei, 'utf8'), a = s.indexOf('  function worker() {\n    /* ---------- FFT'), b = s.indexOf('  SP._voiceWorker = worker;');
+  if (a < 0 || b < a) { console.error(`Rechen-Arbeiter in ${datei} nicht gefunden.`); process.exit(1); }
+  const text = ohne ? ohne(s.slice(a, b)) : s.slice(a, b);
+  if (typeof text !== 'string') { console.error(`Gegenprobe: Die Regel, die fehlen soll, steht nicht mehr so in ${datei}.`); process.exit(1); }
+  const post = [], lib = new Function('self', 'postMessage', text + '\nlet onmessage = null;\nworker();\nself.VOICE.ruf = m => onmessage({ data: m });\nreturn self.VOICE;')({}, m => post.push(m));
+  // Eine Nachricht an den Arbeiter, wie die Seite sie schickt (SP.voiceCall); liefert, was er am Ende zurückgibt
+  lib.frag = m => { post.length = 0; lib.ruf({ ...m, id: 1 }); const r = post.find(q => q.done || q.error); if (!r || r.error) throw new Error(r ? r.error : 'keine Antwort vom Arbeiter'); return r.r; };
+  return lib;
+};
 
 // Tonhöhe je 10 ms nahe der Wahrheit (±450 Cent), Fenster 30 ms, normierte Autokorrelation mit Parabel
 export function tonhoehe(y, wahr) {

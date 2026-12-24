@@ -562,7 +562,8 @@
     const wert = el('strong', { id: 'ef-gs-wert' }, G.prozent(x)), text = el('p', { class: 'ef-gs-text', id: 'ef-gs-text' }, el('b', null, G.stufe(x).name + '. '), G.stufe(x).text);
     const zeig = y => { const s = G.stufe(y); wert.textContent = G.prozent(y); text.replaceChildren(el('b', null, s.name + '. '), s.text); r.setAttribute('aria-valuetext', G.prozent(y) + ', ' + s.name); fuell(r); };
     const r = el('input', { type: 'range', class: 'ef-regler', id: 'ef-gs-regler', min: '0', max: '100', step: '1', value: String(Math.round(x * 100)), 'aria-label': 'Wie stark stimmen', 'aria-valuetext': G.prozent(x) + ', ' + G.stufe(x).name,
-      oninput: () => { const y = +r.value / 100; zeig(y); if (gs) gs.zeige(y); },
+      // bewegt: Zahl, Bild und Ton folgen dem Finger; losgelassen: Die Stärke gilt
+      oninput: () => { const y = +r.value / 100; zeig(y); if (gs) { gs.zeige(y); gs.folge(y); } },
       onchange: () => { const y = +r.value / 100; gesangSetzen(y); if (gs) gs.setze(y); } });
     fuell(r);
     const hoer = n => () => { if (gs) { gs.welche(n); haptik('tipp'); } };

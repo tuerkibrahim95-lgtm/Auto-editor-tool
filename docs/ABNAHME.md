@@ -28,7 +28,8 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Laden von Hand | `node tools/smoke/ladezeit.mjs video.mp4`: die Schritte des Ladens einzeln (Datei lesen, Ton lesen, Ton auswerten, Vorschaubilder) und die gelesene Menge. `SP_BREMSE=4` bremst den Prozessor auf ein Viertel. Nicht im Bau |
 | Belichtung und Kontrast | `node tools/smoke/belichtung.mjs`: die Seite der App in Chrome mit Handy-Maßen. Zeichnet einen Sprecher vor einer Wand (richtig belichtet, dann wie von einer Kamera verdorben) und Bilder, die bleiben sollen; misst jedes wie die App (24 Vorschaubilder) und zeichnet es mit dem Grader der App, ohne Look und mit den Looks der vier Stile. Gegenprobe im selben Lauf ohne `web/app/belichtung.js`. Dazu der Regler „Bildbearbeitung“ bei 0, 25, 50, 75 und 100 % am selben Bild mit dem Stil Hollywood; im einfachen Modus misst `tools/smoke/bedienung.mjs` die Vorschau des Reglers. Kontaktbogen in `tools/smoke/out/belichtung.jpg`, Werte in `belichtung.json` (B4 bis B17) |
 | Gesang stimmen | `node tools/smoke/gesang.mjs`: ohne Browser. Der Rechen-Arbeiter für Stimme und Musik aus der gebauten Seite rechnet wie `SP.prepareVoice` (Tonhöhe, Tonart und Stimmung, Ziel je 10 ms, Tonhöhenwandler) an künstlichem Gesang mit bekannter Wahrheit (`tools/smoke/gesang-synth.mjs`): zehn Lieder (Pop mit Frauenstimme, tiefe Männerstimme in Moll, Töne außerhalb der Tonart, schnelle Läufe, Zimmer mit Hall und Rauschen, Sopran, Bass, Liedtext mit Konsonanten, Hauch und rauen Enden, gesprochene Sätze zwischen gesungenen Zeilen, Musik im Mikrofon), jede Note absichtlich verstimmt, dazu Vibrato, Anschleifen, Legato, Konsonanten und Atmer, und eine Aufnahme von drei Minuten. Die Tonhöhe des Ergebnisses misst der Test selbst (Autokorrelation bei 48 kHz mit Parabel, rund 1 Cent genau). Bei Musik im Mikrofon misst er die Stimme allein: Der Tonhöhenwandler sucht seine Marken im Gemisch und verschiebt dieselben Stellen der Stimme ohne Musik. Gegenprobe im selben Lauf mit dem Arbeiter aus `web/schnittplatz.html`. Dazu die stufenlose Stärke (jede Stufe von 0 bis 100 %) und der Ausschnitt für das sofortige Hören, über dieselben Nachrichten, die die Seite dem Arbeiter schickt. Werte in `tools/smoke/out/gesang.json` (I1 bis I18) |
-| Gesang hören | `node tools/smoke/gesang-hoeren.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt ein gesungenes Video (den Messgesang, die Wahrheit ist bekannt) und ein Sprechvideo und geht den einfachen Weg: die Zeile unter dem fertigen Video, der Bildschirm „Gesang stimmen“ mit Vorschau, Umschalter und Regler, „Übernehmen“ und „Zurück“. Der Test holt die Tonstücke der Vorschau und den Ton des fertigen Videos aus der Seite und misst sie selbst (`tools/smoke/gesang-mass.mjs`); die Regeln der Bedienung (E2, E3, E6) gelten auch hier (`tools/smoke/bedien-mass.mjs`). Werte in `tools/smoke/out/gesang-hoeren.json` (I19 bis I29) |
+| Gesang hören | `node tools/smoke/gesang-hoeren.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt ein gesungenes Video (den Messgesang, die Wahrheit ist bekannt) und ein Sprechvideo und geht den einfachen Weg: die Zeile unter dem fertigen Video, der Bildschirm „Gesang stimmen“ mit Vorschau, Umschalter und Regler, „Übernehmen“ und „Zurück“. Der Test holt die Tonstücke der Vorschau und den Ton des fertigen Videos aus der Seite und misst sie selbst (`tools/smoke/gesang-mass.mjs`); die Regeln der Bedienung (E2, E3, E6) gelten auch hier (`tools/smoke/bedien-mass.mjs`). Seit dem 23. Dezember 2026 geht auch ein echtes gesungenes Video den Weg (eine Stimme aus `tools/quality/referenz/gesang`), und der Regler wird gezogen, ohne loszulassen. Werte in `tools/smoke/out/gesang-hoeren.json` (I19 bis I29, I36, I37) |
+| Gesang, echte Stimmen | `node tools/smoke/gesang-echt.mjs`: ohne Browser, mit demselben Rechen-Arbeiter wie „Gesang stimmen“, an echten Aufnahmen statt am Messgesang: drei Stimmen aus der Sammlung vocadito (`tools/quality/referenz/gesang`, CC BY 4.0; zu einer gibt es die Noten, wie zwei Musiker sie gehört haben) und echte Sprache (`tools/quality/referenz/sprache-echt`, CC BY 4.0) neben den vier Vergleichsaufnahmen mit künstlicher Stimme. Gelesen werden sie mit ffmpeg. Varianten, wie ein Handy sie liefert (Rauschen, Telefonklang, Hall, langsamer), rechnet der Test selbst, mit festem Zufall. Werte in `tools/smoke/out/gesang-echt.json` (I30 bis I35) |
 | Ungewöhnliche Videos | `node tools/smoke/eingaben.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt Videos, wie Handys und Messenger sie liefern (ffmpeg macht sie im Lauf): gedreht (Drehung nur im Kopf der Datei), quer, 60 Bilder/s, wechselnde Bildrate, Ton mono mit 44,1 kHz, Bildschirmaufnahme 1080 × 2400, 4K hochkant, 0,8 s kurz, ohne Ton, abgeschnitten (die ersten 60 KB), eine Tondatei mit der Endung .mp4, HEVC und Gesang. Jedes geht den einfachen Weg (Auswählen, Los geht’s, fertig); geprüft werden Größe, Drehung, Länge und Ton, das fertige Video, die Endkontrolle und die Meldungen. Werte in `tools/smoke/out/eingaben.json` (J1 bis J8) |
 | Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
@@ -527,7 +528,7 @@ Gesang erkannt: gestimmt und abgemischt.“).
 | I18 | Sofort hören, im Arbeiter: Ein Ausschnitt (bis zur nächsten Pause), gestimmt über die Nachricht der Vorschau, gleicht derselben Stelle im ganzen Lied | Unterschied höchstens −60 dB, höchstens 1 von 1000 Abtastwerten anders; das Ziel für das Bild ist dasselbe | E |
 | I19 | Unter dem fertigen Video steht „Gesang gestimmt: 75 % (Pop)“; ein Tipp öffnet „Gesang stimmen“ | Vorschau in höchstens 10 s bereit; das Bild der Tonhöhe ist gezeichnet (gesungen und gestimmt); die Abweichung vorher und nachher steht da | E |
 | I20 | Abspielen und umschalten | die Stelle läuft; „Original“ und „Bearbeitet“ wechseln ohne Halt und sind gleich laut (höchstens 0,5 LU Unterschied, nichts übersteuert); „Original“ ist die Aufnahme, unbearbeitet (Gleichlauf mindestens 0,98) | E |
-| I21 | Der Regler | beim Bewegen folgen Zahl, Name, Abweichung und Bild in höchstens 1,5 s, ohne dass neu gestimmt wird (das Projekt bleibt); beim Loslassen ist der Ausschnitt in höchstens 8 s neu gestimmt und spielt weiter; das Video wird dabei nicht neu berechnet | E |
+| I21 | Der Regler | beim Bewegen folgen Zahl, Name, Abweichung und Bild in höchstens 1,5 s, das Projekt bleibt dabei, wie es ist (seit der zweiten Runde folgt auch der Ton, I36); beim Loslassen ist der Ausschnitt in höchstens 8 s mit genau dieser Stärke gestimmt und spielt weiter; das Video wird dabei nicht neu berechnet | E |
 | I22 | In der App so genau wie im Arbeiter allein: die gestimmte Stimme (vor Hall und Mischung) gegen die Wahrheit | im Mittel und höchstens: 40 % 9 und 14 Cent, 75 % 2,5 und 6, 90 % 2,5 und 6 mit ruhigerem Vibrato (0,4- bis 0,7-mal), 100 % 2 und 5 mit höchstens 0,4-mal; 0 Klicks | E |
 | I23 | „Übernehmen“: Das fertige Video klingt an der Stelle wie die Vorschau | beim Berechnen stehen die Schritte des Lieds da (nicht „Versprecher, Ähms und Pausen raus“); Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders; die Stärke ist gemerkt | E |
 | I24 | „Zurück“ verwirft | die Stärke steht wie vorher; das fertige Video gilt weiter (kein „Neu berechnen“) | E |
@@ -536,6 +537,57 @@ Gesang erkannt: gestimmt und abgemischt.“).
 | I27 | Der Regler, bevor die Vorschau bereit ist (in den ersten Augenblicken nach dem Öffnen) | die Vorschau kommt mit der gewählten Stärke, nicht mit der alten; Zahl und Abweichung passen dazu | E |
 | I28 | Ein Projekt als Gesang, dessen Stimme die App für gesprochen hält | die Zeile sagt „Gesang nicht gestimmt“; „Trotzdem stimmen“ schaltet das Stimmen ein, mit derselben Tonart und Stimmung wie „Als Gesang bearbeiten“; die Vorschau geht; „Zurück“ verwirft | E |
 | I29 | Bedienung auf den Bildschirmen, die nur ein gesungenes Video zeigt: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen), „Etwas ändern“ | wie E2, E3, E6: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48 | E |
+
+### Gesang stimmen: echte Stimmen, und der Ton folgt dem Regler (23. Dezember 2026, zweite Runde)
+
+Ibo nach der ersten Runde: „Ich vertrau dir, das geht noch besser.“
+
+Bis dahin war das Stimmen nur an künstlichem Gesang gemessen. Dort liegt jeder Ton ruhig. Echte Stimmen wackeln im Ton um
+einen halben Halbton und mehr, schleifen an, sacken am Ende ab und liegen oft zwischen zwei Halbtönen. Diese Runde misst
+darum an **sieben echten Aufnahmen**: Menschen mit unterschiedlich viel Übung, verschiedene Geräte, ohne Musik. Drei
+davon liegen im Repo (`tools/quality/referenz/gesang`, aus der Sammlung vocadito, CC BY 4.0); zu einer gibt es die Noten,
+wie zwei Musiker sie gehört haben. Dazu echte Sprache als Gegenprobe.
+
+Was sich gezeigt hat, und was jetzt anders ist:
+
+- **Die App hielt drei von sieben echten Sängern für Sprecher.** Dann stimmt sie nichts: Sie schneidet das Lied wie ein
+  Sprechvideo. Sie suchte gehaltene Töne ohne Wackeln (höchstens 42 Cent in 100 ms, 160 ms lang); so ruhig singt kaum
+  jemand. Jetzt zählt, was Gesang von Sprache trennt, auch wenn die Stimme wackelt: wie viel der Zeit mit Stimme in langen
+  Stücken liegt (ab 350 ms; beim Sprechen reißt die Stimme alle paar Silben ab), und wie oft die Tonhöhe 190 ms lang auf
+  einer flachen Geraden liegt (höchstens 250 Cent je Sekunde, mit 60 Cent Spielraum für Vibrato; beim Sprechen gleitet sie
+  fast immer). Unter drei solchen Stellen ist es kein Lied (ein „Mmmh“, ein gedehntes „Ähm“).
+- **Jeder siebte Ton bekam einen Schritt, den niemand gesungen hat.** Gemessen an den Tönen, die ein Musiker als einen Ton
+  gehört hat: In 8 von 59 änderte sich die Korrektur um 40 Cent und mehr in einer Zehntelsekunde. Vier Ursachen, vier Regeln:
+  - *Ein gesungener Ton, ein Ziel.* Liegt ein Ton zwischen zwei Halbtönen und wackelt, setzt zu tief an oder sackt am Ende
+    ab, teilte ihn die Suche in zwei Töne, einen Halbton auseinander. Liegen die gesungenen Mitten zweier Nachbarn
+    höchstens 55 Cent auseinander, ist es jetzt ein Ton.
+  - *Im Zweifel bleibt der Abstand, wie gesungen.* Bei 55 bis 75 Cent und einem kurzen Teil (unter 200 ms) ist offen, ob es
+    ein Ton ist oder zwei. Der längere Teil rückt auf sein Ziel, der kürzere geht denselben Weg mit; aus 65 Cent wird kein
+    Halbtonschritt. (Der Effekt ab 100 % setzt weiter jeden Teil auf seinen Halbton; dort sind Schritte gewollt.)
+  - *Ein Schleifer sagt nichts über die Mitte.* Ein kurzer Ton mit einem langen Schleifer am Ende bekam die Mitte des
+    Schleifers als Ziel. Jetzt kommt die Mitte aus dem Kern des Tons, solange der Kern mindestens die Hälfte ausmacht.
+  - *Wandern nur, wo die Stimme den Ton hält.* Die Korrektur holt langsames Wandern zurück zur Mitte. Bei einem langen
+    Anschleifen schob sie mit, und am Ende schoss der Ton bis 40 Cent über sein Ziel hinaus. Ist die Stimme unterwegs (im
+    Mittel über 190 ms mehr als 25 Cent in 100 ms, ab 45 Cent ganz), wandert jetzt nichts mit.
+- **Ein Knack am Ende mancher Töne.** Gefunden beim Messen mit tiefer Stimme: Wo der Tonhöhenwandler am Ende eines Tons
+  zum Original zurückblendet, sprang er hart um, wenn sein letztes Korn fast eine Periode vor dem Ende lag (etwa in jedem
+  siebten Stück, das nach oben gestimmt wird; bis zu einem Sechstel des Pegels an der Stelle). Jetzt geht er stetig über.
+- **Der Ton folgt dem Regler schon beim Ziehen.** Bisher änderten sich beim Ziehen Zahl und Bild, der Ton erst nach dem
+  Loslassen. Jetzt stimmt die Vorschau die Stelle neu, während der Finger noch auf dem Regler liegt (im Raster von 5 %;
+  dazwischen hört man keinen Unterschied), und hebt auf, was sie gestimmt hat (höchstens 9 Fassungen einer Stelle). Eine
+  Stärke, die schon einmal dran war, ist sofort zu hören. Ruht der Regler, stimmt die Vorschau die Nachbarn vor (5 und 10 %
+  darüber und darunter). Die gewählte Stärke ändert weiter erst das Loslassen.
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| I30 | Echter Gesang gilt als Gesang (drei Stimmen; ganz, in Ausschnitten von 8 s, mit Rauschen 15 dB unter der Stimme, Telefonklang, Hall, 0,84-fach langsamer) | jede Aufnahme ganz mindestens 0,65, jeder Ausschnitt und jede Variante mindestens 0,55 (als Gesang gilt eine Stimme ab 0,5, die Automatik wählt Gesang ab 0,55) | E |
+| I31 | Sprache bleibt Sprache (zwei echte Stimmen, vier künstliche; ganz, in Ausschnitten von 8 s, mit Hall, langsamer) | ganz höchstens 0,2, Ausschnitte höchstens 0,3, Varianten höchstens 0,4 | E |
+| I32 | Gegenprobe zur Erkennung: die Regel davor (derselbe Arbeiter aus `web/schnittplatz.html`) | hält mindestens zwei der drei Sänger für Sprecher | E |
+| I33 | Das Stimmen erfindet keine Tonschritte (40 % und 75 %; drei echte Stimmen, eine mit den Noten zweier Musiker) | nirgends ändert sich die Korrektur schneller als die Stimme (50 Cent in 80 ms, wo die Stimme sich höchstens 30 bewegt); in keinem Ton, den ein Musiker als einen gehört hat, ändert sie sich um 40 Cent in 100 ms; danach liegen mindestens 80 % der Töne höchstens 25 Cent neben dem gehörten Ton (gesungen: höchstens 55 %), höchstens 6 weiter weg als gesungen | E |
+| I34 | Gegenprobe: derselbe Arbeiter ohne „ein Ton, ein Ziel“, „im Zweifel bleibt der Abstand“ und „Wandern nur, wo die Stimme hält“ | bei 75 % mindestens 4 Bewegungen, die niemand gesungen hat, und mindestens 5 Töne mit Schritt | E |
+| I35 | Das Stimmen schadet echten Stimmen nicht (75, 90, 100 %) | der Tonhöhenwandler trifft im Mittel auf 5 Cent, was er soll; 0 Klicks (Energie über 9 kHz mindestens 12 dB über jedem Block des Eingangs im Umkreis von 7,5 ms; eine tiefe echte Stimme hat je Periode einen Stoß in den Höhen, den der Wandler verschiebt); Pegel im Mittel ±0,3 dB (5 bis 95 %: −2,5 bis +1,5 dB); Perioden höchstens 0,01 ungleichmäßiger; Klangfarbe im Mittel höchstens 3 dB anders; die angezeigte Abweichung sinkt auf höchstens 35 %, 20 %, 10 % | E |
+| I36 | Der Ton folgt dem Regler schon beim Ziehen | eine neue Stärke ist nach höchstens 8 s zu hören, ohne loszulassen (im Raster von 5 %); eine, die schon dran war, und ihre Nachbarn nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter; das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat | E |
+| I37 | Ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg | als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“; die Vorschau geht und spielt; bei 75 % sinkt die Abweichung mindestens auf die Hälfte | E |
 
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 
@@ -589,6 +641,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H27 | Regler „Bildbearbeitung“ am Handy: Etwas ändern → Bildbearbeitung, den Regler langsam von 100 % auf 0 % ziehen, auf 50 % stellen und übernehmen; danach ein neues Video fertig machen | die Vorschau folgt dem Finger ohne Ruckeln, bei 0 % sieht sie aus wie das Original in der Galerie; das fertige Video liegt sichtbar zwischen Original und voller Bearbeitung; das neue Video beginnt wieder mit 50 % | E |
 | H28 | Gesang am Handy: ein Stück zweimal singen, einmal ruhig mit Vibrato und Schleifern, einmal schnell; im Modus Gesang mit Natürlich, Pop und Effekt fertig machen und mit Kopfhörern anhören | Natürlich und Pop: Die Töne sitzen, Vibrato und Schleifer klingen wie gesungen, nichts klingt blechern; Effekt: hörbar gestimmt, die Töne springen sauber; nirgends ein Knacken | E |
 | H29 | Regler „Gesang stimmen“ am Handy: ein Lied singen (gern auch zu Musik aus einem Lautsprecher), fertig machen, unter dem fertigen Video „Gesang gestimmt“ antippen; abspielen, zwischen „Original“ und „Bearbeitet“ wechseln, den Regler langsam von 0 auf 100 % ziehen, bei einer Stärke, die dir gefällt, „Übernehmen“; danach ein zweites Lied fertig machen | die Stelle beginnt in wenigen Sekunden zu spielen; beim Umschalten kein Knacken und kein Lautstärkesprung; der Unterschied zwischen 40, 75 und 90 % ist zu hören, 100 % klingt wie der bekannte Effekt; nach dem Loslassen des Reglers klingt die neue Stärke nach höchstens zwei Sekunden; das fertige Video klingt an der Stelle wie die Vorschau; das zweite Lied ist gleich mit deiner Stärke gestimmt | E |
+| H30 | Der Ton folgt dem Regler, am Handy: „Gesang stimmen“ öffnen, abspielen, den Regler ziehen und halten, ohne loszulassen; dann zwischen zwei Stellen hin und her | beim ersten Mal ist die neue Stärke nach wenigen Sekunden zu hören („Wird neu gestimmt …“), beim Zurückziehen sofort; nichts stockt, nichts knackt | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -946,23 +999,40 @@ sich von derselben Stelle im ganzen Lied um −178 bis −182 dB, also nur um di
 um mehr als 0,0001 ab (I18). Die Zahl für die Anzeige stand vorher beim Effekt zu hoch (8,7 statt 0,3 Cent): Sie verglich
 die geglättete Tonhöhe mit einer Korrektur, die das Vibrato schon herausnimmt.
 
+Runde vom 23. Dezember 2026 (die Regeln für echte Stimmen, I33): Am Messgesang ändert sich wenig, alle I1 bis I18
+bestehen weiter. Natürlich 3,7 bis 7,3 Cent im Mittel (höchstens 11,4), Pop 0,4 bis 0,6 (höchstens 1,9), Effekt 0,1 bis
+0,2 (höchstens 0,8); schnelle Läufe bei Pop 2,0 / 7,3 statt 2,7 / 9,0. Anschleifen bleibt zu 94 bis 101 % (vorher 86 bis
+96 %), weil die Korrektur des Wanderns ruht, solange die Stimme unterwegs ist. Abfallen am Ende: Natürlich 0,8, 6,8 und
+3,4 Cent zurückgezogen, Pop 2,0, 8,2 und 2,5 (vorher 2,5, 12,5 und 10,1). Fis und B in C-Dur 0,7 und −0,3 Cent daneben,
+Zweitstimme höchstens 2,2. Der eine Halbtonschritt im Messgesang, dessen Mitten unter 75 Cent auseinander liegen (Fis
+8 Cent zu hoch, danach G 20 Cent zu tief), bleibt zwei Töne: Beide Teile sind lang. Der Knack am Ende eines Tons fiel
+hier auf: Mit den neuen Regeln lagen die Marken im Bass-Lied um Bruchteile anders, und I8 zählte einen Klick, bis der
+Tonhöhenwandler stetig überging.
+
 ### Gesang hören (`tools/smoke/gesang-hoeren.mjs`, Chrome)
 
-Gemessen am 23. Dezember 2026, alle I19 bis I29 bestanden (der Lauf dauert knapp neun Minuten, davon fünf für das
-zweimalige Berechnen des Videos; die Zeiten aus drei Läufen).
+Gemessen am 23. Dezember 2026, alle I19 bis I29, I36 und I37 bestanden (der Lauf dauert gut zehn Minuten, davon fünf für
+das zweimalige Berechnen des Videos; die Zeiten aus drei Läufen). Die Werte unten sind die der zweiten Runde; wo sie
+sich durch die Regeln für echte Stimmen geändert haben, steht der Wert davor dabei.
 
 - **Öffnen** (I19): Vorschau bereit nach 0,7 bis 0,9 s (Stelle 10,7 s, gestimmt in 0,6 s); „Deine Töne liegen im Mittel
   28 Cent neben dem Ton, gestimmt 2 Cent.“
 - **Abspielen und umschalten** (I20): Original und Bearbeitet je −14,0 LUFS, Spitze 0,61; das Original läuft mit der
   gelesenen Aufnahme gleich (1,000).
-- **Regler** (I21): bewegt auf 92 %: Zahl, Name und Bild nach 0,2 s (die Linie im Bild im Mittel 9,5 Cent anders, ihr Weg
-  auf und ab 3603 statt 5191 Cent); losgelassen: neu gestimmt nach 0,8 bis 1,0 s, spielt weiter.
+- **Regler** (I21): bewegt auf 92 %: Zahl, Name und Bild nach höchstens 0,2 s (die Linie im Bild im Mittel 9,6 Cent
+  anders, ihr Weg auf und ab 3546 statt 5041 Cent); losgelassen: mit genau 92 % gestimmt nach 0,8 bis 1,4 s, spielt weiter.
+- **Der Ton folgt dem Regler** (I36, gezogen ohne loszulassen, es läuft dabei): auf 55 % zu hören nach 0,9 s, auf 30 % nach
+  0,5 s (aus drei Läufen: 0,2 bis 1,2 s; am längsten, wenn die Vorschau gerade für den Vorrat stimmt); zurück auf 55 %
+  nach 4 ms. Ruht der Regler, sind die Nachbarn (50 und 60 %) nach 2,2 s bereit; auf 60 % und auf 52 % danach je 1 bis
+  2 ms. Zwölf Werte quer über den Regler in 0,4 s, am Ende 70 %: zu hören nach 0,4 s. Vorrat 9 Fassungen; das Projekt
+  blieb bei 75 %.
 - **Genauigkeit in der App** (I22, die gestimmte Stimme vor der Mischung, im Mittel / höchstens): gesungen 32,0 / 49,4
-  Cent; 40 % 7,3 / 11,5; 75 % 0,5 / 2,8; 90 % 0,3 / 1,5 mit Vibrato 0,55-mal; 100 % 0,2 / 0,8 mit 0,22-mal. Das sind die
+  Cent; 40 % 7,1 / 11,5; 75 % 0,5 / 2,4; 90 % 0,3 / 1,3 mit Vibrato 0,55-mal; 100 % 0,2 / 0,8 mit 0,22-mal. Das sind die
   Werte des Arbeiters allein (I16), obwohl der Ton hier einmal als AAC verpackt und wieder gelesen ist.
-- **Vorschau gegen fertiges Video** (I23, bei 90 %): Gleichlauf der Wellenform 0,9997, Pegel 0,00 dB anders, kein Ton mehr
-  als 0,6 Cent anders, Vibrato 0,51 und 0,51. Beim Berechnen stehen da: „Stimmen erkennen“, „Aufnahmen
-  übereinanderlegen“, „Gesang stimmen und abmischen“, „Farbe und Schnitt“, „Prüfen und Video fertig machen“.
+- **Vorschau gegen fertiges Video** (I23, bei 90 %): Gleichlauf der Wellenform 0,9997, Pegel 0,01 dB anders, kein Ton mehr
+  als 2,4 Cent anders (vor dieser Runde 0,6; die Wellenform gleicht sich wie vorher, die Grenze ist 3), Vibrato 0,51 und
+  0,51. Beim Berechnen stehen da: „Stimmen erkennen“, „Aufnahmen übereinanderlegen“, „Gesang stimmen und abmischen“,
+  „Farbe und Schnitt“, „Prüfen und Video fertig machen“.
 - **Zurück, Etwas ändern, von Hand** (I24 bis I26): wie verlangt; das Sprechvideo wird „gesang“ mit den gemerkten 90 % und
   wieder „sprache“. „Gesang stimmen“ steht bei Gesang als erste Zeile (vor der Bildbearbeitung), beim Sprechvideo als
   letzte (nach Bildbearbeitung, Ton am Schnitt, Untertitel prüfen).
@@ -974,6 +1044,9 @@ zweimalige Berechnen des Videos; die Zeiten aus drei Läufen).
   Das Sprechvideo hat keine gehaltenen Töne; statt einer Zahl steht da: „In dieser Aufnahme hört die App keine
   gehaltenen Töne. Darum kann sie nicht sagen, wie weit du neben dem Ton liegst.“ „Zurück“: wieder aus. Am gesungenen
   Video ergibt die Rechnung dieselbe Tonart wie die Planung (C-Dur, Sicherheit 0,854).
+- **Echtes gesungenes Video** (I37, eine Stimme aus vocadito, 9 s): als Gesang erkannt (0,76), gestimmt, „Gesang
+  gestimmt: 90 % (Deutlich)“ mit der gemerkten Stärke; die Vorschau spielt; bei 75 %: „Deine Töne liegen im Mittel 22 Cent
+  neben dem Ton, gestimmt 6 Cent.“ Bis zu dieser Runde hielt die App dieselbe Aufnahme für gesprochen (0,23).
 - **Bedienung** (I29): fertiges Video 1 gelber Knopf, 7 Bedienelemente; „Gesang stimmen“ mit Regler 1 und 6; „Etwas
   ändern“ bei Gesang 1 und 4; „Gesang stimmen“ beim Sprechvideo und bei der Stimme, die als gesprochen gilt, je 1 und 2;
   nirgends ein Fachwort, keine Tippfläche unter 48 × 48.
@@ -988,6 +1061,36 @@ Mit eigenen Proben dazu gemessen (nicht im Lauf): ein Lied von 63 s: öffnen 0,6
 0,6 s, das Ziel allein (für das Bild beim Bewegen) 23 ms; dasselbe Lied mit Rauschen (die App entrauscht): öffnen 1,8 s,
 danach 0,5 s; zwei Stimmen (A cappella aus zwei Videos): öffnen 1,1 s, andere Stärke 0,8 bis 1,0 s. Alles auf zwei Kernen
 ohne Grafikkarte.
+
+### Gesang, echte Stimmen (`tools/smoke/gesang-echt.mjs`, Node)
+
+Gemessen am 23. Dezember 2026, alle I30 bis I35 bestanden (der Lauf dauert eine halbe Minute). Drei Stimmen aus vocadito:
+Nummer 1 (33 s, Tagalog, mit den Noten zweier Musiker: 59 und 64 Töne), Nummer 10 und Nummer 14 (9 und 12 s, Englisch).
+„Hauptversion“ ist 2.0.100, von Hand mit denselben Maßen gemessen.
+
+- **Erkennen** (I30, I31): die drei Sänger 1,00, 0,76 und 0,84 (Gesang ab 0,5); in Ausschnitten von 8 s mindestens 0,83;
+  mit Rauschen, Telefonklang, Hall oder langsamer abgespielt mindestens 0,65. Echte Sprache 0,04 und 0,00, die vier
+  künstlichen Stimmen 0,00; mit Hall und langsamer höchstens 0,04.
+- **Gegenprobe** (I32): Die Regel davor gibt den drei Sängern 0,78, 0,23 und 0,27 und hält zwei für Sprecher. Von allen
+  sieben echten Aufnahmen (vier davon nicht im Repo) waren es drei.
+- **Keine erfundenen Tonschritte** (I33): Bei 40 und 75 % keine Stelle, an der sich die Korrektur schneller ändert als
+  die Stimme (größte Änderung dort, wo die Stimme sich kaum bewegt: 32 Cent in 80 ms; Grenze 50), und kein Ton mit
+  Schritt (größte Änderung in einem gehörten Ton: 33 Cent in 100 ms; Grenze 40). Hauptversion bei 75 %: 6 Stellen, und
+  8 von 59 Tönen mit Schritt; bei 40 %: 2 Stellen und 4 Töne.
+- **Wo die Töne landen** (I33): Gesungen liegen 27 von 59 Tönen höchstens 25 Cent neben dem Ton, den der erste Musiker
+  gehört hat (46 %), gestimmt mit 75 % sind es 50 (85 %), mit 40 % 48. Am zweiten Musiker gemessen: 32 von 64, gestimmt
+  56 und 55. Fünf Töne liegen danach weiter weg als gesungen: Sie sind fast genau zwischen zwei Halbtönen gesungen, die
+  Tonart entscheidet, und der Musiker hat den anderen Nachbarn gehört. Die Hauptversion trifft gleich viele Töne (50 und
+  57); die Runde macht das Stimmen nicht genauer, sondern natürlicher.
+- **Gegenprobe** (I34): Ohne die drei Regeln 5 Stellen und 7 Töne mit Schritt.
+- **Klang** (I35, bei 75, 90 und 100 %): Der Tonhöhenwandler trifft im Mittel auf 1,6 bis 3,5 Cent, was er soll; 0
+  Klicks; Pegel im Mittel −0,1 bis 0,0 dB (äußerste −1,7 und +0,6); Perioden um 0,003 gleichmäßiger; Klangfarbe im Mittel
+  höchstens 2,3 dB anders. Die Abweichung, die die App anzeigt, bei 75 %: 21 → 4 Cent, 22 → 6 und 31 → 6.
+
+Mit eigenen Proben dazu gemessen (nicht im Lauf), alle sieben echten Aufnahmen bei 75 %: Stellen, an denen sich die
+Korrektur schneller ändert als die Stimme, bei drei Schwellen (50 Cent, wo die Stimme höchstens 30 geht; 35 und 20; 25
+und 15): Hauptversion 6, 9 und 16; jetzt 0, 1 und 1. Die Tonhöhe der App selbst stimmt an allen sieben mit einem
+unabhängigen Messer überein (99 bis 100 % der Bilder auf 50 Cent, im Mittel 1 bis 5 Cent Unterschied, keine Oktavfehler).
 
 ### Ungewöhnliche Videos (`tools/smoke/eingaben.mjs`, Chrome)
 
@@ -1156,7 +1259,30 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
 
 ### Gesang: was offen bleibt
 
-- **Gemessen an künstlichem Gesang.** Wie es an echten Stimmen klingt, zeigt H28 am Handy.
+- **Echte Stimmen: sieben Aufnahmen, eine davon mit Noten.** Seit dem 23. Dezember 2026 misst `tools/smoke/gesang-echt.mjs`
+  an drei echten Stimmen (I30 bis I35). Vier weitere Aufnahmen und Ibos eigene Sprechclips wurden von Hand gemessen und
+  liegen nicht im Repo: Die Clips sind privat, bei einer Aufnahme ist die Herkunft unklar, und ohne Noten zeigen die
+  übrigen nichts, was die drei nicht zeigen. Die Sammlung, aus der die drei stammen, hat 40 Aufnahmen mit Noten; sie liegt
+  auf Zenodo und war von hier aus nicht zu erreichen. Mehr Stimmen mit Noten wären die nächste Messung. Wie es an der
+  eigenen Stimme klingt, zeigen H28 und H29 am Handy.
+- **Töne genau zwischen zwei Halbtönen.** In der Aufnahme mit Noten liegen 5 von 59 Tönen so (45 bis 50 Cent neben beiden
+  Nachbarn). Dort entscheidet die Tonart; die Musiker haben in diesen Fällen teils den anderen Nachbarn gehört. Das kann
+  keine Korrektur wissen. Ob ein Ton außerhalb der Tonart „klar getroffen“ ist, entscheidet weiter die Grenze von 40 Cent;
+  eine strengere Grenze (30 oder 35) änderte an dieser Aufnahme nichts.
+- **Ein eng gesungener Halbtonschritt** (die Mitten höchstens 55 Cent auseinander) wird zu einem Ton. Das ist selten; ein
+  Ton, der so weit wandert, ist es nicht. Bei 55 bis 75 Cent bleibt der Abstand, wie gesungen, wenn einer der beiden Teile
+  kurz ist: Die Korrektur macht dort nichts besser, aber auch nichts falsch.
+- **Kurze Silben, die nur gleiten** (unter 350 ms, nirgends 80 ms ruhig), gelten als gesprochen und bleiben, wie sie sind
+  (I13). In echtem Gesang trifft das auch gesungene Silben; in der Aufnahme mit Noten sind es zwei Töne.
+- **Musik im Raum.** Läuft beim Singen Musik mit, 12 dB leiser als die Stimme, erkennt die App 4 bis 6 der 7 Sänger; bei
+  6 dB nur wenige. Dann hilft „Als Gesang bearbeiten“ unter „Gesang stimmen“ (I26). Lücken in der Tonhöhe zu überbrücken
+  oder die Regel zu lockern, brachte mehr Sprache, die als Gesang gilt, und blieb darum draußen.
+- **Sehr kurze Aufnahmen** (unter drei gehaltenen Stellen, etwa 3 s) gelten nicht als Lied, auch wenn gesungen wird.
+- **Sprache, die als Gesang gilt:** In den Messungen nur gedehnte, gefühlvolle Sätze von wenigen Sekunden mit langem Hall
+  (1,4 s) oder in Zeitlupe (0,7-fach), und einzelne Wörter über einem Soloinstrument. Dort hilft „Hier wird gesprochen,
+  nicht gesungen“.
+- **Wie schnell der Ton dem Regler am Handy folgt,** ist nicht gemessen (H30). Auf dem Messrechner ist eine neue Stärke
+  nach rund einer halben Sekunde zu hören; ein Handy rechnet langsamer. Was schon dran war, kommt überall sofort.
 - **Zwei Töne einen Halbton auseinander, gegeneinander verstimmt** (etwa C 45 Cent zu tief und danach H 40 Cent zu hoch),
   sind fast derselbe Ton; das kann keine Korrektur trennen. Die Messlieder sind darum nie so verstimmt.
 - **Die Stimmung kommt aus dem Gesang, nicht aus der Musik.** Singt jemand sehr genau zu Musik in 432 Hz, erkennt die App
@@ -1434,7 +1560,33 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### In dieser Runde: Gesang stimmen mit Regler, sofort hören (23. Dezember 2026)
+### In dieser Runde: echte Stimmen, und der Ton folgt dem Regler (23. Dezember 2026, zweite Runde)
+
+Ibo: „Ich vertrau dir, das geht noch besser.“ Gemessen wurde zum ersten Mal an echten Stimmen statt am Messgesang.
+
+- **Echter Gesang galt als Sprache.** Drei von sieben echten Sängern hielt die App für Sprecher und stimmte nichts. Sie
+  suchte gehaltene Töne ohne Wackeln; echte Stimmen wackeln. Jetzt entscheiden lange Stücke mit Stimme und Stellen, an
+  denen die Tonhöhe auf einer flachen Geraden liegt (I30 bis I32).
+- **Ein Ton zwischen zwei Halbtönen wurde zu zwei Tönen.** Wackelt ein Ton um die Grenze, setzt zu tief an oder sackt ab,
+  bekam jeder Teil seinen Halbton: ein Schritt mitten im Ton. Jetzt: ein gesungener Ton, ein Ziel (Mitten höchstens 55 Cent
+  auseinander); im Zweifel (bis 75 Cent, ein Teil kurz) bleibt der Abstand, wie gesungen (I33, I34).
+- **Ein Schleifer am Ende eines kurzen Tons bestimmte dessen Ziel.** Die Mitte kam aus Ton und Schleifer zusammen; der Ton
+  rückte auf eine Höhe, auf der die Stimme nie lag. Jetzt kommt sie aus dem Kern.
+- **Langes Anschleifen schoss über das Ziel hinaus.** Die Korrektur des Wanderns rechnet mit einem Mittel über 190 ms. Am
+  Ende eines Anschleifens hinkt es hinterher, und die Korrektur schob den Ton, der schon angekommen war, bis 40 Cent
+  weiter. Jetzt ruht sie, solange die Stimme unterwegs ist.
+- **Knack am Ende eines Tons.** Der Tonhöhenwandler sprang in der Blende zum Original, wenn die Summe seiner Fenster unter
+  0,05 fiel. Beim Messen fiel es erst auf, als eine andere Änderung die Marken in einem Lied mit tiefer Stimme um
+  Bruchteile verschob (I8: ein Klick). Jetzt mischt er unter einer Fenstersumme von 0,25 stetig zum Original.
+- **Der Ton folgte dem Regler erst nach dem Loslassen.** Jetzt folgt er beim Ziehen, mit Vorrat (I36).
+- **Die Stärke unter dem Finger** merkte sich die Vorschau nur über das Ziel für das Bild. Seit der Ton beim Ziehen neu
+  gestimmt wird, wäre der Regler bei einem Neuaufbau des Bildschirms auf die zuletzt gewählte Stärke zurückgesprungen,
+  sobald die gestimmte Fassung dieselbe Stärke hatte. Die Vorschau merkt sich den Finger jetzt eigens (gefunden von I36).
+- **Die Messung der Töne an echten Stimmen** zählte bei tiefer Stimme Klicks, die keine sind (der Stoß jeder Periode in
+  den Höhen, um Bruchteile verschoben). Für echte Stimmen vergleicht sie darum mit jedem Block des Eingangs im Umkreis
+  von 7,5 ms (I35); der Messgesang wird weiter streng gemessen (I8).
+
+### Runde davor: Gesang stimmen mit Regler, sofort hören (23. Dezember 2026)
 
 Ibo: „Du musst einem schon die Möglichkeit geben, eine Funktion zu aktivieren und dann gleich den Unterschied zu sehen
 … wie bei dem Bildbearbeitungsregler“, und: „… so einen Regler, wie stark die Stimme angepasst werden soll.“

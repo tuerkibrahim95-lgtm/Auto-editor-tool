@@ -4,6 +4,10 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Autotune für echte Stimmen.** Die App erkennt jetzt auch Gesang, bei dem die Stimme im Ton wackelt, wie bei fast allen Menschen. Bisher hielt sie solche Lieder oft für gesprochen und stimmte nichts. Beim Stimmen erfindet sie keine Tonschritte mehr: Ein Ton, den du etwas zu tief ansetzt oder der am Ende absackt, bleibt ein Ton und rückt als Ganzes an seinen Platz. Ein langes Anschleifen schießt nicht mehr über den Ton hinaus, und am Ende eines Tons knackt nichts mehr. Gemessen ist das zum ersten Mal an echten Stimmen.
+
+**Der Ton folgt dem Finger.** Ziehst du in „Gesang stimmen“ am Regler, hörst du die neue Stärke schon beim Ziehen, nicht erst nach dem Loslassen. Was du schon einmal gehört hast, kommt sofort.
+
 **Autotune zum Einstellen und sofort Anhören.** Singst du in deinem Video, steht unter dem fertigen Clip jetzt „Gesang gestimmt“. Ein Tipp darauf öffnet „Gesang stimmen“: Dort spielt eine Stelle deines Lieds, und du schaltest beim Hören zwischen „Original“ und „Bearbeitet“ um, beide gleich laut. Mit dem Regler stellst du ein, wie stark die App stimmt, von „Aus“ über „Natürlich“ und „Pop“ bis „Deutlich“ und zum bekannten „Effekt“. Eine neue Stärke hörst du nach etwa einer Sekunde, ohne dass das Video neu berechnet wird. Ein Bild zeigt deine Tonhöhe, wie gesungen und wie gestimmt. Deine Stärke merkt sich die App für die nächsten Videos. Hält die App ein gesungenes Video für gesprochen, schaltest du das Stimmen unter „Etwas ändern“ → „Gesang stimmen“ selbst ein.
 
 **Kleinigkeiten.** Wer unter „Etwas ändern“ etwas ausprobiert und mit „Zurück“ verwirft, muss das Video nicht mehr neu berechnen. Bei Gesang zeigt „Etwas ändern“ nur noch, was dort wirkt.

@@ -261,19 +261,24 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
         }
         const lab = new Int16Array(m); let s = 0; for (let q = 1; q < S; q++) if (prev[q] < prev[s]) s = q;
         for (let k = m - 1; k >= 0; k--) { lab[k] = s; s = bk[k * S + s]; }
-        // Abschnitte; sehr kurze (unter 60 ms) gehören zum Nachbarn, an den sie grenzen
-        const seg = []; for (let k = 0; k < m; ) { let e = k; while (e < m && lab[e] === lab[k]) e++; seg.push([k, e]); k = e; }
-        for (let g = 0; g < seg.length && seg.length > 1; ) { const [a, b] = seg[g]; if (b - a >= 6) { g++; continue; } if (g > 0) seg[g - 1][1] = b; else seg[g + 1][0] = a; seg.splice(g, 1); }
-        // Zwei Töne unter einem Halbton: Liegen in einem Abschnitt zwei ruhige Stufen mindestens 50 Cent auseinander (etwa ein C
-        // 49 Cent zu tief und danach ein H), wird er dort geteilt; sonst zöge die gemeinsame Mitte einen der beiden zum falschen Ton
+        // Abschnitte [Beginn, Ende, Kern von, Kern bis]: Aus dem Kern kommt die Mitte des Tons. Sehr kurze (unter 60 ms) gehören
+        // zum Nachbarn, an den sie grenzen
+        const seg = []; for (let k = 0; k < m; ) { let e = k; while (e < m && lab[e] === lab[k]) e++; seg.push([k, e, k, e]); k = e; }
+        for (let g = 0; g < seg.length && seg.length > 1; ) { const [a, b] = seg[g]; if (b - a >= 6) { g++; continue; } if (g > 0) seg[g - 1][1] = seg[g - 1][3] = b; else seg[g + 1][0] = seg[g + 1][2] = a; seg.splice(g, 1); }
+        // Zwei Töne unter einem Halbton: Liegen in einem Abschnitt zwei ruhige Stufen mehr als 55 Cent auseinander (etwa ein C
+        // 43 Cent zu tief und danach ein H), wird er dort geteilt; sonst zöge die gemeinsame Mitte einen der beiden zum falschen Ton
         const stufe = (u, v) => { const w = []; for (let k = u; k < v; k++) w.push(md[k]); w.sort((x, y) => x - y); return w[w.length - 1] - w[0] > 30 ? NaN : w[w.length >> 1]; };
         for (let g = 0; g < seg.length; g++) {
           const [a, b] = seg[g]; if (b - a < 30) continue; let best = 0, bk = -1;
-          for (let k = a + 12; k <= b - 12; k++) { const d = Math.abs(stufe(k + 4, k + 12) - stufe(k - 12, k - 4)); if (d >= 50 && d > best) { best = d; bk = k; } }
-          if (bk > 0) { seg.splice(g, 1, [a, bk], [bk, b]); g--; }
+          for (let k = a + 12; k <= b - 12; k++) { const d = Math.abs(stufe(k + 4, k + 12) - stufe(k - 12, k - 4)); if (d > 55 && d > best) { best = d; bk = k; } }
+          if (bk > 0) { seg.splice(g, 1, [a, bk, a, bk], [bk, b, bk, b]); g--; }
         }
         // Schleifer sind keine Töne: Ein kurzer Abschnitt (unter 150 ms), in dem sich die Tonhöhe fast überall bewegt, gehört zu dem
-        // Ton, in den er gleitet (Anschleifen von unten, Abfallen am Ende); sonst würde aus dem Schleifer ein eigener Halbton
+        // Ton, in den er gleitet (Anschleifen von unten, Abfallen am Ende); sonst würde aus dem Schleifer ein eigener Halbton.
+        // Der Kern des Tons bleibt dabei, wie er war: Der Schleifer gehört dazu, aber er sagt nichts über die Mitte. (An echten
+        // Stimmen gemessen: Ein kurzer Ton mit einem Schleifer von 300 Cent am Ende bekam sonst die Mitte des Schleifers als Ziel.)
+        // Das gilt, solange der Kern mindestens die Hälfte ausmacht; bei einem weiten, langsamen Vibrato, wo fast alles gleitet,
+        // zählt wie bisher der ganze Abschnitt.
         for (let g = 0; g < seg.length && seg.length > 1; ) {
           const [a, b] = seg[g]; let mv = 0; for (let k = a; k < b; k++) if (Math.abs(md[Math.min(m - 1, k + 1)] - md[Math.max(0, k - 1)]) >= 8) mv++;
           if (b - a >= 15 || mv < 0.75 * (b - a)) { g++; continue; }
@@ -281,23 +286,49 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
           if (g + 1 < seg.length && (dir === 0 || nach === dir || g === 0)) seg[g + 1][0] = a; else if (g > 0 && (vor === dir || g + 1 === seg.length)) seg[g - 1][1] = b; else { g++; continue; }
           seg.splice(g, 1);
         }
+        // Ein gesungener Ton, zwei Ziele (gemessen an echten Stimmen, 23. Dezember 2026): Liegt ein Ton fast genau zwischen zwei
+        // Halbtönen und wackelt um die Mitte, setzt zu tief an oder sackt am Ende ab, teilt ihn die Suche in zwei Abschnitte,
+        // deren Ziele einen Halbton auseinander liegen, obwohl sich die Stimme kaum bewegt hat (in echtem Gesang etwa alle 9 s).
+        // Gestimmt entstünde mitten im Ton ein Halbtonschritt, den niemand gesungen hat. Liegen die gesungenen Mitten zweier
+        // Nachbarn höchstens 55 Cent auseinander, ist es ein Ton: ein Abschnitt, ein Ziel. (Ein Halbtonschritt, so eng gesungen,
+        // ist selten; ein Ton, der so weit wandert, nicht.)
+        const mitte = (a, b) => { const ln = b - a, w = []; for (let k = a + Math.min(12, Math.floor(ln / 4)); k < b - Math.min(6, Math.floor(ln / 7)); k++) w.push(c[k]); w.sort((x, y) => x - y); return w.length ? w[w.length >> 1] : c[a + (ln >> 1)]; };
+        const kernMitte = s => ((s[3] - s[2]) * 2 >= s[1] - s[0] ? mitte(s[2], s[3]) : mitte(s[0], s[1]));
+        for (let g = 0; g + 1 < seg.length; ) { const A = seg[g], B = seg[g + 1], ma = kernMitte(A), mb = kernMitte(B); if (Math.abs(ziel(ma) - ziel(mb)) === 1 && Math.abs(mb - ma) <= 55) { seg.splice(g, 2, [A[0], B[1], A[2], B[3]]); if (g > 0) g--; } else g++; }
+        // Im Zweifel bleibt der Abstand, wie gesungen: Liegen die Mitten zweier Nachbarn 55 bis 75 Cent auseinander und ist einer
+        // der beiden kurz (unter 200 ms), ist offen, ob es ein Ton ist (zu tief angesetzt, am Ende abgesackt) oder zwei (ein eng
+        // gesungener Halbtonschritt); zwei Musiker hören dort meist einen. Zöge die Korrektur jeden Teil zu seinem Halbton,
+        // würde aus 65 Cent ein Halbtonschritt, den so niemand gesungen hat. Darum führt der längere Teil: Er rückt auf sein
+        // Ziel, der kürzere geht denselben Weg mit. Zwei lange Teile (beide ab 200 ms) sind zwei Töne. Effekt und Zweitstimme
+        // setzen jeden Teil auf seinen Halbton.
+        const G = seg.length, M = new Float64Array(G), K = new Int32Array(G), fuehrt = new Int32Array(G).fill(-1);
+        for (let g = 0; g < G; g++) { M[g] = kernMitte(seg[g]); K[g] = ziel(M[g]); }
+        if (!hard && !harm) for (let g = 0; g + 1 < G; g++) {
+          if (Math.abs(K[g + 1] - K[g]) !== 1 || Math.abs(M[g + 1] - M[g]) >= 75 || Math.min(seg[g][1] - seg[g][0], seg[g + 1][1] - seg[g + 1][0]) >= 20) continue;
+          if (seg[g][3] - seg[g][2] < seg[g + 1][3] - seg[g + 1][2]) fuehrt[g] = g + 1; else fuehrt[g + 1] = g;
+        }
         // 2. je Ton: Mitte, Ziel, Verschiebung der Mitte und des Wanderns
         const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m), hc = griff > 0 && !hard ? new Float64Array(m) : null;
-        for (const [a, b] of seg) {
-          const ln = b - a, h0 = a + Math.min(12, Math.floor(ln / 4)), h1 = b - Math.min(6, Math.floor(ln / 7)), body = []; for (let k = h0; k < h1; k++) body.push(c[k]);
-          body.sort((x, y) => x - y); const mid = body.length ? body[body.length >> 1] : c[a + (ln >> 1)];
-          let t = ziel(mid) * 100 + tun; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
+        for (let g = 0; g < G; g++) {
+          const [a, b] = seg[g], mid = M[g], eigen = K[g] * 100 + tun; let fr = g; for (let q = 0; fuehrt[fr] >= 0 && q < G; q++) fr = fuehrt[fr];
+          let t = fr === g ? eigen : mid + K[fr] * 100 + tun - M[fr]; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
           let v = (t - mid) * ac; if (!harm && Math.abs(t - mid) > 320) v = 0;
           // Wo die Stimme den Ton am Ende verlässt (Abfallen, raues Ende), folgt ihr das Wandern nicht; sonst zöge die Korrektur den
           // Ausklang zurück auf den Ton. Das Ende des Tons: das letzte Bild, in dem die geglättete Tonhöhe (90 ms) höchstens 35 Cent
           // neben der Mitte liegt. (Am Anfang reicht das Einschwingen von 120 ms; Hall vom Ton davor verschiebt dort den Beginn.)
           let te = b - 1; while (te > a && Math.abs(ob[te] * 100 + tun - mid) > 35) te--;
+          // (Wer mitgeht, hat kein eigenes Ziel: Er zählt nicht in die Abweichung, die die App anzeigt.)
+          for (let k = a; k < b; k++) { let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = fr === g ? t : NaN; }
           for (let k = a; k < b; k++) {
-            let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = t;
-            if (hard || hc) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } if (hard) { vc[k] = t - y / r; continue; } hc[k] = t - y / r; }
+            if (hard || hc) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } if (hard) { vc[k] = t - y / r; continue; } hc[k] = (fr === g ? t : eigen) - y / r; }
             // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms, und nicht, wo die Stimme den Ton verlässt)
             const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6, (te - k) / 6);
-            vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w);
+            // und nur, wo die Stimme den Ton hält: Ist sie unterwegs (die Tonhöhe über 190 ms gemittelt bewegt sich in 100 ms um
+            // mehr als 25 Cent, ab 45 Cent gar nicht mehr), ist das kein Wandern, sondern ein Schleifer oder ein langes Anschleifen.
+            // Sonst schöbe die Korrektur dort mit, und am Ende des Anschleifens, wo das Mittel noch hinterherhinkt, schösse der
+            // Ton über sein Ziel hinaus (an echten Stimmen gemessen: bis 40 Cent für 50 ms). Vibrato bewegt das Mittel kaum.
+            const halt = harm ? 1 : 1 - Math.max(0, Math.min(1, (Math.abs(lp[Math.min(b - 1, k + 5)] - lp[Math.max(a, k - 5)]) - 25) / 20));
+            vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w) * halt;
           }
         }
         // Übergänge: Die Verschiebung der Mitte wechselt weich (± 50 ms), hart sofort
@@ -1334,6 +1365,44 @@ PATCHES = [
     ('Gesang: Die Planung nimmt die gemeinsame Rechnung',
      "    if (S.length) { const k = await SP.songKey(S); key = { root: k.root, minor: k.minor, scale: k.scale, conf: +k.conf.toFixed(3) }; let x = 0, y = 0, w = 0; for (const v of S) if (v.tuneConf > 0.5) { const a = v.tuning / 100 * 2 * Math.PI, q = v.stable * v.voiced; x += Math.cos(a) * q; y += Math.sin(a) * q; w += q; } tuning = w > 0 && Math.hypot(x, y) / w > 0.6 ? +(Math.atan2(y, x) / (2 * Math.PI) * 100).toFixed(1) : 0; }\n    say(1, ''); return { sync, ref, key, tuning, seq };",
      "    if (S.length) ({ key, tuning } = await SP.tonartVon(S));\n    say(1, ''); return { sync, ref, key, tuning, seq };", 1),
+    # Gesang oder Sprache, gemessen an echten Stimmen (23. Dezember 2026, docs/ABNAHME.md I30 bis I32). Bis dahin galt als
+    # Gesang, wessen Tonhöhe lange fast still stand (über 100 ms höchstens 42 Cent Bewegung, mindestens 160 ms am Stück). So
+    # singt der Messgesang, aber kaum ein Mensch: Echte Stimmen wackeln im Ton um einen halben Halbton und mehr, schleifen
+    # an und haben Vibrato. Von sieben echten Gesangsaufnahmen hielt die App drei für gesprochen (zwei von drei Stücken aus
+    # vocadito, dazu eine karnatische Phrase). Was Gesang von Sprache an echten Aufnahmen trennt: Gesang hält Vokale lang
+    # (über 80 % der Zeit mit Stimme liegt in Stücken ab 350 ms, bei Sprache höchstens die Hälfte) und bleibt auf Tönen
+    # stehen, auch wenn die Stimme dabei wackelt (die Tonhöhe liegt über 190 ms, etwa eine Vibrato-Periode, auf einer fast
+    # waagrechten Geraden: bei Gesang ab 20 % der Zeit, bei Sprache höchstens 15 %).
+    ('Gesang: Gesang oder Sprache an langen Stücken und an Tönen, die auch mit Wackeln stehen (gemessen an echten Stimmen)',
+     "      const sing = Math.max(0, Math.min(1, (stR - 0.16) / 0.42)) * 0.65 + Math.max(0, Math.min(1, (meanRun - 0.22) / 0.55)) * 0.35, fl = [], seg = []; void fl;",
+     "      // lang: Anteil der Zeit mit Stimme in Stücken ab 350 ms. ruhig: Anteil, in dem die Tonhöhe über ±90 ms auf einer Geraden\n"
+     "      // mit höchstens 250 Cent/s liegt (Rest höchstens 60 Cent, das lässt Vibrato zu). stellen: wie viele solche Stellen ab 60 ms\n"
+     "      // (mit Rand ab 240 ms). Unter drei Stellen ist es kein Lied (ein „Mmmh“, ein gedehntes „Ähm“).\n"
+     "      let lang = 0, ruhig = 0, stellen = 0; for (let i = 0; i < n; ) { if (!f0[i] || !act[i]) { i++; continue; } let j = i; while (j < n && f0[j] && act[j]) j++; if (j - i >= 35) lang += j - i; let len = 0;\n"
+     "        for (let q = i + 9; q < j - 9; q++) { let sy = 0, sxy = 0; for (let u = -9; u <= 9; u++) { sy += cents[q + u]; sxy += u * cents[q + u]; } const sl = sxy / 570, mu = sy / 19; let e = 0; for (let u = -9; u <= 9; u++) { const r = cents[q + u] - mu - sl * u; e += r * r; } if (Math.abs(sl) < 2.5 && e <= 68400) { ruhig++; len++; } else { if (len >= 6) stellen++; len = 0; } }\n"
+     "        if (len >= 6) stellen++; i = j; }\n"
+     "      const kl = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))), langR = voiced ? lang / voiced : 0, ruhigR = voiced ? ruhig / voiced : 0, sing0 = Math.sqrt(kl(ruhigR, 0.10, 0.30) * kl(langR, 0.45, 0.75)) * 0.8 + kl(meanRun, 0.20, 0.45) * 0.2;\n"
+     "      const sing = stellen >= 3 ? sing0 : Math.min(sing0, 0.3), fl = [], seg = []; void fl;", 1),
+    ('Gesang: die neuen Merkmale stehen im Ergebnis (zum Nachmessen)',
+     "voicedRatio: vr, stable: stR, held: voiced ? held / voiced : 0, meanRun, sing, tuning,",
+     "voicedRatio: vr, stable: stR, held: voiced ? held / voiced : 0, meanRun, sing, lang: langR, ruhig: ruhigR, stellen, tuning,", 1),
+    ('Gesang: Gesang ist, was nach den neuen Merkmalen mindestens 0,5 erreicht',
+     "v.sing >= 0.42 && v.held >= 0.08 ? 'gesang' : 'sprache'",
+     "v.sing >= 0.5 ? 'gesang' : 'sprache'", 1),
+    # Für die Wahl der Art des Videos etwas strenger: In Ausschnitten von 5 s erreicht echte Sprache höchstens 0,46, echter
+    # Gesang mindestens 0,56; ab 8 s liegen sie bei höchstens 0,11 und mindestens 0,76.
+    ('Gesang: die Automatik hält ein Video ab 0,55 für gesungen',
+     "return kind(A) === 'gesang' && v.sing >= 0.5 && v.held >= 0.14; }",
+     "return kind(A) === 'gesang' && v.sing >= 0.55; }", 1),
+    # Knack am Ende eines Tons (23. Dezember 2026, gefunden beim Messen mit tiefer Stimme): Am Ende eines stimmhaften Stücks
+    # blendet der Tonhöhenwandler über 8 ms zurück zum Original. Lag das letzte Korn fast eine ganze Periode vor dem Ende
+    # (etwa in jedem siebten Stück, wenn nach oben gestimmt wird), fiel die Summe der Fenster dort unter 0,05, und der Wandler
+    # sprang mitten in der Blende von seinem Klang zum Original: ein Sprung von bis zu einem Sechstel des Pegels an der
+    # Stelle, bei tiefer Stimme am größten. Jetzt geht er stetig über: Unter einer Fenstersumme von 0,25 mischt er sein Korn
+    # und das Original im Verhältnis der Fenstersumme.
+    ('Gesang: der Tonhöhenwandler springt am Ende eines Tons nicht mehr zum Original',
+     "v = low > 0 ? buf[q] * 1.2 : nrm[q] > 0.05 ? buf[q] / nrm[q] : x[a0 + q];",
+     "v = low > 0 ? buf[q] * 1.2 : nrm[q] >= 0.25 ? buf[q] / nrm[q] : (buf[q] + x[a0 + q] * (0.25 - nrm[q])) * 4;", 1),
 ]
 
 

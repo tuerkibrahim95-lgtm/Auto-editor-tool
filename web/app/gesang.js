@@ -111,6 +111,7 @@
   const blenden = x => { const f = Math.min(Math.round(BLENDE * SR), x.length >> 1); for (let i = 0; i < f; i++) { const w = i / f; x[i] *= w; x[x.length - 1 - i] *= w; } };
   const puffer = (L, R) => { const b = new root.AudioBuffer({ length: L.length, numberOfChannels: 2, sampleRate: SR }); b.copyToChannel(L, 0); b.copyToChannel(R, 1); return b; };
 
+  const VORRAT = 9;      // so viele gestimmte Fassungen einer Stelle hält die Vorschau bereit
   let offen = null;      // die eine offene Vorschau
   // Öffnet die Vorschau für das Projekt, das gerade offen ist. melde(): etwas hat sich geändert (Bildschirm auffrischen).
   function oeffne(SP, tune, melde = () => {}) {
@@ -119,9 +120,14 @@
     const med = k => SP.A.get(k.asset), V = m.tracks.filter(k => k.role === 'stimme' && SP.audible(k) && med(k) && med(k).audio);
     const w = SP.wordTrack(m), lead = w && V.includes(w) && SP.voxSingt(w) ? w : V.find(k => !k.harm && SP.voxSingt(k)) || null;
     // z: was der Bildschirm zeigt. roh und fertig sind die beiden Tonstücke (gleich lang, gleich laut).
-    const z = { bereit: false, fehler: '', keine: !lead, stellen: [], i: 0, ort: null, tune: gueltig(tune) === null ? 0.75 : gueltig(tune), zeig: null, rechnet: false, roh: null, fertig: null, shift: null, dev: null, vorher: null, ms: 0, pegel: 1, pegelRoh: 1 };
+    const z = { bereit: false, fehler: '', keine: !lead, stellen: [], i: 0, ort: null, tune: gueltig(tune) === null ? 0.75 : gueltig(tune), zeig: null, rechnet: false, roh: null, fertig: null, shift: null, dev: null, vorher: null, ms: 0, ausVorrat: false, pegel: 1, pegelRoh: 1 };
     const P = { an: false, c: null, t0: 0, welche: 'fertig', q: { roh: null, fertig: null } };
     let zu = false, lauf = 0, wunsch = null, pumpt = false, rohMass = null, zielLauf = 0, zielOffen = null, zielPumpt = false, lv = null, soll = z.tune;
+    // Vorrat: was an dieser Stelle schon gestimmt ist, je Stärke. Damit folgt der Ton dem Regler: Eine Stärke, die schon
+    // einmal dran war, ist sofort zu hören; die Nachbarn der gewählten Stärke stimmt die Vorschau vor, sobald der Regler ruht.
+    // Jeder Wunsch des Reglers hat eine Nummer; eine Fassung wird nur eingeblendet, wenn seither keine neuere zu hören ist.
+    // finger: die Stärke unter dem Finger, solange der Regler bewegt und noch nicht losgelassen ist
+    const vorrat = new Map(); let ruheBis = 0, ruheUhr = 0, nr = 0, gehoert = 0, finger = null;
     const sag = was => { if (!zu) { try { melde(was); } catch (e) { /* der Bildschirm ist schon weg */ } } };
     const pech = e => { if (zu) return; console.error('Vorschau Gesang', e); z.fehler = 'Die Vorschau geht gerade nicht. Der Regler wirkt trotzdem.'; z.rechnet = false; sag('fehler'); };
 
@@ -135,33 +141,69 @@
       const b = await oc.startRendering(), a = nv + lat; return { L: b.getChannelData(0).slice(a, a + n), R: b.getChannelData(1).slice(a, a + n) };
     }
     // Die Stelle mit dieser Stärke: alle Stimmen des Ausschnitts neu, dann die Mischung, dann die Lautheit wie beim Sichern
-    async function stimmen(tune, me) {
-      const o = z.ort, t0 = root.performance.now(), probe = new Map(), vor = Math.max(0, Math.min(VOR, o.T0 - o.r.t0)); let shift = null, dev = null;
-      await Promise.all(V.map(async k => {
-        const v = med(k).va || (await SP.voiceAnalyse(med(k))); if (!v) return; const [i0, i1] = bilder(SP, k, o, v, vor); if (i1 - i0 < 10) return;
-        const r = await SP.voxTeil(k, i0, i1, tune); if (!r) return; probe.set(k.id, r.buf); if (k === lead) { shift = r.shift; dev = r.dev; }
-      }));
-      if (zu || me !== lauf) return false;
-      const f = await mischen(o, false, probe); if (zu || me !== lauf) return false;
-      SP.master(f.L, f.R, { target: SP.P.audio.target, on: SP.P.audio.loud });
-      // Original so laut wie das Bearbeitete (nur ein Faktor, kein Begrenzer); würde es dabei übersteuern, sind beide leiser
-      if (rohMass && !rohMass.fest) { const lf = SP.lufs(f.L, f.R), lr = rohMass.lufs, g = lf > -60 && lr > -60 ? klemme(Math.pow(10, (lf - lr) / 20), 0.05, 20) : 1, pk = rohMass.spitze * g, d = pk > 0.98 ? 0.98 / pk : 1; z.pegelRoh = g * d; z.pegel = d; rohMass.fest = true; }
-      blenden(f.L); blenden(f.R);
-      z.fertig = puffer(f.L, f.R); z.shift = shift; z.dev = dev; z.tune = tune; if (z.zeig && Math.abs(z.zeig.tune - tune) < 0.004) z.zeig = null; z.ms = Math.round(root.performance.now() - t0); z.bereit = !!z.roh; z.fehler = '';
-      if (P.an) tausche();
+    // n: die Nummer des Wunsches; 0: nur für den Vorrat stimmen (was zu hören und zu sehen ist, bleibt)
+    async function stimmen(tune, me, n) {
+      let e = vorrat.get(tune); const da = !!e;
+      if (!e) {
+        const o = z.ort, t0 = root.performance.now(), probe = new Map(), vor = Math.max(0, Math.min(VOR, o.T0 - o.r.t0)); let shift = null, dev = null;
+        await Promise.all(V.map(async k => {
+          const v = med(k).va || (await SP.voiceAnalyse(med(k))); if (!v) return; const [i0, i1] = bilder(SP, k, o, v, vor); if (i1 - i0 < 10) return;
+          const r = await SP.voxTeil(k, i0, i1, tune); if (!r) return; probe.set(k.id, r.buf); if (k === lead) { shift = r.shift; dev = r.dev; }
+        }));
+        if (zu || me !== lauf) return false;
+        const f = await mischen(o, false, probe); if (zu || me !== lauf) return false;
+        SP.master(f.L, f.R, { target: SP.P.audio.target, on: SP.P.audio.loud });
+        // Original so laut wie das Bearbeitete (nur ein Faktor, kein Begrenzer); würde es dabei übersteuern, sind beide leiser
+        if (rohMass && !rohMass.fest) { const lf = SP.lufs(f.L, f.R), lr = rohMass.lufs, g = lf > -60 && lr > -60 ? klemme(Math.pow(10, (lf - lr) / 20), 0.05, 20) : 1, pk = rohMass.spitze * g, d = pk > 0.98 ? 0.98 / pk : 1; z.pegelRoh = g * d; z.pegel = d; rohMass.fest = true; }
+        blenden(f.L); blenden(f.R);
+        e = { buf: puffer(f.L, f.R), shift, dev, ms: Math.round(root.performance.now() - t0) }; vorrat.set(tune, e);
+        // höchstens VORRAT Fassungen (eine Stelle von 9 s belegt 3,5 MB); die älteste geht zuerst, nie die, die gerade läuft
+        for (const k of vorrat.keys()) { if (vorrat.size <= VORRAT) break; if (k !== tune && k !== z.tune) vorrat.delete(k); }
+      }
+      if (n > gehoert) nimm(tune, e, n, da);
       return true;
     }
-    async function pumpe() {
-      if (pumpt) return; pumpt = true; z.rechnet = true; sag('rechnet');
-      try { while (wunsch !== null && !zu) { const t = wunsch; wunsch = null; await stimmen(t, lauf); } } catch (e) { pech(e); } finally { pumpt = false; if (!zu) { z.rechnet = false; sag('fertig'); } }
+    // Diese Fassung ist ab jetzt „Bearbeitet“ (läuft es, wird an derselben Stelle der Schleife übergeblendet)
+    function nimm(tune, e, n, ausVorrat) {
+      vorrat.delete(tune); vorrat.set(tune, e); gehoert = n;      // zuletzt gebraucht: bleibt am längsten im Vorrat
+      z.ausVorrat = ausVorrat; z.fertig = e.buf; z.shift = e.shift; z.dev = e.dev; z.tune = tune; if (z.zeig && Math.abs(z.zeig.tune - tune) < 0.004) z.zeig = null; z.ms = e.ms; z.bereit = !!z.roh; z.fehler = '';
+      if (P.an) tausche();
     }
+    // Der Regler will diese Stärke hören. Liegt sie im Vorrat, ist sie sofort dran (auch wenn gerade etwas anderes gestimmt
+    // wird); sonst wird sie gestimmt, sobald der Arbeiter frei ist, und nur der neueste Wunsch zählt.
+    function wuensche(tune) {
+      const n = ++nr, e = vorrat.get(tune); z.fehler = '';
+      if (e) { wunsch = null; nimm(tune, e, n, true); if (z.rechnet) { z.rechnet = false; sag('fertig'); } else sag('bild'); return; }
+      wunsch = { t: tune, n }; pumpe();
+    }
+    // Was als Nächstes in den Vorrat soll: die Nachbarn der Stärke, die gerade zu hören ist, im Raster von 5 % (erst der
+    // nächste darüber und darunter, dann der übernächste). Nur wenn der Regler ruht und die Seite zu sehen ist.
+    const raster = x => klemme(Math.round(x * 20) / 20, 0, 1);
+    function vorNaechste() {
+      if (!z.fertig || !z.roh || root.performance.now() < ruheBis || (root.document && root.document.visibilityState === 'hidden')) return null;
+      const m = raster(z.tune); for (const d of [0, 0.05, -0.05, 0.1, -0.1]) { const q = Math.round((m + d) * 100) / 100; if (q >= 0 && q <= 1 && !vorrat.has(q)) return q; }
+      return null;
+    }
+    // Eine Sache nach der anderen: erst, was der Regler will (immer nur der neueste Wert), dann der Vorrat
+    async function pumpe() {
+      if (pumpt) return; pumpt = true;
+      try {
+        while (!zu) {
+          if (wunsch !== null) { const w = wunsch; wunsch = null; if (!z.rechnet) { z.rechnet = true; sag('rechnet'); } await stimmen(w.t, lauf, w.n); if (wunsch === null && !zu) { z.rechnet = false; sag('fertig'); } continue; }
+          const q = vorNaechste(); if (q === null) break; await stimmen(q, lauf, 0);
+        }
+      } catch (e) { pech(e); } finally { pumpt = false; if (!zu && z.rechnet) { z.rechnet = false; sag('fertig'); } }
+    }
+    // Der Regler hat sich gerührt: Der Vorrat wartet, bis er 1,2 s ruht. (Stimmt die Vorschau gerade für den Vorrat, muss ein
+    // neuer Wunsch darauf warten; wer noch am Einstellen ist, soll das nicht merken.)
+    const ruhe = () => { ruheBis = root.performance.now() + 1200; root.clearTimeout(ruheUhr); ruheUhr = root.setTimeout(() => { if (!zu) pumpe(); }, 1250); };
     // Eine Stelle wählen: erst das Original, dann das Bearbeitete
     async function stelle(i) {
-      const me = ++lauf; halt(); z.i = i; z.ort = z.stellen[i]; z.roh = null; z.fertig = null; z.bereit = false; z.shift = null; rohMass = null; sag('stelle');
+      const me = ++lauf; halt(); vorrat.clear(); z.i = i; z.ort = z.stellen[i]; z.roh = null; z.fertig = null; z.bereit = false; z.shift = null; rohMass = null; sag('stelle');
       try {
         const r = await mischen(z.ort, true, null); if (zu || me !== lauf) return;
         rohMass = { lufs: SP.lufs(r.L, r.R), spitze: spitze(r.L, r.R), fest: false }; blenden(r.L); blenden(r.R); z.roh = puffer(r.L, r.R);
-        wunsch = soll; await pumpe();
+        wunsch = { t: soll, n: ++nr }; ruhe(); await pumpe();
       } catch (e) { pech(e); }
     }
     async function start() {
@@ -214,24 +256,28 @@
       bildSh = sh; bildOrt = o; bildK = kurve(lv.f0, sh, Math.max(0, Math.round(s0 * 100)), Math.min(lv.f0.length, Math.round(s1 * 100)), { tuning: m.tuning || 0, maske: (m.key && m.key.scale) || 4095 });
       return bildK;
     }
-    // Regler bewegt: nur das Ziel neu (für Bild und Zahl), das Tonstück folgt beim Loslassen
+    // Regler bewegt: das Ziel neu (für Bild und Zahl) …
     async function zeige(tune) {
-      const t = gueltig(tune); if (t === null || !lead) return; zielOffen = t; if (zielPumpt) return; zielPumpt = true;
+      const t = gueltig(tune); if (t === null || !lead) return; finger = t; zielOffen = t; if (zielPumpt) return; zielPumpt = true;
       try { while (zielOffen !== null && !zu) { const x = zielOffen, me = ++zielLauf; zielOffen = null; const r = await SP.voxZiel(lead, x); if (zu || me !== zielLauf || !r) continue; z.zeig = { tune: x, shift: r.shift, dev: r.dev }; sag('bild'); } } catch (e) { /* das Bild bleibt, wie es war */ } finally { zielPumpt = false; }
     }
-    // Regler losgelassen: Die Stelle mit dieser Stärke neu. Ist das Original noch nicht fertig, gilt die Stärke danach.
-    function setze(tune) { const t = gueltig(tune); if (t === null) return; soll = t; if (!z.ort || !z.roh) return; z.fehler = ''; wunsch = t; pumpe(); }
+    // … und der Ton folgt dem Finger, in Schritten von 5 % (dazwischen hört man keinen Unterschied): Was im Vorrat liegt, ist
+    // sofort zu hören, sonst nach einmal Stimmen. Die gewählte Stärke (soll) ändert erst das Loslassen.
+    function folge(tune) { const t = gueltig(tune); if (t === null || !z.ort || !z.roh || !z.fertig) return; const q = raster(t); ruhe(); if (q === z.tune && wunsch === null && !z.rechnet) return; wuensche(q); }
+    // Regler losgelassen: Die Stelle mit genau dieser Stärke. Ist das Original noch nicht fertig, gilt die Stärke danach.
+    function setze(tune) { const t = gueltig(tune); if (t === null) return; soll = t; finger = null; if (!z.ort || !z.roh) return; ruhe(); wuensche(t); }
     function naechste() { if (z.stellen.length > 1) stelle((z.i + 1) % z.stellen.length); }
     function schliessen() {
-      if (zu) return; halt(); zu = true; lauf++; if (offen === api) offen = null;
+      if (zu) return; halt(); zu = true; lauf++; root.clearTimeout(ruheUhr); vorrat.clear(); if (offen === api) offen = null;
       SP.voxRuhe = false; if (SP.voxVergiss) SP.voxVergiss(); if (SP.voxNach) SP.voxNach();
     }
     const verdeckt = () => { if (root.document && root.document.visibilityState === 'hidden') halt(); };
     if (root.document) root.document.addEventListener('visibilitychange', verdeckt);
     const api = {
-      z, start, setze, zeige, naechste, spiel, halt, welche, pos, bild,
+      z, start, setze, zeige, folge, naechste, spiel, halt, welche, pos, bild, vorrat: () => Array.from(vorrat.keys()),
       // gezeigt: die Stärke, die der Regler zeigt (bewegt, oder zuletzt gewählt; gestimmt ist z.tune, sobald nichts mehr rechnet)
-      spielt: () => P.an, hoert: () => P.welche, dev: () => (z.zeig ? z.zeig.dev : z.dev), gezeigt: () => (z.zeig ? z.zeig.tune : soll),
+      // hoertFassung: die Stärke der Fassung, die gerade als „Bearbeitet“ läuft (null: es läuft nichts, oder noch die davor)
+      spielt: () => P.an, hoert: () => P.welche, hoertFassung: () => (P.an && P.q.fertig && P.q.fertig.s.buffer === z.fertig ? z.tune : null), dev: () => (z.zeig ? z.zeig.dev : z.dev), gezeigt: () => (finger !== null ? finger : soll),
       zu: () => { if (root.document) root.document.removeEventListener('visibilitychange', verdeckt); schliessen(); }
     };
     offen = api; return api;

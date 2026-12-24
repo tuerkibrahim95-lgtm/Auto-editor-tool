@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SR, LIEDER, LANG, singe, auf16k, biquad } from './gesang-synth.mjs';
-import { tonhoehe, median, pctl, messen } from './gesang-mass.mjs';
+import { tonhoehe, median, pctl, messen, arbeiter } from './gesang-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const OUT = path.join(ROOT, 'tools/smoke/out');
@@ -24,15 +24,6 @@ const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${
 const z = (x, n = 1) => (x === null || x === undefined || !isFinite(x) ? '–' : x.toFixed(n).replace('.', ',').replace('-', '−'));
 const t00 = Date.now();
 
-// Der Arbeiter aus einer Seite: von „function worker()“ bis „SP._voiceWorker = worker;“
-const arbeiter = datei => {
-  const s = fs.readFileSync(datei, 'utf8'), a = s.indexOf('  function worker() {\n    /* ---------- FFT'), b = s.indexOf('  SP._voiceWorker = worker;');
-  if (a < 0 || b < a) { console.error(`Rechen-Arbeiter in ${datei} nicht gefunden.`); process.exit(1); }
-  const post = [], lib = new Function('self', 'postMessage', s.slice(a, b) + '\nlet onmessage = null;\nworker();\nself.VOICE.ruf = m => onmessage({ data: m });\nreturn self.VOICE;')({}, m => post.push(m));
-  // Eine Nachricht an den Arbeiter, wie die Seite sie schickt (SP.voiceCall); liefert, was er am Ende zurückgibt
-  lib.frag = m => { post.length = 0; lib.ruf({ ...m, id: 1 }); const r = post.find(q => q.done || q.error); if (!r || r.error) throw new Error(r ? r.error : 'keine Antwort vom Arbeiter'); return r.r; };
-  return lib;
-};
 const JETZT = arbeiter(path.join(ROOT, 'android/app/src/main/assets/www/index.html'));
 const VORHER = arbeiter(path.join(ROOT, 'web/schnittplatz.html'));
 
@@ -48,7 +39,7 @@ function stimmen(V, x, x16, stil, o2 = {}) {
   const tuning = d.tuneConf > 0.5 ? +d.tuning.toFixed(1) : 0, scale = o2.scale || key.scale, [amount, hard] = typeof stil === 'number' ? [stil, false] : STILE[stil];
   const sh = amount > 0 ? V.targets(p.f0, d.act, d.st, { amount, hard, speed: 0.055, scale, tuning, steps: 0, semi: 0, cents: 0 }) : null;
   const y = sh ? V.psola(x, SR, p.f0, sh) : x.slice();
-  return { y, sh, ms: Date.now() - t0, key, tuning, scale, art: d.sing >= 0.42 && d.held >= 0.08 ? 'gesang' : 'sprache', sing: d.sing, held: d.held };
+  return { y, sh, ms: Date.now() - t0, key, tuning, scale, art: d.sing >= 0.5 ? 'gesang' : 'sprache', sing: d.sing, held: d.held };
 }
 
 /* ---------- messen: tools/smoke/gesang-mass.mjs ---------- */

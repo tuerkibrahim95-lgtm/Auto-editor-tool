@@ -4,8 +4,8 @@
 //   I19  nach „Los geht’s“ steht unter dem fertigen Video „Gesang gestimmt: 75 % (Pop)“; ein Tipp öffnet „Gesang stimmen“, die
 //        Vorschau ist bereit, das Bild der Tonhöhe ist gezeichnet, die Abweichung vorher und nachher steht da
 //   I20  abspielen und umschalten: „Original“ und „Bearbeitet“ laufen, gleich laut; „Original“ ist die Aufnahme, unbearbeitet
-//   I21  der Regler: Beim Bewegen folgen Zahl, Name und Bild sofort; beim Loslassen ist der Ausschnitt neu gestimmt, ohne dass
-//        das Video neu berechnet wird, und spielt weiter
+//   I21  der Regler: Beim Bewegen folgen Zahl, Name und Bild sofort; beim Loslassen ist der Ausschnitt mit genau dieser Stärke
+//        gestimmt, ohne dass das Video neu berechnet wird, und spielt weiter
 //   I22  in der App so genau wie im Arbeiter allein: die gestimmte Stimme bei 40, 75, 90 und 100 % gegen die Wahrheit
 //   I23  „Übernehmen“: Das fertige Video klingt an der Stelle wie die Vorschau (dieselbe Wellenform, derselbe Pegel)
 //   I24  „Zurück“ verwirft: Das Projekt ist wie vorher, das fertige Video gilt weiter (kein „Neu berechnen“)
@@ -16,6 +16,8 @@
 //   I28  ein Projekt als Gesang, dessen Stimme die App für gesprochen hält: „Trotzdem stimmen“ schaltet das Stimmen ein, mit
 //        derselben Tonart wie „Als Gesang bearbeiten“; „Zurück“ verwirft
 //   I29  Bedienung (E2, E3, E6) auf den Bildschirmen, die nur ein gesungenes Video zeigt
+//   I36  der Ton folgt dem Regler schon beim Ziehen: eine neue Stärke nach einmal Stimmen, eine schon gehörte und ihre Nachbarn sofort
+//   I37  ein echtes gesungenes Video (eine Stimme aus vocadito) wird als Gesang erkannt und gestimmt
 // Aufruf: node tools/smoke/gesang-hoeren.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/gesang-hoeren.json
 import { chromium } from 'playwright-core';
@@ -44,6 +46,8 @@ const LIED = singe(LIEDER.pop);      // die Wahrheit: Tonhöhe je 10 ms, Ziel je
 { const f = path.join(DIR, 'gesang.f32'); fs.writeFileSync(f, Buffer.from(Float32Array.from(LIED.x).buffer));
   ff('-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', f, '-f', 'lavfi', '-i', 'testsrc2=s=360x640:r=15', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('gesang')); fs.unlinkSync(f); }
 ff('-t', '4', '-i', path.join(ROOT, 'tools/quality/referenz/sprache.mp4'), '-vf', 'scale=360:-2', ...x264, '-c:a', 'aac', '-b:a', '160k', V('sprache'));
+// eine echte Stimme, 9 s (tools/quality/referenz/gesang/QUELLEN.md): Bis zum 23. Dezember 2026 hielt die App sie für gesprochen
+ff('-i', path.join(ROOT, 'tools/quality/referenz/gesang/vocadito_10.flac'), '-f', 'lavfi', '-i', 'testsrc2=s=360x640:r=15', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('echt'));
 
 /* ---------- Seite ---------- */
 const server = http.createServer((req, res) => {
@@ -142,18 +146,46 @@ check(A1.spielt && A1.hoert === 'fertig' && A1.ctx === 'running' && A1.pos > 0 &
 /* I21: der Regler */
 const B0 = await page.evaluate(() => { const g = window.SP_GESANG.offen(), K = g.bild(); let s = 0, n = 0; for (let i = 0; i < K.n; i++) if (K.vor[i] === K.vor[i]) { s += Math.abs(K.nach[i] - K.vor[i]); n++; } return { bild: s / n, stand: JSON.stringify(SP.P) === SP.exportState.stand }; });
 await regler(page, 92, false); const t21a = Date.now();
-const b21 = await until(page, () => { const g = window.SP_GESANG.offen(); return g.gezeigt() === 0.92 && document.getElementById('ef-gs-wert').textContent === '92 %'; }, 5000); E.bewegen = Date.now() - t21a;
+// Bild und Abweichung gehören zur Stärke unter dem Finger, sobald das Ziel dafür gerechnet ist
+const b21 = await until(page, () => { const g = window.SP_GESANG.offen(); return g.gezeigt() === 0.92 && !!g.z.zeig && g.z.zeig.tune === 0.92 && document.getElementById('ef-gs-wert').textContent === '92 %'; }, 5000); E.bewegen = Date.now() - t21a;
 const weg = () => { const K = window.SP_GESANG.offen().bild(); let w = 0; for (let i = 1; i < K.n; i++) if (K.nach[i] === K.nach[i] && K.nach[i - 1] === K.nach[i - 1]) w += Math.abs(K.nach[i] - K.nach[i - 1]); return { weg: w, nach: Array.from(K.nach) }; };      // Weg der gestimmten Linie auf und ab, in Cent
 const W92 = await page.evaluate(weg);
 const B1 = await page.evaluate(() => { const g = window.SP_GESANG.offen(); return { wert: document.getElementById('ef-gs-wert').textContent, text: document.getElementById('ef-gs-text').textContent, zahl: document.getElementById('ef-gs-zahl').textContent, dev: g.dev(), tune: g.z.tune, klang: SP.P.multi.klang.tune, spielt: g.spielt(), valuetext: document.getElementById('ef-gs-regler').getAttribute('aria-valuetext') }; });
-await regler(page, 75, false); await until(page, () => window.SP_GESANG.offen().gezeigt() === 0.75, 5000);
+await regler(page, 75, false); await until(page, () => { const g = window.SP_GESANG.offen(); return g.gezeigt() === 0.75 && (g.z.zeig ? g.z.zeig.tune : g.z.tune) === 0.75; }, 5000);
 const W75 = await page.evaluate(weg); let dBild = 0, nBild = 0; for (let i = 0; i < W75.nach.length; i++) if (W75.nach[i] !== null && W92.nach[i] !== null && isFinite(W75.nach[i]) && isFinite(W92.nach[i])) { dBild += Math.abs(W75.nach[i] - W92.nach[i]); nBild++; } dBild /= Math.max(1, nBild);
+
+/* I36: Der Ton folgt dem Regler schon beim Ziehen (der Finger bleibt drauf, nichts wird losgelassen) */
+// Zieht auf v und wartet, bis die Fassung mit der Stärke ziel als „Bearbeitet“ läuft. ms: bis die neue Fassung eingeblendet
+// wird (dazu kommen 0,09 s Blende); aus: Sie lag schon im Vorrat.
+const folgt = (page, v, ziel, ms) => page.evaluate(async ([v, ziel, ms]) => {
+  const g = window.SP_GESANG.offen(), r = document.getElementById('ef-gs-regler'), t0 = performance.now();
+  r.value = String(v); r.dispatchEvent(new Event('input', { bubbles: true }));
+  for (;;) {
+    if (Math.abs(g.z.tune - ziel) < 0.004 && g.hoertFassung() === g.z.tune) return { ms: Math.round(performance.now() - t0), aus: g.z.ausVorrat, spielt: g.spielt(), klang: SP.P.multi.klang.tune, wert: document.getElementById('ef-gs-wert').textContent, fehler: g.z.fehler };
+    if (performance.now() - t0 > ms) return { ms: -1, aus: null, tune: g.z.tune, fehler: g.z.fehler, spielt: g.spielt() };
+    await new Promise(q => setTimeout(q, 15));
+  }
+}, [v, ziel, ms]);
+const Z1 = await folgt(page, 55, 0.55, 12000), Z2 = await folgt(page, 30, 0.3, 12000), Z3 = await folgt(page, 55, 0.55, 5000);
+// der Regler ruht: Die Vorschau stimmt die Nachbarn vor (5 und 10 % darüber und darunter)
+const t36 = Date.now(), v36 = await until(page, () => { const v = window.SP_GESANG.offen().vorrat(); return v.includes(0.6) && v.includes(0.5); }, 40000); E.vorrat = Date.now() - t36;
+const Z4 = await folgt(page, 60, 0.6, 5000), Z5 = await folgt(page, 52, 0.5, 5000);
+// einmal quer über den Regler, alle 30 ms ein Wert, am Ende bei 70 % halten: Der letzte Wert gewinnt, der Vorrat bleibt klein
+const t36b = Date.now(); for (const v of [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 85, 70]) { await regler(page, v, false); await kurz(30); }
+const s36 = await until(page, () => { const g = window.SP_GESANG.offen(); return Math.abs(g.z.tune - 0.7) < 0.004 && !g.z.rechnet && g.hoertFassung() === g.z.tune; }, 30000); E.quer = Date.now() - t36b;
+const Q36 = await page.evaluate(() => { const g = window.SP_GESANG.offen(); return { vorrat: g.vorrat(), tune: g.z.tune, gezeigt: g.gezeigt(), klang: SP.P.multi.klang.tune, spielt: g.spielt(), fehler: g.z.fehler, wert: document.getElementById('ef-gs-wert').textContent, stand: JSON.stringify(SP.P).replace(/"updated":\d+,?/, '') === SP.exportState.stand.replace(/"updated":\d+,?/, '') }; });
+E.I36 = { Z1, Z2, Z3, Z4, Z5, vorrat: E.vorrat, quer: E.quer, Q36 };
+check([Z1, Z2].every(f => f.ms > 0 && f.ms <= 8000 && f.aus === false && f.spielt && f.klang === 0.75 && !f.fehler) && [Z3, Z4, Z5].every(f => f.ms >= 0 && f.ms <= 300 && f.aus === true && f.spielt && f.klang === 0.75 && !f.fehler) && Z1.wert === '55 %' && Z5.wert === '52 %'
+  && v36 && s36 && Q36.tune === 0.7 && Q36.gezeigt === 0.7 && Q36.wert === '70 %' && Q36.klang === 0.75 && Q36.stand && Q36.spielt && !Q36.fehler && Q36.vorrat.length <= 9,
+  'I36 der Ton folgt dem Regler schon beim Ziehen: Wer auf eine neue Stärke zieht und dort bleibt, hört sie nach höchstens 8 s (im Raster von 5 %), ohne loszulassen; eine Stärke, die schon dran war, und ihre Nachbarn (5 und 10 % daneben, vorbereitet, während der Regler ruht) nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter, das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat',
+  `auf 55 %: zu hören nach ${Z1.ms} ms, auf 30 %: ${Z2.ms} ms, zurück auf 55 %: ${Z3.ms} ms (aus dem Vorrat); Nachbarn bereit nach ${z(E.vorrat / 1000)} s; auf 60 %: ${Z4.ms} ms, auf 52 %: ${Z5.ms} ms; quer über den Regler: nach ${z(E.quer / 1000)} s bei ${Q36.wert}, Vorrat ${Q36.vorrat.length} (${Q36.vorrat.map(v => Math.round(v * 100)).join(', ')} %), Projekt ${Q36.klang}${[Z1, Z2, Z3, Z4, Z5, Q36].map(f => f.fehler).filter(Boolean).join(' ')}`);
+
 await regler(page, 92, false); const t21 = Date.now(); await regler(page, 92, true); const ok21 = await gestimmt(page, 0.92); E.loslassen = Date.now() - t21;
 const B2 = await page.evaluate(() => { const g = window.SP_GESANG.offen(); return { tune: g.z.tune, ms: g.z.ms, spielt: g.spielt(), klang: SP.P.multi.klang.tune, hard: SP.P.multi.klang.hard, veraltet: JSON.stringify(SP.P).replace(/"updated":\d+,?/, '') !== SP.exportState.stand.replace(/"updated":\d+,?/, ''), rechnetVideo: !!SP.exportState.run, screen: SP.einfach.bildschirm() }; });
 E.I21 = { B0, B1, weg75: W75.weg, weg92: W92.weg, dBild, B2, bewegen: E.bewegen, loslassen: E.loslassen };
-check(b21 && B1.wert === '92 %' && /^Deutlich\./.test(B1.text) && /92 %, Deutlich/.test(B1.valuetext || '') && B1.tune === 0.75 && B1.klang === 0.75 && B1.dev && B1.dev[1] < S19.dev[1] && dBild >= 1.5 && W92.weg <= 0.8 * W75.weg && E.bewegen <= 1500
+check(b21 && B1.wert === '92 %' && /^Deutlich\./.test(B1.text) && /92 %, Deutlich/.test(B1.valuetext || '') && B1.klang === 0.75 && B1.dev && B1.dev[1] < S19.dev[1] && dBild >= 1.5 && W92.weg <= 0.8 * W75.weg && E.bewegen <= 1500
   && ok21 && B2.tune === 0.92 && B2.klang === 0.92 && B2.hard === false && B2.spielt && !B2.rechnetVideo && B2.screen === 'gesang' && E.loslassen <= 8000,
-  'I21 der Regler: Beim Bewegen folgen Zahl, Name, Abweichung und Bild sofort (höchstens 1,5 s), ohne dass etwas neu gestimmt wird; beim Loslassen ist der Ausschnitt in höchstens 8 s neu gestimmt und spielt weiter, das Video wird dabei nicht neu berechnet',
+  'I21 der Regler: Beim Bewegen folgen Zahl, Name, Abweichung und Bild sofort (höchstens 1,5 s), das Projekt bleibt dabei, wie es ist; beim Loslassen ist der Ausschnitt in höchstens 8 s mit genau dieser Stärke gestimmt und spielt weiter, das Video wird dabei nicht neu berechnet',
   `bewegt auf 92 %: „${B1.text}“ nach ${E.bewegen} ms, die Linie im Bild im Mittel ${z(dBild)} Cent anders und ruhiger (Weg auf und ab ${z(W92.weg, 0)} statt ${z(W75.weg, 0)} Cent), Projekt noch ${B1.klang}; losgelassen: neu gestimmt nach ${E.loslassen} ms (gerechnet ${B2.ms} ms), spielt weiter`);
 
 /* I22: die gestimmte Stimme in der App gegen die Wahrheit (vor Hall und Mischung) */
@@ -262,6 +294,24 @@ E.I29 = BED; const schlecht29 = BED.filter(b => b.gelb.length > 1 || b.n > 8 || 
 check(BED.length === 5 && !schlecht29.length,
   'I29 Bedienung: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen) und „Etwas ändern“ bei Gesang haben höchstens 1 gelben Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48',
   BED.map(b => `${b.name}: ${b.gelb.length} gelb, ${b.n} Bedienelemente${b.fach.length ? ', Fachwörter: ' + b.fach.join(', ') : ''}${b.klein.length ? ', zu klein: ' + b.klein.slice(0, 4).join('; ') : ''}`).join(' · '));
+
+/* I37: ein echtes gesungenes Video (eine Stimme aus vocadito, 9 s) geht den einfachen Weg */
+{
+  const p5 = await seite();
+  await waehlen(p5, V('echt')); const ok5 = await los(p5), L5 = await lage(p5);
+  if (L5.zeile) await p5.locator('#ef-gesang').tap(); let b5 = L5.zeile ? await bereit(p5) : false;
+  if (b5) { await regler(p5, 75, true); b5 = await gestimmt(p5, 0.75); }      // die gemerkte Stärke kommt aus den Prüfungen davor
+  await kurz(300);
+  const S5 = await p5.evaluate(() => { const g = window.SP_GESANG.offen(), zz = g ? g.z : null, A = SP.P.multi ? SP.A.get(SP.P.multi.tracks[0].asset) : null, v = A && A.va; return { screen: SP.einfach.bildschirm(), bereit: !!(zz && zz.bereit), fehler: zz ? zz.fehler : 'keine Vorschau', dev: zz && zz.dev, zahl: (document.getElementById('ef-gs-zahl') || {}).textContent, sing: v ? v.sing : null, art: v ? SP.voiceKind(v) : '' }; });
+  await p5.locator('#ef-gs-play').tap().catch(() => {}); await kurz(700);
+  const A5 = await p5.evaluate(() => { const g = window.SP_GESANG.offen(); return g ? { spielt: g.spielt(), fassung: g.hoertFassung() } : {}; });
+  E.I37 = { L5, S5, A5 };
+  check(ok5 && L5.screen === 'fertig' && L5.multi && L5.multi.kind === 'gesang' && L5.multi.tune > 0 && /Gesang gestimmt: \d+ % \(/.test(L5.zeile || '') && b5 && S5.screen === 'gesang' && S5.bereit && !S5.fehler && S5.art === 'gesang' && S5.sing >= 0.55
+    && S5.dev && S5.dev[0] >= 10 && S5.dev[1] <= 0.5 * S5.dev[0] && /im Mittel \d+ Cent neben dem Ton, gestimmt \d+ Cent/.test(S5.zahl || '') && A5.spielt && A5.fassung === 0.75,
+    'I37 ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg: als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“, die Vorschau geht und spielt, bei 75 % sinkt die Abweichung mindestens auf die Hälfte',
+    `${L5.multi ? L5.multi.kind : 'kein Projekt'}${S5.sing !== null ? `, Gesang ${z(S5.sing, 2)}` : ''}; „${(L5.zeile || '').replace(/\n/g, ' · ')}“; „${S5.zahl || ''}“${S5.fehler ? ' · ' + S5.fehler : ''}`);
+  await p5.close();
+}
 
 check(!errors.length, 'keine Fehler in der Seite', errors.slice(0, 3).join(' | '));
 E.meldungen = meld; E.sek = (Date.now() - t00) / 1000;
