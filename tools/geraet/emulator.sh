@@ -29,8 +29,10 @@ hw.camera.front=emulated
 disk.dataPartition.size=6G
 INI
 
+# Ohne HardwareDecoder: Der Emulator entschlüsselt H.264 sonst auf dem Rechner davor und verschluckt sich dabei („no frame!“,
+# danach steht er still). So nimmt Android seinen eigenen Dekoder, wie ein Handy ohne Hardware dafür.
 nohup "$SDK/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-  -camera-back emulated -camera-front emulated > "$AUS/emulator.log" 2>&1 &
+  -feature -HardwareDecoder -camera-back emulated -camera-front emulated > "$AUS/emulator.log" 2>&1 &
 export PATH="$SDK/platform-tools:$PATH"
 timeout 300 adb wait-for-device
 for _ in $(seq 1 180); do

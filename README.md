@@ -14,17 +14,17 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
-1. **Video auswählen.**
-2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die Vorschau zeigt ein Bild aus deinem eigenen Video in jedem Stil, mit seinen Farben und Untertiteln. Die App hört zu, nimmt Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
+1. **Video auswählen** oder **Jetzt filmen**: drei kurze Filmtipps, dann geht die Kamera deines Handys auf. Nach dem Haken ist die Aufnahme gleich da; sie liegt auch in deiner Galerie.
+2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) und **Los geht's**. Die Vorschau zeigt ein Bild aus deinem eigenen Video in jedem Stil, mit seinen Farben und Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video.
 3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
-**Etwas ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört: ein falsches Wort, ein fehlender Satz. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Herausgeschnittenes ansehen“ holt ein Tipp jede einzelne Stelle zurück. Unter „Untertitel prüfen“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+**Etwas ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört. „Da fehlt etwas“: Ein Tipp holt jede herausgeschnittene Stelle einzeln zurück. „Zu hell, zu dunkel, zu bunt“: ein Regler für die Bildbearbeitung. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Ein Wort ist falsch“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Alle Werkzeuge für Profis** öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
 ### Regie per Ansage
 
-**Ausschalten:** Start → „Beim Filmen Regie führen“ → „Auf Ansagen hören: Aus“. Dann schneidet die App Pausen und Versprecher, und alles, was du sagst, bleibt im Video. Die App kann nur, was auf der Karte steht; freie Wünsche („Bild in meine Hand“, „Clips zusammenführen“) versteht sie nicht und lässt sie im Video stehen.
+**Ausschalten:** Start → „Jetzt filmen“ → „Beim Filmen Regie führen“ → „Auf Ansagen hören: Aus“. Dann schneidet die App Pausen und Versprecher, und alles, was du sagst, bleibt im Video. Die App kann nur, was auf der Karte steht; freie Wünsche („Bild in meine Hand“, „Clips zusammenführen“) versteht sie nicht und lässt sie im Video stehen.
 
-Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** auf dem Startbildschirm („Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
+Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** („Jetzt filmen“ → „Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
 
 Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.
 
@@ -40,13 +40,13 @@ Weitere Ansagen gelten weiter, stehen aber nicht mehr auf der Karte und werden n
 
 ### Ton am Schnitt
 
-Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Etwas ändern“ → **Ton am Schnitt** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
+Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Etwas ändern“ → **Das Geräusch beim Schnitt stört** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
 
 ### Gesang stimmen
 
 Singst du in deinem Video, erkennt die App das, stimmt die Töne (Autotune) und mischt die Stimme ab. Unter dem fertigen Video steht dann **„Gesang gestimmt: 75 % (Pop)“**. Ein Tipp darauf öffnet **Gesang stimmen**: Eine Stelle deines Lieds spielt in der Schleife, und du schaltest beim Hören zwischen **Original** und **Bearbeitet** um, beide gleich laut. Der Regler stellt ein, wie stark gestimmt wird: „Aus“ (0 %), „Natürlich“, „Pop“ (die Töne sitzen, Vibrato und Schleifer bleiben), „Deutlich“ (ab 80 %, das Vibrato wird ruhiger) bis „Effekt“ (100 %, hart auf den Ton). Der Ton folgt dem Regler schon beim Ziehen: Eine neue Stärke hörst du nach etwa einer Sekunde, eine, die du schon gehört hast, sofort, ohne dass das Video neu berechnet wird; ein Bild zeigt deine Tonhöhe, wie gesungen und wie gestimmt. Mit „Übernehmen“ rechnet die App das Video neu und merkt sich die Stärke für die nächsten Videos.
 
-Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Etwas ändern“ → **Gesang stimmen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
+Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Etwas ändern“ → **Hier wird gesungen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
 
 ### Claude (freiwillig)
 

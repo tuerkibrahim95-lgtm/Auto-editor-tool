@@ -31,6 +31,7 @@ Rückschritte ab, ersetzt das Handy aber nicht: anderer Encoder, anderer Ton-Cod
 | Gesang hören | `node tools/smoke/gesang-hoeren.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt ein gesungenes Video (den Messgesang, die Wahrheit ist bekannt) und ein Sprechvideo und geht den einfachen Weg: die Zeile unter dem fertigen Video, der Bildschirm „Gesang stimmen“ mit Vorschau, Umschalter und Regler, „Übernehmen“ und „Zurück“. Der Test holt die Tonstücke der Vorschau und den Ton des fertigen Videos aus der Seite und misst sie selbst (`tools/smoke/gesang-mass.mjs`); die Regeln der Bedienung (E2, E3, E6) gelten auch hier (`tools/smoke/bedien-mass.mjs`). Seit dem 23. Dezember 2026 geht auch ein echtes gesungenes Video den Weg (eine Stimme aus `tools/quality/referenz/gesang`), und der Regler wird gezogen, ohne loszulassen. Werte in `tools/smoke/out/gesang-hoeren.json` (I19 bis I29, I36, I37) |
 | Gesang, echte Stimmen | `node tools/smoke/gesang-echt.mjs`: ohne Browser, mit demselben Rechen-Arbeiter wie „Gesang stimmen“, an echten Aufnahmen statt am Messgesang: drei Stimmen aus der Sammlung vocadito (`tools/quality/referenz/gesang`, CC BY 4.0; zu einer gibt es die Noten, wie zwei Musiker sie gehört haben) und echte Sprache (`tools/quality/referenz/sprache-echt`, CC BY 4.0) neben den vier Vergleichsaufnahmen mit künstlicher Stimme. Gelesen werden sie mit ffmpeg. Varianten, wie ein Handy sie liefert (Rauschen, Telefonklang, Hall, langsamer), rechnet der Test selbst, mit festem Zufall. Werte in `tools/smoke/out/gesang-echt.json` (I30 bis I35) |
 | Ungewöhnliche Videos | `node tools/smoke/eingaben.mjs`: die Seite der App in Chrome mit Handy-Maßen bekommt Videos, wie Handys und Messenger sie liefern (ffmpeg macht sie im Lauf): gedreht (Drehung nur im Kopf der Datei), quer, 60 Bilder/s, wechselnde Bildrate, Ton mono mit 44,1 kHz, Bildschirmaufnahme 1080 × 2400, 4K hochkant, 0,8 s kurz, ohne Ton, abgeschnitten (die ersten 60 KB), eine Tondatei mit der Endung .mp4, HEVC und Gesang. Jedes geht den einfachen Weg (Auswählen, Los geht’s, fertig); geprüft werden Größe, Drehung, Länge und Ton, das fertige Video, die Endkontrolle und die Meldungen. Werte in `tools/smoke/out/eingaben.json` (J1 bis J8) |
+| Jetzt filmen | `tools/geraet/emulator.sh` und `node tools/geraet/filmen.mjs app.apk`: die App auf einem Android-Emulator (Android 15, 4 GB, Kameras mit Testbild), bedient mit echten Berührungen (`adb shell input tap`). Die Kamera-App des Geräts nimmt auf. Nachgesehen wird in der Web-Ansicht der App (nur die Debug-Fassung erlaubt das), in der Galerie (MediaStore) und in der Rechteliste des Systems. Für K3 beendet der Test den Prozess der App, während die Kamera offen ist. Auf GitHub: `.github/workflows/geraet.yml`, Ergebnis und Bildschirmfotos im Zweig `geraet` |
 | Auf GitHub | Derselbe Messlauf in Chrome, das Mitschreiben aller drei Vergleichsaufnahmen und ihr Text eingefügt, danach dieselbe Auswertung samt Gegenprobe der Übergänge (`.github/workflows/android.yml`; wann er läuft: README, „Öffentliches oder privates Repo“). Die Messdateien des letzten Laufs liegen im Zweig `messdateien` |
 
 `measure.py` nutzt nur ffprobe und ffmpeg (Lautheit über den Filter `ebur128`), nichts vom Schnittplatz. Gegenprobe des
@@ -363,7 +364,7 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | Nr. | Kriterium | Schwelle | Herkunft |
 | --- | --- | --- | --- |
 | M1 | Mehrere Videos: Schritt 2 zeigt sie als Liste 1, 2, 3 in der Reihenfolge der Aufnahme. Heißt ein Video wie vom Handy („VID_20261217_154512345“, „PXL_…“, „20261217_154512“), steht dort die Zeit der Aufnahme („17.12., 15:45“), sonst der Dateiname, auf schmalen Handys in zwei Zeilen. Mit „nach vorn“ und „nach hinten“ stellt man um. Das fertige Video hängt sie in dieser Reihenfolge aneinander; jedes wird für sich geschnitten | Liste, Projekt und fertiges Video haben dieselbe Reihenfolge; erstes nicht nach vorn, letztes nicht nach hinten; Tippflächen 48 × 48, die Liste zählt als ein Bedienelement (E2) | E: Ibos Auftrag vom 15. Dezember 2026 |
-| M2 | Regie per Ansage ist im einfachen Weg an (Ibos Entscheidung vom 15. Dezember 2026). Auf der Regie-Karte schaltet man sie aus („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „An“; das in Fassung 2.0.78 ungefragt gemerkte „aus“ zählt nicht; ausgeschaltet bleibt eine Ansage in der Mitschrift samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 und seine Entscheidung vom 15. Dezember |
+| M2 | Regie per Ansage ist im einfachen Weg an (Ibos Entscheidung vom 15. Dezember 2026). Auf der Regie-Karte („Jetzt filmen“ → „Beim Filmen Regie führen“) schaltet man sie aus („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „An“; das in Fassung 2.0.78 ungefragt gemerkte „aus“ zählt nicht; ausgeschaltet bleibt eine Ansage in der Mitschrift samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 und seine Entscheidung vom 15. Dezember |
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
 | M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
 
@@ -592,8 +593,8 @@ Was sich gezeigt hat, und was jetzt anders ist:
 ### Leichter Einstieg: für das erste Video (24. Dezember 2026)
 
 Ibo: „Das Interface muss noch smoother und intuitiver sein für Leute, die das erste Mal Content erstellen.“ Dazu bin ich
-den einfachen Weg Bildschirm für Bildschirm durchgegangen wie jemand, der noch nie ein Video gemacht hat. Vier Stellen,
-an denen so jemand hängen bleibt, und was jetzt anders ist:
+den einfachen Weg Bildschirm für Bildschirm durchgegangen wie jemand, der noch nie ein Video gemacht hat, und habe sechs
+Vorschläge gemacht. Ibo am 24. Dezember 2026: „Des soll schon alles mit eingebaut werden.“ Was jetzt anders ist:
 
 - **Schritt 2 zeigt jeden Stil am eigenen Video.** Bisher standen dort vier gezeichnete Figuren mit Wörtern wie „Filmlook“
   und „sanfte Fahrten“; wer noch nie geschnitten hat, kann sich darunter nichts vorstellen. Jetzt steht oben ein Bild aus
@@ -608,19 +609,40 @@ an denen so jemand hängen bleibt, und was jetzt anders ist:
 - **Beim Warten ein Tipp fürs nächste Video** (nur beim Sprechvideo, alle neun Sekunden ein anderer; sechs Tipps wie „Sag im
   ersten Satz, worum es geht“). Die Zeile „Gerade“ sagt „Die Spracherkennung wird geladen, 12 %“ statt „Sprachmodell
   laden, 12 % von 261 MB“: Das klang nach Herunterladen, dabei liegt alles in der App.
-- **„Was soll anders sein?“ beginnt mit dem, was am häufigsten stört:** ein falsches Wort („Untertitel prüfen“) und ein
-  fehlender Satz („Herausgeschnittenes ansehen. Fehlt dir etwas? …“), dann Bild und Geräusch („Ton am Schnitt. Das
-  Geräusch beim Schnitt: …“); die Einstellungen stehen darunter. Bisher standen diese Zeilen ganz unten.
-- **Der Startbildschirm spielt einmal vor, was die App tut:** „Ähm“, „Pause“ und „Versprecher“ leuchten auf und verblassen,
-  dann rücken die guten Stücke zusammen. Danach steht das Bild still (keine Schleife; ohne Bewegung, wenn das Handy so
-  eingestellt ist).
+- **Kürzer warten: Die App hört schon zu, während man den Stil aussucht.** Am längsten dauert das Zuhören, und der Stil
+  spielt dafür keine Rolle. Sobald die Bilder der Stile da sind, beginnt es; „Los geht’s“ übernimmt, was schon gehört ist,
+  statt neu anzufangen. Nicht bei Gesang (da schreibt niemand mit), nicht mit weniger als 4 GB Arbeitsspeicher, nicht bei
+  verdeckter App. Andere Sprache: Es beginnt neu in dieser Sprache. Zurück zum Anfang, Video entfernt, Profi-Werkzeuge:
+  Es hört auf. Es ist kein Vorgang, den jemand gestartet hat: keine Benachrichtigung, keine Frage nach der Erlaubnis dafür,
+  kein Schritt im Verlauf („Rückgängig“ nach „Video entfernt“ holt weiter das Video zurück).
+- **„Was soll anders sein?“ fragt in den Worten, die man dafür hat,** und beginnt mit dem, was am häufigsten stört: „Ein
+  Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“, zuletzt „Hier wird
+  gesungen“. Darunter steht klein, welches Werkzeug das ist und wie es steht („Bildbearbeitung: voll.“). Bisher standen
+  dort nur die Namen der Werkzeuge, und die ganz unten.
+- **Der Start ist ruhig:** zwei Knöpfe, „Video auswählen“ und „Jetzt filmen“, darunter klein „Beispiel ansehen“ und „Für
+  Profis“. Das Bild darüber spielt einmal vor, was die App tut: „Ähm“, „Pause“ und „Versprecher“ leuchten auf und
+  verblassen, dann rücken die guten Stücke zusammen (keine Schleife; ohne Bewegung, wenn das Handy so eingestellt ist).
+- **Die Regie steht dort, wo man sie braucht:** vor dem Filmen („Jetzt filmen“ → „Beim Filmen Regie führen“) und als Tipp
+  unter dem fertigen Clip, höchstens dreimal und nur, bis die Karte einmal offen war. An ist sie weiter (Ibos Entscheidung
+  vom 15. Dezember 2026), ausschalten lässt sie sich auf der Karte (M2). Auf einem Gerät ohne Kamera bleibt der Weg zur
+  Karte am Start.
+- **„Jetzt filmen“** öffnet nach drei kurzen Filmtipps die Kamera-App des Handys; nach dem Haken steht die Aufnahme in
+  Schritt 2, ohne weiteren Tipp. **Schnittplatz bekommt dafür kein Kamera-Recht:** Es legt in der Galerie einen leeren
+  Eintrag an, wie ihn die Kamera auch anlegt (DCIM/Camera), gibt nur diesen einen zum Beschreiben frei und liest ihn danach
+  (`Aufnahme.java`). Die Aufnahme liegt also immer auch in der Galerie. Solange die Kamera offen ist, darf Android die App
+  beenden (knapper Speicher); dann bietet der Start sie an: „Deine Aufnahme von 17:05“. Dasselbe, wenn jemand
+  nach dem Aufnehmen Zurück statt des Hakens tippt. Nach einem Tag oder einer neuen Aufnahme verschwindet das Angebot, das
+  Video bleibt in der Galerie.
 
 | Nr. | Kriterium | Grenze | Quelle |
 | --- | --- | --- | --- |
 | E9 | Schritt 2 zeigt jeden Stil am eigenen Video | vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s nach dem Laden, jedes mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen (412 × 915) | E |
 | E10 | Der fertige Clip läuft von selbst los | in höchstens 6 s, der Knopf heißt dann „Anhalten“; verdeckt bleibt er still und beginnt, sobald die Seite wieder zu sehen ist; nach „Video sichern“ derselbe Spieler, kein Rücksprung; keine Meldung über der Überschrift | E |
 | E11 | Beim Warten ein Tipp fürs nächste Video | steht da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte; keine Fachwörter (E3) | E |
-| E12 | „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört | Reihenfolge der Zeilen: Untertitel prüfen, Herausgeschnittenes ansehen, Bildbearbeitung, Ton am Schnitt (beim Sprechvideo zuletzt Gesang stimmen); kein Satz in den Zeilen ist abgeschnitten; die Einstellungen stehen darunter; weiter höchstens 8 Bedienelemente (E2) | E |
+| E12 | „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört, in Alltagsworten | Reihenfolge der Zeilen: „Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“ (beim Sprechvideo zuletzt „Hier wird gesungen“), darunter das Werkzeug und sein Stand; kein Satz in den Zeilen ist abgeschnitten; die Einstellungen stehen darunter; weiter höchstens 8 Bedienelemente (E2) | E |
+| E13 | „Jetzt filmen“ | drei Filmtipps und der Weg zur Regie-Karte; „Kamera öffnen“ öffnet die Kamera-App; die Aufnahme steht ohne weiteren Tipp in Schritt 2 und genau einmal in der Galerie (DCIM/Camera, Name wie vom Handy); Kamera ohne Aufnahme geschlossen: zurück bei den Tipps, keine Meldung, kein leerer Eintrag; App beim Filmen beendet oder Zurück statt des Hakens: Der Start bietet die Aufnahme an; kein Recht auf Kamera, Mikrofon oder Speicher. Gemessen auf einem Android-Emulator mit dessen Kamera-App | E |
+| E14 | Der Start ist ruhig, die Regie steht vor dem Filmen | beim ersten Öffnen genau zwei Knöpfe und zwei kleine Wege darunter, alles ohne Rollen zu sehen (412 × 915); unter dem ersten fertigen Clip der Tipp zur Regie, er öffnet die Karte und ist danach weg, der Clip steht unverändert da | E |
+| E15 | Vorhören: Die App hört schon zu, während man den Stil aussucht | „Los geht’s“ übernimmt denselben Lauf, der Fortschritt beginnt weiter vorn; Wörter und Zeiten wie ohne Vorhören; andere Sprache: neu in dieser Sprache; zurück zum Anfang: Schluss in höchstens 30 s, nichts bleibt; keine Benachrichtigung, keine Meldung, kein Schritt im Verlauf | E |
 
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 
@@ -675,7 +697,8 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H28 | Gesang am Handy: ein Stück zweimal singen, einmal ruhig mit Vibrato und Schleifern, einmal schnell; im Modus Gesang mit Natürlich, Pop und Effekt fertig machen und mit Kopfhörern anhören | Natürlich und Pop: Die Töne sitzen, Vibrato und Schleifer klingen wie gesungen, nichts klingt blechern; Effekt: hörbar gestimmt, die Töne springen sauber; nirgends ein Knacken | E |
 | H29 | Regler „Gesang stimmen“ am Handy: ein Lied singen (gern auch zu Musik aus einem Lautsprecher), fertig machen, unter dem fertigen Video „Gesang gestimmt“ antippen; abspielen, zwischen „Original“ und „Bearbeitet“ wechseln, den Regler langsam von 0 auf 100 % ziehen, bei einer Stärke, die dir gefällt, „Übernehmen“; danach ein zweites Lied fertig machen | die Stelle beginnt in wenigen Sekunden zu spielen; beim Umschalten kein Knacken und kein Lautstärkesprung; der Unterschied zwischen 40, 75 und 90 % ist zu hören, 100 % klingt wie der bekannte Effekt; nach dem Loslassen des Reglers klingt die neue Stärke nach höchstens zwei Sekunden; das fertige Video klingt an der Stelle wie die Vorschau; das zweite Lied ist gleich mit deiner Stärke gestimmt | E |
 | H30 | Der Ton folgt dem Regler, am Handy: „Gesang stimmen“ öffnen, abspielen, den Regler ziehen und halten, ohne loszulassen; dann zwischen zwei Stellen hin und her | beim ersten Mal ist die neue Stärke nach wenigen Sekunden zu hören („Wird neu gestimmt …“), beim Zurückziehen sofort; nichts stockt, nichts knackt | E |
-| H31 | Erster Clip, am Handy: ein Video wählen; in Schritt 2 die vier Stile antippen; „Los geht’s“; warten; den fertigen Clip ansehen | Schritt 2 zeigt nach wenigen Sekunden dein eigenes Bild in jedem Stil, und man sieht den Unterschied; beim Warten steht ein Tipp da; der fertige Clip läuft von selbst los, mit Ton; nichts ruckelt | E |
+| H31 | Erster Clip, am Handy: ein Video wählen; in Schritt 2 die vier Stile antippen; „Los geht’s“; warten; den fertigen Clip ansehen | Schritt 2 zeigt nach wenigen Sekunden dein eigenes Bild in jedem Stil, und man sieht den Unterschied; die Stile lassen sich flüssig antippen, obwohl die App schon zuhört (E15); beim Warten steht ein Tipp da; der fertige Clip läuft von selbst los, mit Ton; nichts ruckelt | E |
+| H32 | „Jetzt filmen“, am Handy: Kamera öffnen, einen Satz sagen, Haken. Danach noch einmal: aufnehmen und in der Kamera Zurück tippen | die Kamera deines Handys geht auf, am besten gleich die vordere; nach dem Haken steht das Video in Schritt 2, mit Ton und aufrecht; es liegt auch in der Galerie; nach Zurück bietet der Start die Aufnahme an | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand

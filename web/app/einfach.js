@@ -293,7 +293,7 @@
         el('p', { class: 'ef-lead' }, 'Versprecher, Ähms und lange Pausen fliegen raus, Untertitel kommen dazu. Dein Video bleibt dabei auf deinem Handy.'),
         vorherNachher()),
       el('div', { class: 'ef-fuss' },
-        wartet ? btn('Weiter mit deiner Aufnahme von ' + uhr(wartet), () => waehlen({ abholen: true }), { cls: 'primary', icon: 'kamera', id: 'ef-aufnahme' }) : null,
+        wartet ? btn('Deine Aufnahme von ' + uhr(wartet), () => waehlen({ abholen: true }), { cls: 'primary', icon: 'kamera', after: 'pfeil', id: 'ef-aufnahme' }) : null,
         btn('Video auswählen', () => waehlen(), { cls: wartet ? '' : 'primary', icon: 'galerie', id: 'ef-waehlen' }),
         film && btn('Jetzt filmen', () => go('filmen'), { icon: 'kamera', id: 'ef-filmen' }),
         own && btn(weiterMit(own), () => { S.demo = false; go('stil'); }, { cls: 'ef-lang', id: 'ef-weiter' }),

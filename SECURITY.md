@@ -8,7 +8,7 @@ Bitte schreibe keine Einzelheiten in ein öffentliches Issue. Öffne ein Issue m
 
 - Videos, Ton und Projekte bleiben auf dem Handy. Die Seite der App lädt nichts aus dem Netz und darf nichts dorthin schicken.
 - Ins Netz geht nur der freiwillige Weg zu Claude (api.anthropic.com), mit deinem eigenen Schlüssel. Der Schlüssel liegt verschlüsselt im Schlüsselspeicher des Handys und steht nie auf der Seite.
-- Die App verlangt keine Kamera, kein Mikrofon, keinen Standort und keinen Zugriff auf deine Dateien. Dateien wählst du über die Auswahl von Android.
+- Die App verlangt keine Kamera, kein Mikrofon, keinen Standort und keinen Zugriff auf deine Dateien. Dateien wählst du über die Auswahl von Android. „Jetzt filmen“ öffnet die Kamera-App des Handys und gibt ihr einen einzigen leeren Eintrag in der Galerie zum Beschreiben; die Seite selbst bekommt weder Kamera noch Mikrofon.
 
 ## Was das Repo schützt
 

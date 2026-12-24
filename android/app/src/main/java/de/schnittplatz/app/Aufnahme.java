@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  *
  * Solange die Kamera offen ist, darf Android die App beenden (knapper Speicher). Der Ort der Aufnahme steht deshalb in den
  * gemerkten Werten der App. Kommt die Aufnahme an, wenn die Seite von vorhin nicht mehr da ist, bietet der Startbildschirm
- * sie an („Weiter mit deiner Aufnahme“).
+ * sie an („Deine Aufnahme von 17:05“).
  */
 final class Aufnahme {
     /** Mit dieser accept-Angabe holt sich die Seite die Aufnahme, die noch auf sie wartet (keine Auswahl, kein Bildschirm). */

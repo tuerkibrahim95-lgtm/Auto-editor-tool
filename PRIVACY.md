@@ -43,7 +43,7 @@ Schreibst du uns eine E-Mail, verarbeiten wir deine Adresse und deine Nachricht,
 
 - **Internet**: nur für die freiwilligen Vorschläge von Claude. Alle anderen Verbindungen sind in der App gesperrt.
 - **Arbeiten im Hintergrund und Benachrichtigungen**: damit ein Video fertig wird, auch wenn du die App verlässt, und die App dir sagen kann, wann es fertig ist.
-- Keine Kamera, kein Mikrofon, kein Standort, keine Kontakte. Dateien wählst du selbst über die Dateiauswahl von Android aus.
+- Kein Recht auf Kamera, Mikrofon, Standort oder Kontakte. Dateien wählst du selbst über die Dateiauswahl von Android aus. „Jetzt filmen“ öffnet die Kamera-App deines Handys: Sie nimmt auf und legt das Video in deine Galerie; Schnittplatz liest nur diese eine Aufnahme.
 
 ## Löschen
 

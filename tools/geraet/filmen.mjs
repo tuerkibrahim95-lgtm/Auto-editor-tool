@@ -100,6 +100,8 @@ const lage = () => js(`(() => { const SP = window.SP, P = SP.P, k = P.takes[0], 
 
 try {
   sag(`Android ${sh('getprop ro.build.version.release').trim()} (API ${sh('getprop ro.build.version.sdk').trim()}), ${sh('getprop ro.product.model').trim()}`);
+  // Als root (nur auf dem Emulator): K3 beendet damit den Prozess der App, wie Android es bei knappem Speicher tut
+  spawnSync('adb', ['root'], { timeout: 30000 }); await kurz(3000); adb('wait-for-device');
   adb('install', '-r', '-g', APK);
   // Die Kamera-App soll beim ersten Öffnen nicht erst nach Rechten fragen (das tut sie auf einem Handy, das schon benutzt wird, auch nicht)
   for (const app of ['com.android.camera2', 'com.google.android.GoogleCamera']) for (const r of ['CAMERA', 'RECORD_AUDIO', 'READ_MEDIA_VIDEO', 'READ_MEDIA_IMAGES', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']) sh(`pm grant ${app} android.permission.${r}`, false);
@@ -115,7 +117,11 @@ try {
   const A1 = await aufnehmen(4); werte.kamera = A1 && A1.ausloeser.app;
   if (A1) tippen(A1.haken.x, A1.haken.y);
   const da1 = await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2');
-  await kurz(3500); foto('schritt-2'); const G1 = galerie(), e1 = G1.find(g => da1 && g.name === da1.name); werte.K1 = { lage: da1, galerie: e1 };
+  // E9 auf dem Gerät: Schritt 2 zeigt das eigene Video in jedem Stil (der Emulator rechnet ohne Grafikkarte, deshalb großzügig)
+  const t9 = Date.now(), bilder = da1 ? await until(() => js(`document.getElementById('ef-vor').classList.contains('da') && document.querySelectorAll('#einfach .ef-stil canvas.da').length === 4`), 30000, 'Bilder der Stile') : null; werte.stile = Date.now() - t9;
+  await kurz(700); foto('schritt-2'); if (da1) try { adb('pull', `/sdcard/DCIM/Camera/${da1.name}`, path.join(OUT, 'aufnahme.mp4')); } catch { /* dann ohne die Datei */ }
+  check(!!bilder, 'E9 Auf dem Gerät: Schritt 2 zeigt die Aufnahme in jedem der vier Stile', `nach ${(werte.stile / 1000).toFixed(1)} s`);
+  const G1 = galerie(), e1 = G1.find(g => da1 && g.name === da1.name); werte.K1 = { lage: da1, galerie: e1 };
   check(!!da1 && da1.dauer >= 2 && da1.w > 0, 'E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp', da1 ? `${werte.kamera}; ${da1.name}, ${da1.dauer} s, ${da1.w} × ${da1.h}, ${da1.ton ? 'mit Ton' : 'ohne Ton'}` : 'nichts angekommen');
   check(!!e1 && G1.length === vorher + 1 && e1.ordner === 'DCIM/Camera/' && e1.groesse > 10000 && /^VID_20\d{6}_\d{6}\.mp4$/.test(e1.name), 'E13 K1 Die Aufnahme liegt genau einmal in der Galerie, im Ordner der Kamera, mit dem üblichen Namen', e1 ? `${e1.ordner}${e1.name}, ${Math.round(e1.groesse / 1024)} KB` : `${G1.length - vorher} neue Einträge`);
 
@@ -130,7 +136,7 @@ try {
   sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'zurück zum Start'); await kurz(500);
   await zurTipps(); await tipp('#ef-kamera'); const k3 = await kameraBereit(), alt = sh(`pidof ${PKG}`, false).trim();
   if (k3) {
-    adb('root'); await kurz(2500); adb('wait-for-device'); sh(`kill -9 ${alt.split(/\s+/)[0]}`, false); await kurz(1200);
+    sh(`kill -9 ${alt.split(/\s+/)[0]}`, false); await kurz(1200);
     const tot = sh(`pidof ${PKG}`, false).trim() !== alt;
     const A3 = await aufnehmen(4); if (A3) tippen(A3.haken.x, A3.haken.y);
     await until(() => vorn().app === PKG, 30000, 'App kommt zurück'); await verbinden();
@@ -138,7 +144,7 @@ try {
     if (S3) await tipp('#ef-aufnahme');
     const l3 = S3 ? await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2') : null; await kurz(800); foto('angeboten-und-genommen');
     werte.K3 = { tot, angebot: S3, lage: l3 };
-    check(tot && !!A3 && /^Weiter mit deiner Aufnahme von \d\d:\d\d$/.test(S3 || '') && !!l3 && l3.dauer >= 2, 'E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2', `„${S3 || ''}“${l3 ? `, ${l3.name}, ${l3.dauer} s` : ''}`);
+    check(tot && !!A3 && /^Deine Aufnahme von \d\d:\d\d$/.test(S3 || '') && !!l3 && l3.dauer >= 2, 'E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2', `„${S3 || ''}“${l3 ? `, ${l3.name}, ${l3.dauer} s` : ''}`);
   } else check(false, 'E13 K3 Android hat die App beim Filmen beendet', 'die Kamera ging nicht auf');
 
   /* K4: aufgenommen, dann Zurück statt des Hakens */
@@ -149,7 +155,7 @@ try {
   await until(() => vorn().app === PKG, 20000, 'zurück in der App'); await kurz(3000);
   if ((await schirm()) === 'filmen') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); }
   await kurz(600); foto('zurueck-statt-haken'); const S4 = await js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`), G4 = galerie(); werte.K4 = { angebot: S4, galerie: G4.map(g => g.name + ' ' + g.groesse) };
-  check(weg && !!A4 && /^Weiter mit deiner Aufnahme von \d\d:\d\d$/.test(S4) && !G4.some(g => !g.groesse), 'E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr)', `„${S4}“`);
+  check(weg && !!A4 && /^Deine Aufnahme von \d\d:\d\d$/.test(S4) && !G4.some(g => !g.groesse), 'E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr)', `„${S4}“`);
 
   /* K5: Rechte */
   const R = sh(`dumpsys package ${PKG}`, false), rechte = [...new Set([...R.matchAll(/android\.permission\.([A-Z_]+)/g)].map(m => m[1]))].sort(); werte.rechte = rechte;
@@ -160,6 +166,7 @@ try {
   foto('fehler'); check(false, 'Der Lauf ging bis zum Ende', String((e && e.stack) || e).slice(0, 600));
   try { sag('     vorn: ' + JSON.stringify(vorn())); sag('     Bildschirm: ' + baum().filter(n => n.text || n.was || n.id).slice(0, 40).map(n => `${n.id.replace(/.*:id\//, '')}|${n.text}|${n.was}`).join(' ; ').slice(0, 1800)); } catch { /* dann ohne */ }
 }
+if (fails.length) { const r = spawnSync('sh', ['-c', 'pgrep -af qemu-system | cut -c1-120; adb devices; free -m | head -2; dmesg 2>/dev/null | tail -5'], { encoding: 'utf8' }); sag('     Rechner: ' + String(r.stdout || '').replace(/\n/g, ' | ').slice(0, 700)); }
 try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), sh('logcat -d -v time', false).split('\n').filter(z => /Schnittplatz|chromium|AndroidRuntime|ActivityTaskManager|MediaProvider|CAM_|camera2/i.test(z)).slice(-1500).join('\n')); } catch { /* ohne */ }
 if (ws) ws.close();
 sag(fails.length ? `\n${fails.length} Prüfungen nicht bestanden.` : '\nAlle Prüfungen bestanden.');

@@ -285,13 +285,13 @@ await simple('bild');
 const p0 = await bRegler(0), p100 = await bRegler(100), p40 = await bRegler(40, true);
 let bNeben = 0, bAbst = 0; for (let i = 0; i < p0.length; i++) { bNeben = Math.max(bNeben, Math.abs(p40[i] - (p0[i] * 0.6 + p100[i] * 0.4))); bAbst += Math.abs(p100[i] - p0[i]) / p0.length; }
 const b1 = await bLage();
-check(/^Voll\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
+check(/^Bildbearbeitung: voll\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
   'B17 „Bildbearbeitung“ ein Tipp von „Was soll anders sein?“: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung',
   `${b0.zeile} · bei 0 und 100 % im Mittel ${bAbst.toFixed(1)} Stufen auseinander, 40 % höchstens ${bNeben.toFixed(1)} neben der Mischung`);
 await tap('#einfach .ef-kopf .ef-ib', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
 const b2 = await bLage();
-check(/^40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
+check(/^Bildbearbeitung: 40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
 await tap('#einfach .ef-kopf .ef-ib', { extra: true });                                  // Zurück, nichts ändern
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const b3 = await bLage();
@@ -546,7 +546,7 @@ if (!SCHNELL) {
   const wahl2 = q.waitForEvent('filechooser'); await taste('#ef-aufnahme'); const ch2 = await wahl2, K2 = await q.evaluate(() => { window.__t.wartet = 0; return window.__t.auswahl.slice(-1)[0]; }); await ch2.setFiles(VIDEO);
   const da2 = await until(async () => (await wo()) === 'stil', 10000, 'Schritt 2'); await geladen(); await q.evaluate(() => window.__spApp.back()); await until(async () => (await wo()) === 'start', 5000, 'Start');
   const W2 = await q.evaluate(() => ({ weg: !document.getElementById('ef-aufnahme'), gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(x => x.id).join() }));
-  check(/^Weiter mit deiner Aufnahme von (gestern, )?\d\d:\d\d$/.test(W1.text) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
+  check(/^Deine Aufnahme von (gestern, )?\d\d:\d\d$/.test(W1.text) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
     'E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter', `„${W1.text}“`);
   await ctx2.close();
 }
