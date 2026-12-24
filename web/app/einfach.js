@@ -1,4 +1,4 @@
-/* Schnittplatz als App: einfacher Modus, Werkzeuge in Gruppen, Erklärungen (docs/ABNAHME.md, E1 bis E15).
+/* Schnittplatz als App: einfacher Modus, Werkzeuge in Gruppen, Erklärungen (docs/ABNAHME.md, E1 bis E15 und Z1 bis Z9).
    Für Leute, die noch nie geschnitten haben: Video wählen, Stil antippen, Video sichern. Gerechnet wird mit der
    vorhandenen Automatik (SP.auto) und dem Export der Seite; hier wird nur eingestellt und gezeigt.
    Die Profi-Werkzeuge bleiben hinter „Alle Werkzeuge für Profis“: sechs Gruppen statt 14 Reitern, jede Seite und
@@ -47,12 +47,12 @@
     mikro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
     play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
   };
-  // Ein Satz Zeichen: Die Linie ist auf dem Bildschirm immer 1,8 Punkte stark, egal wie groß das Zeichen ist (F6)
+  // Ein Satz Zeichen: Die Linie ist auf dem Bildschirm immer 1,8 Punkte stark, egal wie groß das Zeichen ist (Z6)
   const icon = (n, s = 22) => { const t = el('span', { class: 'ef-i', 'aria-hidden': 'true' }); t.innerHTML = `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${(43.2 / s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`; return t; };
   const btn = (label, fn, o = {}) => el('button', { type: 'button', class: 'ef-btn' + (o.cls ? ' ' + o.cls : ''), disabled: o.disabled, id: o.id, onclick: fn }, o.icon && icon(o.icon), el('span', null, label));
   const ib = (name, label, fn, o = {}) => el('button', { type: 'button', class: 'ef-ib' + (o.cls ? ' ' + o.cls : ''), 'aria-label': label, title: label, onclick: fn }, icon(name, o.size || 24));
-  // Eine von mehreren Möglichkeiten nebeneinander. Gewechselt wird an Ort und Stelle: Die Markierung gleitet zur neuen Wahl (F-Regeln
-  // im Aussehen: .ef-seg), statt dass der Bildschirm neu entsteht
+  // Eine von mehreren Möglichkeiten nebeneinander. Gewechselt wird an Ort und Stelle: Die Markierung gleitet zur neuen Wahl, statt
+  // dass der Bildschirm neu entsteht (Aussehen: .ef-seg)
   const segment = (label, opts, wahl, nehmen, o = {}) => {
     const art = o.radio ? 'aria-checked' : 'aria-pressed';
     return el('div', { class: 'ef-seg' + (o.cls ? ' ' + o.cls : ''), role: o.radio ? 'radiogroup' : 'group', 'aria-label': label }, opts.map(([k, l]) => el('button', { type: 'button', role: o.radio ? 'radio' : null, [art]: String(k === wahl), onclick: e => {
@@ -315,7 +315,7 @@
   const veraltet = () => { const SP = SPx(), E = SP && SP.exportState; return !!(E && E.stand && ohneZeit(E.stand) !== ohneZeit(JSON.stringify(SP.P))); };
   const ungesichert = () => { const SP = SPx(), E = SP && SP.exportState; return !!(!S.demo && S.bericht && E && E.res && !S.gespeichert && !veraltet()); };
   const erstFragen = ja => (ungesichert() ? SPx().ask('Noch nicht gesichert', 'Dein Clip ist noch nicht in deiner Galerie. Ohne Sichern musst du ihn später neu berechnen lassen.', ja, 'Abbrechen') : Promise.resolve(true));
-  let buehneLage = null, tickRaf = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false, fertigV = null, wortOffen = null, wortFrage = null, wortMax = 200;
+  let buehneLage = null, tickRaf = 0, tickUhr = 0, ladeP = 0, rueck = false, stilTipp = null, frisch = false, fertigV = null, wortOffen = null, wortFrage = null, wortMax = 200;
   // Videos, die gerade gelesen werden (Kennung → Anteil). Gilt in jeder Ansicht: Wer während des Lesens in die
   // Profi-Werkzeuge und zurück wechselt oder zum Start zurückgeht, findet sein Video wieder (L5, L6).
   const liest = new Map();
@@ -340,12 +340,12 @@
     aufbauen();                                   // das Bild an seinen Platz, das Glas davor
     if (top && lage0) gleiten(lage0, bild0);
     if (top && neu) { neu.classList.add('ef-neu'); if (rueck) neu.classList.add('ef-zur'); blattWachsen(root.querySelector('.ef-blatt'), h0); } rueck = false;
-    cancelAnimationFrame(tickRaf); if (S.screen === 'arbeit') tick();
+    cancelAnimationFrame(tickRaf); clearTimeout(tickUhr); if (S.screen === 'arbeit') tick();
     const f = root.querySelector('[data-fokus]'); if (f && top) f.focus({ preventScroll: true });
   }
   const warte = async () => { while (!SPx() || !SPx().whenReady) await new Promise(r => setTimeout(r, 50)); await SPx().whenReady; return SPx(); };
 
-  /* ---------- Bühne und Glas (docs/ABNAHME.md, F1 bis F8) ---------- */
+  /* ---------- Bühne und Glas (docs/ABNAHME.md, Z1 bis Z9) ---------- */
   // Jeder Bildschirm besteht aus zwei Lagen: hinten das Bild (die Bühne), davor ein Blatt aus mattem Glas mit der Bedienung.
   // Das Blatt steht unten, wo der Daumen ist, und der wichtige Knopf liegt immer an derselben Stelle. Das Glas rechnet
   // app/mattscheibe.js.
@@ -585,7 +585,7 @@
 
   SCREENS.stil = () => {
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
-    const titel = m.laedt ? 'Wird geladen, ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
+    const titel = m.laedt ? 'Dein Video wird geladen, ' + Math.round(ladeP * 100) + ' %' : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && 'Musik', imgs && (imgs === 1 ? 'ein Bild' : imgs + ' Bilder')].filter(Boolean); })() : [];
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
     // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
@@ -1174,7 +1174,7 @@
     if (werk && live && kt && MA()) {
       const ww = werk.offsetWidth, hh = werk.offsetHeight, dt = Math.min(250, now - (w.kanteZeit || now)); w.kanteZeit = now; if (w.kante === undefined) w.kante = bewegt() ? 1.05 : p;
       w.kante += (p - w.kante) * (bewegt() ? 1 - Math.exp(-dt / 240) : 1); const stelle = 0.06 + 0.9 * w.kante;
-      if (ww && Math.abs(stelle - w.kanteDa) > 0.0006) { w.kanteDa = stelle; live.style.clipPath = MA().kante(stelle, ww, hh); kt.style.transform = MA().linie(stelle, ww, hh); }
+      if (ww && Math.abs(stelle - w.kanteDa) > 0.0008) { w.kanteDa = stelle; live.style.clipPath = MA().kante(stelle, ww, hh); kt.style.transform = MA().linie(stelle, ww, hh); }
     }
     const pr = $('ef-prozent'); if (pr) pr.textContent = pc + ' %';
     const ol = $('ef-schritte'), st = STUFE[at] ?? 0;
@@ -1198,8 +1198,12 @@
     if (rest) { const t = WARTEN(w.phase === 'export' ? w.rest : 0); if (rest.textContent !== t) rest.textContent = t; }
     const tp = $('ef-tipp'), tt = $('ef-tipp-t');
     if (tp && tt) { w.tippAb = w.tippAb || Date.now(); const zeig = w.art !== 'musik' && w.phase !== 'laden', s = TIPPS[Math.floor((Date.now() - w.tippAb) / 9000) % TIPPS.length]; if (tp.hidden === zeig) tp.hidden = !zeig; if (zeig && tt.textContent !== s) tt.textContent = s; }
-    if (w.canvas && (!w.drawn || now - w.drawn > 250)) { w.drawn = now; const c = $('ef-live'); if (c) daumenIn(c, w.canvas); vorschaubild(w); }
-    tickRaf = requestAnimationFrame(tick);
+    if (w.canvas && (!w.drawn || now - w.drawn > 250)) {
+      w.drawn = now; const c = $('ef-live'); if (c) daumenIn(c, w.canvas); vorschaubild(w);
+      if (c && MA() && now - (w.glas || 0) > 1500) { w.glas = now; hinter = c; MA().setze(c, buehneLage, { sofort: true }); }      // das Glas geht mit dem Bild mit
+    }
+    // Bildschirmtakt nur, solange die Kante läuft. Danach genügen zehn Blicke je Sekunde: Die Rechenzeit gehört dem Video
+    if (Math.abs(p - w.kante) > 0.004 && bewegt()) tickRaf = requestAnimationFrame(tick); else tickUhr = setTimeout(() => { tickRaf = requestAnimationFrame(tick); }, 90);
   }
 
   // Der Moment „fertig“ (docs/ABNAHME.md, E10): Der Clip läuft einmal von selbst los, mit Ton. Wer zum ersten Mal ein Video

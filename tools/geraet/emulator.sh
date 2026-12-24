@@ -3,9 +3,11 @@
 # .github/workflows/geraet.yml; am eigenen Rechner geht er mit einem installierten Android SDK ebenso.
 #   SP_ANDROID_BILD  Android-Fassung des Geräts (Vorgabe: Android 15 mit Google-Diensten; bringt eine Kamera-App mit)
 #   SP_AUSGABE       Ordner für die Protokolle
+#   SP_GRAFIK        womit der Emulator zeichnet (Schalter -gpu). Ohne Grafikkarte sind das verschiedene Rechenwege; siehe geraet.yml
 # Die Pakete lädt sdkmanager von Google und prüft dabei ihre Prüfsummen selbst.
 set -euo pipefail
 BILD="${SP_ANDROID_BILD:-system-images;android-35;google_apis;x86_64}"
+GRAFIK="${SP_GRAFIK:-swiftshader_indirect}"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?ANDROID_HOME fehlt}}"
 AUS="${SP_AUSGABE:-/tmp}"
 WERKZEUG="$SDK/cmdline-tools/latest/bin"
@@ -31,7 +33,8 @@ INI
 
 # Ohne HardwareDecoder: Der Emulator entschlüsselt H.264 sonst auf dem Rechner davor und verschluckt sich dabei („no frame!“,
 # danach steht er still). So nimmt Android seinen eigenen Dekoder, wie ein Handy ohne Hardware dafür.
-nohup "$SDK/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
+echo "Emulator $("$SDK/emulator/emulator" -version 2> /dev/null | sed -n 's/.*version \([0-9.]*\).*/\1/p' | head -1), Grafik: $GRAFIK"
+nohup "$SDK/emulator/emulator" -avd handy -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$GRAFIK" \
   -feature -HardwareDecoder -camera-back emulated -camera-front emulated > "$AUS/emulator.log" 2>&1 &
 export PATH="$SDK/platform-tools:$PATH"
 timeout 300 adb wait-for-device

@@ -1,4 +1,4 @@
-// Misst die Bedienung (docs/ABNAHME.md, E1 bis E7, E9 bis E15): die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch),
+// Misst die Bedienung (docs/ABNAHME.md, E1 bis E7, E9 bis E15, Z1 bis Z9): die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch),
 // frisch wie beim ersten Öffnen, mit der App-Brücke als Attrappe (wie im Smoke-Test).
 //   E1  einfacher Weg mit Vergleichsaufnahme A: Taps bis zum gesicherten Video, Auswahl im Dateidialog mitgezählt
 //   E2  je Bildschirm des einfachen Modus: gelbe Knöpfe und Bedienelemente (Auswahlreihe und Liste zählen als eins)
@@ -10,6 +10,8 @@
 //       Zurück-Taste des Handys
 //   E9 bis E12  Leichter Einstieg: Stil am eigenen Video, der Clip läuft von selbst, Tipps beim Warten, „Etwas ändern“
 //   E13 „Jetzt filmen“ (die Kamera selbst prüft tools/geraet auf einem echten Android), E14 ruhiger Start, E15 Vorhören
+//   Z1 bis Z9  Mattes Glas über dem eigenen Bild: auf jedem Bildschirm Aufbau, Kontrast und die Regeln (bedien-mass.mjs, glasIn),
+//       dazu Tempo, Schnittkante, Wischen, das Bild beim Rechnen, Ränder und Tastatur, der fertige Clip
 // Aufruf: node tools/smoke/bedienung.mjs   (vorher: python3 tools/prepare_assets.py; ohne Sprachmodell schneidet die
 //         Automatik nur nach Pausen, gemessen wird trotzdem alles)
 //   SP_INVENTUR=1  listet je Werkzeug-Seite die Bereiche, ihre Fachwörter und ob eine Erklärung da ist
@@ -24,7 +26,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fachIn, scanIn as scan } from './bedien-mass.mjs';
+import { fachIn, glasFehler, glasIn, scanIn as scan } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -85,13 +87,14 @@ page.on('pageerror', e => errors.push(String(e && e.message || e)));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
 // Brücke der App wie im Smoke-Test: Sichern stückweise, Ort wie MediaSaver, Teilen wie AppBridge.shareLast
 const attrappe = () => {
-  const T = (window.__t = { saves: {}, shares: [], settings: 0, wartet: 0, auswahl: [], work: [] });
+  const T = (window.__t = { saves: {}, shares: [], settings: 0, wartet: 0, auswahl: [], work: [], edge: [], bars: [], puls: [] });
+  const an0 = Element.prototype.animate; Element.prototype.animate = function (k, o) { if (this.id && Array.isArray(k) && k.length > 2) T.puls.push(this.id); return an0.call(this, k, o); };      // Z9: Bestätigung als Puls
   const klick = HTMLInputElement.prototype.click;
   HTMLInputElement.prototype.click = function () { if (this.type === 'file') T.auswahl.push({ accept: this.accept, capture: this.getAttribute('capture'), mehrere: this.multiple }); return klick.call(this); };
   window.SPAppNative = {
     canFilm: () => true, recording: () => (T.wartet ? JSON.stringify({ seit: T.wartet }) : ''), work: s => { T.work.push(JSON.parse(s)); },
     info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }), hasKey: () => false, keepScreenOn() {}, immersive() {},
-    openSettings: () => { T.settings++; },
+    openSettings: () => { T.settings++; }, edge: on => { T.edge.push(on); }, bars: dunkel => { T.bars.push(dunkel); },
     saveBegin: (name, mime) => { const id = 's' + Object.keys(T.saves).length; T.saves[id] = { name, mime, bytes: 0, done: null }; return id; },
     saveChunk: (id, b64) => { T.saves[id].bytes += atob(b64).length; return true; },
     saveEnd: (id, ok) => { T.saves[id].done = ok; return ok ? (T.saves[id].mime.startsWith('video/') ? 'Filme' : 'Downloads') + '/Schnittplatz' : ''; },
@@ -116,7 +119,15 @@ const simple = async (label) => {
   check(s.gelb.length <= 1 && s.n <= 8, `E2 ${label}: höchstens 1 gelber Knopf und 8 Bedienelemente`, `${s.gelb.length} gelb, ${s.n} Bedienelemente`);
   check(!f.length, `E3 ${label}: keine Fachwörter`, f.join(', '));
   check(!s.klein.length, `E6 ${label}: Tippflächen mindestens 48 × 48`, s.klein.slice(0, 6).join('; ') + (s.klein.length > 6 ? ` … (${s.klein.length})` : ''));
+  await glasPruefen(page, label);
   return s;
+};
+// Z1, Z2, Z6: ein Bild, ein Blatt aus mattem Glas, der Hauptknopf ohne Rollen zu sehen; jeder Text mindestens 4,5 : 1; keine Verläufe,
+// keine Linien, eine Kartenart, Zeichen gleich stark, Titel in einer Zeile, Schrift links
+const Z = { kontrast: 99, wo: '', schirme: 0 };
+const glasPruefen = async (pg, label) => {
+  const g = await glasIn(pg), f = glasFehler(g); if (g) { Z.schirme++; if (g.kontrast < Z.kontrast) { Z.kontrast = g.kontrast; Z.wo = `${label}: „${g.wo}“`; } }
+  check(!f.length, `Z1/Z2/Z6 ${label}: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart`, f.length ? f.join('; ') : `Kontrast mindestens ${g.kontrast} : 1 (${g.texte} Texte)`);
 };
 
 await page.goto(`${base}/assets/www/index.html`);
@@ -146,15 +157,24 @@ await simple('stil');
 {
   const t8 = Date.now(), da = await until(() => page.evaluate(() => { const b = document.getElementById('ef-vor'); return !!b && b.classList.contains('da') && document.querySelectorAll('#einfach .ef-stil canvas.da').length === 4; }), 20000, 'Vorschau der Stile'), ms8 = Date.now() - t8;
   const lesen = () => page.evaluate(() => {
-    const px = c => Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data), K = {}; for (const c of document.querySelectorAll('#einfach .ef-stil canvas[data-stil]')) K[c.dataset.stil] = px(c);
+    // klein gezeichnet: Die Bühne ist 720 × 1280 groß, für den Vergleich genügt ein Achtel
+    const px = c => { const k = document.createElement('canvas'), w = Math.min(96, c.width), h = Math.max(1, Math.round(w * c.height / c.width)); k.width = w; k.height = h; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h); return Array.from(x.getImageData(0, 0, w, h).data); }, K = {}; for (const c of document.querySelectorAll('#einfach .ef-stil canvas[data-stil]')) K[c.dataset.stil] = px(c);
     const ab = (a, b) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 4) { s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); n += 3; } return s / n; }, streu = a => { let s = 0, q = 0, n = 0; for (let i = 0; i < a.length; i += 4) { const v = a[i] + a[i + 1] + a[i + 2]; s += v; q += v * v; n++; } return Math.sqrt(Math.max(0, q / n - (s / n) ** 2)) / 3; };
     const N = Object.keys(K), paare = []; for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) paare.push(ab(K[N[i]], K[N[j]]));
     const g = document.getElementById('ef-stil-vor'), los = document.getElementById('ef-los').getBoundingClientRect();
-    return { n: N.length, klein: Math.min(...paare), streu: Math.min(...N.map(k => streu(K[k]))), figuren: document.querySelectorAll('#einfach .ef-stil .ef-mini').length, gross: px(g), grossStil: g.dataset.stil, stil: window.SP.einfach.zustand().stil, hin: document.getElementById('ef-stil-hin').textContent, losUnten: Math.round(los.bottom), sicht: window.innerHeight, kopfBild: !!document.querySelector('#einfach .ef-kopf canvas') };
+    return { n: N.length, klein: Math.min(...paare), streu: Math.min(...N.map(k => streu(K[k]))), figuren: document.querySelectorAll('#einfach .ef-stil .ef-mini').length, gross: px(g), grossStil: g.dataset.stil, stil: window.SP.einfach.zustand().stil, hin: document.getElementById('ef-stil-hin').textContent, losUnten: Math.round(los.bottom), sicht: window.innerHeight, kopfBild: !!document.querySelector('#einfach .ef-kopf canvas:not(.ef-frost)') };
   });
   const A8 = da ? await lesen() : null; let B8 = null, wechsel = -1;
   if (A8) {
     // ein anderer Stil: Die große Vorschau folgt sofort (dieser Tipp zählt nicht zu E1; danach wieder der Stil von vorher)
+    // Z3, Z4: Was der Tipp bewirkt, Bild für Bild: Auswahl und Bild sofort, dann die Schnittkante
+    const Z4 = await page.evaluate(async () => {
+      const b = document.querySelector('#einfach .ef-stil:nth-child(3)'), box = document.getElementById('ef-vor'), t0 = performance.now(); b.click(); const sofort = performance.now() - t0, an = b.getAttribute('aria-checked') === 'true', stil = document.getElementById('ef-stil-vor').dataset.stil;
+      const L = []; let ende = 0; await new Promise(ok => { const f = () => { const c = box.querySelector('.ef-alt'), l = box.querySelector('.ef-kante'); if (!c) { ende = performance.now() - t0; ok(); return; } const p = c.style.clipPath.match(/-?[\d.]+px/g).map(parseFloat), m = new DOMMatrix(getComputedStyle(l).transform), h = box.offsetHeight; L.push({ x: (p[2] + p[4]) / 2, linie: m.e, schraege: (p[2] - p[4]) / h, neigung: -m.c }); if (performance.now() - t0 > 5000) ok(); else requestAnimationFrame(f); }; f(); });
+      return { sofort, an, stil, ende, bilder: L.length, versatz: Math.max(...L.map(q => Math.abs(q.x - q.linie))), schraege: L.map(q => q.schraege).filter(q => q > 0)[0] || 0, neigung: L[0] ? L[0].neigung : 0, vor: L.length > 1 && L.every((q, i) => !i || q.linie <= L[i - 1].linie + 0.01), rest: box.querySelectorAll('.ef-alt, .ef-kante').length };
+    });
+    check(Z4.an && Z4.stil === 'podcast' && Z4.sofort <= 100, 'Z3 Ein Tipp auf einen Stil wirkt sofort: Auswahl, Satz und Bild sind in höchstens 100 ms umgestellt', `${Z4.sofort.toFixed(0)} ms`);
+    check(Z4.bilder >= 2 && Z4.versatz <= 1 && Math.abs(Z4.schraege - 0.25) <= 0.01 && Math.abs(Z4.neigung - 0.25) <= 0.01 && Z4.vor && !Z4.rest && Z4.ende <= 1500, 'Z4 Das alte Bild wird entlang der Schnittkante weggezogen: schräg wie im Zeichen der App (6 zu 24), Linie und Bild im selben Takt, danach ist nichts übrig', `${Z4.bilder} Bilder in ${Z4.ende.toFixed(0)} ms, Linie höchstens ${Z4.versatz.toFixed(2)} px neben der Kante, Schräge ${Z4.schraege.toFixed(3)}`);
     const tw = Date.now(); await tap('#einfach .ef-stil:nth-child(2)', { extra: true }); await until(() => page.evaluate(() => document.getElementById('ef-stil-vor').dataset.stil === 'tiktok'), 3000, 'Vorschau folgt'); wechsel = Date.now() - tw; await page.waitForTimeout(250); B8 = await lesen(); await shot('einfach-stil-tiktok');
     await tap('#einfach .ef-stil:nth-child(1)', { extra: true }); await until(() => page.evaluate(() => document.getElementById('ef-stil-vor').dataset.stil === 'kino'), 3000, 'zurück'); await page.waitForTimeout(250);
   }
@@ -187,6 +207,23 @@ if (!SCHNELL) {
   const bis = Date.now() + 14000; while (Date.now() < bis && (await screen()) === 'arbeit') { const s = await tipp(); if (/\bMB\b|Sprachmodell/.test(s.gerade)) T11.mb = true; if (s.da && s.text && s.text !== T11.a.text) { T11.b = s; break; } await page.waitForTimeout(400); }
   check(T11.a.da && T11.a.text.length > 10 && !!T11.b && !T11.mb, 'E11 beim Warten steht ein Tipp fürs nächste Video da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte', `„${T11.a.text}“ → „${T11.b ? T11.b.text : '–'}“`);
 }
+// Z5: Beim Rechnen steht links der Linie das fertige Bild, rechts das rohe; die Linie wandert mit; die gehörten Wörter stehen schon
+// als Untertitel auf dem Bild (und als Text für Bildschirmleser)
+{
+  const lesen = () => page.evaluate(() => {
+    const $ = id => document.getElementById(id), live = $('ef-live'), roh = document.querySelector('#ef-werk .ef-roh'), kt = $('ef-kante'), w = $('ef-worte'); if (!live || !kt) return null;
+    const px = c => { const k = document.createElement('canvas'); k.width = 60; k.height = 107; const x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 60, 107); return x.getImageData(0, 0, 60, 107).data; };
+    let anders = 0; if (roh) { const a = px(live), b = px(roh); for (let i = 0; i < a.length; i += 4) anders += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); anders /= a.length * 0.75; }
+    let text = 0; if (w && w.width > 9) { const d = px(w); for (let i = 3; i < d.length; i += 4) if (d[i] > 40) text++; }
+    const g = $('ef-gehoert'), p = live.style.clipPath.match(/-?[\d.]+px/g) || [], m = new DOMMatrix(getComputedStyle(kt).transform);
+    return { p: (window.SP.einfach.arbeit() || {}).p, linie: m.e / $('ef-werk').offsetWidth, versatz: p.length > 4 ? Math.abs((parseFloat(p[2]) + parseFloat(p[4])) / 2 - m.e) : 99, anders, text, gesagt: g && !g.hidden ? g.innerText : '', live: live.width };
+  });
+  let W5 = null; if (!SCHNELL) { await until(async () => { const q = await lesen(); if (q && q.text > 0 && /gehört/.test(q.gesagt)) W5 = q; return !!W5 || (await screen()) !== 'arbeit'; }, 240000, 'Wörter auf dem Bild'); await shot('einfach-arbeit-worte'); }
+  await page.waitForTimeout(1500); const A5 = await lesen(); await until(async () => { const q = await lesen(); return !q || q.p >= 0.85; }, 900000, 'Berechnen'); const B5 = await lesen(); await shot('einfach-arbeit-spaet');
+  check((SCHNELL || (W5 && W5.text > 0)) && A5 && B5 && A5.anders >= 1.5 && A5.versatz <= 1 && B5.versatz <= 1 && B5.linie > A5.linie + 0.15 && B5.live > 300,
+    'Z5 Beim Rechnen: links der Linie das fertige Bild, rechts das rohe, die Linie wandert mit dem Fortschritt; was die App hört, steht schon als Untertitel auf dem Bild',
+    A5 && B5 ? `fertig gegen roh im Mittel ${A5.anders.toFixed(1)} von 255; Linie bei ${Math.round(A5.linie * 100)} % (Fortschritt ${Math.round(A5.p * 100)} %), später ${Math.round(B5.linie * 100)} % (${Math.round(B5.p * 100)} %)${W5 ? '; „' + W5.gesagt.replace(/^Gerade gehört\s*/, '').slice(0, 60) + '“' : ''}` : 'kein Bild');
+}
 await until(async () => (await screen()) !== 'arbeit', 900000, 'fertig');
 const rechnen = (Date.now() - t0) / 1000;
 check((await screen()) === 'fertig', 'Automatik und Berechnen laufen bis „fertig“', `${rechnen.toFixed(0)} s`);
@@ -194,6 +231,13 @@ check((await screen()) === 'fertig', 'Automatik und Berechnen laufen bis „fert
 const t9 = Date.now(), laeuft9 = await until(() => page.evaluate(() => { const v = document.querySelector('#einfach video'); if (!v) return false; v.__e9 = true; return !v.paused && v.currentTime > 0.05; }), 6000, 'Clip läuft'), ms9 = Date.now() - t9;
 const K9 = await page.evaluate(() => { const b = document.querySelector('#einfach .ef-play'); return { knopf: b ? b.getAttribute('aria-label') : '' }; });
 await simple('fertig');
+// Z9: Der fertige Clip ist fast ganz zu sehen, und solange er läuft, liegt nichts darüber; ein Tipp auf das Bild hält ihn an
+{
+  const l9 = () => page.evaluate(() => { const v = document.querySelector('#einfach video'), o = document.querySelector('#einfach .ef-oben'), k = document.querySelector('#einfach .ef-play'), b = document.querySelector('#einfach .ef-blatt').getBoundingClientRect(), s = document.querySelector('#einfach .ef-spieler').getBoundingClientRect(); return { laeuft: !v.paused && !v.ended, oben: getComputedStyle(o).visibility, knopf: +getComputedStyle(k).opacity, frei: (Math.min(b.top, s.bottom) - Math.max(0, s.top)) / s.height }; });
+  await until(async () => { const q = await l9(); return !q.laeuft || (q.oben === 'hidden' && q.knopf < 0.05); }, 6000, 'nichts über dem Clip'); const A = await l9(); await shot('einfach-fertig-laeuft');
+  await page.locator('#einfach .ef-spieler video').tap({ position: { x: 60, y: 260 } }); await page.waitForTimeout(700); const B = await l9(); await page.locator('#einfach .ef-spieler video').tap({ position: { x: 60, y: 260 } }); await page.waitForTimeout(200);
+  check(A.laeuft && A.oben === 'hidden' && A.knopf < 0.05 && A.frei >= 0.7 && !B.laeuft && B.oben === 'visible' && B.knopf > 0.95, 'Z9 Der fertige Clip: mindestens 70 % der Höhe sind frei zu sehen; solange er läuft, liegt nichts darüber; ein Tipp auf das Bild hält ihn an und holt alles zurück', `${Math.round(A.frei * 100)} % frei; läuft: ${A.laeuft}, dann angehalten: ${!B.laeuft}`);
+}
 const bericht = await page.evaluate(() => { const r = window.SP.auto.res; return r && { before: r.before, after: r.after, slips: r.slips, fill: r.fill, pauses: r.pauses, runs: (r.runs || []).length, mode: r.mode }; });
 console.log('     Ergebnis der Automatik: ' + JSON.stringify(bericht));
 const vor9 = await page.evaluate(() => { const v = document.querySelector('#einfach video'); return v ? v.currentTime : -1; });
@@ -205,6 +249,10 @@ const N9 = await page.evaluate(() => { const v = document.querySelector('#einfac
 check(laeuft9 && ms9 <= 6000 && /Anhalten/.test(K9.knopf || '') && N9.derselbe && (N9.t >= vor9 - 0.05 || N9.zuEnde) && N9.meldungen === 0 && /Gesichert/.test(N9.knopf),
   'E10 der fertige Clip läuft von selbst los (in höchstens 6 s, der Knopf heißt „Anhalten“); nach „Video sichern“ ist es derselbe Spieler und er springt nicht zurück; der Knopf sagt „Gesichert“, keine Meldung verdeckt die Überschrift',
   `läuft nach ${ms9} ms; vor dem Sichern bei ${vor9.toFixed(1)} s, danach ${N9.t.toFixed(1)} s${N9.zuEnde ? ' (zu Ende)' : ''}; Meldungen ${N9.meldungen}; Knopf „${N9.knopf.trim()}“`);
+{
+  const P9 = await page.evaluate(() => ({ puls: window.__t.puls.filter(i => i === 'ef-sichern').length, teilen: getComputedStyle(document.getElementById('ef-teilen')).backgroundColor, sichern: getComputedStyle(document.getElementById('ef-sichern')).backgroundColor }));
+  check(P9.puls === 1 && P9.teilen === 'rgb(242, 189, 59)' && P9.sichern !== 'rgb(242, 189, 59)', 'Z9 „Gesichert“ schlägt einmal wie ein Puls, das Gelb wandert zu „Teilen“', `${P9.puls} Puls`);
+}
 const saved = await page.evaluate(() => Object.values(window.__t.saves).filter(s => s.done && s.mime === 'video/mp4').map(s => s.name + ' ' + s.bytes + ' Bytes'));
 if (!SCHNELL) check(saved.length === 1 && taps <= 4, 'E1 vom ersten Öffnen bis zum gesicherten Video', `${taps} Taps, ${saved.join(', ')}`);
 else console.log('     (E1 nicht gezählt: Beispiel statt Aufnahme)');
@@ -339,6 +387,9 @@ if (bericht && bericht.runs) {
   const neu1 = tok1.map((t, n) => (n === n1 ? vor1 + 'Prüfwort' + nach1 : t)).join(' ');
   await tap('#' + W0.Z[i1].id, { extra: true });
   const feld = await page.evaluate(() => { const e = document.getElementById('ef-zi'); return e ? { wert: e.value, fokus: document.activeElement === e, h: e.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(e).fontSize) } : null; });
+  // Z8: Geht die Tastatur auf, wird die Seite niedriger: Das Feld bleibt darüber zu sehen
+  { await page.setViewportSize({ width: 412, height: 560 }); await page.waitForTimeout(500); const T8 = await page.evaluate(() => { const e = document.getElementById('ef-zi').getBoundingClientRect(), r = document.querySelector('#einfach .ef-rolle').getBoundingClientRect(), b = document.querySelector('#einfach .ef-btn.primary').getBoundingClientRect(); return { feld: [Math.round(e.top), Math.round(e.bottom)], rolle: [Math.round(r.top), Math.round(r.bottom)], knopf: Math.round(b.bottom), fokus: document.activeElement && document.activeElement.id }; }); await shot('einfach-woerter-tastatur'); await page.setViewportSize({ width: 412, height: 915 }); await page.waitForTimeout(400);
+    check(T8.feld[0] >= T8.rolle[0] && T8.feld[1] <= T8.rolle[1] && T8.knopf <= 560 && T8.fokus === 'ef-zi', 'Z8 Mit offener Tastatur bleibt das Textfeld zu sehen, der Knopf darunter auch', `Feld ${T8.feld.join('–')} im Bereich ${T8.rolle.join('–')}, Knopf bis ${T8.knopf} von 560`); }
   await page.locator('#ef-zi').fill(neu1); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   const W1 = await wLage(), a0 = wFlach(W0.worte), a1 = wFlach(W1.worte);
   const zeitenGleich = a0.length === a1.length && a0.every((w, n) => w.i === a1[n].i && w.s === a1[n].s && w.e === a1[n].e), anders = a0.filter((w, n) => a1[n] && w.t !== a1[n].t).length;
@@ -416,7 +467,7 @@ await until(async () => (await screen()) === 'start', 5000, 'Start');
 await simple('start-weiter');
 await tap(SCHNELL ? '#ef-beispiel' : '#ef-weiter', { extra: true });
 await until(async () => (await screen()) === 'stil', 5000, 'Stil');
-await page.locator('#einfach .ef-zeile button', { hasText: 'Ändern' }).first().tap();
+await tap('#ef-sprache', { extra: true });
 await until(async () => (await screen()) === 'sprache', 5000, 'Sprache');
 await simple('sprache');
 // E7: Zurück-Taste des Handys geht einen Bildschirm zurück
@@ -523,19 +574,50 @@ if (!SCHNELL) {
   q.on('pageerror', e => errors.push('Filmen: ' + String(e && e.message || e)));
   await q.addInitScript(attrappe); await q.goto(`${base}/assets/www/index.html`); await q.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
   const wo = () => q.evaluate(() => window.SP.einfach.bildschirm()), geladen = () => until(() => q.evaluate(() => window.SP.P.takes.length > 0 && !window.SP.importing()), 120000, 'Aufnahme geladen');
-  const einfach2 = async label => { await q.waitForTimeout(300); const s = await scan(q, '#einfach', 48), f = fachIn(s.text); await q.screenshot({ path: path.join(SHOTS, `einfach-${label}.png`) }); check(s.gelb.length <= 1 && s.n <= 8 && !f.length && !s.klein.length, `E2/E3/E6 ${label}: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48`, `${s.gelb.length} gelb, ${s.n} Bedienelemente${f.length ? ', Fachwörter: ' + f.join(', ') : ''}${s.klein.length ? ', zu klein: ' + s.klein.slice(0, 4).join('; ') : ''}`); return s; };
+  const einfach2 = async label => { await q.waitForTimeout(300); const s = await scan(q, '#einfach', 48), f = fachIn(s.text); await q.screenshot({ path: path.join(SHOTS, `einfach-${label}.png`) }); check(s.gelb.length <= 1 && s.n <= 8 && !f.length && !s.klein.length, `E2/E3/E6 ${label}: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48`, `${s.gelb.length} gelb, ${s.n} Bedienelemente${f.length ? ', Fachwörter: ' + f.join(', ') : ''}${s.klein.length ? ', zu klein: ' + s.klein.slice(0, 4).join('; ') : ''}`); await glasPruefen(q, label); return s; };
+  // Z4: Beim ersten Öffnen zeigt die Figur einmal, was die App tut: erst das rohe Bild, dann geht die Schnittkante darüber
+  const S4 = await until(() => q.evaluate(() => !!document.querySelector('#ef-startbild > .ef-alt')), 8000, 'Vorher und nachher'), S4e = await until(() => q.evaluate(() => !document.querySelector('#ef-startbild > .ef-alt')), 8000, 'fertig');
+  // Z8: Die App sagt, wie hoch Statusleiste und Knopfleiste sind; dahinter liegt nur das Bild, kein Knopf. Uhr und Akku werden über
+  // einem hellen Bild dunkel
+  const Z8 = await q.evaluate(async () => { const R = () => { const k = [...document.querySelectorAll('#einfach button')].map(b => b.getBoundingClientRect()).filter(r => r.width); return { oben: Math.min(...k.map(r => r.top)), unten: Math.max(...k.map(r => r.bottom)), blatt: document.querySelector('.ef-blatt').getBoundingClientRect().bottom, bild: document.querySelector('.ef-bildfl').getBoundingClientRect().top }; }; const vor = R(); window.__spApp.rand(28, 48); await window.SP.sleep(400); const mit = R(), edge = window.__t.edge.slice(), hell = window.__t.bars.slice(-1)[0]; window.SP.einfach.profi(); await window.SP.sleep(200); const profi = { edge: window.__t.edge.slice(-1)[0], ro: getComputedStyle(document.documentElement).getPropertyValue('--ro').trim(), bars: window.__t.bars.slice(-1)[0] }; document.getElementById('b-einfach').click(); await window.SP.sleep(300); const wieder = R(); window.__spApp.rand(0, 0); await window.SP.sleep(200); return { vor, mit, edge, hell, profi, wieder, sicht: innerHeight }; });
+  check(S4 && S4e, 'Z4 Der erste Start zeigt einmal vorher und nachher: Die Schnittkante geht über das Bild, danach steht es still', '');
+  check(Z8.edge[0] === true && Z8.mit.oben >= 28 && Z8.mit.unten <= Z8.sicht - 48 && Z8.mit.blatt >= Z8.sicht - 0.5 && Z8.mit.bild <= 0 && Z8.hell === true && Z8.profi.edge === false && Z8.profi.bars === false && /^(0px)?$/.test(Z8.profi.ro) && Z8.wieder.oben >= 28,
+    'Z8 Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; in den Profi-Werkzeugen hält die App selbst Abstand', `Knöpfe von ${Math.round(Z8.mit.oben)} bis ${Math.round(Z8.mit.unten)} von ${Z8.sicht} (Leisten 28 und 48)`);
+  // Z3: Ein neuer Bildschirm steht in höchstens 400 ms (vom Tippen bis zum übernächsten Bild), hin und zurück
+  const Z3 = await q.evaluate(async () => { const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), L = []; for (const b of ['#ef-filmen', '#ef-karte', '#ef-karte-ok', '.ef-kopf .ef-ib']) { const t0 = performance.now(); document.querySelector('#einfach ' + b).click(); await bild(); L.push(Math.round(performance.now() - t0)); await window.SP.sleep(450); } return { L, schirm: window.SP.einfach.bildschirm() }; });
+  check(Z3.schirm === 'start' && Z3.L.every(x => x <= 400), 'Z3 Ein neuer Bildschirm steht in höchstens 400 ms', Z3.L.join(', ') + ' ms');
   await taste('#ef-filmen'); await until(async () => (await wo()) === 'filmen', 5000, 'Filmen'); await einfach2('filmen');
   const F1 = await q.evaluate(() => ({ tipps: [...document.querySelectorAll('#einfach .ef-filmtipps li')].map(l => l.innerText.replace(/\n/g, ': ')), regie: !!document.getElementById('ef-karte'), knopf: (document.querySelector('#einfach .ef-btn.primary') || {}).id, unten: Math.round(document.getElementById('ef-kamera').getBoundingClientRect().bottom), sicht: innerHeight }));
-  await taste('#ef-karte'); await until(async () => (await wo()) === 'karte', 5000, 'Regie-Karte'); await einfach2('karte'); await taste('#ef-karte-ok'); const zurueck = await wo();
+  await taste('#ef-karte'); await until(async () => (await wo()) === 'karte', 5000, 'Regie-Karte'); await einfach2('karte');
+  {
+    const F = ['#fff', '#000', '#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f', 'Streifen'], K2 = {};
+    for (const f of F) { await q.evaluate(f => { const c = document.createElement('canvas'); c.width = 90; c.height = 160; const x = c.getContext('2d'); if (f === 'Streifen') ['#fff', '#f0f', '#000', '#ff0', '#0ff', '#fff'].forEach((s, i) => { x.fillStyle = s; x.fillRect(i * 15, 0, 15, 160); }); else { x.fillStyle = f; x.fillRect(0, 0, 90, 160); } window.SP_MATT.setze(c, null, { sofort: true }); }, f); await q.waitForTimeout(60); K2[f] = (await glasIn(q)).kontrast; }
+    check(Object.values(K2).every(k => k >= 4.5), 'Z2 Auch vor einem weißen, schwarzen oder grellbunten Bild bleibt jede Schrift lesbar (mindestens 4,5 : 1): Das Glas tönt sich selbst', Object.entries(K2).map(([f, k]) => `${f} ${k}`).join(', '));
+  }
+  await taste('#ef-karte-ok'); const zurueck = await wo();
   const wahl = q.waitForEvent('filechooser'); await taste('#ef-kamera'); const ch = await wahl; const K1 = await q.evaluate(() => window.__t.auswahl.slice(-1)[0]); await ch.setFiles(VIDEO);
   const da = await until(async () => (await wo()) === 'stil', 10000, 'Schritt 2'); await geladen();
   const F2 = await q.evaluate(() => ({ takes: window.SP.P.takes.length, capture: document.getElementById('pick').hasAttribute('capture') }));
   check(F1.tipps.length === 3 && F1.regie && F1.knopf === 'ef-kamera' && F1.unten <= F1.sicht && zurueck === 'filmen' && K1 && K1.accept === 'video/*' && K1.capture === 'user' && !K1.mehrere && da && F2.takes === 1 && !F2.capture,
     'E13 „Jetzt filmen“ zeigt drei Filmtipps und den Weg zur Regie-Karte; „Kamera öffnen“ verlangt eine Aufnahme statt einer Datei, und die Aufnahme geht ohne weiteren Tipp in Schritt 2', `${F1.tipps.join(' | ')}; gefragt wird nach ${K1 ? K1.accept + ', capture=' + K1.capture : '–'}`);
+  // Z4: Über das Bild wischen wechselt den Stil, die Kante folgt dem Finger; vor dem ersten Stil gibt das Bild nur ein Stück nach
+  await until(() => q.evaluate(() => document.getElementById('ef-vor').classList.contains('da')), 40000, 'Vorschau'); await q.waitForTimeout(600);
+  {
+    const cdp = await ctx2.newCDPSession(q), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const zug = async (a, b, halt) => { await finger('touchStart', a, 250); for (let i = 1; i <= 14; i++) { await finger('touchMove', a + (b - a) * i / 14, 251); await q.waitForTimeout(20); } await q.waitForTimeout(60); const m = halt ? await q.evaluate(halt) : null; await finger('touchEnd'); await q.waitForTimeout(900); return m; };
+    const st = () => q.evaluate(() => ({ stil: window.SP.einfach.zustand().stil, gross: document.getElementById('ef-stil-vor').dataset.stil, an: document.querySelector('#einfach .ef-stil[aria-checked="true"]').dataset.wahl, rest: document.querySelectorAll('#ef-vor .ef-alt, #ef-vor .ef-kante').length }));
+    const kante = () => { const c = document.querySelector('#ef-vor > .ef-alt'); return c ? parseFloat(c.style.clipPath.match(/-?[\d.]+px/g)[2]) : -1; };
+    const s0 = await st(), m1 = await zug(330, 170, kante), s1 = await st(), m2 = await zug(200, 255, kante), s2 = await st(), m3 = await zug(120, 330, kante), s3 = await st(), z4 = await zug(100, 320, () => parseFloat(document.getElementById('ef-vor').style.getPropertyValue('--zug')) || 0), s4 = await st();
+    check(s0.stil === 'kino' && m1 > 0 && s1.stil === 'tiktok' && s1.gross === 'tiktok' && s1.an === 'tiktok' && m2 > 0 && s2.stil === 'tiktok' && m3 > 0 && s3.stil === 'kino' && s3.gross === 'kino' && z4 > 15 && z4 <= 54 && s4.stil === 'kino' && ![s1, s2, s3, s4].some(s => s.rest),
+      'Z4 Über das Bild wischen wechselt den Stil: Die Kante folgt dem Finger, ein kurzer Zug springt zurück, vor dem ersten Stil gibt das Bild höchstens 54 px nach', `${s0.stil} → ${s1.stil} → (kurz) ${s2.stil} → ${s3.stil}; Gummiband ${z4.toFixed(0)} px`);
+    // Z1 auf kleinen Bildschirmen: alles bis zum Hauptknopf ohne Rollen
+    const klein = []; for (const [w, h] of [[360, 640], [412, 805]]) { await q.setViewportSize({ width: w, height: h }); await q.waitForTimeout(300); const g = await glasIn(q); klein.push(...glasFehler(g).map(f => `${w}×${h}: ${f}`)); if (g.rollt > 1) klein.push(`${w}×${h}: rollt um ${g.rollt} px`); } await q.setViewportSize({ width: 412, height: 915 }); await q.waitForTimeout(300);
+    check(!klein.length, 'Z1 Schritt 2 passt auch auf kleine Bildschirme (360 × 640 und 412 × 805) ohne Rollen', klein.join('; '));
+  }
   // E15: Andere Sprache → neu zuhören in dieser Sprache; zurück zum Anfang → Schluss
   const hoert = lang => until(() => q.evaluate(l => { const r = window.SP.asr.run; return !!(r && r.vor && r.sprache === l); }, lang), 40000, 'Vorhören ' + lang);
   const h1 = await hoert('de');
-  const sprache = async k => { await q.locator('#einfach .ef-zeile button', { hasText: 'Ändern' }).first().tap(); await until(async () => (await wo()) === 'sprache', 5000, 'Sprache'); await q.evaluate(k => document.querySelectorAll('#einfach .ef-wahl button')[Object.keys(window.SP.asr.LANG).indexOf(k)].click(), k); await until(async () => (await wo()) === 'stil', 5000, 'zurück in Schritt 2'); };
+  const sprache = async k => { await taste('#ef-sprache'); await until(async () => (await wo()) === 'sprache', 5000, 'Sprache'); await q.evaluate(k => document.querySelectorAll('#einfach .ef-wahl button')[Object.keys(window.SP.asr.LANG).indexOf(k)].click(), k); await until(async () => (await wo()) === 'stil', 5000, 'zurück in Schritt 2'); };
   await sprache('en'); const h2 = await hoert('en'); await sprache('de'); const h3 = await hoert('de');
   await q.evaluate(() => window.__spApp.back()); const t15 = Date.now(), aus = await until(() => q.evaluate(() => !window.SP.asr.run), 30000, 'Vorhören beendet'), ms = Date.now() - t15, amStart = await wo(); await q.waitForTimeout(1600);
   const E15 = await q.evaluate(() => ({ run: !!window.SP.asr.run, worte: Object.values(window.SP.P.words || {}).some(w => w.length), meldungen: window.__t.work.filter(w => w.on && (/Zuhören/.test(w.text) || w.ask)).length, toasts: [...document.querySelectorAll('#toasts .toast')].map(t => t.textContent) }));
@@ -551,6 +633,7 @@ if (!SCHNELL) {
   await ctx2.close();
 }
 
+console.log(`     Glas: ${Z.schirme} Bildschirme gemessen, kleinster Kontrast ${Z.kontrast} : 1 (${Z.wo})`);
 check(!errors.length, 'Keine Fehler in der Seite', errors.slice(0, 5).join(' | '));
 fs.writeFileSync(path.join(OUT, 'bedienung.json'), JSON.stringify({ taps, rechnen, bericht, geholt, rows, ohne, fachOffen, klein, schwer, errors }, null, 1));
 await browser.close(); server.close();

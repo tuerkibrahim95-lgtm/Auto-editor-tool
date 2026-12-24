@@ -269,11 +269,11 @@ Nach dem ersten gelungenen Durchlauf am Handy. Hier geht es um das Gefühl, nich
 
 | Nr. | Kriterium | Grenze | Herkunft |
 | --- | --- | --- | --- |
-| F1 | Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht | höchstens 200 ms; bei „Bewegung reduzieren“ keine Animation | E |
+| F1 | Ein neuer Bildschirm blendet weich ein (vorwärts von unten, zurück von oben); ein Auffrischen an Ort und Stelle nicht. Seit dem 24. Dezember 2026 blendet nur der Inhalt ein, Bild und Glas bleiben stehen (Z1) | höchstens 200 ms; bei „Bewegung reduzieren“ keine Animation | E |
 | F2 | Knöpfe geben beim Drücken nach | Verkleinerung höchstens 6 %; in Ruhe bleibt jede Tippfläche wie gemessen (E6) | E |
 | F3 | Tastimpuls zu einer Auswahl (Stil, Schalter), zum Hauptknopf, zu „fertig“, „gesichert“ und zu einem Fehler; im Browser ohne App passiert nichts | Auswahl und Hauptknopf: ein Impuls; andere Knöpfe: keiner | E |
-| F4 | Der Moment „Dein Clip ist fertig“: Die Vorschau geht auf, die Länge zählt einmal von vorher auf nachher, ein Glanz läuft einmal über „Video sichern“ | nur beim ersten Erscheinen nach dem Rechnen, nicht nach „Sichern“ oder „Zurück“; bei verdeckter Seite steht der Endwert sofort | E |
-| F5 | Beim Rechnen pulsiert der laufende Schritt, ein erledigter rastet ein | nur Deckkraft und Größe (kein Neuzeichnen, das dem Rechnen Zeit nähme) | E |
+| F4 | Der Moment „Dein Clip ist fertig“: Die Vorschau geht auf, die Länge zählt einmal von vorher auf nachher (der Glanz über „Video sichern“ ist seit dem 24. Dezember 2026 weg: keine Verläufe, Z6) | nur beim ersten Erscheinen nach dem Rechnen, nicht nach „Sichern“ oder „Zurück“; bei verdeckter Seite steht der Endwert sofort | E |
+| F5 | Beim Rechnen pulsiert der Punkt des laufenden Schritts; ein erledigter bleibt weiß stehen | nur Deckkraft und Größe (kein Neuzeichnen, das dem Rechnen Zeit nähme) | E |
 
 ### Untertitel prüfen (2.0, erste Runde)
 
@@ -620,8 +620,8 @@ Vorschläge gemacht. Ibo am 24. Dezember 2026: „Des soll schon alles mit einge
   gesungen“. Darunter steht klein, welches Werkzeug das ist und wie es steht („Bildbearbeitung: voll.“). Bisher standen
   dort nur die Namen der Werkzeuge, und die ganz unten.
 - **Der Start ist ruhig:** zwei Knöpfe, „Video auswählen“ und „Jetzt filmen“, darunter klein „Beispiel ansehen“ und „Für
-  Profis“. Das Bild darüber spielt einmal vor, was die App tut: „Ähm“, „Pause“ und „Versprecher“ leuchten auf und
-  verblassen, dann rücken die guten Stücke zusammen (keine Schleife; ohne Bewegung, wenn das Handy so eingestellt ist).
+  Profis“. Das Bild darüber spielt einmal vor, was die App tut (seit dem Abend desselben Tages mit der Schnittkante, Z4;
+  keine Schleife; ohne Bewegung, wenn das Handy so eingestellt ist).
 - **Die Regie steht dort, wo man sie braucht:** vor dem Filmen („Jetzt filmen“ → „Beim Filmen Regie führen“) und als Tipp
   unter dem fertigen Clip, höchstens dreimal und nur, bis die Karte einmal offen war. An ist sie weiter (Ibos Entscheidung
   vom 15. Dezember 2026), ausschalten lässt sie sich auf der Karte (M2). Auf einem Gerät ohne Kamera bleibt der Weg zur
@@ -643,6 +643,47 @@ Vorschläge gemacht. Ibo am 24. Dezember 2026: „Des soll schon alles mit einge
 | E13 | „Jetzt filmen“ | drei Filmtipps und der Weg zur Regie-Karte; „Kamera öffnen“ öffnet die Kamera-App; die Aufnahme steht ohne weiteren Tipp in Schritt 2 und genau einmal in der Galerie (DCIM/Camera, Name wie vom Handy); Kamera ohne Aufnahme geschlossen: zurück bei den Tipps, keine Meldung, kein leerer Eintrag; App beim Filmen beendet oder Zurück statt des Hakens: Der Start bietet die Aufnahme an; kein Recht auf Kamera, Mikrofon oder Speicher. Gemessen auf einem Android-Emulator mit dessen Kamera-App | E |
 | E14 | Der Start ist ruhig, die Regie steht vor dem Filmen | beim ersten Öffnen genau zwei Knöpfe und zwei kleine Wege darunter, alles ohne Rollen zu sehen (412 × 915); unter dem ersten fertigen Clip der Tipp zur Regie, er öffnet die Karte und ist danach weg, der Clip steht unverändert da | E |
 | E15 | Vorhören: Die App hört schon zu, während man den Stil aussucht | „Los geht’s“ übernimmt denselben Lauf, der Fortschritt beginnt weiter vorn; Wörter und Zeiten wie ohne Vorhören; andere Sprache: neu in dieser Sprache; zurück zum Anfang: Schluss in höchstens 30 s, nichts bleibt; keine Benachrichtigung, keine Meldung, kein Schritt im Verlauf | E |
+
+### Mattes Glas über dem eigenen Bild (24. Dezember 2026, abends)
+
+Ibo schickte zwei Vorlagen, zehn Tipps für bessere Oberflächen und achtzehn Regeln, damit eine App nicht nach KI aussieht, und
+schrieb dazu: „Take those ui beispiele and mix it with frosted glas interface und such das passende ui dafür aus.“ Daraus ist
+der einfache Weg neu entstanden:
+
+- **Dein Video ist die Oberfläche.** Jeder Bildschirm hat zwei Lagen. Hinten steht dein eigenes Bild, so breit wie das Handy
+  und bis hinter Uhr und Akku; davor liegt unten, wo der Daumen ist, ein Blatt aus mattem Glas mit der Bedienung. Solange es
+  noch kein eigenes Bild gibt, steht dort die Figur aus dem Beispiel (`web/app/startbild.svg`).
+- **Das Glas ist gerechnet, nicht gefiltert** (`web/app/mattscheibe.js`). Der übliche Weg (`backdrop-filter`) zeichnet bei jedem
+  Bildwechsel alles hinter dem Glas neu weich, und wie hell es dahinter wird, weiß vorher niemand. Hier gibt es eine kleine
+  Fassung des Bilds, 54 Punkte breit, einmal weichgezeichnet; jede Glasfläche zeigt genau das Stück, vor dem sie liegt. Weil
+  das Bild gemessen ist, tönt sich das Glas selbst: Die Farben dahinter bleiben zu sehen, die Schrift bleibt lesbar (Z2).
+- **Eine Signatur: die Schnittkante.** Die eine Schräge aus dem Zeichen der App (zwei Filmstreifen, 6 zu 24) wechselt den Stil,
+  zeigt am Start einmal vorher und nachher und wandert beim Rechnen mit dem Fortschritt. Sonst bewegt sich nichts von selbst.
+- **Gelb ist selten:** der eine wichtige Knopf, die Auswahl, der Fortschritt. Alles andere ist Weiß in drei Stärken auf Glas.
+- **Beim Rechnen siehst du deinen Clip entstehen:** links der Kante fertig, rechts, wie er aus der Kamera kam. Was die App
+  gerade hört, steht schon als Untertitel im gewählten Stil auf dem Bild, danach laufen dort die fertigen Bilder.
+- **Fertig heißt: Der Clip füllt den Bildschirm.** Sichern, Teilen und Ändern liegen in einer Reihe; solange der Clip läuft,
+  liegt nichts über ihm. „Für Profis“ steht am Start, nicht mehr unter jedem Clip.
+
+Was aus den Vorlagen geworden ist: Bestätigen mit einem Puls („Gesichert“), dasselbe Element wächst (das Blatt wird höher oder
+niedriger, statt neu zu erscheinen), Zeichen gehen unscharf ineinander über (Abspielen und Anhalten), Gummiband am Ende (Wischen
+über das Bild), Enthüllen mit einer Maske (Schnittkante), die Bühne gehört einem (Bild hinten, Bedienung vorn), große Ziele am
+Daumen, wenige Möglichkeiten je Bildschirm, Antwort in unter 400 ms. Und aus der zweiten: Schrift links, ein Satz Zeichen mit
+gleicher Strichstärke, eigene Bilder statt Platzhalter, Farbe zuletzt, Titel in einer Zeile, kurze Beschriftungen, gleiche
+Abstände, keine Linien, keine Verläufe, eine Kartenart, derselbe Zuschnitt für kleine Bilder, lange Namen in zwei Zeilen,
+Statusleiste, Tastatur, Einstellungen in Gruppen, Zeitangaben, wie man sie sagt, spürbares Drücken.
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| Z1 | Ein Bild, ein Blatt: auf jedem Bildschirm des einfachen Wegs | hinten ein Bild bis an den oberen Rand, davor genau ein Blatt bis an den unteren; der gelbe Knopf steht im Blatt und ist ohne Rollen ganz zu sehen; Schritt 2 passt auch bei 360 × 640 und 412 × 805 ohne Rollen | E |
+| Z2 | Lesbar über jedem Bild: Schriftfarbe gegen die hellste Stelle des Glases hinter dem Text, mit Karte oder Knopf dazwischen | mindestens 4,5 : 1 auf jedem Bildschirm, auch vor einem weißen, schwarzen, roten, grünen, blauen, gelben, türkisen, pinken und einem gestreiften Bild | N: WCAG 2.2, 1.4.3 |
+| Z3 | Ein Tipp wirkt sofort | Auswahl, Satz und Bild nach höchstens 100 ms umgestellt; ein neuer Bildschirm steht nach höchstens 400 ms | E, nach Doherty (400 ms) |
+| Z4 | Die Schnittkante | Linie und Bild im selben Takt (höchstens 1 px auseinander), Schräge 6 zu 24, danach nichts übrig; Wischen über das Bild wechselt den Stil, ein kurzer Zug springt zurück, am Ende höchstens 54 px Gummiband; der erste Start zeigt einmal vorher und nachher; bei „Bewegung reduzieren“ keine Bewegung (F1) | E |
+| Z5 | Beim Rechnen entsteht das Bild | links der Linie das fertige, rechts das rohe Bild, die Linie wandert mit dem Fortschritt; gehörte Wörter als Untertitel im gewählten Stil, mit den Berichtigungen aus K5, dazu als Text für Bildschirmleser | E |
+| Z6 | Regeln gegen das Beliebige: auf jedem Bildschirm des einfachen Wegs | 0 Verläufe, 0 Linien, eine Kartenart, jedes Zeichen 1,8 Punkte stark, Titel in einer Zeile, Schrift links (Knöpfe ausgenommen) | E, nach Ibos Vorlage |
+| Z7 | Zeitangaben, wie man sie sagt | „heute“, „gestern“, der Wochentag (bis vor sechs Tagen), davor „17. Dezember“, mit Uhrzeit | E, nach Ibos Vorlage |
+| Z8 | Ränder und Tastatur | das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; mit offener Tastatur bleibt das Textfeld zu sehen; in den Profi-Werkzeugen hält die App selbst Abstand | E |
+| Z9 | Der fertige Clip | mindestens 70 % seiner Höhe frei zu sehen; solange er läuft, liegt nichts darüber, ein Tipp auf das Bild hält ihn an und holt alles zurück; „Gesichert“ schlägt einmal wie ein Puls, das Gelb wandert zu „Teilen“ | E |
 
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 

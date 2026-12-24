@@ -1,4 +1,4 @@
-/* Schnittplatz als App: die Mattscheibe (docs/ABNAHME.md, F1 bis F8).
+/* Schnittplatz als App: die Mattscheibe (docs/ABNAHME.md, Z1 bis Z9).
    Im einfachen Weg füllt dein eigenes Bild den Bildschirm, und die Bedienung liegt als mattes Glas davor, wie auf der
    Mattscheibe einer Kamera: Dort fällt das Bild auch weich auf eine matte Fläche.
 
@@ -14,8 +14,10 @@
   'use strict';
   const D = document, TB = 54, RAND = 12;
   // Dunkelster und hellster Wert des Glases (0 bis 255). 78 ist so gewählt, dass die zweite Schriftfarbe (#d9dbde) auf einer
-  // Karte auf dem Glas noch mehr als 4,5 : 1 hat (F2)
-  const TIEF = 40, HOCH = 78;
+  // Karte auf dem Glas noch mehr als 4,5 : 1 hat (Z2). Gerechnet wird mit der Leuchtdichte, die auch der Kontrast nimmt (WCAG):
+  // Ein kräftiges Rot oder Grün wirkt sonst dunkel genug und ist es nicht.
+  const TIEF = 40, HOCH = 78, LIN = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), GRENZE = LIN[HOCH];
+  const byte = v => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v)), leucht = (r, g, b) => 0.2126 * LIN[byte(r)] + 0.7152 * LIN[byte(g)] + 0.0722 * LIN[byte(b)];
   const flaeche = lesen => { const c = D.createElement('canvas'); return { c, x: c.getContext('2d', lesen ? { willReadFrequently: true } : undefined) }; };
   // roh bleibt auf der Grafikkarte (dafür muss sie über 128 × 128 groß sein): Von einem Video kommt so nur die kleine Fassung herüber
   const roh = flaeche(false), breit = flaeche(true), klein = flaeche(true), ROH = 160;
@@ -40,8 +42,9 @@
     const zeilen = Math.max(1, Math.round(28 * s)); let so = 0; for (let i = 0; i < zeilen * tw; i++) so += L[i]; oben = so / (zeilen * tw);
     const v = Float32Array.from(L).sort()[Math.floor(n * 0.98)], k = Math.min(0.62, (HOCH - TIEF) / Math.max(48, v)), satt = 1.5 + (0.62 - k) * 2;
     for (let i = 0; i < n; i++) {
-      const l = L[i], o = i * 4, r = TIEF + (l + (p[o] - l) * satt) * k, g = TIEF + (l + (p[o + 1] - l) * satt) * k, b = TIEF + (l + (p[o + 2] - l) * satt) * k, h = hell(r, g, b), z = h > HOCH ? HOCH / h : 1;
-      p[o] = r * z; p[o + 1] = g * z; p[o + 2] = b * z; p[o + 3] = 255;
+      const l = L[i], o = i * 4; let r = TIEF + (l + (p[o] - l) * satt) * k, g = TIEF + (l + (p[o + 1] - l) * satt) * k, b = TIEF + (l + (p[o + 2] - l) * satt) * k;
+      for (let n = 0; n < 4; n++) { const y = leucht(r, g, b); if (y <= GRENZE) break; const z = Math.pow(GRENZE / y, 0.44) * 0.997; r *= z; g *= z; b *= z; }      // zu hell: dieselbe Farbe, dunkler
+      p[o] = byte(r); p[o + 1] = byte(g); p[o + 2] = byte(b); p[o + 3] = 255;
     }
     return d;
   }

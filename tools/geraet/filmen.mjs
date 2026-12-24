@@ -11,7 +11,8 @@
 //
 // Aufruf: node tools/geraet/filmen.mjs <app.apk>   (ein Gerät oder Emulator hängt an adb; die App muss eine Debug-Fassung
 // sein, nur dann lässt sich in ihre Web-Ansicht schauen)
-// Ergebnis: tools/geraet/out/geraet.txt, geraet.json und Bildschirmfotos
+// Ergebnis: tools/geraet/out/geraet.txt, geraet.json und Bildschirmfotos. Ende mit 75, wenn der Emulator selbst abgestürzt ist
+// (dann liegt es nicht an der App; geraet.yml versucht es mit einem anderen Rechenweg für die Grafik noch einmal)
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,7 +109,7 @@ try {
   sh('logcat -c', false);
   check(await starten(), 'Die App startet auf dem Gerät und zeigt den Start', await js('navigator.userAgent.replace(/.*Chrome\\/([\\d.]+).*/, "WebView $1")'));
   foto('start');
-  const S0 = await js(`({ film: !!(window.SPApp && window.SPApp.film), knopf: (document.getElementById('ef-filmen') || {}).innerText || '', breite: innerWidth, hoehe: innerHeight, passt: document.getElementById('einfach').scrollHeight <= innerHeight + 1 })`);
+  const S0 = await js(`({ film: !!(window.SPApp && window.SPApp.film), knopf: (document.getElementById('ef-filmen') || {}).innerText || '', breite: innerWidth, hoehe: innerHeight, passt: (r => r.scrollHeight <= r.clientHeight + 1)(document.querySelector('#einfach .ef-rolle')) })`);
   check(S0.film && /Jetzt filmen/.test(S0.knopf) && S0.passt, 'E13 K1 Das Handy hat eine Kamera, also steht „Jetzt filmen“ da; der Start passt ohne Rollen auf den Bildschirm', `${S0.breite} × ${S0.hoehe}`);
 
   /* K1: aufnehmen */
@@ -166,9 +167,10 @@ try {
   foto('fehler'); check(false, 'Der Lauf ging bis zum Ende', String((e && e.stack) || e).slice(0, 600));
   try { sag('     vorn: ' + JSON.stringify(vorn())); sag('     Bildschirm: ' + baum().filter(n => n.text || n.was || n.id).slice(0, 40).map(n => `${n.id.replace(/.*:id\//, '')}|${n.text}|${n.was}`).join(' ; ').slice(0, 1800)); } catch { /* dann ohne */ }
 }
+const emulatorWeg = fails.length > 0 && !String(spawnSync('sh', ['-c', 'pgrep -f [q]emu-system'], { encoding: 'utf8' }).stdout || '').trim() && /emulator|sdk_/.test(zeilen[0] || '');
 if (fails.length) { const r = spawnSync('sh', ['-c', 'pgrep -af qemu-system | cut -c1-120; adb devices; free -m | head -2; dmesg 2>/dev/null | tail -5'], { encoding: 'utf8' }); sag('     Rechner: ' + String(r.stdout || '').replace(/\n/g, ' | ').slice(0, 700)); }
 try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), sh('logcat -d -v time', false).split('\n').filter(z => /Schnittplatz|chromium|AndroidRuntime|ActivityTaskManager|MediaProvider|CAM_|camera2/i.test(z)).slice(-1500).join('\n')); } catch { /* ohne */ }
 if (ws) ws.close();
 sag(fails.length ? `\n${fails.length} Prüfungen nicht bestanden.` : '\nAlle Prüfungen bestanden.');
 fs.writeFileSync(path.join(OUT, 'geraet.txt'), zeilen.join('\n') + '\n'); fs.writeFileSync(path.join(OUT, 'geraet.json'), JSON.stringify({ werte, fails }, null, 1));
-process.exit(fails.length ? 1 : 0);
+process.exit(emulatorWeg ? 75 : fails.length ? 1 : 0);

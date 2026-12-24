@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,15 +82,24 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
-      - name: Android-Emulator starten
+      # Ohne Grafikkarte zeichnet der Emulator im Prozessor, und dafür hat er mehrere Wege. Einer davon reißt den ganzen Emulator
+      # mit, sobald die Web-Ansicht ein Video entschlüsselt (kein Fehler der App: Auch das Gerät ist dann weg, Ende mit 75).
+      # Darum der Reihe nach, bis einer durchhält. Ein Fehler der App beendet den Lauf sofort.
+      - name: Jetzt filmen auf dem Emulator (aufnehmen, abbrechen, App beim Filmen beendet)
         env:
           SP_AUSGABE: ${{ runner.temp }}
-        run: bash tools/geraet/emulator.sh
-
-      - name: Jetzt filmen (aufnehmen, abbrechen, App beim Filmen beendet)
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          node tools/geraet/filmen.mjs "$RUNNER_TEMP/app.apk"
+          for grafik in swangle_indirect guest swiftshader_indirect; do
+            if ! SP_GRAFIK="$grafik" bash tools/geraet/emulator.sh; then echo "Mit $grafik fährt der Emulator nicht hoch."; pkill -f '[q]emu-system' || true; adb kill-server || true; sleep 5; continue; fi
+            ende=0; node tools/geraet/filmen.mjs "$RUNNER_TEMP/app.apk" || ende=$?
+            [ "$ende" = 0 ] && { echo "Geprüft mit Grafik $grafik."; exit 0; }
+            [ "$ende" = 75 ] || exit "$ende"
+            echo "Der Emulator ist mit $grafik abgestürzt."
+            mkdir -p "$RUNNER_TEMP/versuche/$grafik"; cp tools/geraet/out/* "$RUNNER_TEMP/versuche/$grafik/" 2> /dev/null || true; cp "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/versuche/$grafik/" 2> /dev/null || true
+            rm -rf tools/geraet/out; adb kill-server || true; sleep 5
+          done
+          echo "Kein Weg hat durchgehalten."; exit 1
 
       # Ergebnis und Bildschirmfotos zum Nachsehen: immer nur der letzte Lauf, als einzelner Commit (wie messdateien)
       - name: Ergebnis in den Zweig geraet
@@ -100,6 +109,7 @@ jobs:
         run: |
           mkdir -p /tmp/geraet
           cp tools/geraet/out/* /tmp/geraet/ 2> /dev/null || true
+          [ -d "$RUNNER_TEMP/versuche" ] && cp -r "$RUNNER_TEMP/versuche" /tmp/geraet/
           for f in emulator.log sdkmanager.log avd.log bau.log; do [ -f "$RUNNER_TEMP/$f" ] && tail -c 60000 "$RUNNER_TEMP/$f" > "/tmp/geraet/$f"; done
           echo "Lauf $GITHUB_RUN_NUMBER, Commit $GITHUB_SHA, Zweig $GITHUB_REF_NAME" > /tmp/geraet/LAUF.txt
           cd /tmp/geraet
