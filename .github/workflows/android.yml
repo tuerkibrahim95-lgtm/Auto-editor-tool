@@ -195,13 +195,20 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/belichtung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
-      # Gesang stimmen (docs/ABNAHME.md, I1 bis I15): künstlicher Gesang mit bekannter Wahrheit (verstimmte Noten, Vibrato,
+      # Gesang stimmen (docs/ABNAHME.md, I1 bis I18): künstlicher Gesang mit bekannter Wahrheit (verstimmte Noten, Vibrato,
       # Anschleifen, schnelle Läufe, Töne außerhalb der Tonart, Zimmer mit Hall, Sopran und Bass, Liedtext mit Konsonanten und
       # rauen Enden, gesprochene Sätze im Lied, Musik im Mikrofon, drei Minuten lang), Tonhöhenkorrektur und Tonhöhenwandler
-      # wie in der App. Läuft ohne Browser; Gegenprobe im selben Lauf mit dem Rechen-Arbeiter aus web/schnittplatz.html.
-      - name: Gesang stimmen messen (Natürlich, Pop, Effekt; Liedtext, Gesprochenes, Musik im Mikrofon)
+      # wie in der App, dazu die stufenlose Stärke und der Ausschnitt für das sofortige Hören. Läuft ohne Browser; Gegenprobe
+      # im selben Lauf mit dem Rechen-Arbeiter aus web/schnittplatz.html.
+      # Danach echte Stimmen (I30 bis I35): drei Aufnahmen aus vocadito und echte Sprache (tools/quality/referenz/gesang und
+      # sprache-echt, CC BY 4.0), gelesen mit ffmpeg. Echter Gesang gilt als Gesang, Sprache bleibt Sprache, das Stimmen
+      # erfindet keinen Tonschritt; gemessen an den Noten zweier Musiker. Zwei Gegenproben im selben Lauf.
+      - name: Gesang stimmen messen (Natürlich, Pop, Effekt; Liedtext, Gesprochenes, Musik im Mikrofon; echte Stimmen)
         if: steps.plan.outputs.messen == 'true'
-        run: node tools/smoke/gesang.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+        run: |
+          set -o pipefail
+          node tools/smoke/gesang.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+          node tools/smoke/gesang-echt.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Ungewöhnliche Videos vom Handy (docs/ABNAHME.md, J1 bis J8): gedreht, quer, 60 Bilder/s, wechselnde Bildrate, Ton mono
       # mit 44,1 kHz, Bildschirmaufnahme, 4K, kurz, ohne Ton, abgeschnitten, Tondatei statt Video, HEVC, Gesang; der einfache Weg
@@ -209,6 +216,15 @@ jobs:
       - name: Ungewöhnliche Videos messen (gedreht, quer, abgeschnitten, Tondatei, Gesang)
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/eingaben.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
+      # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I19 bis I29, I36, I37): der Regler für die Stärke und das sofortige Hören.
+      # Ein gesungenes Video (der Messgesang) geht den einfachen Weg; geprüft werden die Vorschau (Original und Bearbeitet,
+      # gleich laut), der Regler, die Genauigkeit in der App, ob das fertige Video klingt wie die Vorschau, das Verwerfen,
+      # das Einschalten von Hand bei einem Sprechvideo und die Bedienung der neuen Bildschirme. Dazu: Der Ton folgt dem Regler
+      # schon beim Ziehen, und ein echtes gesungenes Video wird als Gesang erkannt. Die Videos macht ffmpeg im Lauf.
+      - name: Gesang hören messen (Regler, Vorschau gleich fertiges Video, von Hand einschalten)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/gesang-hoeren.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
       # Bedienung (docs/ABNAHME.md, E1 bis E7): der einfache Weg mit einer Aufnahme samt Versprecher (Taps, Bedienelemente,
       # Fachwörter, Rückwege), dazu jede Seite der Profi-Werkzeuge (Erklärungen, Lesbarkeit, Tippflächen)
@@ -271,7 +287,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in belichtung.json belichtung.jpg gesang.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
+          for f in belichtung.json belichtung.jpg gesang.json gesang-echt.json gesang-hoeren.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }

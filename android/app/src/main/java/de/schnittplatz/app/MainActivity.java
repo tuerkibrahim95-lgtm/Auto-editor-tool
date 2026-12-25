@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -56,9 +57,11 @@ public final class MainActivity extends Activity {
     static final int BG = 0xFF151617;
     private static final int PICK = 7301;
     private static final int ASK_NOTIFY = 7302;
+    private static final int FILMEN = 7303;
     private static final int MIN_WEBVIEW = 110;
     private static final String PREFS = "app";
     private static final String ASKED_NOTIFY = "nach_benachrichtigungen_gefragt";
+    private static final String EDGE = "bis_zum_rand";
 
     private FrameLayout root;
     private WorkWebView web;
@@ -70,8 +73,11 @@ public final class MainActivity extends Activity {
     private boolean serviceDenied;
     private AssetServer assets;
     private AppBridge bridge;
+    private Aufnahme aufnahme;
     private ValueCallback<Uri[]> pickCallback;
     private Object backCallback;
+    /** Die Seite reicht bis hinter Statusleiste und Knopfleiste (einfacher Weg). Sonst hält die App dort Abstand. */
+    private boolean edge;
     /** Zeitpunkte der letzten Abstürze der Ansicht: nach dem dritten in einer Minute wird nicht mehr neu geladen. */
     private final long[] gone = new long[2];
 
@@ -79,6 +85,9 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         assets = new AssetServer(this);
+        aufnahme = new Aufnahme(this);
+        // Ohne gemerkten Zustand beginnt die App neu: Auf eine Antwort der Kamera braucht dann niemand mehr zu warten
+        if (state == null) aufnahme.aufraeumen();
         bridge = new AppBridge(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
@@ -98,10 +107,21 @@ public final class MainActivity extends Activity {
         checkWebViewVersion(wv);
     }
 
-    /** Inhalt bis unter die Systemleisten, Abstand per Insets (ab Android 15 ohnehin Pflicht). */
+    /**
+     * Inhalt bis unter die Systemleisten, Abstand per Insets (ab Android 15 ohnehin Pflicht). Im einfachen Weg füllt das
+     * Bild den ganzen Bildschirm: Dann bekommt die Seite die ganze Fläche und erfährt, wie hoch die Leisten sind
+     * (rand), damit kein Knopf darunter liegt. Die Tastatur schiebt die Seite immer hoch. Unter Android 10 bleibt es
+     * beim Abstand.
+     */
+    @SuppressWarnings("deprecation")
     private void edgeToEdge() {
         if (Build.VERSION.SDK_INT >= 30) {
+            edge = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(EDGE, true);
             getWindow().setDecorFitsSystemWindows(false);
+            // Hinter den Leisten steht der Grund der App (Profi-Werkzeuge) oder das Bild (einfacher Weg)
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarContrastEnforced(false);
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
                 c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
@@ -112,13 +132,40 @@ public final class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 Insets ime = insets.getInsets(WindowInsets.Type.ime());
-                v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                boolean keyboard = ime.bottom > bars.bottom;
+                if (edge) v.setPadding(bars.left, 0, bars.right, keyboard ? ime.bottom : 0);
+                else v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                margins(edge ? bars.top : 0, edge && !keyboard ? bars.bottom : 0);
                 return WindowInsets.CONSUMED;
             }
             v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
+    }
+
+    /** Sagt der Seite, wie viel oben und unten hinter den Systemleisten liegt (in ihren Punkten). */
+    private void margins(int top, int bottom) {
+        if (web == null) return;
+        float d = getResources().getDisplayMetrics().density;
+        web.evaluateJavascript(String.format(Locale.ROOT, "window.__spApp&&window.__spApp.rand&&window.__spApp.rand(%.2f,%.2f)", top / d, bottom / d), null);
+    }
+
+    /** Die Seite wechselt zwischen einfachem Weg (bis zum Rand) und Profi-Werkzeugen (mit Abstand). */
+    void edge(boolean on) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        if (edge != on) getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(EDGE, on).apply();
+        edge = on;
+        root.requestApplyInsets();
+    }
+
+    /** Uhr und Akku dunkel zeichnen, wenn das Bild dahinter hell ist. */
+    void bars(boolean dark) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        WindowInsetsController c = getWindow().getInsetsController();
+        if (c == null) return;
+        int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+        c.setSystemBarsAppearance(dark ? light : 0, light);
     }
 
     /**
@@ -270,11 +317,23 @@ public final class MainActivity extends Activity {
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (pickCallback != null) pickCallback.onReceiveValue(null);
+            pickCallback = null;
+            String[] types = mimeTypes(params.getAcceptTypes());
+            // Die Seite holt sich eine Aufnahme ab, die auf sie wartet (siehe onActivityResult): ohne Auswahl
+            if (types.length == 1 && Aufnahme.NEHMEN.equals(types[0])) {
+                final Uri u = aufnahme.nehmen();
+                view.post(() -> callback.onReceiveValue(u == null ? null : new Uri[] {u}));
+                return true;
+            }
             pickCallback = callback;
+            // „Jetzt filmen“: Die Seite verlangt eine Aufnahme statt einer Datei (<input capture>)
+            if (params.isCaptureEnabled()) {
+                filmen();
+                return true;
+            }
             Intent i = new Intent(Intent.ACTION_GET_CONTENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-            String[] types = mimeTypes(params.getAcceptTypes());
             if (types.length == 1) {
                 i.setType(types[0]);
             } else {
@@ -292,7 +351,7 @@ public final class MainActivity extends Activity {
 
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            request.deny(); // Kamera und Mikrofon braucht der Schnittplatz nicht
+            request.deny(); // Kamera und Mikrofon bekommt die Seite nicht: Gefilmt wird in der Kamera-App des Handys (Aufnahme)
         }
 
         @Override
@@ -339,8 +398,55 @@ public final class MainActivity extends Activity {
         return out.toArray(new String[0]);
     }
 
+    /* ---------- „Jetzt filmen“ (docs/ABNAHME.md, E13) ---------- */
+
+    Aufnahme aufnahme() {
+        return aufnahme;
+    }
+
+    /** Die Kamera-App öffnen. Die Antwort kommt in onActivityResult an. */
+    private void filmen() {
+        try {
+            startActivityForResult(aufnahme.oeffnen(), FILMEN);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w(TAG, "Keine Kamera-App", e);
+            aufnahme.zurueck(false, null, u -> { });       // den leeren Eintrag wieder wegnehmen
+            ValueCallback<Uri[]> cb = pickCallback;
+            pickCallback = null;
+            if (cb != null) cb.onReceiveValue(null);
+            runJs("window.__spApp&&window.__spApp.keineKamera()");
+        }
+    }
+
+    /**
+     * Die Kamera ist zu. Wartet die Seite von vorhin noch, bekommt sie die Aufnahme wie eine ausgewählte Datei. Sonst (Android
+     * hat die App oder die Ansicht beim Filmen beendet, oder jemand hat nach dem Aufnehmen Zurück statt des Hakens getippt)
+     * wartet die Aufnahme, und der Startbildschirm bietet sie an.
+     */
+    private void gefilmt(boolean ok, Intent data) {
+        final ValueCallback<Uri[]> cb = pickCallback;
+        aufnahme.zurueck(ok, data, u -> {
+            boolean da = cb != null && cb == pickCallback;
+            if (da) {
+                pickCallback = null;
+                cb.onReceiveValue(ok && u != null ? new Uri[] {u} : null);
+            }
+            if (u == null) return;
+            if (ok && da) {
+                aufnahme.vergessen();
+            } else {
+                aufnahme.merken(u);
+                runJs("window.__spApp&&window.__spApp.aufnahme()");
+            }
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILMEN) {
+            gefilmt(resultCode == RESULT_OK, data);
+            return;
+        }
         if (requestCode != PICK) {
             super.onActivityResult(requestCode, resultCode, data);
             return;

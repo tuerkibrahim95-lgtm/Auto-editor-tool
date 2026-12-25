@@ -56,6 +56,18 @@ final class AppBridge {
         activity.runOnUiThread(() -> activity.immersive(on));
     }
 
+    /** Einfacher Weg: Die Seite reicht bis hinter die Systemleisten und bekommt deren Höhe über __spApp.rand. */
+    @JavascriptInterface
+    public void edge(boolean on) {
+        activity.runOnUiThread(() -> activity.edge(on));
+    }
+
+    /** Uhr und Akku in der Statusleiste: dunkel, wenn das Bild dahinter hell ist. */
+    @JavascriptInterface
+    public void bars(boolean dark) {
+        activity.runOnUiThread(() -> activity.bars(dark));
+    }
+
     /**
      * Die Seite arbeitet oder ist fertig (web/app/hintergrund.js). state ist JSON:
      * {"on":true,"text":"Zuhören und mitschreiben","p":42,"ask":true} (p in Prozent, -1 ohne Angabe; ask: jetzt darf nach
@@ -152,6 +164,18 @@ final class AppBridge {
     @JavascriptInterface
     public void openSettings() {
         activity.runOnUiThread(() -> Settings.show(activity, secrets));
+    }
+
+    /** Hat das Handy eine Kamera, gibt es den Knopf „Jetzt filmen“ (Aufnahme). */
+    @JavascriptInterface
+    public boolean canFilm() {
+        return activity.aufnahme().kann();
+    }
+
+    /** Wartet eine Aufnahme darauf, dass die Seite sie abholt? {"seit": Millisekunden} oder "" (Aufnahme.offen). */
+    @JavascriptInterface
+    public String recording() {
+        return activity.aufnahme().offen();
     }
 
     /** Tastimpuls: „tipp“ zu einer Auswahl, „fertig“ oder „fehler“ zu einem Ergebnis. */

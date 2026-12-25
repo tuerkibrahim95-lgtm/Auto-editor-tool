@@ -19,7 +19,7 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const OUT = path.join(ROOT, 'tools/smoke/out');
 const DIR = path.join(ROOT, 'android/app/src/main/assets');
-const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', wasm: 'application/wasm', woff2: 'font/woff2', mp4: 'video/mp4' };
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', wasm: 'application/wasm', woff2: 'font/woff2', mp4: 'video/mp4', svg: 'image/svg+xml' };
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const variant = process.env.SP_VARIANTE ? fs.readFileSync(process.env.SP_VARIANTE, 'utf8') : '';
 const tag = process.env.SP_NAME ? '-' + process.env.SP_NAME.replace(/[^\w-]/g, '') : '';

@@ -1,4 +1,4 @@
-// Gesang stimmen (docs/ABNAHME.md, I1 bis I15): die Tonhöhenkorrektur der App an künstlichem Gesang mit bekannter Wahrheit.
+// Gesang stimmen (docs/ABNAHME.md, I1 bis I18): die Tonhöhenkorrektur der App an künstlichem Gesang mit bekannter Wahrheit.
 //
 //   node tools/smoke/gesang.mjs        (vorher: python3 tools/prepare_assets.py --no-model)
 //
@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SR, LIEDER, LANG, singe, auf16k, biquad } from './gesang-synth.mjs';
+import { tonhoehe, median, pctl, messen, arbeiter } from './gesang-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const OUT = path.join(ROOT, 'tools/smoke/out');
@@ -23,12 +24,6 @@ const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${
 const z = (x, n = 1) => (x === null || x === undefined || !isFinite(x) ? '–' : x.toFixed(n).replace('.', ',').replace('-', '−'));
 const t00 = Date.now();
 
-// Der Arbeiter aus einer Seite: von „function worker()“ bis „SP._voiceWorker = worker;“
-const arbeiter = datei => {
-  const s = fs.readFileSync(datei, 'utf8'), a = s.indexOf('  function worker() {\n    /* ---------- FFT'), b = s.indexOf('  SP._voiceWorker = worker;');
-  if (a < 0 || b < a) { console.error(`Rechen-Arbeiter in ${datei} nicht gefunden.`); process.exit(1); }
-  return new Function('self', 'postMessage', s.slice(a, b) + '\nlet onmessage = null;\nworker();\nreturn self.VOICE;')({}, () => {});
-};
 const JETZT = arbeiter(path.join(ROOT, 'android/app/src/main/assets/www/index.html'));
 const VORHER = arbeiter(path.join(ROOT, 'web/schnittplatz.html'));
 
@@ -40,55 +35,14 @@ const STILE = { natur: [0.4, false], pop: [0.75, false], effekt: [1, true] };
 function stimmen(V, x, x16, stil, o2 = {}) {
   const t0 = Date.now(), p = V.pitch(x16), b = V.bands(x16), d = V.describe(p, b), key = V.keyOf(Float64Array.from(d.hist));
   // SP.multiPlan für eine Stimme: Stimmung nur, wenn sie sicher ist
-  const tuning = d.tuneConf > 0.5 ? +d.tuning.toFixed(1) : 0, scale = o2.scale || key.scale, [amount, hard] = STILE[stil];
-  const sh = V.targets(p.f0, d.act, d.st, { amount, hard, speed: 0.055, scale, tuning, steps: 0, semi: 0, cents: 0 });
-  const y = V.psola(x, SR, p.f0, sh);
-  return { y, sh, ms: Date.now() - t0, key, tuning, scale, art: d.sing >= 0.42 && d.held >= 0.08 ? 'gesang' : 'sprache', sing: d.sing, held: d.held };
+  // stil: ein Name aus STILE oder die Stärke als Zahl (0 bis 1, wie der Regler im einfachen Weg; 0 lässt alles, wie es ist)
+  const tuning = d.tuneConf > 0.5 ? +d.tuning.toFixed(1) : 0, scale = o2.scale || key.scale, [amount, hard] = typeof stil === 'number' ? [stil, false] : STILE[stil];
+  const sh = amount > 0 ? V.targets(p.f0, d.act, d.st, { amount, hard, speed: 0.055, scale, tuning, steps: 0, semi: 0, cents: 0 }) : null;
+  const y = sh ? V.psola(x, SR, p.f0, sh) : x.slice();
+  return { y, sh, ms: Date.now() - t0, key, tuning, scale, art: d.sing >= 0.5 ? 'gesang' : 'sprache', sing: d.sing, held: d.held };
 }
 
-/* ---------- messen ---------- */
-// Tonhöhe je 10 ms nahe der Wahrheit (±450 Cent), Fenster 30 ms, normierte Autokorrelation mit Parabel
-function tonhoehe(y, wahr) {
-  const n = wahr.length, f = new Float64Array(n), q = new Float64Array(n), W = 1440;
-  for (let i = 0; i < n; i++) {
-    const h = wahr[i]; if (!(h > 0)) continue; const c = Math.round((i + 0.5) * 480), a = c - W / 2;
-    const L0 = Math.floor(SR / (h * Math.pow(2, 450 / 1200))) - 1, L1 = Math.ceil(SR / (h * Math.pow(2, -450 / 1200))) + 1; if (a < 0 || a + W + L1 + 1 >= y.length) continue;
-    let e0 = 0; for (let j = 0; j < W; j++) e0 += y[a + j] * y[a + j];
-    const r = new Float64Array(L1 - L0 + 1); let best = 1;
-    for (let L = L0; L <= L1; L++) { let s = 0, e1 = 0; for (let j = 0; j < W; j++) { const v = y[a + j + L]; s += y[a + j] * v; e1 += v * v; } r[L - L0] = s / Math.sqrt(e0 * e1 + 1e-20); }
-    for (let k = 2; k < r.length - 1; k++) if (r[k] > r[best]) best = k; if (best >= r.length - 1) best = r.length - 2;
-    const A = r[best - 1], B = r[best], C = r[best + 1], den = A - 2 * B + C, p = Math.abs(den) > 1e-12 ? 0.5 * (A - C) / den : 0;
-    f[i] = SR / (L0 + best + p); q[i] = B;
-  }
-  return { f, q };
-}
-const median = a => { const s = Float64Array.from(a).sort(); return s.length ? s[s.length >> 1] : NaN; };
-const pctl = (a, p) => { const s = Float64Array.from(a).sort(); return s.length ? s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))] : NaN; };
-function messen(L, x, y) {
-  const { wahr, ziel, noten } = L, n = wahr.length, a = tonhoehe(x, wahr), b = tonhoehe(y, wahr);
-  const ce = v => (v > 0 ? 1200 * Math.log2(v / 440) : NaN), cin = Array.from(a.f, ce), cout = Array.from(b.f, ce);
-  const res = { noten: [] }, gespr = new Uint8Array(n);
-  for (const nt of noten) if (nt.sprechen) gespr.fill(1, Math.round(nt.t0 * 100), Math.min(n, Math.round(nt.t1 * 100)));      // Gesprochenes misst I13
-  for (const nt of noten) {
-    if (nt.sprechen) continue;
-    const i0 = Math.round(nt.t0 * 100), i1 = Math.round(nt.t1 * 100); let s0 = i0 + (nt.schleif ? 15 : 10), s1 = i1 - (nt.rau ? 16 : 6);      // raues Ende misst I12 if (s1 - s0 < 4) { s0 = i0 + 3; s1 = i1 - 2; }
-    const ei = [], eo = [], di = [], dout = []; let spr = 0;
-    for (let i = s0; i < s1; i++) { const t = (ziel[i] - 69) * 100; if (isNaN(cin[i]) || isNaN(cout[i])) continue; ei.push(cin[i] - t); eo.push(cout[i] - t); if (i > s0 && !isNaN(cout[i - 1]) && Math.abs(cout[i] - cout[i - 1]) > 35) spr++; }
-    const wackel = e => { if (e.length < 20) return NaN; const m = e.map((_, k) => { let s = 0, c = 0; for (let t = -7; t <= 7; t++) if (e[k + t] !== undefined) { s += e[k + t]; c++; } return s / c; }), d = e.map((v, k) => v - m[k]).slice(7, -7), mu = d.reduce((s, v) => s + v, 0) / d.length; return Math.sqrt(d.reduce((s, v) => s + (v - mu) ** 2, 0) / d.length); };
-    let schleif = null; if (nt.schleif) { const mi = (c, u, v) => { let s = 0, k = 0; for (let i = u; i < v; i++) if (!isNaN(c[i])) { s += c[i]; k++; } return s / k; }; schleif = [mi(cin, i0 + 1, i0 + 6) - mi(cin, i0 + 14, i0 + 20), mi(cout, i0 + 1, i0 + 6) - mi(cout, i0 + 14, i0 + 20)]; }
-    if (ei.length >= 3) res.noten.push({ midi: nt.midi, aussen: nt.aussen, vib: nt.vib, vorher: median(ei), nachher: median(eo), wi: wackel(ei), wo: wackel(eo), spr, schleif, dauer: nt.t1 - nt.t0 });
-  }
-  // Klicks: Energie über 9 kHz (Hochpass 4. Ordnung; dort hat der Gesang keine Obertöne) in 2,5-ms-Blöcken, Ausgang gegen Eingang
-  const hx = biquad(biquad(x, 'hoch', 9000, 0.541), 'hoch', 9000, 1.307), hy = biquad(biquad(y, 'hoch', 9000, 0.541), 'hoch', 9000, 1.307);
-  const B = 120, nb = Math.floor(x.length / B); let klick = 0, ges = 0; for (let i = 0; i < x.length; i++) ges += x[i] * x[i]; const boden = 10 * Math.log10(ges / x.length + 1e-14);
-  for (let k = 0; k < nb; k++) { let ex = 1e-14, ey = 1e-14; for (let i = k * B; i < (k + 1) * B; i++) { ex += hx[i] * hx[i]; ey += hy[i] * hy[i]; } if (10 * Math.log10(ey / ex) > 12 && 10 * Math.log10(ey / B) > boden - 55) klick++; }
-  // Pegel je 10 ms im Stimmhaften (Fenster 30 ms, damit auch eine tiefe Stimme mehrere Perioden darin hat); Gleichmaß der Perioden
-  const pg = [], qa = [], qb = [];
-  for (let i = 0; i < n; i++) { if (!(wahr[i] > 0) || gespr[i]) continue; let ex = 0, ey = 0; for (let j = Math.max(0, (i - 1) * 480); j < Math.min(x.length, (i + 2) * 480); j++) { ex += x[j] * x[j]; ey += y[j] * y[j]; } if (ex > 1e-9) pg.push(10 * Math.log10((ey + 1e-12) / ex)); if (a.q[i] > 0 && b.q[i] > 0) { qa.push(a.q[i]); qb.push(b.q[i]); } }
-  res.klicks = klick; res.pegel = [median(pg), pctl(pg, 0.05), pctl(pg, 0.95)];
-  res.perioden = qa.reduce((s, v) => s + v, 0) / qa.length - qb.reduce((s, v) => s + v, 0) / qb.length;
-  return res;
-}
+/* ---------- messen: tools/smoke/gesang-mass.mjs ---------- */
 // Abstand der Spektren zum Ideal in dB (2048er-Fenster, 0 bis 8 kHz, nur was höchstens 50 dB unter der Spitze liegt; Pegel je Bild abgezogen)
 function klangAbstand(y, ideal, wahr) {
   const N = 2048, kmax = Math.floor(8000 / SR * N), w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
@@ -233,7 +187,45 @@ const g15 = { sek, ms10: j15.ms / sek * 10, ganz: j15.y.length === S15.x.length 
 check(g15.ms10 <= 1500 && g15.ganz && g15.pegel[0] >= -1.5 && g15.pegel[1] <= 1.5, 'I15 lange Aufnahme (gut 3 Minuten): Untersuchen und Stimmen höchstens 1,5 s je 10 s, Ergebnis vollständig, Pegel im Stimmhaften ±1,5 dB',
   `${z(sek, 0)} s in ${z(j15.ms / 1000, 1)} s (${z(g15.ms10, 0)} ms je 10 s), ${g15.ganz ? 'vollständig' : 'UNVOLLSTÄNDIG'}, Pegel ${z(g15.pegel[0])} bis ${z(g15.pegel[1])} dB`);
 
-fs.writeFileSync(path.join(OUT, 'gesang.json'), JSON.stringify({ E, g6, g8, g10, g12, g13, g14, g15 }, null, 1));
+// I16 Die Stärke ist stufenlos (der Regler im einfachen Weg, docs/ABNAHME.md): von 0 bis 75 % rückt die Mitte der Töne immer
+// genauer aufs Ziel, Vibrato bleibt; von 75 bis 100 % wird das Vibrato gleichmäßig ruhiger, bis zum Effekt. Auf jeder Stufe
+// ohne Klicks, Pegel wie gesungen. Die Zahl für die Anzeige („gestimmt … Cent“) fällt mit.
+const STUFEN = [0, 0.2, 0.4, 0.6, 0.75, 0.8, 0.85, 0.9, 0.95, 1], g16 = {};
+for (const n of ['pop', 'tief', 'text', 'zimmer']) g16[n] = STUFEN.map(am => {
+  const L = lieder[n], j = stimmen(JETZT, L.x, L.x16, am), r = messen(L, L.x, j.y), T = r.noten.filter(t => !t.aussen && isFinite(t.nachher)), vb = r.noten.filter(t => t.vib && isFinite(t.wi) && t.wi > 0).map(t => t.wo / t.wi);
+  return { am, mittel: T.reduce((s, t) => s + Math.abs(t.nachher), 0) / T.length, vib: vb.reduce((s, v) => s + v, 0) / vb.length, vmin: Math.min(...vb), vmax: Math.max(...vb), klicks: r.klicks, pegel: [r.pegel[1], r.pegel[2]], dev: j.sh && j.sh.dev ? j.sh.dev[1] : null };
+});
+const ok16 = Object.values(g16).every(R => {
+  const bis = R.filter(q => q.am <= 0.75), ab = R.filter(q => q.am >= 0.75);
+  return bis.every((q, i) => !i || q.mittel <= bis[i - 1].mittel + 0.3) && bis[bis.length - 1].mittel <= GR.pop[0] && bis.every(q => q.vmin >= 0.9 && q.vmax <= 1.15)
+    && ab.every((q, i) => !i || (q.vib <= ab[i - 1].vib - 0.08 && q.mittel <= GR.pop[0])) && R.find(q => q.am === 0.9).vib >= 0.4 && R.find(q => q.am === 0.9).vib <= 0.7 && R[R.length - 1].vmax <= 0.4
+    && R.every(q => q.klicks === 0 && q.pegel[0] >= -1.5 && q.pegel[1] <= 1.5) && R.filter(q => q.dev !== null).every((q, i, a) => !i || q.dev <= a[i - 1].dev + 0.3);
+});
+check(ok16, 'I16 die Stärke ist stufenlos: bis 75 % rücken die Töne immer genauer aufs Ziel und das Vibrato bleibt (0,9- bis 1,15-mal); von 75 bis 100 % wird es je 5 % um mindestens 0,08 ruhiger (bei 90 % 0,4- bis 0,7-mal, bei 100 % höchstens 0,4-mal); nirgends Klicks, Pegel ±1,5 dB; die angezeigte Abweichung fällt mit',
+  Object.entries(g16).map(([n, R]) => `${n}: Töne ${R.map(q => z(q.mittel)).join(' ')} Cent · Vibrato ${R.map(q => z(q.vib, 2)).join(' ')} · Anzeige ${R.filter(q => q.dev !== null).map(q => z(q.dev)).join(' ')}`).join(' | '));
+// I17 Die Enden des Reglers: 0 % lässt jeden Abtastwert, wie er ist; 100 % ist genau der Stil Effekt
+const g17 = {}; { const L = lieder.pop, null0 = stimmen(JETZT, L.x, L.x16, 0).y, voll = stimmen(JETZT, L.x, L.x16, 1).y, eff = stimmen(JETZT, L.x, L.x16, 'effekt').y; let d0 = 0, d1 = 0; for (let i = 0; i < L.x.length; i++) { d0 = Math.max(d0, Math.abs(null0[i] - L.x[i])); d1 = Math.max(d1, Math.abs(voll[i] - eff[i])); } g17.null = d0; g17.voll = d1; }
+check(g17.null === 0 && g17.voll === 0, 'I17 die Enden des Reglers: bei 0 % bleibt jeder Abtastwert, wie er ist; 100 % ist genau der Stil Effekt', `größter Unterschied ${g17.null} und ${g17.voll}`);
+// I18 Sofort hören: Der Arbeiter stimmt einen Ausschnitt (op „tune“ mit „ab“, so ruft ihn die Vorschau) genau so wie dieselbe
+// Stelle im ganzen Lied. Der Ausschnitt reicht bis zur nächsten Pause; das Ziel kommt immer aus der ganzen Spur.
+const g18 = {};
+for (const n of ['pop', 'tief', 'text', 'zimmer']) {
+  const L = lieder[n], p = JETZT.pitch(L.x16), d = JETZT.describe(p, JETZT.bands(L.x16)), key = JETZT.keyOf(Float64Array.from(d.hist)), o = { amount: 0.85, hard: false, speed: 0.055, scale: key.scale, tuning: 0, steps: 0, semi: 0, cents: 0 };
+  const gain = Float32Array.from({ length: p.f0.length }, (_, i) => 0.7 + 0.3 * Math.sin(i / 37)), auf = { sr: SR, f0: p.f0, act: d.act, st: d.st, gain, o };      // eine Pegelkurve je 10 ms, wie die App sie mitgibt
+  const ganz = JETZT.frag({ op: 'tune', x: L.x.slice(), ...auf }); let schlecht = -Infinity, zahl = 0, lang = 0;
+  for (const [a, b] of [[250, 520], [480, 830], [90, 300]]) {
+    let i0 = Math.min(a, p.f0.length - 2), i1 = Math.min(b, p.f0.length); while (i0 > 0 && p.f0[i0] > 0) i0--; while (i1 < p.f0.length && p.f0[i1 - 1] > 0) i1++;
+    const s0 = i0 * 480, s1 = Math.min(L.x.length, i1 * 480), teil = JETZT.frag({ op: 'tune', x: L.x.slice(s0, s1), ab: i0, ...auf }); lang += teil.y.length;
+    let e = 0, q = 0; for (let i = 0; i < teil.y.length; i++) { const dd = teil.y[i] - ganz.y[s0 + i]; e += dd * dd; q += ganz.y[s0 + i] ** 2; if (Math.abs(dd) > 1e-4) zahl++; } schlecht = Math.max(schlecht, 10 * Math.log10((e + 1e-20) / (q + 1e-20)));
+  }
+  // „ziel“ (für das Bild der Tonhöhe) liefert dieselbe Korrektur wie „tune“
+  const zl = JETZT.frag({ op: 'ziel', f0: p.f0, act: d.act, st: d.st, o }); let dz = 0; for (let i = 0; i < zl.shift.length; i++) dz = Math.max(dz, Math.abs(zl.shift[i] - ganz.shift[i]));
+  g18[n] = { db: schlecht, anders: zahl / lang, ziel: dz, dev: zl.dev };
+}
+check(Object.values(g18).every(r => r.db <= -60 && r.anders <= 0.001 && r.ziel === 0 && r.dev), 'I18 sofort hören: Ein Ausschnitt, den der Arbeiter für die Vorschau stimmt, gleicht derselben Stelle im ganzen Lied (Unterschied höchstens −60 dB, höchstens 1 von 1000 Abtastwerten anders); das Ziel für das Bild ist dasselbe',
+  Object.entries(g18).map(([n, r]) => `${n} ${z(r.db, 0)} dB, ${z(r.anders * 1000, 2)} von 1000, Ziel ${r.ziel === 0 ? 'gleich' : 'ANDERS'}`).join(' · '));
+
+fs.writeFileSync(path.join(OUT, 'gesang.json'), JSON.stringify({ E, g6, g8, g10, g12, g13, g14, g15, g16, g17, g18 }, null, 1));
 console.log(`  (${((Date.now() - t00) / 1000).toFixed(0)} s; Werte in tools/smoke/out/gesang.json)`);
 console.log(fails.length ? `\nGesang: ${fails.length} Prüfung(en) nicht bestanden.` : '\nGesang: alle Prüfungen bestanden.');
 process.exit(fails.length ? 1 : 0);

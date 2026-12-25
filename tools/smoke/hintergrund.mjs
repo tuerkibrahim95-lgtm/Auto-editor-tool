@@ -26,7 +26,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
-const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4' };
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4', svg: 'image/svg+xml' };
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const OUT = path.join(ROOT, 'tools/smoke/out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -170,18 +170,18 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   check(k.titel[0] === '' && k.titel[1] === 'Drei Fehler, die fast jeder macht' && k.titel[2] === 'Das ist mein Kater' && k.titel[3] === 'Drei Tricks für bessere Videos' && k.titel[4] === '', 'K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt', JSON.stringify(k.titel));
   // F1, F3: Bewegung beim Bildschirmwechsel, Tastimpuls nur zu Auswahl und Hauptknopf
   const b = await page.evaluate(() => {
-    const root = document.getElementById('einfach'), s = () => root.querySelector('.ef-s'), tipps = [];
+    const root = document.getElementById('einfach'), s = () => root.querySelector('.ef-s'), rolle = () => root.querySelector('.ef-rolle'), tipps = [];      // der Inhalt blendet ein, Bild und Glas bleiben stehen (Z4)
     window.SPAppNative = Object.assign(window.SPAppNative || {}, { haptic: a => tipps.push(a) });
-    const name = () => getComputedStyle(s()).animationName + (s().classList.contains('ef-zur') ? ' zurück' : '');
+    const name = () => getComputedStyle(rolle()).animationName + (s().classList.contains('ef-zur') ? ' zurück' : '');
     const start = !!root.querySelector('#ef-karte'); if (!start) return { start };
-    root.querySelector('#ef-karte').click(); const vor = name(), dauer = parseFloat(getComputedStyle(s()).animationDuration);
+    root.querySelector('#ef-karte').click(); const vor = name(), dauer = parseFloat(getComputedStyle(rolle()).animationDuration);
     root.querySelector('.ef-kopf.zurueck .ef-ib').click(); const zur = name();
     const knopf = attr => { const t = document.createElement('button'); if (attr) t.setAttribute(attr, 'false'); root.append(t); t.click(); t.remove(); };
     knopf('aria-pressed'); knopf('');
     return { start, vor, zur, dauer, tipps };
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const ruhig = await page.evaluate(() => { const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); const n = getComputedStyle(root.querySelector('.ef-s')).animationName; root.querySelector('.ef-kopf.zurueck .ef-ib').click(); return n; });
+  const ruhig = await page.evaluate(() => { const root = document.getElementById('einfach'); root.querySelector('#ef-karte').click(); const n = getComputedStyle(root.querySelector('.ef-rolle')).animationName; root.querySelector('.ef-kopf.zurueck .ef-ib').click(); return n; });
   await page.emulateMedia({ reducedMotion: null });
   check(b.start && b.vor === 'ef-rein' && b.zur === 'ef-rein-z zurück' && b.dauer <= 0.2 && ruhig === 'none', 'F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht', JSON.stringify({ ...b, ruhig }));
   check(b.start && b.tipps.join(',') === 'tipp', 'F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf', JSON.stringify(b.tipps));
@@ -534,7 +534,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 90000, 'ein Video geladen');
   await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
   // Bilder über „Musik oder Bilder dazu“ (Schritt 2), in der falschen Reihenfolge ausgewählt
-  { const chooser = page.waitForEvent('filechooser'); await page.locator('#einfach .ef-uzl .ef-zeile button.ef-klein').first().tap(); await (await chooser).setFiles([STRAND, GARTEN, KATER]); }
+  { const chooser = page.waitForEvent('filechooser'); await page.locator('#ef-extras').tap(); await (await chooser).setFiles([STRAND, GARTEN, KATER]); }
   await until(page, () => Object.values(window.SP.P.assets).filter(m => m.kind === 'image').length === 3 && document.querySelectorAll('#ef-bildnr .ef-bildnr-e').length === 3, 30000, 'drei Bilder geladen und in Schritt 2 gezeigt');
   const reihe = await page.evaluate(() => [...document.querySelectorAll('#ef-bildnr .ef-bildnr-e')].map(e => { const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return { text: e.textContent.trim(), farbe: d[1] > 120 && d[0] < 90 ? 'grün' : d[0] > 170 && d[1] > 140 ? 'gelb' : d[2] > 150 ? 'blau' : [...d].join(',') }; }));
   check(JSON.stringify(reihe) === JSON.stringify([{ text: 'Bild 1', farbe: 'grün' }, { text: 'Bild 2', farbe: 'gelb' }, { text: 'Bild 3', farbe: 'blau' }]), 'V14 Schritt 2 zeigt deine Bilder mit ihren Nummern, in der Reihenfolge der Aufnahme (nicht der Auswahl)', JSON.stringify(reihe));
@@ -615,16 +615,19 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.locator('#toasts .toast-btn').last().tap(); await page.waitForTimeout(300);
   const wieder = await liste(), da = await page.evaluate(() => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-rot/.test(SP.P.assets[x].name)), A = id && SP.A.get(id); return !!(A && A.env && A.env.length); });
   check(wieder.zeilen.join(' | ') === '1 folge-blau | 2 folge-sprache | 3 folge-rot' && wieder.takes.join(' ') === 'folge-blau folge-sprache folge-rot' && da, 'M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton', JSON.stringify({ zeilen: wieder.zeilen, da }));
-  // Namen vom Handy („VID_20261217_154512345“): In der Liste steht die Zeit der Aufnahme, mit Sekunden, wenn zwei in derselben
-  // Minute liegen; andere Namen bleiben (Politur, 17. Dezember 2026). Danach wieder die alten Namen
+  // Namen vom Handy („VID_20261217_154512345“): In der Liste steht die Zeit der Aufnahme, wie man sie sagt, mit Sekunden, wenn zwei
+  // in derselben Minute liegen; andere Namen bleiben (Politur, 17. Dezember 2026). Danach dasselbe mit heute, gestern und vor drei
+  // Tagen (Z7), dann wieder die alten Namen
   const handyNamen = await page.evaluate(async () => {
     const SP = window.SP, ids = SP.P.takes.map(k => k.asset), alt = ids.map(id => SP.P.assets[id].name), neu = ['VID_20261217_154512345.mp4', 'PXL_20261217_154530999.TS.mp4', 'Mein Garten.mp4'];
     const zeilen = async () => { SP.emit('asset', SP.A.get(ids[0])); await SP.sleep(500); return [...document.querySelectorAll('#ef-folge .ef-folge-e b')].map(b => b.textContent); };
     ids.forEach((id, i) => { SP.P.assets[id].name = neu[i]; }); const z = await zeilen();
-    ids.forEach((id, i) => { SP.P.assets[id].name = alt[i]; }); return { z, zurueck: await zeilen() };
+    const zz = x => String(x).padStart(2, '0'), vor = n => { const d = new Date(); d.setDate(d.getDate() - n); return `VID_${d.getFullYear()}${zz(d.getMonth() + 1)}${zz(d.getDate())}_0709080${n}.mp4`; }, d3 = new Date(); d3.setDate(d3.getDate() - 3);
+    ids.forEach((id, i) => { SP.P.assets[id].name = vor([0, 1, 3][i]); }); const nah = await zeilen(), tag = d3.toLocaleDateString('de-DE', { weekday: 'long' });
+    ids.forEach((id, i) => { SP.P.assets[id].name = alt[i]; }); return { z, nah, tag, zurueck: await zeilen() };
   });
-  check(handyNamen.z.join(' | ') === '17.12., 15:45:12 | 17.12., 15:45:30 | Mein Garten' && handyNamen.zurueck.join(' | ') === 'folge-blau | folge-sprache | folge-rot',
-    'M1 Namen vom Handy: In der Liste steht die Zeit der Aufnahme statt „VID_20…“, andere Namen bleiben', JSON.stringify(handyNamen));
+  check(/^17\. Dezember( \d{4})?, 15:45:12 \| 17\. Dezember( \d{4})?, 15:45:30 \| Mein Garten$/.test(handyNamen.z.join(' | ')) && handyNamen.nah.join(' | ') === `heute, 07:09 | gestern, 07:09 | ${handyNamen.tag}, 07:09` && handyNamen.zurueck.join(' | ') === 'folge-blau | folge-sprache | folge-rot',
+    'M1/Z7 Namen vom Handy: In der Liste steht statt „VID_20…“, wann aufgenommen wurde, wie man es sagt („heute“, „gestern“, der Wochentag, „17. Dezember“), andere Namen bleiben', JSON.stringify(handyNamen));
   // „Los geht’s“ mit gesetzter Mitschrift
   await page.evaluate(W => { const SP = window.SP, id = Object.keys(SP.P.assets).find(x => /folge-sprache/.test(SP.P.assets[x].name)); SP.setWords(id, W, 'json'); if (SP.asr) SP.asr.start = async () => false; }, W);
   await page.locator('#ef-los').first().tap();
@@ -661,13 +664,13 @@ const lauf = async verdeckt => {
   if (verdeckt) await page.evaluate(() => window.__hg.set(true));
   const fertig = await until(page, () => !window.SP.einfach.arbeit(), 1500000, 'fertig');
   const sek = (Date.now() - t0) / 1000;
-  const blind = verdeckt ? await page.evaluate(() => ({ vis: document.visibilityState, screen: window.SP.einfach.bildschirm() })) : null;
+  const blind = verdeckt ? await page.evaluate(() => { const v = document.querySelector('#einfach video'); return { vis: document.visibilityState, screen: window.SP.einfach.bildschirm(), laeuft: v ? !v.paused : null }; }) : null;
   await new Promise(r => setTimeout(r, 2500));                    // die Meldung „fertig“ an die App kommt gut eine Sekunde nach der Arbeit
   if (verdeckt) await page.evaluate(() => window.__hg.set(false));
   await new Promise(r => setTimeout(r, 600));
   const s = await stand(page);
   let spielt = null;
-  if (verdeckt && s.screen === 'fertig') spielt = await page.evaluate(async () => { const v = document.querySelector('#einfach video'); if (!v) return { da: false }; await new Promise(ok => { if (v.readyState >= 1) ok(); else { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 8000); } }); return { da: true, dur: v.duration, w: v.videoWidth, h: v.videoHeight }; });
+  if (verdeckt && s.screen === 'fertig') spielt = await page.evaluate(async () => { const v = document.querySelector('#einfach video'); if (!v) return { da: false }; await new Promise(ok => { if (v.readyState >= 1) ok(); else { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 8000); } }); await new Promise(ok => setTimeout(ok, 700)); return { da: true, dur: v.duration, w: v.videoWidth, h: v.videoHeight, laeuft: !v.paused || v.currentTime > 0 }; });
   await ctx.close();
   return { sofort, arbeit, fertig, sek, blind, spielt, errors, ...s };
 };
@@ -697,6 +700,8 @@ for (const [name, R] of [['sichtbar', A], ['verdeckt', B]]) {
 }
 // G4: zurück im Vordergrund
 check(B.screen === 'fertig' && B.spielt && B.spielt.da && B.spielt.dur > 1 && B.spielt.w > 0, 'G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen', B.spielt ? `${B.spielt.w}×${B.spielt.h}, ${(B.spielt.dur || 0).toFixed(1)} s` : B.screen);
+// E10, verdeckt: Wird im Hintergrund fertig gerechnet, bleibt der Clip still (kein Ton aus der Tasche) und läuft los, sobald man zurückkommt
+check(B.blind && B.blind.laeuft === false && B.spielt && B.spielt.laeuft === true, 'E10 verdeckt fertig geworden: Der Clip läuft nicht los, solange die Seite verdeckt ist, und beginnt von selbst, sobald sie wieder zu sehen ist', `verdeckt: ${B.blind ? (B.blind.laeuft ? 'läuft' : 'still') : '–'}, zurück: ${B.spielt ? (B.spielt.laeuft ? 'läuft' : 'still') : '–'}`);
 check(!A.errors.length && !B.errors.length, 'Beide Läufe ohne Fehler der Seite', [...A.errors, ...B.errors].slice(0, 3).join(' | '));
 
 }

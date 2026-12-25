@@ -4,6 +4,20 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neues Aussehen.** Dein Video füllt jetzt den ganzen Bildschirm, und die Bedienung liegt als mattes Glas davor. Den Stil wechselst du mit einem Tipp oder einem Wisch über das Bild. Beim Rechnen siehst du deinen Clip entstehen: Links der Linie ist er fertig, rechts noch roh, und was die App gerade hört, steht schon als Untertitel auf dem Bild. Der fertige Clip füllt den Bildschirm; solange er läuft, liegt nichts darüber, ein Tipp darauf hält ihn an.
+
+**Jetzt filmen.** Die Kamera deines Handys geht direkt aus der App auf, davor drei kurze Filmtipps. Nach dem Haken geht es gleich mit deiner Aufnahme weiter; sie liegt auch in deiner Galerie. Ein Recht auf deine Kamera bekommt Schnittplatz dafür nicht.
+
+**Leichter für dein erstes Video.** In Schritt 2 siehst du dein eigenes Video in jedem der vier Stile, mit Farben und Untertiteln. Während du aussuchst, hört die App schon zu, danach wartest du kürzer. Der fertige Clip läuft von selbst los. „Ändern“ fragt in deinen Worten: „Ein Wort ist falsch“, „Da fehlt etwas“, „Zu dunkel“. Der Start ist ruhiger; die Regie steht jetzt unter „Jetzt filmen“.
+
+**Autotune für echte Stimmen.** Die App erkennt jetzt auch Gesang, bei dem die Stimme im Ton wackelt, wie bei fast allen Menschen. Bisher hielt sie solche Lieder oft für gesprochen und stimmte nichts. Beim Stimmen erfindet sie keine Tonschritte mehr: Ein Ton, den du etwas zu tief ansetzt oder der am Ende absackt, bleibt ein Ton und rückt als Ganzes an seinen Platz. Ein langes Anschleifen schießt nicht mehr über den Ton hinaus, und am Ende eines Tons knackt nichts mehr. Gemessen ist das zum ersten Mal an echten Stimmen.
+
+**Der Ton folgt dem Finger.** Ziehst du in „Gesang stimmen“ am Regler, hörst du die neue Stärke schon beim Ziehen, nicht erst nach dem Loslassen. Was du schon einmal gehört hast, kommt sofort.
+
+**Autotune zum Einstellen und sofort Anhören.** Singst du in deinem Video, steht unter dem fertigen Clip jetzt „Gesang gestimmt“. Ein Tipp darauf öffnet „Gesang stimmen“: Dort spielt eine Stelle deines Lieds, und du schaltest beim Hören zwischen „Original“ und „Bearbeitet“ um, beide gleich laut. Mit dem Regler stellst du ein, wie stark die App stimmt, von „Aus“ über „Natürlich“ und „Pop“ bis „Deutlich“ und zum bekannten „Effekt“. Eine neue Stärke hörst du nach etwa einer Sekunde, ohne dass das Video neu berechnet wird. Ein Bild zeigt deine Tonhöhe, wie gesungen und wie gestimmt. Deine Stärke merkt sich die App für die nächsten Videos. Hält die App ein gesungenes Video für gesprochen, schaltest du das Stimmen unter „Ändern“ → „Gesang stimmen“ selbst ein.
+
+**Kleinigkeiten.** Wer unter „Ändern“ etwas ausprobiert und mit „Zurück“ verwirft, muss das Video nicht mehr neu berechnen. Bei Gesang zeigt „Ändern“ nur noch, was dort wirkt.
+
 **Gesang auch mit Musik im Raum.** Singst du zu Musik aus einem Lautsprecher, hört die App jetzt deine Stimme statt des Basstons der Musik und stimmt sie so genau wie ohne Musik. Ein Ton, der am Ende abfällt oder rau wird, bleibt, wie du ihn singst. Sprichst du im Lied einen Satz, bleibt er bei „Natürlich“ und „Pop“ gesprochen; „Effekt“ stimmt weiter alles. Hohe Stimmen treffen ihren Ton genauer.
 
 **Ungewöhnliche Videos.** Ist eine Videodatei nur zum Teil angekommen (Übertragung abgebrochen), nimmt die App den lesbaren Teil samt Ton und sagt es dir. Wählst du aus Versehen eine Tondatei statt eines Videos, sagt dir der Bildschirm das, und das nächste Video beginnt ohne sie. Die Endkontrolle meldet bei feinen Mustern keine Abweichung mehr, die es gar nicht gibt.
@@ -12,7 +26,7 @@
 
 **Bild wie vom Profi.** Die Automatik belichtet jetzt nach deinem Gesicht statt nach dem ganzen Bild. Stehst du vor einer hellen Wand oder einem Fenster, wird dein Gesicht heller, und die Wand bleibt, wie sie war. Schwarz bleibt schwarz statt milchig grau, ein flaues Bild bekommt wieder Tiefe, ein zu dunkles wird hell genug. Ein Video, das schon gut aussieht, bleibt so. In „Hollywood“ und den anderen Looks bleiben Schwarz und Weiß sauber: kein Petrol im Schwarz, kein Gelb im Weiß. Und Weiß wird beim Farbabgleich nicht mehr grau.
 
-**Wie stark bearbeiten, stellst du selbst ein.** Unter „Etwas ändern“ → „Bildbearbeitung“ gibt es einen Regler von 0 % (dein Video, wie du es gefilmt hast) bis 100 % (Licht, Kontrast und Farben ganz von der App). Die Vorschau zeigt ein Bild aus deinem Video und folgt dem Finger. Die App merkt sich deine Wahl auch für die nächsten Videos. In den Profi-Werkzeugen steht derselbe Regler unter Farbe.
+**Wie stark bearbeiten, stellst du selbst ein.** Unter „Ändern“ → „Bildbearbeitung“ gibt es einen Regler von 0 % (dein Video, wie du es gefilmt hast) bis 100 % (Licht, Kontrast und Farben ganz von der App). Die Vorschau zeigt ein Bild aus deinem Video und folgt dem Finger. Die App merkt sich deine Wahl auch für die nächsten Videos. In den Profi-Werkzeugen steht derselbe Regler unter Farbe.
 
 **Impressum und Datenschutz.** In den Einstellungen (Zahnrad) stehen jetzt Impressum, Datenschutzerklärung und Lizenzen einzeln, mit denselben Texten wie im Repo.
 
@@ -34,7 +48,7 @@
 
 **Regie: der Kern, gehärtet.** Die Regie-Karte zeigt nur noch Schneiden und Einblenden. Die App versteht diese Sätze jetzt auch, wenn die Spracherkennung sie anders schreibt („rein schneiden“, „dass eben raus“, „Regie“ ohne Doppelpunkt) oder wenn du ohne Pause weiterredest. Sätze ohne „Regie“ gelten nur noch in Videos, in denen du auch Regie führst.
 
-**Neu: Ton am Schnitt zum Aussuchen.** Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder kein Ton. Unter „Etwas ändern“ → „Ton am Schnitt“ antippen, dann hörst du ihn. Die App merkt sich deine Wahl.
+**Neu: Ton am Schnitt zum Aussuchen.** Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder kein Ton. Unter „Ändern“ → „Ton am Schnitt“ antippen, dann hörst du ihn. Die App merkt sich deine Wahl.
 
 **Neu: Regie führen beim Schneiden.** „Regie: die letzten 20 Sekunden raus“ nimmt genau dieses Stück heraus. „Regie: ab hier raus“ schneidet, bis du „Regie: ab hier wieder“ sagst. Führst du in einem Video Regie, gehen klare Sätze dort auch ohne das Wort: „Jetzt wird mein Kater eingeblendet.“ oder „Das schneiden wir später raus.“ Unklare Sätze bleiben im Video und stehen unter „Deine Ansagen“ als Vorschlag.
 
@@ -42,7 +56,7 @@
 
 **Neu: Studio-Look.** Stecken in einem Video mehrere Szenen mit verschiedenem Licht (drinnen, dann draußen), misst Schnittplatz jede einzeln und stimmt Belichtung und Farbe für jede ab. Der Look sitzt dann überall gleich. „Dein Clip ist fertig“ sagt, wie viele Szenen es waren.
 
-**Neu: Untertitel prüfen.** Steht ein Wort falsch im Untertitel, tippst du unter „Etwas ändern“ auf „Untertitel prüfen“, dann auf die Zeile, und schreibst sie richtig. Mit „Ja, merken“ schreibt Schnittplatz einen Namen oder ein Fachwort künftig in jedem Video gleich richtig.
+**Neu: Untertitel prüfen.** Steht ein Wort falsch im Untertitel, tippst du unter „Ändern“ auf „Untertitel prüfen“, dann auf die Zeile, und schreibst sie richtig. Mit „Ja, merken“ schreibt Schnittplatz einen Namen oder ein Fachwort künftig in jedem Video gleich richtig.
 
 **Behoben: Das Laden bleibt sichtbar.** Wer während des Ladens in die Profi-Werkzeuge und zurück wechselte, landete am Startbildschirm ohne Hinweis; es sah aus, als hätte das Laden aufgehört. Jetzt zeigt der einfache Modus das ladende Video wieder an, auch am Startbildschirm, und die Benachrichtigung meldet „Dein Video ist geladen“, wenn du die App inzwischen verlassen hast.
 
@@ -52,7 +66,7 @@
 
 **Regie per Ansage.** Beim Filmen „Regie: näher ran“, „Regie: ab hier Schwarzweiß“ oder „Regie: das eben raus“ sagen: Die App schneidet die Ansage heraus und setzt sie genau dort um – Zoom, Kontrast, Wärme, Looks, Text, Titel, Übergänge, Musik, Stil. Die Regie-Karte auf dem Startbildschirm zeigt, was geht; „Deine Ansagen“ unter „Fertig“ zeigt, was umgesetzt wurde, mit Schalter für jede Ansage.
 
-**Einfacher Modus.** Die App startet mit drei Schritten: Video auswählen, Stil antippen, Video sichern. Teilen geht direkt aus der App. „Etwas ändern“ fragt in Alltagssprache, jede herausgeschnittene Stelle lässt sich einzeln zurückholen. Die Profi-Werkzeuge liegen hinter „Alle Werkzeuge für Profis“, in sechs Gruppen und mit einem „?“ an jedem Bereich.
+**Einfacher Modus.** Die App startet mit drei Schritten: Video auswählen, Stil antippen, Video sichern. Teilen geht direkt aus der App. „Ändern“ fragt in Alltagssprache, jede herausgeschnittene Stelle lässt sich einzeln zurückholen. Die Profi-Werkzeuge liegen hinter „Alle Werkzeuge für Profis“, in sechs Gruppen und mit einem „?“ an jedem Bereich.
 
 Alles läuft auf dem Handy, auch die Spracherkennung und das Erkennen der Wortgrenzen, ohne Internet. Nur die freiwilligen Vorschläge von Claude brauchen einen eigenen API-Schlüssel (Zahnrad oben rechts in der App).
 

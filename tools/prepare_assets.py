@@ -221,15 +221,19 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
     // Tonhöhe (90 ms). So zerfällt ein schneller Lauf in seine Töne, und ein weites Vibrato springt nicht zum Nachbarton.
     // Dann je Ton: Seine Mitte (Median ohne Anschleifen und Ausklang) rückt zum Zielton, das langsame Wandern darin anteilig;
     // Vibrato, Schleifer und Ausklang bleiben, wie gesungen. Hart (Effekt): jede 10 ms genau aufs Ziel, ohne Vibrato.
+    // Die Stärke ist stufenlos (0 bis 1): bis 0,75 rückt die Mitte der Töne immer genauer aufs Ziel (Natürlich 0,4, Pop 0,75),
+    // darüber kommt Griff dazu: Vibrato, Schleifer und Übergänge werden anteilig geglättet (0,85: um 40 %), bei 1 ist es der
+    // harte Effekt.
     // Zielton: der nächste Halbton. Liegt er außerhalb der Tonart und wurde klar getroffen (höchstens 40 Cent daneben), war
     // er gewollt und bleibt. Nur was fast genau zwischen zwei Halbtönen liegt, entscheidet die Tonart.
     function targets(f0, act, st, o) {
       const harm = o.steps || o.semi, up = (note, steps, mask) => { const d = Math.sign(steps); let k = note, c = Math.abs(steps); while (c > 0) { k += d; if (mask >> (((k + 9) % 12 + 12) % 12) & 1) c--; } return k; };
-      const n = f0.length, shift = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0, hard = !!o.hard;
+      const am = Math.max(0, Math.min(1, o.amount || 0)), hard = !!o.hard || am >= 0.999, griff = hard ? 1 : Math.max(0, (am - 0.75) / 0.25);
+      const n = f0.length, shift = new Float32Array(n), mask = o.scale || 4095, tun = o.tuning || 0;
       const inS = k => (mask >> (((k + 9) % 12 + 12) % 12)) & 1;
       const ziel = c => { const k = Math.round((c - tun) / 100), e = c - tun - k * 100; if (inS(k) || Math.abs(e) <= 40) return k; const a = e > 0 ? k + 1 : k - 1, b = e > 0 ? k - 1 : k + 1; return inS(a) ? a : inS(b) ? b : k; };
       // Stärke: die Mitte eines Tons schon bei wenig Korrektur fast ganz (Natürlich 0,4 → 78 %, Pop 0,75 → 100 %), das Wandern anteilig
-      const am = Math.max(0, Math.min(1, o.amount || 0)), q0 = 1 - Math.min(am, 0.75) / 0.75, ac = hard || harm ? 1 : 1 - q0 * q0, ad = hard || harm ? 1 : am;
+      const q0 = 1 - Math.min(am, 0.75) / 0.75, ac = hard || harm ? 1 : 1 - q0 * q0, ad = hard || harm ? 1 : am;
       let sb = 0, sa = 0, sc = 0;
       for (let i = 0; i < n; ) {
         if (!f0[i]) { i++; continue; } let j = i; while (j < n && f0[j]) j++; const m = j - i; if (m < 5) { i = j; continue; }
@@ -257,19 +261,24 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
         }
         const lab = new Int16Array(m); let s = 0; for (let q = 1; q < S; q++) if (prev[q] < prev[s]) s = q;
         for (let k = m - 1; k >= 0; k--) { lab[k] = s; s = bk[k * S + s]; }
-        // Abschnitte; sehr kurze (unter 60 ms) gehören zum Nachbarn, an den sie grenzen
-        const seg = []; for (let k = 0; k < m; ) { let e = k; while (e < m && lab[e] === lab[k]) e++; seg.push([k, e]); k = e; }
-        for (let g = 0; g < seg.length && seg.length > 1; ) { const [a, b] = seg[g]; if (b - a >= 6) { g++; continue; } if (g > 0) seg[g - 1][1] = b; else seg[g + 1][0] = a; seg.splice(g, 1); }
-        // Zwei Töne unter einem Halbton: Liegen in einem Abschnitt zwei ruhige Stufen mindestens 50 Cent auseinander (etwa ein C
-        // 49 Cent zu tief und danach ein H), wird er dort geteilt; sonst zöge die gemeinsame Mitte einen der beiden zum falschen Ton
+        // Abschnitte [Beginn, Ende, Kern von, Kern bis]: Aus dem Kern kommt die Mitte des Tons. Sehr kurze (unter 60 ms) gehören
+        // zum Nachbarn, an den sie grenzen
+        const seg = []; for (let k = 0; k < m; ) { let e = k; while (e < m && lab[e] === lab[k]) e++; seg.push([k, e, k, e]); k = e; }
+        for (let g = 0; g < seg.length && seg.length > 1; ) { const [a, b] = seg[g]; if (b - a >= 6) { g++; continue; } if (g > 0) seg[g - 1][1] = seg[g - 1][3] = b; else seg[g + 1][0] = seg[g + 1][2] = a; seg.splice(g, 1); }
+        // Zwei Töne unter einem Halbton: Liegen in einem Abschnitt zwei ruhige Stufen mehr als 55 Cent auseinander (etwa ein C
+        // 43 Cent zu tief und danach ein H), wird er dort geteilt; sonst zöge die gemeinsame Mitte einen der beiden zum falschen Ton
         const stufe = (u, v) => { const w = []; for (let k = u; k < v; k++) w.push(md[k]); w.sort((x, y) => x - y); return w[w.length - 1] - w[0] > 30 ? NaN : w[w.length >> 1]; };
         for (let g = 0; g < seg.length; g++) {
           const [a, b] = seg[g]; if (b - a < 30) continue; let best = 0, bk = -1;
-          for (let k = a + 12; k <= b - 12; k++) { const d = Math.abs(stufe(k + 4, k + 12) - stufe(k - 12, k - 4)); if (d >= 50 && d > best) { best = d; bk = k; } }
-          if (bk > 0) { seg.splice(g, 1, [a, bk], [bk, b]); g--; }
+          for (let k = a + 12; k <= b - 12; k++) { const d = Math.abs(stufe(k + 4, k + 12) - stufe(k - 12, k - 4)); if (d > 55 && d > best) { best = d; bk = k; } }
+          if (bk > 0) { seg.splice(g, 1, [a, bk, a, bk], [bk, b, bk, b]); g--; }
         }
         // Schleifer sind keine Töne: Ein kurzer Abschnitt (unter 150 ms), in dem sich die Tonhöhe fast überall bewegt, gehört zu dem
-        // Ton, in den er gleitet (Anschleifen von unten, Abfallen am Ende); sonst würde aus dem Schleifer ein eigener Halbton
+        // Ton, in den er gleitet (Anschleifen von unten, Abfallen am Ende); sonst würde aus dem Schleifer ein eigener Halbton.
+        // Der Kern des Tons bleibt dabei, wie er war: Der Schleifer gehört dazu, aber er sagt nichts über die Mitte. (An echten
+        // Stimmen gemessen: Ein kurzer Ton mit einem Schleifer von 300 Cent am Ende bekam sonst die Mitte des Schleifers als Ziel.)
+        // Das gilt, solange der Kern mindestens die Hälfte ausmacht; bei einem weiten, langsamen Vibrato, wo fast alles gleitet,
+        // zählt wie bisher der ganze Abschnitt.
         for (let g = 0; g < seg.length && seg.length > 1; ) {
           const [a, b] = seg[g]; let mv = 0; for (let k = a; k < b; k++) if (Math.abs(md[Math.min(m - 1, k + 1)] - md[Math.max(0, k - 1)]) >= 8) mv++;
           if (b - a >= 15 || mv < 0.75 * (b - a)) { g++; continue; }
@@ -277,29 +286,59 @@ GESANG_NEU = r'''    /* ---------- Tonhöhenkorrektur ---------- */
           if (g + 1 < seg.length && (dir === 0 || nach === dir || g === 0)) seg[g + 1][0] = a; else if (g > 0 && (vor === dir || g + 1 === seg.length)) seg[g - 1][1] = b; else { g++; continue; }
           seg.splice(g, 1);
         }
+        // Ein gesungener Ton, zwei Ziele (gemessen an echten Stimmen, 23. Dezember 2026): Liegt ein Ton fast genau zwischen zwei
+        // Halbtönen und wackelt um die Mitte, setzt zu tief an oder sackt am Ende ab, teilt ihn die Suche in zwei Abschnitte,
+        // deren Ziele einen Halbton auseinander liegen, obwohl sich die Stimme kaum bewegt hat (in echtem Gesang etwa alle 9 s).
+        // Gestimmt entstünde mitten im Ton ein Halbtonschritt, den niemand gesungen hat. Liegen die gesungenen Mitten zweier
+        // Nachbarn höchstens 55 Cent auseinander, ist es ein Ton: ein Abschnitt, ein Ziel. (Ein Halbtonschritt, so eng gesungen,
+        // ist selten; ein Ton, der so weit wandert, nicht.)
+        const mitte = (a, b) => { const ln = b - a, w = []; for (let k = a + Math.min(12, Math.floor(ln / 4)); k < b - Math.min(6, Math.floor(ln / 7)); k++) w.push(c[k]); w.sort((x, y) => x - y); return w.length ? w[w.length >> 1] : c[a + (ln >> 1)]; };
+        const kernMitte = s => ((s[3] - s[2]) * 2 >= s[1] - s[0] ? mitte(s[2], s[3]) : mitte(s[0], s[1]));
+        for (let g = 0; g + 1 < seg.length; ) { const A = seg[g], B = seg[g + 1], ma = kernMitte(A), mb = kernMitte(B); if (Math.abs(ziel(ma) - ziel(mb)) === 1 && Math.abs(mb - ma) <= 55) { seg.splice(g, 2, [A[0], B[1], A[2], B[3]]); if (g > 0) g--; } else g++; }
+        // Im Zweifel bleibt der Abstand, wie gesungen: Liegen die Mitten zweier Nachbarn 55 bis 75 Cent auseinander und ist einer
+        // der beiden kurz (unter 200 ms), ist offen, ob es ein Ton ist (zu tief angesetzt, am Ende abgesackt) oder zwei (ein eng
+        // gesungener Halbtonschritt); zwei Musiker hören dort meist einen. Zöge die Korrektur jeden Teil zu seinem Halbton,
+        // würde aus 65 Cent ein Halbtonschritt, den so niemand gesungen hat. Darum führt der längere Teil: Er rückt auf sein
+        // Ziel, der kürzere geht denselben Weg mit. Zwei lange Teile (beide ab 200 ms) sind zwei Töne. Effekt und Zweitstimme
+        // setzen jeden Teil auf seinen Halbton.
+        const G = seg.length, M = new Float64Array(G), K = new Int32Array(G), fuehrt = new Int32Array(G).fill(-1);
+        for (let g = 0; g < G; g++) { M[g] = kernMitte(seg[g]); K[g] = ziel(M[g]); }
+        if (!hard && !harm) for (let g = 0; g + 1 < G; g++) {
+          if (Math.abs(K[g + 1] - K[g]) !== 1 || Math.abs(M[g + 1] - M[g]) >= 75 || Math.min(seg[g][1] - seg[g][0], seg[g + 1][1] - seg[g + 1][0]) >= 20) continue;
+          if (seg[g][3] - seg[g][2] < seg[g + 1][3] - seg[g + 1][2]) fuehrt[g] = g + 1; else fuehrt[g + 1] = g;
+        }
         // 2. je Ton: Mitte, Ziel, Verschiebung der Mitte und des Wanderns
-        const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m);
-        for (const [a, b] of seg) {
-          const ln = b - a, h0 = a + Math.min(12, Math.floor(ln / 4)), h1 = b - Math.min(6, Math.floor(ln / 7)), body = []; for (let k = h0; k < h1; k++) body.push(c[k]);
-          body.sort((x, y) => x - y); const mid = body.length ? body[body.length >> 1] : c[a + (ln >> 1)];
-          let t = ziel(mid) * 100 + tun; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
+        const vc = new Float64Array(m), dr = new Float64Array(m), lp = new Float64Array(m), T = new Float64Array(m), hc = griff > 0 && !hard ? new Float64Array(m) : null;
+        for (let g = 0; g < G; g++) {
+          const [a, b] = seg[g], mid = M[g], eigen = K[g] * 100 + tun; let fr = g; for (let q = 0; fuehrt[fr] >= 0 && q < G; q++) fr = fuehrt[fr];
+          let t = fr === g ? eigen : mid + K[fr] * 100 + tun - M[fr]; if (harm) t = (o.steps ? up(Math.round((t - tun) / 100), o.steps, o.scale && o.scale !== 4095 ? o.scale : 4095) : Math.round((t - tun) / 100) + o.semi) * 100 + tun;
           let v = (t - mid) * ac; if (!harm && Math.abs(t - mid) > 320) v = 0;
           // Wo die Stimme den Ton am Ende verlässt (Abfallen, raues Ende), folgt ihr das Wandern nicht; sonst zöge die Korrektur den
           // Ausklang zurück auf den Ton. Das Ende des Tons: das letzte Bild, in dem die geglättete Tonhöhe (90 ms) höchstens 35 Cent
           // neben der Mitte liegt. (Am Anfang reicht das Einschwingen von 120 ms; Hall vom Ton davor verschiebt dort den Beginn.)
           let te = b - 1; while (te > a && Math.abs(ob[te] * 100 + tun - mid) > 35) te--;
+          // (Wer mitgeht, hat kein eigenes Ziel: Er zählt nicht in die Abweichung, die die App anzeigt.)
+          for (let k = a; k < b; k++) { let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = fr === g ? t : NaN; }
           for (let k = a; k < b; k++) {
-            let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += c[k + u]; q++; } lp[k] = x / q; T[k] = t;
-            if (hard) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } vc[k] = t - y / r; continue; }
+            if (hard || hc) { let y = 0, r = 0; for (let u = -2; u <= 2; u++) if (k + u >= a && k + u < b) { y += c[k + u]; r++; } if (hard) { vc[k] = t - y / r; continue; } hc[k] = (fr === g ? t : eigen) - y / r; }
             // Wandern erst nach dem Einschwingen (120 ms) und nicht im Ausklang (60 ms, und nicht, wo die Stimme den Ton verlässt)
             const w = Math.min(1, (k - a) / 12, (b - 1 - k) / 6, (te - k) / 6);
-            vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w);
+            // und nur, wo die Stimme den Ton hält: Ist sie unterwegs (die Tonhöhe über 190 ms gemittelt bewegt sich in 100 ms um
+            // mehr als 25 Cent, ab 45 Cent gar nicht mehr), ist das kein Wandern, sondern ein Schleifer oder ein langes Anschleifen.
+            // Sonst schöbe die Korrektur dort mit, und am Ende des Anschleifens, wo das Mittel noch hinterherhinkt, schösse der
+            // Ton über sein Ziel hinaus (an echten Stimmen gemessen: bis 40 Cent für 50 ms). Vibrato bewegt das Mittel kaum.
+            const halt = harm ? 1 : 1 - Math.max(0, Math.min(1, (Math.abs(lp[Math.min(b - 1, k + 5)] - lp[Math.max(a, k - 5)]) - 25) / 20));
+            vc[k] = v; dr[k] = (harm ? 1 : Math.abs(t - mid) > 320 ? 0 : ad) * (mid - lp[k]) * Math.max(0, w) * halt;
           }
         }
         // Übergänge: Die Verschiebung der Mitte wechselt weich (± 50 ms), hart sofort
         const L = hard ? 0 : 5;
         for (let k = 0; k < m; k++) { let v = 0, q = 0; for (let t = -L; t <= L; t++) if (k + t >= 0 && k + t < m) { const w = L + 1 - Math.abs(t); v += vc[k + t] * w; q += w; } shift[i + k] = v / q + dr[k]; }
-        for (let k = 0; k < m; k++) if (!harm && st[i + k] && act[i + k]) { const e = T[k] - lp[k]; if (Math.abs(e) < 160) { sb += Math.abs(e); sa += Math.abs(e - shift[i + k]); sc++; } }
+        // Griff (Stärke über 0,75): anteilig die harte Korrektur, die jede 10 ms aufs Ziel setzt
+        if (hc) for (let k = 0; k < m; k++) shift[i + k] = shift[i + k] * (1 - griff) + hc[k] * griff;
+        // Was es gebracht hat (für die Anzeige): Abstand der Tonhöhe zum Ziel vorher und nachher, beide über 190 ms geglättet
+        // (Vibrato zählt nicht als Abstand; sonst stünde beim Effekt, der es glättet, ein Rest, den es nicht gibt)
+        if (!harm) for (const [a, b] of seg) for (let k = a; k < b; k++) if (st[i + k] && act[i + k]) { const e = T[k] - lp[k]; if (Math.abs(e) < 160) { let x = 0, q = 0; for (let u = -9; u <= 9; u++) if (k + u >= a && k + u < b) { x += shift[i + k + u]; q++; } sb += Math.abs(e); sa += Math.abs(e - x / q); sc++; } }
         i = j;
       }
       if (o.cents) for (let i = 0; i < n; i++) if (f0[i]) shift[i] += o.cents;
@@ -402,7 +441,7 @@ PATCHES = [
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
     ('Hintergrund, App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
      '<script>window.SP_DEMO=', '<script src="app/hintergrund.js"></script>\n<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
-     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
+     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "
@@ -1233,6 +1272,171 @@ PATCHES = [
     ('Härtung: Endkontrolle verkleinert das fertige Bild ebenso',
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;",
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); x.imageSmoothingQuality = 'high'; let worst = 0;", 1),
+    # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
+    # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
+    ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
+     "rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;",
+     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
+    ('Ersatzweg: gezeichnet wird das zuletzt gelesene Bild',
+     "SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });",
+     "merk(); SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
+    ('Ersatzweg: Eine Datei, die sich nicht öffnen lässt, ist kein fertiges Video',
+     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n",
+     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n"
+     "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); }); pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
+     "    if (!heil) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
+    # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
+    # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
+    # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein
+    # Vorschau-Tonstück, das mitten in der Spur beginnt (spOff).
+    ('Gesang: Skript für die Vorschau laden',
+     '<script src="app/schnittton.js"></script>\n', '<script src="app/schnittton.js"></script>\n<script src="app/gesang.js"></script>\n', 1),
+    ('Gesang: Arbeiter verschiebt auf Wunsch nur einen Ausschnitt (ab Bild m.ab); das Ziel kommt immer aus der ganzen Spur',
+     "else if (m.op === 'tune') { const sh = m.o.amount > 0 || m.o.steps || m.o.semi || m.o.cents ? targets(m.f0, m.act, m.st, m.o) : null, y = sh ? psola(m.x, m.sr, m.f0, sh, P) : m.x.slice(); if (m.gain) for (let i = 0, hop = m.sr / 100; i < y.length; i++) { const p = i / hop - 0.5,",
+     "else if (m.op === 'ziel') { const sh = targets(m.f0, m.act, m.st, m.o); postMessage({ id: m.id, done: true, r: { shift: sh, dev: sh.dev } }); }\n"
+     "        else if (m.op === 'tune') { const sh = m.o.amount > 0 || m.o.steps || m.o.semi || m.o.cents ? targets(m.f0, m.act, m.st, m.o) : null, teil = m.ab !== undefined, ab = m.ab || 0, nb = Math.ceil(m.x.length / (m.sr / 100)), y = sh ? psola(m.x, m.sr, teil ? m.f0.subarray(ab, ab + nb) : m.f0, teil ? sh.subarray(ab, ab + nb) : sh, P) : m.x.slice(); if (m.gain) for (let i = 0, hop = m.sr / 100; i < y.length; i++) { const p = i / hop - 0.5 + ab,", 1),
+    ('Gesang: Vorschau-Tonstück vor dem gerechneten (nie bei „roh“)',
+     "  SP.trackAudio = k => { const A = SP.A.get(k.asset); if (!A || !A.audio) return null; if (SP.audioRaw && !k.harm) return A.audio; const x = vox.get(k.id); return x && x.key === voxKey(k) ? x.buf : k.harm ? null : A.audio; };",
+     "  SP.trackAudio = k => { const A = SP.A.get(k.asset); if (!A || !A.audio) return null; if (SP.audioRaw && !k.harm) return A.audio; const pr = SP.voxProbe && SP.voxProbe.get(k.id); if (pr) return pr; const x = vox.get(k.id); return x && x.key === voxKey(k) ? x.buf : k.harm ? null : A.audio; };", 1),
+    ('Gesang: „auch Gesprochenes stimmen“ gehört zum Schlüssel des Gerechneten',
+     "return JSON.stringify([q.tune, q.hard, q.gate, q.nr, key.scale, m.tuning || 0, k.asset, h ? [h.steps, h.semi, h.cents, key.root, key.minor] : 0]); };",
+     "return JSON.stringify([q.tune, q.hard, q.gate, q.nr, key.scale, m.tuning || 0, k.asset, h ? [h.steps, h.semi, h.cents, key.root, key.minor] : 0, q.alle ? 1 : 0]); };\n"
+     "  // Der Auftrag an den Arbeiter für eine Stimme: wie stark, welche Tonart, welche Stimmung. Gestimmt wird, was als Gesang\n"
+     "  // erkannt ist; hat jemand im einfachen Weg „Als Gesang bearbeiten“ gewählt (klang.alle), auch was die App für Sprache hält.\n"
+     "  const auftrag = (k, v, q) => { const m = M(), h = k.harm, kind = SP.voiceKind(v), singt = kind === 'gesang' || (!!q.alle && kind === 'sprache'); return { amount: singt ? q.tune : 0, hard: q.hard, speed: 0.055, scale: h && h.steps ? dia(m.key) : (m.key && m.key.scale) || 4095, tuning: m.tuning || 0, steps: h ? h.steps : 0, semi: h ? h.semi : 0, cents: h ? h.cents : 0 }; };", 1),
+    ('Gesang: SP.prepareVoice nimmt den gemeinsamen Auftrag',
+     "o: { amount: kind === 'gesang' ? q.tune : 0, hard: q.hard, speed: 0.055, scale: h && h.steps ? full : scale, tuning, steps: h ? h.steps : 0, semi: h ? h.semi : 0, cents: h ? h.cents : 0 } }, [x.buffer], t => onP && onP(0.3 + t * 0.7));",
+     "o: auftrag(k, v, q) }, [x.buffer], t => onP && onP(0.3 + t * 0.7));", 1),
+    ('Gesang: Vorschau eines Ausschnitts mit anderer Stärke (Eingang, Ziel, Tonstück)',
+     "  // Viele lange Stimmen: als Mono halten, sonst wird der Speicher knapp",
+     "  /* ---------- Vorschau im einfachen Weg (app/gesang.js): ein Ausschnitt, gestimmt mit einer anderen Stärke ---------- */\n"
+     "  // Der Eingang einer Stimme, wie SP.prepareVoice ihn stimmt (mono, entrauscht). Bleibt, solange die Vorschau offen ist.\n"
+     "  const ein = new Map();\n"
+     "  SP.voxEingang = k => {\n"
+     "    const A = SP.A.get(k.asset), q = SP.klangOf(k); if (!A || !A.audio) return Promise.resolve(null);\n"
+     "    const key = k.asset + '|' + (q.nr ? 1 : 0), old = ein.get(k.id); if (old && old.key === key && old.A === A) return old.p;\n"
+     "    const p = (async () => { const v = await SP.voiceAnalyse(A), sr = A.audio.sampleRate; let x = SP.monoOf(A.audio); const nr = q.nr ? SP.voiceNr(v) : 0; if (nr > 0) { const c = await SP.denoiseMono(x, sr, nr, v); if (c) x = c; } return { x, sr, v }; })();\n"
+     "    ein.set(k.id, { key, A, p }); p.catch(() => { const e = ein.get(k.id); if (e && e.p === p) ein.delete(k.id); }); return p;\n"
+     "  };\n"
+     "  SP.voxVergiss = () => { ein.clear(); SP.voxProbe = null; };\n"
+     "  // Wird diese Stimme überhaupt gestimmt (Gesang, oder von Hand als Gesang gewählt)?\n"
+     "  SP.voxSingt = k => { const A = SP.A.get(k.asset), v = A && A.va; return !!v && k.role === 'stimme' && auftrag(k, v, { ...SP.klangOf(k), tune: 1 }).amount > 0; };\n"
+     "  // Ziel je 10 ms für eine Stimme bei dieser Stärke (für das Bild der Tonhöhe und die Zahl „vorher, nachher“)\n"
+     "  SP.voxZiel = async (k, tune) => { const A = SP.A.get(k.asset), v = A && (await SP.voiceAnalyse(A)); if (!v) return null; const o = auftrag(k, v, { ...SP.klangOf(k), tune, hard: false }); if (!(o.amount > 0)) return { shift: null, dev: null }; return SP.voiceCall({ op: 'ziel', f0: v.f0, act: v.act, st: v.st, o }); };\n"
+     "  // Bilder i0 bis i1 einer Stimme mit dieser Stärke stimmen: ein Tonstück, das bei spOff Sekunden der Spur beginnt\n"
+     "  SP.voxTeil = async (k, i0, i1, tune) => {\n"
+     "    const E = await SP.voxEingang(k); if (!E) return null; const { x, sr, v } = E, q = { ...SP.klangOf(k), tune, hard: false }, hop = sr / 100, s0 = Math.max(0, Math.round(i0 * hop)), s1 = Math.min(x.length, Math.round(i1 * hop)); if (s1 - s0 < hop) return null;\n"
+     "    const part = x.slice(s0, s1), r = await SP.voiceCall({ op: 'tune', x: part, sr, f0: v.f0, act: v.act, st: v.st, gain: q.gate && SP.voiceKind(v) !== 'schlag' ? SP.gateCurve(v) : null, ab: Math.round(s0 / hop), o: auftrag(k, v, q) }, [part.buffer]);\n"
+     "    const b = new AudioBuffer({ length: r.y.length, numberOfChannels: 1, sampleRate: sr }); b.copyToChannel(r.y, 0); b.spOff = s0 / sr; return { buf: b, shift: r.shift, dev: r.dev };\n"
+     "  };\n"
+     "  // Viele lange Stimmen: als Mono halten, sonst wird der Speicher knapp", 1),
+    ('Gesang: Solange die Vorschau offen ist, rechnet im Hintergrund nichts die ganzen Spuren neu (sonst stockt der Regler)',
+     "const m = M(); if (!m || SP.locked() || (SP.auto && SP.auto.run)) return; const med = k => SP.A.get(k.asset), need",
+     "const m = M(); if (!m || SP.locked() || (SP.auto && SP.auto.run) || SP.voxRuhe) return; const med = k => SP.A.get(k.asset), need", 1),
+    ('Gesang: Tonstück der Vorschau beginnt mitten in der Spur (spOff); der Entzischer rechnet weiter in der Zeit der Spur',
+     "const skip = Math.max(0, T - t0), when = at + t0 + skip - T, d = t1 - t0 - skip, so = src + skip * rate; if (d < 0.004 || so >= buf.duration) continue;",
+     "const skip = Math.max(0, T - t0), when = at + t0 + skip - T, d = t1 - t0 - skip, so = src + skip * rate, sp = so - (buf.spOff || 0), vor = sp < 0 ? -sp / rate : 0; if (d - vor < 0.004 || sp >= buf.duration) continue;", 1),
+    ('Gesang: Quelle startet an der Stelle im Tonstück',
+     "s.start(when, so, Math.min(d * rate, buf.duration - so)); nodes.push(s); }]);",
+     "s.start(when + vor, Math.max(0, sp), Math.min((d - vor) * rate, buf.duration - Math.max(0, sp))); nodes.push(s); }]);", 1),
+    ('Gesang: „auch Gesprochenes stimmen“ bleibt beim Laden eines Projekts erhalten',
+     "tight: bool(kl.tight, true), nr: bool(kl.nr, true) }, bpm:",
+     "tight: bool(kl.tight, true), nr: bool(kl.nr, true), alle: bool(kl.alle, false) }, bpm:", 1),
+    ('Gesang: Die Automatik nimmt die gemerkte Stärke und die Wahl „Als Gesang bearbeiten“ aus dem einfachen Weg',
+     "klang: { ...SP.KLANGS[opt.klang in SP.KLANGS ? opt.klang : 'pop'].d, tight: !!opt.tight } }); });",
+     "klang: { ...SP.KLANGS[opt.klang in SP.KLANGS ? opt.klang : 'pop'].d, tight: !!opt.tight, ...(typeof opt.tune === 'number' && isFinite(opt.tune) ? { tune: SP.clamp(opt.tune, 0, 1), hard: false } : {}), ...(opt.alle ? { alle: true } : {}) } }); });", 1),
+    ('Gesang: Tonart auch aus Stimmen, die von Hand als Gesang gelten',
+     "  SP.multiPlan = async (kind, ids, mus, onP, extra = []) => {",
+     "  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {", 1),
+    ('Gesang: … die als Sprache erkannten zählen dann mit',
+     "S = (kind === 'musikvideo' ? [ref] : vid).map(va).filter(v => SP.voiceKind(v) === 'gesang'); let key = null, tuning = 0;",
+     "S = (kind === 'musikvideo' ? [ref] : vid).map(va).filter(v => SP.voiceKind(v) === 'gesang' || (alle && SP.voiceKind(v) === 'sprache')); let key = null, tuning = 0;", 1),
+    ('Gesang: Die Automatik reicht die Wahl an die Planung weiter',
+     "}, src.extra)); halt(); gone(); const now = SP.multiSources();",
+     "}, src.extra, !!opt.alle)); halt(); gone(); const now = SP.multiSources();", 1),
+    ('Gesang: Nach der Vorschau die ganzen Spuren im Hintergrund nachrechnen (für die Werkzeuge für Profis)',
+     "  SP.on('change', ({ live }) => { if (live) return; const m = M(), ids = new Set(m ? m.tracks.map(k => k.id) : []); for (const id of [...vox.keys()]) if (!ids.has(id)) vox.delete(id); if (m) vlater(); });",
+     "  SP.voxNach = () => { if (M()) vlater(); };\n"
+     "  SP.on('change', ({ live }) => { if (live) return; const m = M(), ids = new Set(m ? m.tracks.map(k => k.id) : []); for (const id of [...vox.keys()]) if (!ids.has(id)) vox.delete(id); if (m) vlater(); });", 1),
+    ('Gesang: Werkzeuge für Profis zeigen, dass 100 % der Effekt ist (die Stärke ist stufenlos)',
+     "U.slider({ id: 'ktune', label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: SP.KLANG0.tune, fmt: n => (n > 0 ? pc(n) : 'aus'), get: () => SP.P.multi.klang.tune, set: K('tune') })",
+     "U.slider({ id: 'ktune', label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: SP.KLANG0.tune, fmt: n => (n >= 0.995 ? 'Effekt' : n > 0 ? pc(n) : 'aus'), get: () => SP.P.multi.klang.tune, set: K('tune') })", 1),
+    ('Gesang: ebenso je Spur',
+     "label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: m.klang.tune, fmt: n => (n > 0 ? pc(n) : 'aus'),",
+     "label: 'Tonhöhe', min: 0, max: 1, step: 0.05, scale: 100, def: m.klang.tune, fmt: n => (n >= 0.995 ? 'Effekt' : n > 0 ? pc(n) : 'aus'),", 1),
+    ('Gesang: Hinweis am Schalter „Harte Korrektur“',
+     "U.toggle({ label: 'Harte Korrektur', hint: 'Springt sofort auf den Ton, hörbar als Effekt', get: () => q.hard, set: K('hard') })",
+     "U.toggle({ label: 'Harte Korrektur', hint: 'Springt sofort auf den Ton, hörbar als Effekt. Dasselbe wie Tonhöhe ganz rechts; ab 80 % kommt der Effekt stufenlos dazu', get: () => q.hard, set: K('hard') })", 1),
+    ('Gesang: Tonart und Stimmung an einer Stelle (die Planung und „Trotzdem stimmen“ im einfachen Weg rechnen gleich)',
+     "  // Erkennen und Synchronisieren, ohne das Projekt anzufassen\n  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {",
+     "  // Tonart und Stimmung aus den untersuchten Stimmen\n"
+     "  SP.tonartVon = async S => { const k = await SP.songKey(S); let x = 0, y = 0, w = 0; for (const v of S) if (v.tuneConf > 0.5) { const a = v.tuning / 100 * 2 * Math.PI, q = v.stable * v.voiced; x += Math.cos(a) * q; y += Math.sin(a) * q; w += q; } return { key: { root: k.root, minor: k.minor, scale: k.scale, conf: +k.conf.toFixed(3) }, tuning: w > 0 && Math.hypot(x, y) / w > 0.6 ? +(Math.atan2(y, x) / (2 * Math.PI) * 100).toFixed(1) : 0 }; };\n"
+     "  // Dasselbe für das offene Projekt: aus den Stimmen, die gestimmt werden (mit alle auch, was die App für gesprochen hält).\n"
+     "  // Für „Trotzdem stimmen“ im einfachen Weg: Ein Projekt ohne erkannten Gesang hat noch keine Tonart.\n"
+     "  SP.voxTonart = async alle => { const m = SP.P.multi; if (!m) return null; const S = []; for (const id of new Set(m.tracks.filter(k => k.role === 'stimme' && !k.harm).map(k => k.asset))) { const A = SP.A.get(id); if (!A || !A.audio) continue; const v = A.va || (await SP.voiceAnalyse(A)), art = SP.voiceKind(v); if (art === 'gesang' || (alle && art === 'sprache')) S.push(v); } return S.length ? SP.tonartVon(S) : null; };\n"
+     "  // Erkennen und Synchronisieren, ohne das Projekt anzufassen\n  SP.multiPlan = async (kind, ids, mus, onP, extra = [], alle = false) => {", 1),
+    ('Gesang: Die Planung nimmt die gemeinsame Rechnung',
+     "    if (S.length) { const k = await SP.songKey(S); key = { root: k.root, minor: k.minor, scale: k.scale, conf: +k.conf.toFixed(3) }; let x = 0, y = 0, w = 0; for (const v of S) if (v.tuneConf > 0.5) { const a = v.tuning / 100 * 2 * Math.PI, q = v.stable * v.voiced; x += Math.cos(a) * q; y += Math.sin(a) * q; w += q; } tuning = w > 0 && Math.hypot(x, y) / w > 0.6 ? +(Math.atan2(y, x) / (2 * Math.PI) * 100).toFixed(1) : 0; }\n    say(1, ''); return { sync, ref, key, tuning, seq };",
+     "    if (S.length) ({ key, tuning } = await SP.tonartVon(S));\n    say(1, ''); return { sync, ref, key, tuning, seq };", 1),
+    # Gesang oder Sprache, gemessen an echten Stimmen (23. Dezember 2026, docs/ABNAHME.md I30 bis I32). Bis dahin galt als
+    # Gesang, wessen Tonhöhe lange fast still stand (über 100 ms höchstens 42 Cent Bewegung, mindestens 160 ms am Stück). So
+    # singt der Messgesang, aber kaum ein Mensch: Echte Stimmen wackeln im Ton um einen halben Halbton und mehr, schleifen
+    # an und haben Vibrato. Von sieben echten Gesangsaufnahmen hielt die App drei für gesprochen (zwei von drei Stücken aus
+    # vocadito, dazu eine karnatische Phrase). Was Gesang von Sprache an echten Aufnahmen trennt: Gesang hält Vokale lang
+    # (über 80 % der Zeit mit Stimme liegt in Stücken ab 350 ms, bei Sprache höchstens die Hälfte) und bleibt auf Tönen
+    # stehen, auch wenn die Stimme dabei wackelt (die Tonhöhe liegt über 190 ms, etwa eine Vibrato-Periode, auf einer fast
+    # waagrechten Geraden: bei Gesang ab 20 % der Zeit, bei Sprache höchstens 15 %).
+    ('Gesang: Gesang oder Sprache an langen Stücken und an Tönen, die auch mit Wackeln stehen (gemessen an echten Stimmen)',
+     "      const sing = Math.max(0, Math.min(1, (stR - 0.16) / 0.42)) * 0.65 + Math.max(0, Math.min(1, (meanRun - 0.22) / 0.55)) * 0.35, fl = [], seg = []; void fl;",
+     "      // lang: Anteil der Zeit mit Stimme in Stücken ab 350 ms. ruhig: Anteil, in dem die Tonhöhe über ±90 ms auf einer Geraden\n"
+     "      // mit höchstens 250 Cent/s liegt (Rest höchstens 60 Cent, das lässt Vibrato zu). stellen: wie viele solche Stellen ab 60 ms\n"
+     "      // (mit Rand ab 240 ms). Unter drei Stellen ist es kein Lied (ein „Mmmh“, ein gedehntes „Ähm“).\n"
+     "      let lang = 0, ruhig = 0, stellen = 0; for (let i = 0; i < n; ) { if (!f0[i] || !act[i]) { i++; continue; } let j = i; while (j < n && f0[j] && act[j]) j++; if (j - i >= 35) lang += j - i; let len = 0;\n"
+     "        for (let q = i + 9; q < j - 9; q++) { let sy = 0, sxy = 0; for (let u = -9; u <= 9; u++) { sy += cents[q + u]; sxy += u * cents[q + u]; } const sl = sxy / 570, mu = sy / 19; let e = 0; for (let u = -9; u <= 9; u++) { const r = cents[q + u] - mu - sl * u; e += r * r; } if (Math.abs(sl) < 2.5 && e <= 68400) { ruhig++; len++; } else { if (len >= 6) stellen++; len = 0; } }\n"
+     "        if (len >= 6) stellen++; i = j; }\n"
+     "      const kl = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))), langR = voiced ? lang / voiced : 0, ruhigR = voiced ? ruhig / voiced : 0, sing0 = Math.sqrt(kl(ruhigR, 0.10, 0.30) * kl(langR, 0.45, 0.75)) * 0.8 + kl(meanRun, 0.20, 0.45) * 0.2;\n"
+     "      const sing = stellen >= 3 ? sing0 : Math.min(sing0, 0.3), fl = [], seg = []; void fl;", 1),
+    ('Gesang: die neuen Merkmale stehen im Ergebnis (zum Nachmessen)',
+     "voicedRatio: vr, stable: stR, held: voiced ? held / voiced : 0, meanRun, sing, tuning,",
+     "voicedRatio: vr, stable: stR, held: voiced ? held / voiced : 0, meanRun, sing, lang: langR, ruhig: ruhigR, stellen, tuning,", 1),
+    ('Gesang: Gesang ist, was nach den neuen Merkmalen mindestens 0,5 erreicht',
+     "v.sing >= 0.42 && v.held >= 0.08 ? 'gesang' : 'sprache'",
+     "v.sing >= 0.5 ? 'gesang' : 'sprache'", 1),
+    # Für die Wahl der Art des Videos etwas strenger: In Ausschnitten von 5 s erreicht echte Sprache höchstens 0,46, echter
+    # Gesang mindestens 0,56; ab 8 s liegen sie bei höchstens 0,11 und mindestens 0,76.
+    ('Gesang: die Automatik hält ein Video ab 0,55 für gesungen',
+     "return kind(A) === 'gesang' && v.sing >= 0.5 && v.held >= 0.14; }",
+     "return kind(A) === 'gesang' && v.sing >= 0.55; }", 1),
+    # Knack am Ende eines Tons (23. Dezember 2026, gefunden beim Messen mit tiefer Stimme): Am Ende eines stimmhaften Stücks
+    # blendet der Tonhöhenwandler über 8 ms zurück zum Original. Lag das letzte Korn fast eine ganze Periode vor dem Ende
+    # (etwa in jedem siebten Stück, wenn nach oben gestimmt wird), fiel die Summe der Fenster dort unter 0,05, und der Wandler
+    # sprang mitten in der Blende von seinem Klang zum Original: ein Sprung von bis zu einem Sechstel des Pegels an der
+    # Stelle, bei tiefer Stimme am größten. Jetzt geht er stetig über: Unter einer Fenstersumme von 0,25 mischt er sein Korn
+    # und das Original im Verhältnis der Fenstersumme.
+    ('Gesang: der Tonhöhenwandler springt am Ende eines Tons nicht mehr zum Original',
+     "v = low > 0 ? buf[q] * 1.2 : nrm[q] > 0.05 ? buf[q] / nrm[q] : x[a0 + q];",
+     "v = low > 0 ? buf[q] * 1.2 : nrm[q] >= 0.25 ? buf[q] / nrm[q] : (buf[q] + x[a0 + q] * (0.25 - nrm[q])) * 4;", 1),
+    # Vorhören (24. Dezember 2026, docs/ABNAHME.md, E15): Im einfachen Weg hört die App schon zu, während man in Schritt 2 den
+    # Stil aussucht (app/einfach.js, vorhoeren). Startet dann die Automatik, übernimmt sie dieses Zuhören: Ihre Anzeige hängt
+    # sich an (hoert), und sie wartet auf dessen Ergebnis (fertig). Läuft es für ein anderes Video oder in einer anderen
+    # Sprache, hört es auf, und das Mitschreiben beginnt wie sonst.
+    ('Vorhören: die Automatik übernimmt, was schon gehört wird',
+     "async function start(assetId, opt = {}) {\n    if (R.run) return false;",
+     "async function start(assetId, opt = {}) {\n"
+     "    const V = R.run; if (V && V.vor && !opt.vor) { if (V.asset === assetId && V.sprache === R.lang && !opt.lied && !V.ctl.signal.aborted) { V.vor = false; V.hoert = opt.onStep; if (V.hoert) V.hoert(V); return V.fertig; } V.ctl.abort(); while (R.run === V) await SP.sleep(30); }\n"
+     "    if (R.run) return false;", 1),
+    ('Vorhören: der Fortschritt geht an den, der zuhört',
+     "opt.onStep && opt.onStep(run); };", "const f = run.hoert || opt.onStep; f && f(run); };", 1),
+    # Ein Text, der inzwischen anders ins Projekt kam, bleibt. Und das Vorhören ist kein eigener Schritt im Verlauf: „Rückgängig“
+    # (etwa nach „Video entfernt“) nähme sonst den Text zurück statt der letzten Änderung von Hand.
+    ('Vorhören: vorhandener Text bleibt',
+     "if (SP.P.id !== pid || !SP.P.assets[assetId]) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });\n      R.run = null;",
+     "if (SP.P.id !== pid || !SP.P.assets[assetId] || (run.vor && (SP.P.words[assetId] || []).length)) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });\n      R.run = null;", 1),
+    ('Vorhören: kein eigener Schritt im Verlauf',
+     "SP.autoPlace(); SP.end(); done = true;",
+     "SP.autoPlace(); SP.end(); if (run.vor) { const u = SP.history.undo; if (u.length && u[u.length - 1].label === 'Mitgeschrieben') u.pop(); } done = true;", 1),
+    ('Vorhören: bei Gesang braucht es niemand',
+     "res.mode = mode; X.run.steps =", "res.mode = mode; if (mode !== 'sprache' && SP.asr.run && SP.asr.run.vor) SP.asr.run.ctl.abort(); X.run.steps =", 1),
 ]
 
 
