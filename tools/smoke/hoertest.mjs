@@ -65,7 +65,7 @@ const lauf = async (name, key) => {
   const ref = JSON.parse(fs.readFileSync(path.join(OUT, `hoertest-${name}.json`), 'utf8'));
   const page = await browser.newPage(), errors = [];
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
-  await page.addInitScript(() => { try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ } window.SPAppNative = { info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {}, work() {}, claude() {}, claudeCancel() {}, askKey() {}, shareLast: () => false }; });
+  await page.addInitScript(() => { try { localStorage.setItem('sp-einfach', JSON.stringify({ aussehen: 2, modus: 'profi' })); } catch (e) { /* ohne Speicher */ } window.SPAppNative = { info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {}, work() {}, claude() {}, claudeCancel() {}, askKey() {}, shareLast: () => false }; });
   await page.goto(`${base}/assets/www/index.html`);
   await page.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
   const r = await page.evaluate(async ({ base, name, probe }) => {

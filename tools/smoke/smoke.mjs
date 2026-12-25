@@ -52,7 +52,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // Attrappe der App-Brücke (MainActivity → AppBridge). Wird vor allen Skripten der Seite gesetzt.
 // Diese Prüfungen gehen durch die Profi-Werkzeuge; den einfachen Modus prüft tools/smoke/bedienung.mjs
 const fake = () => {
-  try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
+  try { localStorage.setItem('sp-einfach', JSON.stringify({ aussehen: 2, modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
   window.__t = window.__t || {};
   Object.assign(window.__t, { key: window.__t.key !== false, grant: true, asks: 0, ids: [], saves: {}, wake: [], claude: [], settings: 0, imm: [] });
   const T = window.__t;
