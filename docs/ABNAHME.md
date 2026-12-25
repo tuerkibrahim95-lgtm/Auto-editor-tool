@@ -73,6 +73,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen | E |
 
 ### Ton
 
@@ -651,8 +652,12 @@ schrieb dazu: „Take those ui beispiele and mix it with frosted glas interface 
 der einfache Weg neu entstanden:
 
 - **Dein Video ist die Oberfläche.** Jeder Bildschirm hat zwei Lagen. Hinten steht dein eigenes Bild, so breit wie das Handy
-  und bis hinter Uhr und Akku; davor liegt unten, wo der Daumen ist, ein Blatt aus mattem Glas mit der Bedienung. Solange es
-  noch kein eigenes Bild gibt, steht dort die Figur aus dem Beispiel (`web/app/startbild.svg`).
+  und bis hinter Uhr und Akku; davor schwebt unten, wo der Daumen ist, eine Scheibe aus mattem Glas mit der Bedienung. Solange
+  es noch kein eigenes Bild gibt, steht dort die Figur aus dem Beispiel (`web/app/startbild.svg`).
+- **Man sieht, dass es Glas ist** (25. Dezember 2026, morgens). Am Abend davor lag das Blatt noch fest am unteren Rand und war
+  so dunkel, dass es eher wie eine Tafel wirkte. Jetzt schwebt es, links, rechts und unten mit demselben Abstand, an der
+  Kante fängt sich das Licht, und es lässt mehr vom Bild durch. Unter der Scheibe läuft das Video weich ins Dunkle aus, weil ein
+  Hochkantvideo kürzer ist als der Bildschirm eines Handys. Ecken und Knöpfe haben denselben Mittelpunkt (32 = 16 Abstand + 16).
 - **Das Glas ist gerechnet, nicht gefiltert** (`web/app/mattscheibe.js`). Der übliche Weg (`backdrop-filter`) zeichnet bei jedem
   Bildwechsel alles hinter dem Glas neu weich, und wie hell es dahinter wird, weiß vorher niemand. Hier gibt es eine kleine
   Fassung des Bilds, 54 Punkte breit, einmal weichgezeichnet; jede Glasfläche zeigt genau das Stück, vor dem sie liegt. Weil
@@ -676,7 +681,7 @@ Statusleiste, Tastatur, Einstellungen in Gruppen, Zeitangaben, wie man sie sagt,
 
 | Nr. | Kriterium | Grenze | Quelle |
 | --- | --- | --- | --- |
-| Z1 | Ein Bild, ein Blatt: auf jedem Bildschirm des einfachen Wegs | hinten ein Bild bis an den oberen Rand, davor genau ein Blatt bis an den unteren; der gelbe Knopf steht im Blatt und ist ohne Rollen ganz zu sehen; Schritt 2 passt auch bei 360 × 640 und 412 × 805 ohne Rollen | E |
+| Z1 | Ein Bild, eine Scheibe: auf jedem Bildschirm des einfachen Wegs | hinten ein Bild bis an den oberen Rand, davor genau eine Scheibe, links, rechts und unten 10 Punkte vom Rand (über der Knopfleiste des Handys); der gelbe Knopf steht in der Scheibe und ist ohne Rollen ganz zu sehen; Schritt 2 passt auch bei 360 × 640 und 412 × 805 ohne Rollen | E |
 | Z2 | Lesbar über jedem Bild: Schriftfarbe gegen die hellste Stelle des Glases hinter dem Text, mit Karte oder Knopf dazwischen | mindestens 4,5 : 1 auf jedem Bildschirm, auch vor einem weißen, schwarzen, roten, grünen, blauen, gelben, türkisen, pinken und einem gestreiften Bild | N: WCAG 2.2, 1.4.3 |
 | Z3 | Ein Tipp wirkt sofort | Auswahl, Satz und Bild nach höchstens 100 ms umgestellt; ein neuer Bildschirm steht nach höchstens 400 ms | E, nach Doherty (400 ms) |
 | Z4 | Die Schnittkante | Linie und Bild im selben Takt (höchstens 1 px auseinander), Schräge 6 zu 24, danach nichts übrig; Wischen über das Bild wechselt den Stil, ein kurzer Zug springt zurück, am Ende höchstens 54 px Gummiband; der erste Start zeigt einmal vorher und nachher; bei „Bewegung reduzieren“ keine Bewegung (F1) | E |
@@ -774,6 +779,27 @@ jedem Protokoll.
 | E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
 | E7 | alle sechs bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück; nach dem Neuberechnen fragen Zurück-Taste und „Neues Video“, „Abbrechen“ bleibt beim Clip (17. Dezember 2026) | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
+
+Leichter Einstieg und mattes Glas, gemessen auf GitHub in Lauf 112 (25. Dezember 2026, Chrome 159, ohne Grafikkarte; 754 Prüfungen
+bestanden, keine nicht):
+
+| Nr. | Ergebnis |
+| --- | --- |
+| D9 | in Echtzeit aufgenommen: an sieben Stellen Helligkeit 133 bis 158 von 255, nie Schwarz, 10,8 s (soll 10,8 s); ohne lesbare Datei eine klare Meldung, die App bleibt in Schritt 2 |
+| E9 | die vier Bilder sind nach 1 ms da (sie lagen schon bereit), kleinster Unterschied zweier Stile 7,7 von 255, Hollywood gegen TikTok in der großen Vorschau 10,5; Wechsel nach 88 ms; „Los geht’s“ endet bei 889 von 915 |
+| E10 | läuft nach 0,6 s von selbst; nach „Video sichern“ derselbe Spieler, kein Rücksprung; verdeckt still, zurück: läuft |
+| E11, E12 | bestanden |
+| E13 | drei Tipps, Aufnahme ohne weiteren Tipp in Schritt 2, nach dem Beenden angeboten; auf dem Android-Emulator die Aufnahme genau einmal in der Galerie |
+| E14 | zwei Knöpfe, zwei kleine Wege darunter, endet bei 893 von 915 |
+| E15 | beim Tipp auf „Los geht’s“ war das Zuhören bei 32 %, derselbe Lauf ging weiter; andere Sprache: neu; zurück zum Anfang: beendet |
+| Z1 | auf 15 Bildschirmen; Schritt 2 auch bei 360 × 640 und 412 × 805 ohne Rollen |
+| Z2 | kleinster Kontrast in der App 4,98 : 1; vor Weiß 4,63, Schwarz 8,21, Rot 5,42, Grün 4,94, Blau 5,91, Gelb 4,7, Türkis 4,84, Pink 5,37, Streifen 4,7 |
+| Z3 | Tipp auf einen Stil 15 ms, neue Bildschirme 15 bis 17 ms |
+| Z4 | Linie 0 px neben der Kante, Schräge 0,250; Wischen kino → tiktok, kurzer Zug springt zurück, Gummiband 39 px; der erste Start zeigt einmal vorher und nachher |
+| Z5 | fertig gegen roh 6,4 von 255; die Linie bei 13 % (Fortschritt 21 %), später 97 % (85 %); gehörte Wörter als Untertitel |
+| Z6, Z7 | bestanden |
+| Z8 | Knöpfe von 38 bis 845 von 915 (Leisten 28 und 48); mit Tastatur Feld 179 bis 227 im Bereich 94 bis 472 |
+| Z9 | 85 % frei; ein Tipp hält an; „Gesichert“ schlägt einmal |
 
 Wartezeit im Test, kein Kriterium: `bedienung.mjs` wartete beim neuen Berechnen nach „Zurückholen“ (E7) höchstens 600 s,
 beim ersten Durchlauf 900 s. Auf GitHub dauert beides gleich lang, je nach Rechner 490 s (Lauf 24), 532 s (Lauf 26, `main`),
@@ -1670,7 +1696,7 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### Beim Umbau auf mattes Glas (24. Dezember 2026)
+### Beim Umbau auf mattes Glas (24. und 25. Dezember 2026)
 
 Gefunden beim Messen, bevor jemand es sehen konnte:
 
@@ -1685,6 +1711,17 @@ Gefunden beim Messen, bevor jemand es sehen konnte:
   ein Ablauf beide (Z4: 0 px auseinander).
 - **Schritt 2 baute sich beim Lesen dutzendfach neu auf,** bei jedem fertigen Vorschaubild einmal, und brach dabei eine laufende
   Blende ab. Jetzt entsteht er nur neu, wenn sich etwas ändert, das dort zu sehen ist.
+- **Ohne den H.264-Kodierer des Handys wurde das Video schwarz** (D9). Kann die Web-Ansicht ihn nicht nutzen, nimmt die App das
+  Video in Echtzeit auf; das steckt seit der ersten Fassung darin und war nie gemessen. Solange das Videoelement dabei an eine
+  andere Stelle springt, hat es kein Bild: hier am Rechner waren so die ersten zwei Sekunden schwarz, auf dem Emulator alles. Jetzt
+  bleibt das letzte Bild stehen. Und eine leere Datei galt als fertiges Video; jetzt kommt eine Meldung. Normale Handys
+  haben diesen Kodierer, Ibos auch. Gefunden auf dem Android-Emulator, der keinen hat.
+- **Im Beispiel stand der Titel über dem eingeblendeten Bild.** Der einfache Weg zeigt das Beispiel jetzt ohne Titelzeile, eigene
+  Videos bekommen dort auch keine.
+- **Untertitel lugten halb hinter der Scheibe hervor,** wenn sie hoch ist („Jetzt filmen“). Jetzt sind sie ganz zu lesen oder ganz
+  dahinter, und das Gesicht steht in der freien Fläche.
+- **Ein Testvideo war auf GitHub zu lang** (J8, Lauf 111): Das Testbild unter dem Gesang hatte kein festes Ende, und ffmpeg schrieb je
+  nach Rechner bis zu einer Sekunde zu viel. An der App lag es nicht.
 - **Der Android-Emulator stürzte beim Prüfen ab,** sobald die Web-Ansicht ein Video entschlüsselte (kein Fehler der App: Das ganze
   Gerät war weg). Mit einem anderen Rechenweg für die Grafik (`swangle_indirect`) hält er durch; `geraet.yml` probiert der Reihe
   nach mehrere.
