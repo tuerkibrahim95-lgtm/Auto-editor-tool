@@ -1272,6 +1272,19 @@ PATCHES = [
     ('Härtung: Endkontrolle verkleinert das fertige Bild ebenso',
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;",
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); x.imageSmoothingQuality = 'high'; let worst = 0;", 1),
+    # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
+    # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
+    ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
+     "rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;",
+     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
+    ('Ersatzweg: gezeichnet wird das zuletzt gelesene Bild',
+     "SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });",
+     "merk(); SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
+    ('Ersatzweg: Eine Datei, die sich nicht öffnen lässt, ist kein fertiges Video',
+     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n",
+     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n"
+     "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); }); pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
+     "    if (!heil) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
     # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
     # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
     # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein

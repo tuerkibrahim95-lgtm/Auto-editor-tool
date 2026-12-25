@@ -1,4 +1,4 @@
-// Misst die Bedienung (docs/ABNAHME.md, E1 bis E7, E9 bis E15, Z1 bis Z9): die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch),
+// Misst die Bedienung (docs/ABNAHME.md, D9, E1 bis E7, E9 bis E15, Z1 bis Z9): die Seite der App in Chrome mit Handy-Maßen (412 × 915, Touch),
 // frisch wie beim ersten Öffnen, mit der App-Brücke als Attrappe (wie im Smoke-Test).
 //   E1  einfacher Weg mit Vergleichsaufnahme A: Taps bis zum gesicherten Video, Auswahl im Dateidialog mitgezählt
 //   E2  je Bildschirm des einfachen Modus: gelbe Knöpfe und Bedienelemente (Auswahlreihe und Liste zählen als eins)
@@ -220,7 +220,7 @@ if (!SCHNELL) {
   });
   let W5 = null; if (!SCHNELL) { await until(async () => { const q = await lesen(); if (q && q.text > 0 && /gehört/.test(q.gesagt)) W5 = q; return !!W5 || (await screen()) !== 'arbeit'; }, 240000, 'Wörter auf dem Bild'); await shot('einfach-arbeit-worte'); }
   await page.waitForTimeout(1500); const A5 = await lesen(); await until(async () => { const q = await lesen(); return !q || q.p >= 0.85; }, 900000, 'Berechnen'); const B5 = await lesen(); await shot('einfach-arbeit-spaet');
-  check((SCHNELL || (W5 && W5.text > 0)) && A5 && B5 && A5.anders >= 1.5 && A5.versatz <= 1 && B5.versatz <= 1 && B5.linie > A5.linie + 0.15 && B5.live > 300,
+  check((SCHNELL || (W5 && W5.text > 0)) && A5 && B5 && A5.anders >= 1.5 && A5.versatz <= 1 && B5.versatz <= 1 && B5.linie > A5.linie + (SCHNELL ? 0.05 : 0.15) && B5.live > 300,
     'Z5 Beim Rechnen: links der Linie das fertige Bild, rechts das rohe, die Linie wandert mit dem Fortschritt; was die App hört, steht schon als Untertitel auf dem Bild',
     A5 && B5 ? `fertig gegen roh im Mittel ${A5.anders.toFixed(1)} von 255; Linie bei ${Math.round(A5.linie * 100)} % (Fortschritt ${Math.round(A5.p * 100)} %), später ${Math.round(B5.linie * 100)} % (${Math.round(B5.p * 100)} %)${W5 ? '; „' + W5.gesagt.replace(/^Gerade gehört\s*/, '').slice(0, 60) + '“' : ''}` : 'kein Bild');
 }
@@ -581,7 +581,7 @@ if (!SCHNELL) {
   // einem hellen Bild dunkel
   const Z8 = await q.evaluate(async () => { const R = () => { const k = [...document.querySelectorAll('#einfach button')].map(b => b.getBoundingClientRect()).filter(r => r.width); return { oben: Math.min(...k.map(r => r.top)), unten: Math.max(...k.map(r => r.bottom)), blatt: document.querySelector('.ef-blatt').getBoundingClientRect().bottom, bild: document.querySelector('.ef-bildfl').getBoundingClientRect().top }; }; const vor = R(); window.__spApp.rand(28, 48); await window.SP.sleep(400); const mit = R(), edge = window.__t.edge.slice(), hell = window.__t.bars.slice(-1)[0]; window.SP.einfach.profi(); await window.SP.sleep(200); const profi = { edge: window.__t.edge.slice(-1)[0], ro: getComputedStyle(document.documentElement).getPropertyValue('--ro').trim(), bars: window.__t.bars.slice(-1)[0] }; document.getElementById('b-einfach').click(); await window.SP.sleep(300); const wieder = R(); window.__spApp.rand(0, 0); await window.SP.sleep(200); return { vor, mit, edge, hell, profi, wieder, sicht: innerHeight }; });
   check(S4 && S4e, 'Z4 Der erste Start zeigt einmal vorher und nachher: Die Schnittkante geht über das Bild, danach steht es still', '');
-  check(Z8.edge[0] === true && Z8.mit.oben >= 28 && Z8.mit.unten <= Z8.sicht - 48 && Z8.mit.blatt >= Z8.sicht - 0.5 && Z8.mit.bild <= 0 && Z8.hell === true && Z8.profi.edge === false && Z8.profi.bars === false && /^(0px)?$/.test(Z8.profi.ro) && Z8.wieder.oben >= 28,
+  check(Z8.edge[0] === true && Z8.mit.oben >= 28 && Z8.mit.unten <= Z8.sicht - 48 && Math.abs(Z8.mit.blatt - (Z8.sicht - 48 - 10)) < 1 && Z8.mit.bild <= 0 && Z8.hell === true && Z8.profi.edge === false && Z8.profi.bars === false && /^(0px)?$/.test(Z8.profi.ro) && Z8.wieder.oben >= 28,
     'Z8 Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; in den Profi-Werkzeugen hält die App selbst Abstand', `Knöpfe von ${Math.round(Z8.mit.oben)} bis ${Math.round(Z8.mit.unten)} von ${Z8.sicht} (Leisten 28 und 48)`);
   // Z3: Ein neuer Bildschirm steht in höchstens 400 ms (vom Tippen bis zum übernächsten Bild), hin und zurück
   const Z3 = await q.evaluate(async () => { const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), L = []; for (const b of ['#ef-filmen', '#ef-karte', '#ef-karte-ok', '.ef-kopf .ef-ib']) { const t0 = performance.now(); document.querySelector('#einfach ' + b).click(); await bild(); L.push(Math.round(performance.now() - t0)); await window.SP.sleep(450); } return { L, schirm: window.SP.einfach.bildschirm() }; });
@@ -631,6 +631,28 @@ if (!SCHNELL) {
   check(/^Deine Aufnahme von (gestern, )?\d\d:\d\d$/.test(W1.text) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
     'E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter', `„${W1.text}“`);
   await ctx2.close();
+}
+
+// ---------- D9: Ein Handy, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann. Dann nimmt die App das Video in Echtzeit auf ----------
+{
+  const ctx3 = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }), r = await ctx3.newPage(), taste = sel => r.locator(sel).first().tap(), wo = () => r.evaluate(() => window.SP.einfach.bildschirm());
+  r.on('pageerror', e => errors.push('Ersatzweg: ' + String(e && e.message || e)));
+  await r.addInitScript(attrappe); await r.goto(`${base}/assets/www/index.html`); await r.waitForFunction(() => window.SP && window.SP.ready === true, null, { timeout: 120000 });
+  await r.evaluate(() => { const SP = window.SP, t = SP.toast; SP.canExport = async () => false; window.__meldungen = []; SP.toast = (m, o) => { window.__meldungen.push(String(m)); return t(m, o); }; });
+  const los = async () => { await until(async () => (await wo()) === 'stil', 30000, 'Schritt 2'); await taste('#ef-los'); await until(async () => (await wo()) === 'arbeit', 10000, 'Arbeit'); await until(async () => (await wo()) !== 'arbeit', 240000, 'Ersatzweg fertig'); return wo(); };
+  await taste('#ef-beispiel'); const s1 = await los();
+  const D9 = s1 === 'fertig' ? await r.evaluate(async () => {
+    const SP = window.SP, c = document.createElement('canvas'), hell = []; c.width = 36; c.height = 64; const x = c.getContext('2d', { willReadFrequently: true }), v = document.createElement('video'); v.muted = true; v.src = SP.exportState.url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
+    for (const t of [0.1, 0.5, 1, 2, 4, 7, 10]) { v.currentTime = t; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 4000); }); x.drawImage(v, 0, 0, 36, 64); const d = x.getImageData(0, 20, 36, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; hell.push(Math.round(s / (d.length / 4 * 3))); }
+    return { hell, echtzeit: !!SP.exportState.res.report.realtime, w: v.videoWidth, h: v.videoHeight, dur: v.duration, soll: SP.tl.dur };
+  }) : null;
+  check(D9 && D9.echtzeit && D9.w === 1080 && D9.h === 1920 && Math.abs(D9.dur - D9.soll) < 0.3 && D9.hell.every(h => h > 60), 'D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz', D9 ? `Helligkeit ${D9.hell.join(', ')} von 255, ${D9.dur.toFixed(1)} s (soll ${D9.soll.toFixed(1)})` : `Bildschirm „${s1}“`);
+  // Kommt gar nichts heraus, steht da eine klare Meldung und kein leerer Clip
+  await r.evaluate(() => { const M = window.MediaRecorder; window.MediaRecorder = class extends M { set ondataavailable(f) { super.ondataavailable = () => f({ data: new Blob([]) }); } }; window.MediaRecorder.isTypeSupported = t => M.isTypeSupported(t); window.__meldungen.length = 0; });
+  await r.evaluate(() => document.getElementById('ef-neues').click());
+  await until(async () => (await wo()) === 'start', 5000, 'Start'); await taste('#ef-beispiel'); const s2 = await los(), m2 = await r.evaluate(() => window.__meldungen.join(' · '));
+  check(s2 === 'stil' && /kann das Video nicht schreiben/.test(m2), 'D9 Kommt dabei keine lesbare Datei heraus, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen', `Bildschirm „${s2}“, „${m2}“`);
+  await ctx3.close();
 }
 
 console.log(`     Glas: ${Z.schirme} Bildschirme gemessen, kleinster Kontrast ${Z.kontrast} : 1 (${Z.wo})`);

@@ -367,7 +367,7 @@
   const glasKnopf = (name, label, fn, o = {}) => { const b = ib(name, label, fn, o); b.classList.add('ef-glas'); b.prepend(frost() || ''); return b; };
   const format = () => { const SP = SPx(), f = SP && SP.canvasSize && SP.P ? SP.canvasSize() : null; return f && f.w > 0 && f.h > 0 ? f : { w: 9, h: 16 }; };
   // Das Bild auf der Bühne: so breit wie der Bildschirm, im Format des Videos
-  const bildfl = (a, ...kids) => { const f = (a && a.format) || format(), { format: weg, ...rest } = a || {}; return el('div', { ...rest, class: 'ef-bildfl' + (rest.class ? ' ' + rest.class : ''), 'data-f': f.w + ':' + f.h, style: `aspect-ratio:${f.w}/${f.h}` }, kids); };
+  const bildfl = (a, ...kids) => { const f = (a && a.format) || format(), { format: weg, ...rest } = a || {}; return el('div', { ...rest, class: 'ef-bildfl' + (rest.class ? ' ' + rest.class : ''), 'data-f': f.w + ':' + f.h, style: `aspect-ratio:${f.w}/${f.h}` }, kids, MA() ? MA().saum() : null); };
   // Ein sehr kleines Vorschaubild steht unscharf da, bis das richtige kommt: Das Bild stellt sich scharf, statt Kästchen zu zeigen
   const leinwand = (a, q) => { const c = el('canvas', a); if (q) { malIn(c, q); c.classList.toggle('ef-grob', c.width < 240); } return c; };
   const malIn = (c, q) => { const w = q.naturalWidth || q.videoWidth || q.width, h = q.naturalHeight || q.videoHeight || q.height; if (!(w > 0)) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } try { c.getContext('2d', { alpha: false }).drawImage(q, 0, 0, w, h); c.classList.add('da'); } catch (e) { /* ohne Bild */ } };
@@ -414,13 +414,14 @@
       el('div', { class: 'ef-glas ef-blatt' }, frost(true), o.kopf || null, el('div', { class: 'ef-rolle' }, o.inhalt), o.fuss && o.fuss.some(Boolean) ? el('div', { class: 'ef-fuss' }, o.fuss) : null)));
 
   // Nach jedem Aufbau: das Bild an seinen Platz, das Glas davor. Hochkant liegt das Bild oben an und rückt höchstens so weit hinauf,
-  // dass die Untertitel (bei 73 % der Höhe) über dem Blatt zu lesen sind. Querformat steht mitten in der freien Fläche.
+  // dass die Untertitel (bei 73 % der Höhe) über dem Blatt zu lesen sind. Reicht das nicht, verschwinden sie ganz dahinter (nie halb),
+  // und das Gesicht (meist knapp über der Mitte) steht in der freien Fläche. Querformat steht mitten darin.
   function aufbauen(o = {}) {
     const M = MA(); if (!M || root.hidden) return;
     const box = root.querySelector('.ef-bildfl'), blatt = root.querySelector('.ef-blatt'), g = blatt ? blatt.getBoundingClientRect() : { top: innerHeight }; let lage = null;
     if (box && box.offsetWidth) {
       const [fw, fh] = (box.dataset.f || '9:16').split(':').map(Number), w = box.offsetWidth, h = w * fh / fw, ro = parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--ro')) || 0;
-      const y = h >= g.top - 40 ? (g.top < 90 ? 0 : -Math.max(0, Math.min(0.12 * h, 0.81 * h + 10 - g.top))) : Math.max(ro + 64, (g.top - h) / 2 + ro / 4);
+      const text = 0.81 * h + 10 - g.top, y = h < g.top - 40 ? Math.max(ro + 64, (g.top - h) / 2 + ro / 4) : g.top < 90 || text <= 0 ? 0 : text <= 0.12 * h ? -text : Math.max(-0.12 * h, Math.min(0, Math.max((ro + g.top) / 2 - 0.47 * h, g.top + 4 - 0.66 * h)));
       box.style.top = y.toFixed(1) + 'px'; box.style.setProperty('--mitte', Math.round(Math.max(ro + 90, Math.min(g.top, y + h)) / 2 + ro / 3 - y) + 'px');
       lage = { x: (innerWidth - w) / 2, y, w, h };
     }
@@ -1060,6 +1061,8 @@
   async function beispiel() {
     const SP = await warte();
     if (!SP.P.demo || SP.history.undo.length) await SP.loadDemo();
+    // Ohne die Titelzeile des Beispiels: Sie stünde über dem eingeblendeten Bild, und einen Titel setzt der einfache Weg auch sonst nicht
+    if (SP.P.demo && SP.P.title && SP.P.title.on) { SP.edit('Beispiel', P => { P.title.on = false; }); SP.history.undo.length = 0; SP.history.redo.length = 0; }
     S.demo = true; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
     go('stil', { reset: true }); S.stack = ['start'];
   }
@@ -1434,7 +1437,7 @@
    Stärken (--k1 Karte, --k2 Knopf, --k3 gewählt) und Gelb für das eine Wichtige: den Hauptknopf, die Auswahl, den Fortschritt.
    Keine Linien, keine Verläufe, ein Abstand (14), Schrift links. */
 :root { --ro: env(safe-area-inset-top, 0px); --ru: env(safe-area-inset-bottom, 0px); }
-#einfach { --t1: #fff; --t2: #d9dbde; --t3: #c2c5ca; --k1: rgba(255,255,255,.08); --k2: rgba(255,255,255,.13); --k3: rgba(255,255,255,.2); --b2: rgba(255,255,255,.08); --li2: rgba(255,255,255,.3); position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #151617; color: var(--t1); font: 400 16px/1.4 var(--f); -webkit-tap-highlight-color: transparent; }
+#einfach { --t1: #fff; --t2: #e4e6e9; --t3: #cdd0d5; --k1: rgba(255,255,255,.07); --k2: rgba(255,255,255,.12); --k3: rgba(255,255,255,.2); --m: 10px; --p: 16px; --b2: rgba(255,255,255,.08); --li2: rgba(255,255,255,.3); position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #151617; color: var(--t1); font: 400 16px/1.4 var(--f); -webkit-tap-highlight-color: transparent; }
 #einfach button { cursor: pointer; color: inherit; } #einfach button:disabled { cursor: default; }
 #einfach :focus-visible { outline: 2.5px solid #fff; outline-offset: 2px; }
 .ef-i { flex: none; display: inline-grid; }
@@ -1446,29 +1449,30 @@
 .ef-bildfl { position: absolute; top: 0; left: 50%; width: min(100%, 480px); transform: translateX(calc(-50% + var(--zug, 0px))); overflow: hidden; }
 .ef-bildfl > canvas, .ef-bildfl > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .ef-alt { pointer-events: none; } .ef-bildfl > .ef-grob { filter: blur(12px) saturate(1.1); transform: scale(1.08); }
+.ef-bildfl > .ef-saum { inset: auto 0 0; z-index: 2; height: auto; pointer-events: none; }
 .ef-kante { position: absolute; top: 0; left: -1.5px; width: 3px; height: 100%; background: #fff; pointer-events: none; } .ef-kante.gelb { background: var(--gelb); }
-/* Mattes Glas: das weiche Bild (.ef-frost), darüber ein Hauch Korn und eine helle Kante, dann der Inhalt */
+/* Mattes Glas: das weiche Bild (.ef-frost), darüber ein Hauch Korn und die Kante, an der sich oben das Licht fängt, dann der Inhalt */
 .ef-frost { position: absolute; z-index: 0; display: block; max-width: none; pointer-events: none; } .ef-frost.ef-grund { inset: 0; width: 100%; height: 100%; }
 .ef-glas { position: relative; isolation: isolate; overflow: hidden; background: #2b2d2f; }
-.ef-glas::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--korn, none); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); pointer-events: none; }
+.ef-glas::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--korn, none); box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.13); pointer-events: none; }
 .ef-glas > :not(.ef-frost) { position: relative; z-index: 1; }
 @media (prefers-reduced-transparency: reduce) { .ef-glas > .ef-frost { display: none; } }
 /* Oben schweben Zurück und Titel */
 .ef-kopf { display: flex; align-items: center; gap: 8px; min-height: 48px; }
-.ef-oben { position: absolute; z-index: 3; top: calc(var(--ro) + 10px); left: max(14px, calc(50% - 226px)); right: max(14px, calc(50% - 226px)); }
+.ef-oben { position: absolute; z-index: 3; top: calc(var(--ro) + var(--m)); left: max(var(--m), calc(50% - 230px)); right: max(var(--m), calc(50% - 230px)); }
 .ef-weit { flex: 1 1 0; min-width: 0; }
 .ef-schild { box-sizing: border-box; min-width: 0; min-height: 48px; margin: 0; padding: 0 18px; border: 0; border-radius: 24px; display: flex; align-items: center; font: 500 15px/20px var(--f); }
 .ef-schild > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* Das Blatt unten: Nur der Teil in der Mitte rollt, der Hauptknopf bleibt stehen */
-.ef-vorn { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--ro) - 70px); display: flex; flex-direction: column; align-items: center; pointer-events: none; } .ef-vorn > * { pointer-events: auto; }
-.ef-blatt { box-sizing: border-box; flex: 0 1 auto; width: 100%; max-width: 480px; min-height: 0; display: flex; flex-direction: column; border-radius: 28px 28px 0 0; padding-bottom: var(--ru); }
-.ef-blatt::after { box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
-.ef-voll .ef-vorn { max-height: calc(100% - var(--ro) - 40px); }
+/* Das Blatt unten: eine Scheibe, die vor dem Bild schwebt, mit überall demselben Abstand zum Rand. Ihre Ecken und die der Knöpfe
+   haben denselben Mittelpunkt (32 = 16 Abstand + 16). Nur der Teil in der Mitte rollt, der Hauptknopf bleibt stehen */
+.ef-vorn { position: absolute; z-index: 2; left: var(--m); right: var(--m); bottom: calc(var(--ru) + var(--m)); max-height: calc(100% - var(--ro) - var(--ru) - var(--m) - 70px); display: flex; flex-direction: column; align-items: center; pointer-events: none; } .ef-vorn > * { pointer-events: auto; }
+.ef-blatt { box-sizing: border-box; flex: 0 1 auto; width: 100%; max-width: 480px; min-height: 0; display: flex; flex-direction: column; border-radius: 32px; box-shadow: 0 12px 36px rgba(0,0,0,.26); }
+.ef-voll .ef-vorn { max-height: calc(100% - var(--ro) - var(--ru) - var(--m) - 36px); }
 .ef-blatt.ef-waechst { flex: none; } .ef-waechst .ef-rolle { overflow: hidden; }
-.ef-blatt > .ef-kopf { flex: none; gap: 2px; padding: 10px 20px 0 8px; }
-.ef-rolle { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 4px; } .ef-rolle > * { flex: none; }
+.ef-blatt > .ef-kopf { flex: none; gap: 2px; padding: 10px var(--p) 0 6px; }
+.ef-rolle { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 20px var(--p) 4px; } .ef-rolle > * { flex: none; }
 .ef-voll .ef-rolle { padding-top: 10px; padding-bottom: 20px; -webkit-mask: var(--ef-aus); mask: var(--ef-aus); --ef-aus: linear-gradient(transparent, #000 10px calc(100% - 20px), transparent); }
-.ef-fuss { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 14px; }
+.ef-fuss { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px var(--p) var(--p); }
 /* Schrift */
 .ef-h1 { margin: 0; font: 600 clamp(23px, 6.6vw, 27px)/1.18 var(--f); letter-spacing: -.012em; outline: none; } #einfach .ef-h1:focus-visible { outline: none; } .ef-h1.klein { flex: 1; min-width: 0; font-size: 20px; line-height: 26px; letter-spacing: -.005em; }
 .ef-lead { margin: 0; font-size: 16px; line-height: 23px; color: var(--t2); text-wrap: pretty; } .ef-lead.klein { font-size: 15px; line-height: 21px; }
@@ -1484,7 +1488,7 @@
 .ef-ib { width: 48px; height: 48px; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; } .ef-ib.ef-glas { background: #2b2d2f; }
 .ef-klein { box-sizing: border-box; min-height: 48px; min-width: 48px; padding: 0 16px; flex: none; border: 0; border-radius: 14px; background: var(--k2); font: 500 15px/1.1 var(--f); display: inline-flex; align-items: center; justify-content: center; gap: 8px; } .ef-klein.links { align-self: flex-start; margin-top: 10px; } .ef-klein:disabled { opacity: .55; } .ef-klein.ohne-rand { background: none; color: var(--t2); padding: 0 8px; }
 /* Die eine Kartenart */
-.ef-karte, .ef-mehr { border-radius: 18px; background: var(--k1); }
+.ef-karte, .ef-mehr { border-radius: 16px; background: var(--k1); }
 .ef-mehr { box-sizing: border-box; width: 100%; min-height: 64px; padding: 10px 14px 10px 16px; border: 0; display: flex; align-items: center; gap: 14px; text-align: left; } .ef-mehr > .ef-i:last-child { color: var(--t2); }
 .ef-zeile-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; } .ef-zeile-t > span:first-child { font: 600 16px/21px var(--f); } .ef-zeile-t > span + span { font-size: 14px; line-height: 19px; font-weight: 400; color: var(--t2); text-wrap: pretty; }
 .ef-mehrliste { list-style: none; margin: 0; padding: 4px 0; } .ef-mehrliste .ef-mehr { background: none; }
@@ -1523,7 +1527,7 @@
 .ef-schritte { position: relative; list-style: none; margin: 0; padding: 0; min-height: 22px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .ef-punkt { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--li2); } .ef-punkt .ef-i { display: none; } li.fertig .ef-punkt { background: #fff; } li.jetzt .ef-punkt { background: var(--gelb); }
 .ef-schritte li > span:last-child { position: absolute; left: 0; right: 80px; top: 0; font: 600 15px/22px var(--f); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; } .ef-schritte li.jetzt > span:last-child { opacity: 1; }
-.ef-tipp { box-sizing: border-box; margin: 0; padding: 12px 16px; border-radius: 18px; background: var(--k1); display: flex; flex-direction: column; gap: 1px; font-size: 15px; line-height: 21px; color: var(--t2); } .ef-tipp[hidden] { display: none; } .ef-tipp b { font: 600 15px/21px var(--f); color: #fff; }
+.ef-tipp { box-sizing: border-box; margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--k1); display: flex; flex-direction: column; gap: 1px; font-size: 15px; line-height: 21px; color: var(--t2); } .ef-tipp[hidden] { display: none; } .ef-tipp b { font: 600 15px/21px var(--f); color: #fff; }
 /* Fertig */
 .ef-play { position: absolute; left: 50%; top: var(--mitte, 50%); width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; transition: opacity .3s; } #einfach .ef-play > .ef-i { grid-area: 1 / 1; } .ef-play.leise { opacity: 0; }
 /* Solange der Clip läuft, liegt nichts über ihm; ein Tipp auf das Bild hält an und holt alles zurück */
@@ -1535,7 +1539,7 @@
 .ef-gruppe { padding: 16px; display: flex; flex-direction: column; gap: 20px; } .ef-abschnitt { display: flex; flex-direction: column; } .ef-karte.ef-abschnitt { padding: 16px; } .ef-abschnitt p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--t2); } .ef-abschnitt p.ef-name { color: #fff; overflow-wrap: anywhere; }
 .ef-reihe { display: flex; align-items: flex-end; gap: 8px; } .ef-reihe .ef-seg { flex: 1; } .ef-weg { margin-bottom: 4px; }
 /* Listen: Herausgeschnittenes, Ansagen, gemerkte Wörter */
-.ef-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; } .ef-liste li { padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--k1); display: flex; align-items: center; gap: 12px; } .ef-karte .ef-liste { margin-top: 10px; gap: 4px; } .ef-karte .ef-liste li { padding: 0; background: none; }
+.ef-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; } .ef-liste li { padding: 12px 12px 12px 16px; border-radius: 16px; background: var(--k1); display: flex; align-items: center; gap: 12px; } .ef-karte .ef-liste { margin-top: 10px; gap: 4px; } .ef-karte .ef-liste li { padding: 0; background: none; }
 .ef-liste-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ef-liste q { font-size: 15px; line-height: 1.35; quotes: "„" "“"; overflow-wrap: anywhere; }
 .ef-was { font-size: 14px; line-height: 19px; color: var(--t2); } .ef-was.offen { color: #ffc9bd; } .ef-was.neu { color: #fff; font-weight: 600; } .ef-ansagen li.vielleicht q, .ef-ansagen li.keine q, .ef-ansagen li.aus q { color: var(--t2); }
 /* Regie per Ansage: die Karte */
@@ -1556,7 +1560,7 @@
 .ef-gs-text { margin: 0; min-height: 42px; font-size: 15px; line-height: 21px; color: var(--t2); } .ef-gs-text b { color: #fff; font-weight: 600; } .ef-gs-zahl { margin: 0; min-height: 40px; font-size: 14px; line-height: 20px; color: var(--t2); }
 .ef-gs-an { padding: 16px; } .ef-gs-an p { margin: 4px 0 0; font-size: 15px; line-height: 21px; color: var(--t2); }
 /* Regler */
-.ef-bild > canvas { opacity: 0; } .ef-bild > canvas.da { opacity: 1; } .ef-bild-warte { margin: 0; color: var(--t2); font-size: 15px; line-height: 21px; }
+.ef-bild > #ef-bild-vorschau { opacity: 0; } .ef-bild > #ef-bild-vorschau.da { opacity: 1; } .ef-bild-warte { margin: 0; color: var(--t2); font-size: 15px; line-height: 21px; }
 .ef-wert { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font: 500 16px/21px var(--f); } .ef-wert strong { font: 600 25px/1 var(--fc); font-variant-numeric: tabular-nums; }
 #einfach input.ef-regler { display: block; width: 100%; height: 48px; margin: -10px 0 -12px; --a: 0%; --li2: rgba(255,255,255,.3); }
 #einfach input.ef-regler::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; } #einfach input.ef-regler::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.45); }
@@ -1583,10 +1587,10 @@ body.messlauf #busy { z-index: 66; }
 /* Hinweise oben, damit sie im einfachen Modus keinen Knopf unten verdecken */
 html.ef-an #toasts { top: calc(var(--ro) + 66px); bottom: auto; }
 /* Meldungen und Rückfragen im einfachen Weg: dasselbe Glas. Sie sind klein und selten, darum darf es hier der Filter des Browsers sein */
-html.ef-an .toast { border-radius: 18px; padding: 12px 16px; background: rgba(40,42,44,.84); color: #fff; font: 500 15px/20px var(--f); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 10px 30px rgba(0,0,0,.35); } html.ef-an .toast.fehler { background: rgba(98,40,30,.9); }
+html.ef-an .toast { border-radius: 18px; padding: 12px 16px; background: rgba(40,42,44,.84); color: #fff; font: 500 15px/20px var(--f); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.13), 0 10px 30px rgba(0,0,0,.35); } html.ef-an .toast.fehler { background: rgba(98,40,30,.9); }
 html.ef-an .toast-btn { min-height: 48px; min-width: 48px; margin: -14px 0; }
-html.ef-an .ask { place-items: end center; padding: 12px 12px calc(var(--ru) + 12px); background: rgba(0,0,0,.45); } html.ef-an .ask-box { border: 0; border-radius: 28px; background: rgba(43,45,47,.88); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 24px 70px rgba(0,0,0,.5); }
-html.ef-an .ask-box > h3 { font-size: 20px; padding: 22px 20px 0; } html.ef-an .ask-box > p { padding: 6px 20px 0; font-size: 15px; line-height: 21px; color: #d9dbde; } html.ef-an .ask-box > .row { padding: 18px 20px 20px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+html.ef-an .ask { place-items: end center; padding: 10px 10px calc(var(--ru) + 10px); background: rgba(0,0,0,.45); } html.ef-an .ask-box { border: 0; border-radius: 32px; background: rgba(43,45,47,.8); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 0 0 1px rgba(255,255,255,.13), 0 24px 70px rgba(0,0,0,.5); }
+html.ef-an .ask-box > h3 { font-size: 20px; padding: 20px 16px 0; } html.ef-an .ask-box > p { padding: 6px 16px 0; font-size: 15px; line-height: 21px; color: #e4e6e9; } html.ef-an .ask-box > .row { padding: 18px 16px 16px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 html.ef-an .ask .btn { min-height: 54px; padding: 4px 12px; border-radius: 16px; font: 600 16px/1.2 var(--f); justify-content: center; } html.ef-an .ask .btn:not(.primary) { border: 0; background: rgba(255,255,255,.13); color: #fff; }   /* Tippflächen wie überall im einfachen Weg (E6) */
 #b-einfach { flex: none; gap: 2px; padding: 4px 12px 4px 6px; min-height: 44px; }
 @media (max-width: 899px) { #top .brand { display: none; } #top { gap: 6px; } }

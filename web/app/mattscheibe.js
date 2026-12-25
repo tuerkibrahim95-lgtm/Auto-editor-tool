@@ -13,14 +13,16 @@
 (function () {
   'use strict';
   const D = document, TB = 54, RAND = 12;
-  // Dunkelster und hellster Wert des Glases (0 bis 255). 78 ist so gewählt, dass die zweite Schriftfarbe (#d9dbde) auf einer
-  // Karte auf dem Glas noch mehr als 4,5 : 1 hat (Z2). Gerechnet wird mit der Leuchtdichte, die auch der Kontrast nimmt (WCAG):
-  // Ein kräftiges Rot oder Grün wirkt sonst dunkel genug und ist es nicht.
-  const TIEF = 40, HOCH = 78, LIN = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), GRENZE = LIN[HOCH];
+  // Dunkelster und hellster Wert des Glases (0 bis 255). 86 ist so gewählt, dass auch die Schrift auf einem Knopf
+  // in einer Karte auf dem Glas noch mehr als 4,5 : 1 hat (Z2). Gerechnet wird mit der Leuchtdichte, die auch der Kontrast nimmt (WCAG):
+  // Ein kräftiges Rot oder Grün wirkt sonst dunkel genug und ist es nicht. Je weiter die beiden auseinander liegen, desto mehr
+  // sieht man vom Bild dahinter.
+  const TIEF = 30, HOCH = 86, LIN = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), GRENZE = LIN[HOCH];
   const byte = v => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v)), leucht = (r, g, b) => 0.2126 * LIN[byte(r)] + 0.7152 * LIN[byte(g)] + 0.0722 * LIN[byte(b)];
   const flaeche = lesen => { const c = D.createElement('canvas'); return { c, x: c.getContext('2d', lesen ? { willReadFrequently: true } : undefined) }; };
   // roh bleibt auf der Grafikkarte (dafür muss sie über 128 × 128 groß sein): Von einem Video kommt so nur die kleine Fassung herüber
   const roh = flaeche(false), breit = flaeche(true), klein = flaeche(true), ROH = 160;
+  const DUNKEL = 0.7;      // was .ef-dunkel (30 % Schwarz) vom Grund übrig lässt
   let lage = null, da = false, ziel = null, stand = null, raf = 0, oben = 0, wurzel = D;
 
   const hell = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -35,7 +37,7 @@
     const f = Math.max(bw / q.width, bh / q.height); B.x.drawImage(q, (bw - q.width * f) / 2, (bh - q.height * f) / 2, q.width * f, q.height * f);
     if (lage) B.x.drawImage(q, RAND + lage.x * s, RAND + lage.y * s, lage.w * s, lage.h * s);
     const K = klein; K.c.width = tw; K.c.height = th;
-    if ('filter' in K.x) { K.x.filter = 'blur(3.4px)'; K.x.drawImage(B.c, -RAND, -RAND); K.x.filter = 'none'; }
+    if ('filter' in K.x) { K.x.filter = 'blur(2.9px)'; K.x.drawImage(B.c, -RAND, -RAND); K.x.filter = 'none'; }
     else { const m = flaeche(true); m.c.width = 9; m.c.height = Math.max(4, Math.round(9 * bh / bw)); m.x.imageSmoothingQuality = 'high'; m.x.drawImage(B.c, 0, 0, m.c.width, m.c.height); K.x.imageSmoothingQuality = 'high'; K.x.drawImage(m.c, -RAND, -RAND, bw, bh); }
     const d = K.x.getImageData(0, 0, tw, th), p = d.data, n = tw * th, L = new Float32Array(n);
     for (let i = 0; i < n; i++) L[i] = hell(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
@@ -48,8 +50,19 @@
     }
     return d;
   }
-  const alle = () => wurzel.querySelectorAll('canvas.ef-frost');
-  const malen = c => { if (!stand) return; if (c.width !== stand.width || c.height !== stand.height) { c.width = stand.width; c.height = stand.height; } c.getContext('2d').putImageData(stand, 0, 0); };
+  const alle = () => wurzel.querySelectorAll('canvas.ef-frost, canvas.ef-saum');
+  const malen = c => { if (!stand) return; if (c.classList.contains('ef-saum')) { saeumen(c); return; } if (c.width !== stand.width || c.height !== stand.height) { c.width = stand.width; c.height = stand.height; } c.getContext('2d').putImageData(stand, 0, 0); };
+  // Der Saum: Ein Hochkantvideo ist kürzer als der Bildschirm eines Handys. An seinem unteren Rand geht das Bild weich in das
+  // dunkle Glas darunter über, statt mit einer Kante aufzuhören. Fertig gerechnet als kleines Bild mit Durchsicht: Eine Maske
+  // über einem laufenden Video müsste das Handy bei jedem Bild neu rechnen
+  const SAUM = 120;
+  function saeumen(c) {
+    const s = stand.width / innerWidth, h = Math.max(4, Math.round(SAUM * s)), y1 = lage ? Math.round((lage.y + lage.h) * s) : 0, noetig = !!lage && lage.y + lage.h < innerHeight - 1 && lage.h > lage.w;
+    c.style.display = noetig ? '' : 'none'; if (!noetig) return; if (c.width !== stand.width || c.height !== h) { c.width = stand.width; c.height = h; }
+    const m = new ImageData(stand.width, h), q = m.data, d = stand.data, w = stand.width;
+    for (let y = 0; y < h; y++) { const a = Math.min(1, (y + 1) / h), e = 255 * a * a * (3 - 2 * a), z = Math.max(0, Math.min(stand.height - 1, y1 - h + y)) * w; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, o = (z + x) * 4; q[i] = d[o] * DUNKEL; q[i + 1] = d[o + 1] * DUNKEL; q[i + 2] = d[o + 2] * DUNKEL; q[i + 3] = e; } }
+    c.getContext('2d').putImageData(m, 0, 0);
+  }
   // Wechselt das Bild, fließt die Farbe des Glases in einer Viertelsekunde hinüber statt umzuspringen
   function hinueber(sofort) {
     cancelAnimationFrame(raf); raf = 0; if (!ziel) return;
@@ -71,6 +84,7 @@
   function legen(r0) {
     if (r0) wurzel = r0; const vw = innerWidth, vh = innerHeight;
     for (const c of alle()) {
+      if (c.classList.contains('ef-saum')) { malen(c); continue; }
       const r = c.parentNode.getBoundingClientRect(), s = c.style; s.width = vw + 'px'; s.height = vh + 'px'; s.left = -r.left + 'px';
       if (c.classList.contains('unten')) { s.top = 'auto'; s.bottom = (r.bottom - vh) + 'px'; } else { s.bottom = 'auto'; s.top = -r.top + 'px'; }
       malen(c);
@@ -101,6 +115,8 @@
     setze, legen, kante, linie, korn, NEIGUNG, TIEF, HOCH,
     // Ein Stück Glas: gehört als erstes Kind in eine Fläche mit overflow: hidden
     glas: unten => { const c = D.createElement('canvas'); c.className = 'ef-frost' + (unten ? ' unten' : ''); c.setAttribute('aria-hidden', 'true'); c.width = c.height = 1; return c; },
+    // Der weiche Übergang am unteren Rand des Bilds: gehört als letztes Kind in das Bild
+    saum: () => { const c = D.createElement('canvas'); c.className = 'ef-saum'; c.setAttribute('aria-hidden', 'true'); c.width = c.height = 1; c.style.height = SAUM + 'px'; c.style.display = 'none'; return c; },
     // Wie hell ist das Bild ganz oben (0 bis 255)? Danach richten sich die Zeichen der Statusleiste
     oben: () => (da ? oben : 0),
     // Für die Messung: das Glas, wie es gerade ist

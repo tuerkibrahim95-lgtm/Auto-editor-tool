@@ -54,9 +54,10 @@ fs.writeFileSync(V('abgeschnitten'), fs.readFileSync(V('voll')).subarray(0, 6000
 }
 ff('-f', 'lavfi', '-i', 'sine=f=440:d=6', '-c:a', 'aac', path.join(DIR, 'ton.m4a')); fs.copyFileSync(path.join(DIR, 'ton.m4a'), V('ton'));   // Ton in einer .mp4
 ff('-t', '4', '-i', S, '-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', 'log-level=error', '-tag:v', 'hvc1', '-pix_fmt', 'yuv420p', ...aac, V('hevc'));
-{ // Gesang: das Pop-Lied aus tools/smoke/gesang-synth.mjs unter einem Testbild
+{ // Gesang: das Pop-Lied aus tools/smoke/gesang-synth.mjs unter einem Testbild. Das Bild bekommt eine feste Länge: Mit -shortest allein
+  // schreibt ffmpeg je nach Rechner bis zu einer Sekunde Bild mehr als Ton (am 24. Dezember 2026 auf GitHub 11,5 statt 10,7 s)
   const g = singe(LIEDER.pop), wav = path.join(DIR, 'gesang.f32'); fs.writeFileSync(wav, Buffer.from(Float32Array.from(g.x).buffer));
-  ff('-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', wav, '-f', 'lavfi', '-i', 'testsrc2=s=720x1280:r=30', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('gesang'));
+  ff('-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', wav, '-f', 'lavfi', '-i', `testsrc2=s=720x1280:r=30:d=${(g.x.length / SR).toFixed(2)}`, '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('gesang'));
 }
 const echtVoll = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'packet=pts_time', '-select_streams', 'v:0', '-of', 'csv=p=0', V('abgeschnitten')], { encoding: 'utf8' }).trim().split('\n').filter(Boolean).pop();
 

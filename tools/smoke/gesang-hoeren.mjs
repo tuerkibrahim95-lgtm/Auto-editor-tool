@@ -44,10 +44,10 @@ const V = n => path.join(DIR, n + '.mp4'), ff = (...a) => execFileSync('ffmpeg',
 const x264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p'];
 const LIED = singe(LIEDER.pop);      // die Wahrheit: Tonhöhe je 10 ms, Ziel je Ton
 { const f = path.join(DIR, 'gesang.f32'); fs.writeFileSync(f, Buffer.from(Float32Array.from(LIED.x).buffer));
-  ff('-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', f, '-f', 'lavfi', '-i', 'testsrc2=s=360x640:r=15', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('gesang')); fs.unlinkSync(f); }
+  ff('-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', f, '-f', 'lavfi', '-i', `testsrc2=s=360x640:r=15:d=${(LIED.x.length / SR).toFixed(2)}`, '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('gesang')); fs.unlinkSync(f); }
 ff('-t', '4', '-i', path.join(ROOT, 'tools/quality/referenz/sprache.mp4'), '-vf', 'scale=360:-2', ...x264, '-c:a', 'aac', '-b:a', '160k', V('sprache'));
 // eine echte Stimme, 9 s (tools/quality/referenz/gesang/QUELLEN.md): Bis zum 23. Dezember 2026 hielt die App sie für gesprochen
-ff('-i', path.join(ROOT, 'tools/quality/referenz/gesang/vocadito_10.flac'), '-f', 'lavfi', '-i', 'testsrc2=s=360x640:r=15', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('echt'));
+ff('-i', path.join(ROOT, 'tools/quality/referenz/gesang/vocadito_10.flac'), '-f', 'lavfi', '-i', 'testsrc2=s=360x640:r=15:d=9.1', '-map', '1:v', '-map', '0:a', '-shortest', ...x264, '-c:a', 'aac', '-b:a', '192k', V('echt'));
 
 /* ---------- Seite ---------- */
 const server = http.createServer((req, res) => {
