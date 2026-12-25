@@ -59,10 +59,11 @@
   /* ---------- Arbeiter: jede Nachricht außer „set“ bekommt genau eine Antwort, in derselben Reihenfolge ---------- */
   // Wie bei Whisper lädt die Seite alles selbst (Arbeiter als Text, Modell als Dateien) und übergibt es: In der App beantwortet
   // nur die Seite Anfragen an die eigenen Dateien sicher.
-  const open = async () => {
+  // frei: mit dem großen Sprachmodell (graph/Gr.fst) für freies Hören ohne vorgegebenen Text (app/clips.js, lange Videos)
+  const open = async (frei = false) => {
     const get = async (u, size) => { const r = await fetch(u); const b = await r.arrayBuffer(); if (!r.ok || (size !== undefined && b.byteLength !== size)) throw new Error(`Wortgrenzen: ${u} fehlt oder ist unvollständig`); return b; };
     const src = new TextDecoder().decode(await get(BASE + 'worker.js')), list = JSON.parse(new TextDecoder().decode(await get(LIST)));
-    const files = []; for (const [name, size] of list.dateien) files.push([name, size ? await get(BASE + 'de/' + name, size) : new ArrayBuffer(0)]);   // leere Dateien gibt es nicht in jedem Paket
+    const files = []; for (const [name, size] of list.dateien) if (frei || name !== 'graph/Gr.fst') files.push([name, size ? await get(BASE + 'de/' + name, size) : new ArrayBuffer(0)]);   // leere Dateien gibt es nicht in jedem Paket
     const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url), q = [], job = { w, dead: null };
     setTimeout(() => URL.revokeObjectURL(url), 20000);
     w.onmessage = e => { const k = q.shift(); if (!k) return; const m = e.data; if (m && m.event === 'error') k.no(new Error('Wortgrenzen: ' + m.error)); else k.ok(m); };
@@ -277,6 +278,6 @@
     } finally { job.close(); }
   };
 
-  G.place = place; G.available = available; G.tokensOf = tokensOf; G.refine = refine; G.later = later; G.check = check;
+  G.place = place; G.available = available; G.tokensOf = tokensOf; G.refine = refine; G.later = later; G.check = check; G.oeffnen = open;
   window.SP_WORTGRENZEN = G;
 })();

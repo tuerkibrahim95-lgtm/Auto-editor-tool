@@ -97,7 +97,8 @@
   const MEM = 'sp-einfach';
   const merk = (() => { try { return JSON.parse(localStorage.getItem(MEM) || '{}') || {}; } catch (e) { return {}; } })();
   const S = {
-    modus: merk.modus === 'profi' ? 'profi' : 'einfach',
+    // Das neue Aussehen soll jeder einmal sehen: Wer zuletzt in den Profi-Werkzeugen war, beginnt nach dem Update einmal hier
+    modus: merk.modus === 'profi' && merk.aussehen === 2 ? 'profi' : 'einfach',
     stil: ['kino', 'tiktok', 'podcast', 'doku'].includes(merk.stil) ? merk.stil : 'kino',
     menge: ['weniger', 'normal', 'mehr'].includes(merk.menge) ? merk.menge : 'normal',
     schrift: ['aus', 'normal', 'gross'].includes(merk.schrift) ? merk.schrift : 'normal',
@@ -122,7 +123,7 @@
     screen: 'start', stack: [], vonEinfach: false, work: null, bericht: null, gespeichert: null, stand: null, demo: false,
     zurueck: [], musikBasis: null, entwurf: null, schnapp: null, fehler: '', waehlt: false
   };
-  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl, bild: S.bild, gesang: S.gesang, clips: S.clips, karteOffen: S.karteOffen })); } catch (e) { /* nur für diese Sitzung */ } };
+  const merken = () => { try { localStorage.setItem(MEM, JSON.stringify({ aussehen: 2, modus: S.modus, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, schnittton: S.schnittton, regieWahl: S.regieWahl, bild: S.bild, gesang: S.gesang, clips: S.clips, karteOffen: S.karteOffen })); } catch (e) { /* nur für diese Sitzung */ } };
 
   const STILE = [['kino', 'Hollywood', 'Wie im Kino: warme Farben, ruhige Bewegung.'], ['tiktok', 'TikTok', 'Schnell: kräftige Farben, große Wörter.'], ['podcast', 'Podcast', 'Ruhig: dunkler, der Text auf einer Fläche.'], ['doku', 'Doku', 'Sachlich: weiche Farben, schlichte Schrift.']];
   // Gezeichnete Vorschau je Stil: Bild und Untertitel so, wie die Automatik sie setzt (X.STYLES, SP.CAPS, SP.LOOKS)
@@ -289,8 +290,14 @@
   };
   if (window.__spApp) window.__spApp.rand = (o, u) => { raender = [o, u].map(x => Math.max(0, Math.min(240, +x || 0))); rand(); aufbauen({ sofort: true }); };
   const sicht = on => {
-    root.hidden = !on; D.documentElement.classList.toggle('ef-an', on); inertNow(); rand(); if (typeof schrift === 'function') schrift();
+    root.hidden = !on; D.documentElement.classList.toggle('ef-an', on); inertNow(); rand(); if (typeof schrift === 'function') schrift(); if (!on) profiGlas();
   };
+  // Die Profi-Werkzeuge tragen dasselbe Glas: hinten das eigene Bild, weich und dunkel, davor die Bereiche als Scheiben
+  let pgUhr = 0; function profiGlas() {
+    const M = window.SP_MATT, SP = SPx(); if (!M || !SP || !SP.P || !root.hidden) return; let g = D.getElementById('pg-grund');
+    if (!g) { g = el('div', { id: 'pg-grund', 'aria-hidden': 'true' }, M.glas()); D.body.prepend(g); addEventListener('resize', () => { if (root.hidden) profiGlas(); }); for (const e of ['thumb', 'projekt', 'asset']) SP.on(e, () => { if (!root.hidden || pgUhr) return; pgUhr = setTimeout(() => { pgUhr = 0; profiGlas(); }, 700); }); }
+    const k = (SP.P.takes || [])[0], A = k && SP.A.get(k.asset), b = (A && A.thumbs && A.thumbs.length && A.thumbs[A.thumbs.length >> 1].c) || START.fertig || null; M.legen(g); if (b) M.setze(b, null, { sofort: true });
+  }
   // Unter dem einfachen Modus ist die Profi-Ansicht nicht erreichbar (Tabulator, Vorlesen). Hinweise und Rückfragen bleiben.
   const inertNow = () => {
     const on = !root.hidden, SP = SPx(), ex = !!(SP && SP.exportState && SP.exportState.run);
@@ -303,6 +310,7 @@
     render(true);
   };
   const back = () => {
+    langAus(); if (S.screen === 'suche') { if (S.lang && S.lang.halt) S.lang.halt.aborted = true; return true; }
     if (S.screen === 'aendern' || S.screen === 'ansagen') { verwerfen(); return true; }   // Zurück verwirft, auch die Schalter der Ansagen
     if (S.screen === 'gesang' && S.stack[S.stack.length - 1] !== 'aendern') { verwerfen(); return true; }   // direkt vom fertigen Video geöffnet: ebenso
     if (!S.stack.length) return false;
@@ -512,7 +520,7 @@
     return schirm({ cls: 'ef-b-start', buehne: buehneStill({ id: 'ef-startbild' }),
       oben: oben({ zurueck: false, end: gear }),
       inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Video rein, Clip raus'),
-        el('p', { class: 'ef-lead' }, 'Versprecher und Pausen fliegen raus, Untertitel kommen dazu. Dein Video bleibt auf deinem Handy.'),
+        el('p', { class: 'ef-lead' }, 'Versprecher und Pausen fliegen raus, Untertitel kommen dazu. Aus einem langen Video werden mehrere Clips. Alles bleibt auf deinem Handy.'),
         own ? zeile('ef-weiter', daumen(material().thumb, 36, 48, 'ef-weiter-d'), 'Weitermachen', weiterMit(own), weiter, { cls: 'ef-weiter' })
           : laedt ? zeile('ef-weiter', 'galerie', 'Weitermachen', ladeZeile(), weiter, { cls: 'ef-weiter' }) : null],
       fuss: [wartet ? btn('Deine Aufnahme von ' + wannKurz(new Date(wartet)), () => waehlen({ abholen: true }), { cls: 'primary', icon: 'kamera', id: 'ef-aufnahme' }) : null,
@@ -599,7 +607,7 @@
 
   SCREENS.stil = () => {
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
-    const titel = m.laedt ? ladeTitel() : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
+    const titel = S.serie && (m.laedt || m.n) ? mengeClips(S.serie.L.length) : m.laedt ? ladeTitel() : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
     const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && 'Musik', imgs && (imgs === 1 ? 'ein Bild' : imgs + ' Bilder')].filter(Boolean); })() : [];
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
     // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
@@ -643,7 +651,7 @@
           nummern.slice(0, 8).map(b => el('span', { class: 'ef-bildnr-e' }, daumen(b.bitmap, 36, 48, 'ef-bildnr-d'), el('span', null, 'Bild ' + b.nr))),
           nummern.length > 8 ? el('span', { class: 'ef-bildnr-e mehr' }, 'und ' + (nummern.length - 8) + ' mehr') : null) : null,
         kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, nurTon ? 'Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik, Bilder“ darunter.' : 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null],
-      fuss: [kaputt ? btn('Anderes Video wählen', () => waehlen(), { cls: 'primary', icon: 'galerie' }) : btn('Los geht’s', () => rechnen({ auto: true }), { cls: 'primary', disabled: !m.laedt && !m.n, id: 'ef-los' })] });   // geht sofort: Das Video wird hinter dem Fortschritt zu Ende gelesen (L3)
+      fuss: [kaputt ? btn('Anderes Video wählen', () => waehlen(), { cls: 'primary', icon: 'galerie' }) : btn('Los geht’s', () => (S.serie ? serieLos() : rechnen({ auto: true })), { cls: 'primary', disabled: !m.laedt && !m.n, id: 'ef-los' })] });   // geht sofort: Das Video wird hinter dem Fortschritt zu Ende gelesen (L3)
   };
 
   SCREENS.sprache = () => {
@@ -660,7 +668,7 @@
     w.kanteDa = -1; w.karte = '';
     return schirm({ cls: 'ef-b-arbeit',
       buehne: buehne(bildfl({ id: 'ef-werk', class: 'ef-werk' }, roh ? leinwand({ class: 'ef-still ef-roh', 'aria-hidden': 'true' }, roh) : null, leinwand({ class: 'ef-daumen', id: 'ef-live', width: 9, height: 16, 'aria-hidden': 'true' }, schoen), el('i', { class: 'ef-kante gelb', id: 'ef-kante' }), el('canvas', { id: 'ef-worte', width: 9, height: 16, 'aria-hidden': 'true' }))),
-      inhalt: [el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip entsteht'), el('p', { class: 'ef-prozent', id: 'ef-prozent' }, '0 %')),
+      inhalt: [el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, S.serie && S.serie.L.length > 1 ? `Clip ${S.serie.i + 1} von ${S.serie.L.length} entsteht` : 'Dein Clip entsteht'), el('p', { class: 'ef-prozent', id: 'ef-prozent' }, '0 %')),
         el('div', { class: 'ef-balken', role: 'progressbar', 'aria-label': 'Fortschritt', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', id: 'ef-balken' }, el('i')),
         el('ol', { class: 'ef-schritte', id: 'ef-schritte' }, list.map(t => el('li', null, el('span', { class: 'ef-punkt', role: 'img', 'aria-label': 'kommt noch' }), el('span', null, t)))),
         // Das Gehörte zum Vorlesen (Bildschirmleser): Zu sehen ist es auf dem Bild
@@ -712,7 +720,7 @@
       : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, cls: 'gesichert', id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: 'primary', icon: 'sichern', id: 'ef-sichern' });
     const hint = alt ? 'Seitdem hat sich etwas geändert.' : saved ? `Liegt in deiner Galerie${S.gespeichert.wo ? ' (' + S.gespeichert.wo + ')' : ''}.` : 'Landet in deiner Galerie im Ordner Schnittplatz.';
     return schirm({ cls: 'ef-b-fertig' + (neu ? ' ef-frisch' : '') + (laeuft ? ' ef-laeuft' : ''), buehne: buehne(spieler),
-      oben: oben({ zurueck: false, end: glas('button', { type: 'button', class: 'ef-schild ef-knopf', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video') }),
+      oben: S.serie ? oben({ titel: S.serie.L.length > 1 ? 'Clip ' + (S.serie.i + 1) : null, label: 'Zurück zu deinen Clips' }) : oben({ zurueck: false, end: glas('button', { type: 'button', class: 'ef-schild ef-knopf', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video') }),
       inhalt: [el('div', { class: 'ef-fertig-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), zeiten),
         el('p', { class: 'ef-summe' }, zusammenfassung(r)),
         ansagenZeile(), gesangZeile(), regieTipp(r, alt)],
@@ -1035,13 +1043,21 @@
       feld.oncancel = () => { if (S.screen === 'start') render(); };
     }
     SP.pick(o.abholen ? 'video/x-aufnahme' : o.filmen ? 'video/*' : 'video/*,.mp4,.mov,.m4v,.webm,.mkv', !o.filmen && !o.abholen, async files => {
-      if (S.work) return;
+      if (S.work) return; S.serie = null; langWeg();
+      // Ein langes Video: Daraus werden auf Wunsch mehrere kurze Clips (app/clips.js, V1). Gelesen ist bis hier nur das Verzeichnis
+      if (files.length === 1 && window.SP_CLIPS) { const q = await window.SP_CLIPS.lesen(files[0]); if (q && q.dur >= window.SP_CLIPS.LANG) { S.lang = { q, laenge: 'mittel' }; go('lang', { reset: true }); S.stack = ['start']; return; } }
+      await nehmen(files);
+    });
+    if (feld) feld.removeAttribute('capture');      // gilt nur für diesen einen Aufruf; dasselbe Feld holt auch Musik und Bilder
+  }
+  async function nehmen(files, o = {}) {
+      const SP = SPx();
       // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel (sonst nähme es dessen Titel mit)
       // und nach einer Datei, die kein Video war: Eine Tondatei würde sonst als Musik unter dem nächsten Video liegen bleiben
       if (SP.P.demo || SP.P.takes.length || videoLaedt() || Object.values(SP.P.assets || {}).some(a => a.kind === 'audio' || a.kind === 'video')) SP.startFresh();
       S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
       S.waehlt = true; ladeP = 0;
-      go('stil', { reset: true }); S.stack = ['start'];
+      if (!o.still) { go('stil', { reset: true }); S.stack = o.stapel || ['start']; }
       try {
         // Erst Kopien alter Videos löschen (app/bridge.js): Die Kopie des neuen braucht den Platz und ist dann die dritte
         if (window.__spApp && window.__spApp.aufraeumen) await window.__spApp.aufraeumen(2);
@@ -1054,9 +1070,8 @@
       // Das Projekt heißt wie das Video: so findet man es unter „Projekte“ und in der Galerie („urlaub-clip.mp4“)
       const v = files.find(f => /^video\//.test(f.type)) || files[0], name = v && String(v.name || '').replace(/\.[^.]+$/, '').trim().slice(0, 48);
       if (name && SP.P.name === 'Neues Projekt' && SP.P.takes.length) SP.edit('Name', P => { P.name = name + ' – Clip'; });
+      if (o.nach) o.nach(SP);
       if (S.screen === 'stil') render();
-    });
-    if (feld) feld.removeAttribute('capture');      // gilt nur für diesen einen Aufruf; dasselbe Feld holt auch Musik und Bilder
   }
   async function beispiel() {
     const SP = await warte();
@@ -1086,6 +1101,96 @@
     }
     back();
   }
+
+  /* ---------- Aus einem langen Video kurze Clips (app/clips.js, docs/ABNAHME.md, V1 bis V8) ---------- */
+  const CL = () => window.SP_CLIPS, mengeClips = n => (n === 1 ? 'Ein Clip' : n + ' Clips'), minuten = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? `${h} ${h === 1 ? 'Stunde' : 'Stunden'}${m % 60 ? ` ${m % 60} Minuten` : ''}` : m + ' Minuten'; };
+  const langAus = () => { const L = S.lang; if (L && L.v) L.v.pause(); };
+  function langWeg() { const L = S.lang; if (!L) return; if (L.halt) L.halt.aborted = true; if (L.v) { L.v.pause(); L.v.removeAttribute('src'); L.v.load(); } if (L.url) URL.revokeObjectURL(L.url); S.lang = null; }
+  // Der Spieler auf der Bühne: das lange Video selbst, an der gewählten Stelle
+  function langBuehne(o = {}) {
+    const L = S.lang, V = L.q.dm.video, quer = (V.rot || 0) % 180, f = { w: quer ? V.h : V.w, h: quer ? V.w : V.h };
+    if (!L.v) { L.url = URL.createObjectURL(L.q.file); L.v = el('video', { src: L.url, playsinline: '', preload: 'auto', 'aria-hidden': 'true' }); L.v.addEventListener('seeked', () => { if (L === S.lang && MA() && L.v.isConnected) { hinter = L.v; MA().setze(L.v, buehneLage, { sofort: true }); } }); L.v.addEventListener('loadeddata', () => { if (L.v.currentTime < 0.1) L.v.currentTime = Math.min(L.q.dur * 0.1, 30); }); L.v.addEventListener('timeupdate', () => { const c = L.jetzt; if (c && !L.v.paused && L.v.currentTime >= c.b) { L.v.pause(); } }); for (const e of ['play', 'pause']) L.v.addEventListener(e, () => { const b = root.querySelector('#ef-lang-play'); if (b) { zeichenWechsel(b, icon(L.v.paused ? 'play' : 'pause', 30)); b.setAttribute('aria-label', L.v.paused ? 'Abspielen' : 'Anhalten'); } }); }
+    hinter = L.v.readyState >= 2 ? L.v : null; const play = o.spielen ? el('button', { type: 'button', class: 'ef-play ef-glas', id: 'ef-lang-play', style: f.w > f.h ? 'top:50%' : undefined, 'aria-label': 'Abspielen', onclick: () => stelleSpielen() }, frost(), icon('play', 30)) : null;
+    L.v.onclick = o.spielen ? () => stelleSpielen() : null; return buehne(bildfl({ format: f, class: 'ef-spieler', id: 'ef-lang-bild' }, L.v, play));
+  }
+  function stelleSpielen(c) { const L = S.lang, v = L.v; if (!c && !v.paused) { v.pause(); return; } if (c) { L.jetzt = c; v.currentTime = c.a; } else if (L.jetzt && (v.currentTime >= L.jetzt.b - 0.1 || v.currentTime < L.jetzt.a - 0.3)) v.currentTime = L.jetzt.a; v.play().catch(() => {}); }
+  SCREENS.lang = () => {
+    const L = S.lang; return schirm({ cls: 'ef-b-lang', oben: oben({ titel: minuten(L.q.dur) }), buehne: langBuehne(),
+      inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Kurze Clips daraus?'), el('p', { class: 'ef-stil-hin' }, 'Die App hört dein Video durch und schlägt dir die besten Stellen vor. Du suchst aus.'),
+        segment('Wie lang darf ein Clip sein?', [['kurz', 'Bis 30 s'], ['mittel', 'Bis 60 s'], ['lang', 'Bis 90 s']], L.laenge, k => { L.laenge = k; }, { radio: true })],
+      fuss: [btn('Stellen suchen', langSuchen, { cls: 'primary', id: 'ef-suchen' }), L.q.dur <= 900 ? btn('Ein Video daraus machen', () => { const f = L.q.file; langWeg(); nehmen([f]); }, { id: 'ef-ganz' }) : null] });
+  };
+  async function langSuchen() {
+    const L = S.lang, SP = SPx(); if (L.H) { L.C = CL().stellen(L.H, L.laenge); L.C.slice(0, 3).forEach(c => { c.an = true; }); L.jetzt = null; go('stellen', { replace: true }); return; }
+    const halt = L.halt = { aborted: false }; L.p = 0; L.rest = 0; L.bild = 0; go('suche', { replace: true });
+    try {
+      L.H = await CL().hoeren(L.q, { lang: SP.asr.lang, signal: halt, onP: (p, rest, t) => { L.p = Math.max(L.p, p); L.rest = rest; const j = performance.now(); if (S.screen === 'suche') { sucheMalen(); if (j - L.bild > 4000 && D.visibilityState === 'visible') { L.bild = j; L.v.currentTime = Math.min(L.q.dur - 1, t); } } } });
+      L.halt = null; L.C = CL().stellen(L.H, L.laenge); L.C.slice(0, 3).forEach(c => { c.an = true; }); haptik('fertig'); go(L.C.length ? 'stellen' : 'eigene', { replace: true }); S.stack = ['start', 'lang'];
+    } catch (e) { L.halt = null; if (S.lang !== L) return; if (!e || e.name !== 'AbortError') { console.error(e); SP.toast('Der Ton in diesem Video ließ sich nicht durchhören.', { kind: 'fehler' }); } go('lang', { reset: true }); S.stack = ['start']; }
+  }
+  const restText = s => (s > 90 ? `Noch etwa ${Math.round(s / 60)} Minuten.` : s > 20 ? 'Noch etwa eine Minute.' : 'Gleich fertig.');
+  function sucheMalen() { const L = S.lang, p = Math.round(L.p * 100), z = root.querySelector('#ef-prozent'), b = root.querySelector('#ef-balken'), r = root.querySelector('#ef-rest'); if (!z) return; z.textContent = p + ' %'; b.setAttribute('aria-valuenow', p); b.firstChild.style.transform = `scaleX(${L.p})`; if (L.rest) r.textContent = restText(L.rest) + (window.SP_HG && window.SP_HG.app ? ' Du kannst die App verlassen, sie arbeitet weiter und meldet sich.' : ''); }
+  SCREENS.suche = () => { Promise.resolve().then(sucheMalen); return schirm({ cls: 'ef-b-arbeit ef-b-suche', buehne: langBuehne(),
+    inhalt: [el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Ich höre dein Video durch'), el('p', { class: 'ef-prozent', id: 'ef-prozent' }, '0 %')), el('div', { class: 'ef-balken', role: 'progressbar', 'aria-label': 'Fortschritt', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', id: 'ef-balken' }, el('i')), el('p', { class: 'ef-hinweis', id: 'ef-rest' }, 'Es geht los.')],
+    fuss: [btn('Abbrechen', () => { if (S.lang && S.lang.halt) S.lang.halt.aborted = true; }, { id: 'ef-abbrechen' })] }); };
+  SCREENS.stellen = () => {
+    if (S.serie && !S.serie.laeuft) S.serie = null; const L = S.lang, n = L.C.filter(c => c.an).length, akt = L.jetzt && L.C.includes(L.jetzt) ? L.jetzt : null;
+    const rueck = (was, d) => { const i = L.C.indexOf(akt), k = CL().ruecken(L.H, akt, was, d); if (k === akt) return; k.an = true; L.C[i] = k; L.jetzt = k; render(); if (was === 'a') stelleSpielen(k); else { L.v.currentTime = Math.max(k.a, k.b - 3); L.v.play().catch(() => {}); } };
+    const zeile = c => { const auf = c === akt; return el('li', { class: 'ef-stelle' + (auf ? ' auf' : '') }, el('div', { class: 'ef-stelle-z' },
+      el('button', { type: 'button', class: 'ef-stelle-t', 'aria-label': `Ansehen: ab ${zeit(c.a)}, ${zeit(c.b - c.a)} lang. ${c.thema ? c.thema + '. ' : ''}${c.grund}`, onclick: () => { if (auf) stelleSpielen(); else { L.jetzt = c; render(); stelleSpielen(c); } } }, el('b', null, c.thema || c.grund), el('small', null, `${zeit(c.b - c.a)} lang, ab ${zeit(c.a)}${c.thema ? '. ' + c.grund : ''}`)),
+      el('button', { type: 'button', class: 'ef-ib ef-stelle-an', role: 'checkbox', 'aria-checked': String(!!c.an), 'aria-label': 'Diesen Clip machen', onclick: () => { c.an = !c.an; haptik('tipp'); render(); } }, icon(c.an ? 'haken' : 'plus', 24))),
+    auf ? el('div', { class: 'ef-stelle-r' }, ...[['Anfang', 'a'], ['Ende', 'b']].map(([t, w]) => el('div', { role: 'group', 'aria-label': t + ' verschieben' }, ib('links', t + ' früher', () => rueck(w, -1)), el('span', null, t), ib('rechts', t + ' später', () => rueck(w, 1))))) : null); };
+    return schirm({ cls: 'ef-b-stellen', oben: oben({ titel: L.C.length === 1 ? 'Eine Stelle' : L.C.length + ' gute Stellen', end: null }), buehne: langBuehne({ spielen: !!akt }),
+      inhalt: [el('h1', { class: 'ef-h1 klein', tabindex: '-1', 'data-fokus': '' }, 'Welche sollen Clips werden?'), el('ul', { class: 'ef-stellen', id: 'ef-stellen' }, L.C.map(zeile)), el('button', { type: 'button', class: 'ef-klein', id: 'ef-eigene', onclick: () => { langAus(); go('eigene'); } }, icon('plus', 18), 'Eigene Stelle')],
+      fuss: [btn(n ? mengeClips(n) + ' machen' : 'Tippe auf das Plus', serieAnfang, { cls: 'primary', disabled: !n, id: 'ef-clips' })] });
+  };
+  SCREENS.eigene = () => {
+    const L = S.lang; if (L.t == null) L.t = L.jetzt ? L.jetzt.a : 0; const anz = el('span', { class: 'ef-prozent', id: 'ef-eigene-t' }, zeit(L.t)), i = el('input', { type: 'range', class: 'ef-regler', id: 'ef-eigene-r', min: 0, max: Math.max(1, Math.floor(L.q.dur - 3)), step: 1, value: L.t, 'aria-label': 'Stelle im Video' }), f = () => i.style.setProperty('--a', 100 * i.value / i.max + '%'); f(); let uhr = 0;
+    i.oninput = () => { L.t = +i.value; anz.textContent = zeit(L.t); f(); const j = performance.now(); if (j - uhr > 120) { uhr = j; L.v.currentTime = L.t; } }; i.onchange = () => { L.v.currentTime = L.t; }; L.jetzt = { a: L.t, b: L.q.dur }; if (L.v.readyState) L.v.currentTime = L.t;
+    return schirm({ cls: 'ef-b-eigene', oben: oben(), buehne: langBuehne({ spielen: true }), inhalt: [el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Wo beginnt der Clip?'), anz), i, el('p', { class: 'ef-hinweis' }, L.C && L.C.length ? 'Zieh zur Stelle. Anfang und Ende rückt die App auf die nächste Pause.' : 'Von selbst habe ich keine gute Stelle gefunden. Zieh zu einer, die dir gefällt.')],
+      fuss: [btn('Diese Stelle nehmen', () => { langAus(); const c = CL().eigene(L.H, L.v.paused ? L.t : L.v.currentTime, L.laenge); L.C = [...(L.C || []), c]; L.jetzt = c; L.t = null; go('stellen', { replace: true }); S.stack = ['start', 'lang']; }, { cls: 'primary', id: 'ef-eigene-ok' })] });
+  };
+  // Einen Ausschnitt als gewöhnliches Video laden. Er beginnt am Schlüsselbild davor; der Clip selbst bei „von“
+  const clipLaden = async (R, i, o) => {
+    const L = S.lang, c = R.L[i], x = c.datei || (c.datei = await CL().ausschnitt(L.q, Math.max(0, c.a - 0.12), Math.min(L.q.dur, c.b + 0.25), `${L.q.name} ${i + 1}.mp4`));
+    await nehmen([x.file], { ...o, nach: SP => { if (!SP.P.takes.length) return; SP.edit('Ausschnitt', P => { const k = P.takes[0], a = Math.min(k.b0 - 0.5, x.von), b = Math.min(k.b0, x.bis); k.a0 = a; k.b0 = b; k.kept = [[a, b]]; P.name = `${L.q.name} – Clip ${i + 1}`; }); SP.history.undo.length = 0; } });
+  };
+  async function serieAnfang() {
+    const L = S.lang; langAus(); const W = L.C.filter(c => c.an).sort((x, y) => x.a - y.a); if (!W.length) return; S.serie = { L: W.map(c => ({ a: c.a, b: c.b, grund: c.grund })), i: 0, fertig: 0 };
+    try { await clipLaden(S.serie, 0, { stapel: ['start', 'lang', 'stellen'] }); } catch (e) { console.error(e); S.serie = null; SPx().toast(e.message, { kind: 'fehler' }); go('stellen', { replace: true }); }
+  }
+  // Ein Clip nach dem anderen: rechnen, in die Galerie, der nächste
+  async function serieLos() {
+    const R = S.serie, SP = SPx(); if (R.laeuft) return; R.laeuft = true; R.stop = false;
+    try {
+      for (let i = 0; i < R.L.length && !R.stop; i++) {
+        const c = R.L[i]; if (c.res) continue; R.i = i;
+        if (i !== R.offen) { try { await clipLaden(R, i, { still: true }); } catch (e) { c.fehler = true; continue; } } R.offen = i;
+        await rechnen({ auto: true }); const E = SP.exportState; if (R.stop) break; if (!E.res || veraltet()) { c.fehler = true; continue; }
+        await sichern(); c.res = E.res; c.name = E.name; c.stand = E.stand; c.projekt = JSON.stringify(SP.P); c.bericht = S.bericht; c.poster = S.poster; c.gespeichert = S.gespeichert; c.url = URL.createObjectURL(E.res.blob); c.dur = SP.tl.dur; R.fertig++; R.offen = -1;
+      }
+    } finally { R.laeuft = false; }
+    if (R.fertig) { haptik('fertig'); go('serie', { reset: true }); S.stack = ['start']; } else { S.serie = null; go('stellen', { reset: true }); S.stack = ['start', 'lang']; }
+  }
+  let serieV = null;
+  SCREENS.serie = () => {
+    clipMerken(); const R = S.serie, da = R.L.map((c, i) => [c, i]).filter(x => x[0].res), offen = R.L.length - da.length, akt = R.L[R.zeig] && R.L[R.zeig].res ? R.zeig : da[0][1], c0 = R.L[akt]; R.zeig = akt;
+    if (!serieV || serieV.src !== c0.url) { if (serieV) serieV.pause(); serieV = el('video', { src: c0.url, playsinline: '', preload: 'auto', poster: c0.poster || undefined, 'aria-label': 'Clip ' + (akt + 1) }); const v = serieV; v.onclick = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); }; for (const e of ['loadeddata', 'pause', 'seeked']) v.addEventListener(e, () => { if (v.isConnected && MA()) { hinter = v; MA().setze(v, buehneLage, { sofort: true }); } }); for (const e of ['play', 'pause']) v.addEventListener(e, () => { const b = root.querySelector('#ef-serie-play'); if (b) { zeichenWechsel(b, icon(v.paused ? 'play' : 'pause', 30)); b.classList.toggle('leise', !v.paused); b.setAttribute('aria-label', v.paused ? 'Abspielen' : 'Anhalten'); } }); }
+    hinter = serieV.readyState >= 2 ? serieV : null; const zeigen = i => { R.zeig = i; render(); serieV.play().catch(() => {}); };
+    return schirm({ cls: 'ef-b-serie', oben: oben({ zurueck: false, end: glas('button', { type: 'button', class: 'ef-schild ef-knopf', id: 'ef-neues', onclick: () => { serieV.pause(); serieV = null; for (const c of R.L) if (c.url) URL.revokeObjectURL(c.url); S.serie = null; langWeg(); S.bericht = null; S.gespeichert = null; S.poster = null; go('start', { reset: true }); } }, 'Neues Video') }),
+      buehne: buehne(bildfl({ class: 'ef-spieler', format: { w: 9, h: 16 } }, serieV, el('button', { type: 'button', class: 'ef-play ef-glas', id: 'ef-serie-play', 'aria-label': 'Abspielen', onclick: () => serieV.onclick() }, frost(), icon('play', 30)))),
+      inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, da.length === 1 ? 'Dein Clip ist fertig' : da.length + ' Clips sind fertig'), el('p', { class: 'ef-summe' }, (da.every(x => x[0].gespeichert) ? 'Sie liegen in deiner Galerie im Ordner Schnittplatz.' : 'Nicht alle ließen sich sichern. Öffne den Clip und tippe auf „Video sichern“.') + (offen ? ` ${offen === 1 ? 'Einer fehlt' : offen + ' fehlen'} noch.` : '')),
+        el('div', { class: 'ef-reihe', role: 'group', 'aria-label': 'Deine Clips' }, da.map(([c, i]) => el('button', { type: 'button', class: 'ef-clip', 'aria-pressed': String(i === akt), 'aria-label': `Clip ${i + 1}, ${zeit(c.dur)}`, onclick: () => zeigen(i) }, c.poster ? el('img', { src: c.poster, alt: '' }) : el('span'), el('b', null, zeit(c.dur)))))],
+      fuss: [el('div', { class: 'ef-taten' }, btn('Clip teilen', () => clipOeffnen(akt).then(() => teilen()), { cls: 'primary', icon: 'teilen', id: 'ef-clip-teilen', disabled: !teilenGeht() }), btn('Ändern', () => clipOeffnen(akt), { cls: 'hoch', icon: 'regler', id: 'ef-clip-aendern' })), offen ? btn('Die übrigen machen', () => { go('arbeit', { replace: true }); serieLos(); }, { id: 'ef-uebrige' }) : null] });
+  };
+  // Einen fertigen Clip der Reihe wieder öffnen: sein Projekt, sein Material und das fertige Video dazu
+  async function clipOeffnen(i) {
+    const R = S.serie, c = R.L[i], SP = SPx(), E = SP.exportState; if (serieV) serieV.pause(); R.i = i;
+    if (SP.P.id !== JSON.parse(c.projekt).id || !E.res) { SP.startFresh(); SP.setProject(JSON.parse(c.projekt)); const still = SP.toast; SP.toast = () => {}; try { await SP.importFiles([c.datei.file]); } finally { SP.toast = still; } E.res = c.res; E.name = c.name; E.stand = c.stand; E.url = URL.createObjectURL(c.res.blob); }
+    S.demo = false; S.bericht = c.bericht; S.poster = c.poster; S.gespeichert = c.gespeichert; S.projekt = SP.P.id; S.zurueck = []; S.stand = E.stand; R.offen = i; go('fertig'); S.stack = ['start', 'serie'];
+  }
+  // Aus „Ändern“ zurück in die Reihe: Der Clip dort ist der geänderte
+  function clipMerken() { const R = S.serie, SP = SPx(), E = SP.exportState, c = R && !R.laeuft && R.L[R.i]; if (!c || !c.projekt || !E.res || c.res === E.res || JSON.parse(c.projekt).id !== SP.P.id) return; if (c.url) URL.revokeObjectURL(c.url); Object.assign(c, { res: E.res, name: E.name, stand: E.stand, projekt: JSON.stringify(SP.P), bericht: S.bericht, poster: S.poster, gespeichert: S.gespeichert, url: URL.createObjectURL(E.res.blob), dur: SP.tl.dur }); }
 
   // Nach der Automatik: was im einfachen Modus eingestellt ist und die Automatik nicht kennt
   function nachher() {
@@ -1138,7 +1243,8 @@
     } finally {
       S.work = null; inertNow();
       if (!fertig && o.vorher) { Object.assign(S, o.vorher); merken(); }   // abgebrochen: die Wahl gilt wieder wie vorher
-      if (fertig) { frisch = true; haptik('fertig'); go('fertig', { replace: true }); }
+      if (fertig && S.serie && S.serie.laeuft) { /* der nächste Clip oder die Liste (serieLos) */ } else if (fertig) { frisch = true; haptik('fertig'); go('fertig', { replace: true }); }
+      else if (S.serie && S.serie.laeuft && w.ctl.signal.aborted) { S.serie.stop = true; }
       else { go(zurueckZu, { replace: true }); if (S.fehler) { haptik('fehler'); SPx().toast(S.fehler, { kind: 'fehler' }); } }
     }
   }
@@ -1239,7 +1345,7 @@
     const ok = await SP.saveFile(E.name, E.res.blob);
     // Auf „Dein Clip ist fertig“ sagen es der Knopf („Gesichert“) und die Zeile darunter; eine Meldung obendrauf verdeckte
     // dort nur die Überschrift. Woanders (Sichern aus einer Rückfrage) kommt die Meldung weiter.
-    if (ok) { S.gespeichert = { at: Date.now(), wo: window.SPAppNative ? 'Filme/Schnittplatz' : '' }; haptik('fertig'); if (S.screen !== 'fertig') SP.toast('Video gesichert.'); }
+    if (ok) { S.gespeichert = { at: Date.now(), name: E.name, wo: window.SPAppNative ? 'Filme/Schnittplatz' : '' }; haptik('fertig'); if (S.screen !== 'fertig' && !(S.serie && S.serie.laeuft)) SP.toast('Video gesichert.'); }
     if (S.screen === 'fertig') { render(); if (ok) puls(root.querySelector('#ef-sichern')); }
     return ok;
   }
@@ -1251,7 +1357,7 @@
     const SP = SPx(), E = SP.exportState; if (!E.res) return;
     if (window.SPApp && typeof window.SPApp.share === 'function') {
       if (!S.gespeichert && !(await sichern())) return;
-      if (!window.SPApp.share('Video teilen')) SP.toast('Teilen hat nicht geklappt. Das Video liegt in deiner Galerie.', { kind: 'fehler' });
+      if (!window.SPApp.share('Video teilen', S.gespeichert && S.gespeichert.name)) SP.toast('Teilen hat nicht geklappt. Das Video liegt in deiner Galerie.', { kind: 'fehler' });
       return;
     }
     try { await navigator.share({ files: [new File([E.res.blob], E.name, { type: E.res.blob.type || 'video/mp4' })] }); }
@@ -1390,7 +1496,9 @@
       // Wer die Profi-Werkzeuge direkt geöffnet hat (gemerkt), verlässt mit Zurück die App wie bisher
       zurueck() { if (root.hidden) { if (!S.vonEinfach) return false; zuEinfach(); return true; } if (S.screen === 'arbeit') return false; return back(); },
       // Läuft im einfachen Modus gerade ein Vorgang („Los geht’s“ bis fertig)? Fortschritt 0 bis 1 und Schritt in Worten
-      arbeit: () => { const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
+      // Für die Messung (tools/smoke/clips.mjs)
+      stellen: () => (S.lang && S.lang.C ? S.lang.C.map(c => ({ a: c.a, b: c.b, an: !!c.an, grund: c.grund, thema: c.thema || '' })) : null), serie: () => (S.serie ? S.serie.L.filter(c => c.res).map(c => ({ name: c.name, blob: c.res.blob, dur: c.dur, woerter: Object.values(JSON.parse(c.projekt).words || {}).reduce((n, w) => n + w.length, 0) })) : null),
+      arbeit: () => { if (S.lang && S.lang.halt) return { p: S.lang.p || 0, text: 'Langes Video wird durchgehört' }; const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
       an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi,
       // Eine Aufnahme von „Jetzt filmen“ wartet (app/bridge.js): Der Startbildschirm bietet sie an
       aufnahmeDa() { if (!root.hidden && S.screen === 'start') render(); },
@@ -1535,6 +1643,21 @@
 .ef-zeiten { display: inline-flex; align-items: center; gap: 6px; } .ef-zeiten .vorher, .ef-zeiten .ef-i { color: var(--t3); }
 .ef-summe { margin: 0; font-size: 15px; line-height: 21px; color: var(--t2); text-wrap: pretty; }
 .ef-taten { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; } .ef-taten .ef-btn { min-height: 60px; } .ef-taten .hoch { width: 74px; padding: 0 4px; flex-direction: column; gap: 4px; font: 600 13px/16px var(--f); } #einfach .ef-taten .hoch.primary { min-height: 60px; font-size: 13px; }
+/* Profi-Werkzeuge im selben Glas (Handy): Farben, Ecken und Abstände wie im einfachen Weg */
+#pg-grund { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #131416; } #pg-grund > canvas { position: absolute; }
+@media (max-width: 899px), (pointer: coarse) {
+  html:not(.ef-an) body { background: transparent; } html:not(.ef-an) #app { --t1: #fff; --t2: #e4e6e9; --t3: #cdd0d5; --b0: rgba(0,0,0,.26); --b1: transparent; --b2: transparent; --b3: rgba(255,255,255,.08); --b4: rgba(255,255,255,.13); --b5: rgba(255,255,255,.2); --li: transparent; --li2: transparent; --r: 12px; }
+  html:not(.ef-an) #top, html:not(.ef-an) #transport, html:not(.ef-an) #time, html:not(.ef-an) #tl-tools, html:not(.ef-an) #viewbar { border-color: transparent; } html:not(.ef-an) #stage { background: transparent; } html:not(.ef-an) #cv { box-shadow: 0 10px 34px rgba(0,0,0,.34); border-radius: 14px; }
+  html:not(.ef-an) #panel, html:not(.ef-an) #rail { margin: 0 10px; border: 0; border-radius: 26px; background: rgba(255,255,255,.055); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.11); } html:not(.ef-an) #rail { margin: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; } html:not(.ef-an) #rail button { border-radius: 20px; }
+  html:not(.ef-an) #panel .ph { background: rgba(48,50,52,.3); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); } html:not(.ef-an) #time canvas { opacity: .84; } html:not(.ef-an) #app .btn:not(.primary):not(.leicht):not(.rot) { background: rgba(255,255,255,.12); }
+  html:not(.ef-an) #app .segc, html:not(.ef-an) #app .btn { border-radius: 14px; } html:not(.ef-an) #app .segc button { border-radius: 11px; } html:not(.ef-an) #app .segc button[aria-pressed="true"] { background: rgba(255,255,255,.2); } html:not(.ef-an) .ib.play { background: rgba(255,255,255,.16); color: #fff; border-radius: 50%; width: 46px; height: 46px; }
+}
+/* Aus einem langen Video kurze Clips */
+.ef-stellen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; } .ef-b-stellen .ef-vorn { max-height: min(56%, calc(100% - var(--ro) - var(--ru) - var(--m) - 200px)); } .ef-b-stellen .ef-klein { align-self: flex-start; }
+.ef-stelle { border-radius: 16px; background: var(--k1); } .ef-stelle.auf { background: var(--k2); } .ef-stelle.auf small, .ef-stelle.auf .ef-stelle-r span { color: #fff; } .ef-stelle-z { display: flex; align-items: center; } #einfach .ef-stelle-an[aria-checked="true"] { color: var(--gelb); }
+#einfach .ef-stelle-t { flex: 1; min-width: 0; min-height: 60px; padding: 10px 4px 10px 16px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; background: none; border: 0; color: inherit; text-align: left; font: inherit; } .ef-stelle-t b { font: 600 16px/21px var(--f); } .ef-stelle-t small { font-size: 14px; line-height: 19px; color: var(--t2); }
+.ef-stelle-r { display: flex; justify-content: space-between; padding: 0 4px 6px; } .ef-stelle-r > div { display: flex; align-items: center; } .ef-stelle-r span { font: 500 14px/20px var(--f); }
+.ef-reihe { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--p)); padding: 2px var(--p); scrollbar-width: none; } #einfach .ef-clip { flex: none; position: relative; width: 66px; height: 104px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--k2); color: #fff; } .ef-clip img { width: 100%; height: 100%; object-fit: cover; display: block; } .ef-clip b { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; background: rgba(0,0,0,.62); font: 600 13px/18px var(--f); } #einfach .ef-clip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gelb); }
 /* Etwas ändern */
 .ef-gruppe { padding: 16px; display: flex; flex-direction: column; gap: 20px; } .ef-abschnitt { display: flex; flex-direction: column; } .ef-karte.ef-abschnitt { padding: 16px; } .ef-abschnitt p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--t2); } .ef-abschnitt p.ef-name { color: #fff; overflow-wrap: anywhere; }
 .ef-reihe { display: flex; align-items: flex-end; gap: 8px; } .ef-reihe .ef-seg { flex: 1; } .ef-weg { margin-bottom: 4px; }

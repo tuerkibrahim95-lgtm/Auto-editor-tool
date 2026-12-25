@@ -15,6 +15,7 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
 1. **Video auswählen** oder **Jetzt filmen**: drei kurze Filmtipps, dann geht die Kamera deines Handys auf. Nach dem Haken ist die Aufnahme gleich da; sie liegt auch in deiner Galerie.
+   Ist das Video länger als drei Minuten, macht die App auf Wunsch **mehrere kurze Clips** daraus: Sie hört es durch, schlägt die besten Stellen vor, du wählst aus, und alle entstehen in einem Rutsch.
 2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) oder über das Bild wischen, dann **Los geht's**. Dein eigenes Video füllt den Bildschirm, in den Farben des Stils und mit seinen Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video. Dabei siehst du es entstehen: links der Linie fertig, rechts noch roh.
 3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 

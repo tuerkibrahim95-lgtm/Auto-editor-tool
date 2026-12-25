@@ -61,9 +61,9 @@ MODEL = [
      ['https://registry.npmjs.org/vosk-browser/-/' + VOSK_NPM]),
 ]
 VOSK_FILES = {VOSK_ZIP, VOSK_NPM}          # werden nicht verlinkt, sondern in asr/vosk/ aufbereitet (build_vosk)
-# Gr.fst ist das große Sprachmodell für freies Diktat (29 MB). Vosk bekommt hier immer eine Grammatik (den Text von
-# Whisper) und braucht es nicht; die Wortliste daraus steht als graph/words.txt dabei.
-VOSK_SKIP = {'graph/Gr.fst'}
+# Gr.fst ist das große Sprachmodell für freies Hören (29 MB). Es wird nur geladen, wenn die App ein langes Video nach guten Stellen
+# durchhört (app/clips.js); für die Wortgrenzen bekommt Vosk eine Grammatik (den Text von Whisper) und braucht es nicht.
+VOSK_SKIP = set()
 
 # Der Arbeiter von vosk-browser steckt als Base64 in dist/vosk.js. Er wird ausgepackt und an fünf Stellen angepasst.
 VOSK_WORKER_PATCHES = [
@@ -441,7 +441,7 @@ PATCHES = [
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
     ('Hintergrund, App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
      '<script>window.SP_DEMO=', '<script src="app/hintergrund.js"></script>\n<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
-     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
+     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/clips.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "

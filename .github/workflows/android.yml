@@ -217,6 +217,10 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/eingaben.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      - name: Kurze Clips aus einem langen Video messen (gedreht, quer, abgeschnitten, Tondatei, Gesang)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/clips.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I19 bis I29, I36, I37): der Regler für die Stärke und das sofortige Hören.
       # Ein gesungenes Video (der Messgesang) geht den einfachen Weg; geprüft werden die Vorschau (Original und Bearbeitet,
       # gleich laut), der Regler, die Genauigkeit in der App, ob das fertige Video klingt wie die Vorschau, das Verwerfen,
@@ -287,7 +291,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in belichtung.json belichtung.jpg gesang.json gesang-echt.json gesang-hoeren.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
+          for f in clips.json belichtung.json belichtung.jpg gesang.json gesang-echt.json gesang-hoeren.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }

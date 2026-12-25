@@ -1,0 +1,85 @@
+// Aus einem langen Video kurze Clips (docs/ABNAHME.md, V1 bis V8): die Seite der App in Chrome mit Handy-Maßen bekommt ein langes
+// Video im Querformat (tools/quality/make_long.py), hört es durch, schlägt Stellen vor und macht zwei Clips daraus.
+// Aufruf: node tools/smoke/clips.mjs   (vorher: python3 tools/prepare_assets.py). Ergebnis: tools/smoke/out/clips.json
+import { chromium } from 'playwright-core';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { glasIn, glasFehler } from './bedien-mass.mjs';
+
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain', wasm: 'application/wasm', woff2: 'font/woff2', onnx: 'application/octet-stream', mp4: 'video/mp4', svg: 'image/svg+xml' };
+const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(p => fs.existsSync(p));
+const OUT = path.join(ROOT, 'tools/smoke/out'), DIR = path.join(OUT, 'eingaben');
+const CSP = (fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/de/schnittplatz/app/AssetServer.java'), 'utf8').match(/String CSP = "([^"]+)"/) || [])[1];
+
+/* ---------- Seite ---------- */
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'), rel = decodeURIComponent(u.pathname).replace(/^\/assets\//, '');
+  if (!u.pathname.startsWith('/assets/www/') || rel.includes('..')) { res.writeHead(404).end(); return; }
+  const file = DIRS.map(d => path.join(d, rel)).find(f => fs.existsSync(f) && fs.statSync(f).isFile());
+  if (!file) { res.writeHead(404).end(); return; }
+  const head = { 'content-type': MIME[path.extname(file).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' };
+  if (file.endsWith('.html')) head['content-security-policy'] = CSP;
+  res.writeHead(200, head); fs.createReadStream(file).pipe(res);
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}`;
+const fails = [], rows = [];
+const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${what}${info ? ': ' + info : ''}`); rows.push({ ok: !!ok, what, info }); if (!ok) fails.push(what); };
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+console.log(`Chrome ${browser.version()}`);
+const kurz = ms => new Promise(r => setTimeout(r, ms));
+const until = async (page, fn, ms) => { const t = Date.now(); for (;;) { if (await page.evaluate(fn)) return true; if (Date.now() - t > ms) return false; await kurz(300); } };
+const seite = async () => {
+  const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(String(e && e.message || e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text().slice(0, 300)); });
+  await page.addInitScript(() => {
+    const T = (window.__t = { saves: {}, meldungen: [] });
+    window.SPAppNative = { info: () => JSON.stringify({ version: 'test', build: 0, model: 'claude-sonnet-5-5', webview: 'chrome' }), hasKey: () => false, immersive() {}, openSettings() {}, keepScreenOn() {}, work() {},
+      saveBegin: (name, mime) => { const id = 's' + Object.keys(T.saves).length; T.saves[id] = { name, mime, bytes: 0, done: null }; return id; }, saveChunk: (id, b64) => { T.saves[id].bytes += atob(b64).length; return true; },
+      saveEnd: (id, ok) => { T.saves[id].done = ok; return ok ? 'Filme/Schnittplatz' : ''; }, shareLast: () => false, shareVideo: (t, n) => { T.geteilt = n; return true; }, claude: () => {}, claudeCancel: () => {}, askKey: () => {} };
+  });
+  await page.goto(`${base}/assets/www/index.html`);
+  await page.waitForFunction(() => window.SP && window.SP.ready === true && window.SP.einfach, null, { timeout: 120000 });
+  // Meldungen mitschreiben (einmal, nach dem einfachen Modus, der sie für sich umschreibt)
+  await page.evaluate(() => { const SP = window.SP, o = SP.toast; SP.toast = (m, ...a) => { window.__t.meldungen.push(String(m)); return o(m, ...a); }; });
+  return { ctx, page, errors };
+};
+const waehlen = async (page, file) => { const ch = page.waitForEvent('filechooser'); const start = page.locator('#ef-waehlen'); await ((await start.count()) ? start.first() : page.locator('#einfach button', { hasText: /Video wählen/ }).first()).tap(); await (await ch).setFiles(file); };
+const t00 = Date.now(), F = path.join(ROOT, 'tools/smoke/out/lang.mp4'), W = {}; if (!fs.existsSync(F)) execFileSync('python3', [path.join(ROOT, 'tools/quality/make_long.py'), F], { stdio: 'inherit' });
+const soll = JSON.parse(fs.readFileSync(F.replace('.mp4', '.json'), 'utf8')), { page, errors, ctx } = await seite(), wo = () => page.evaluate(() => window.SP.einfach.bildschirm()), warte = async (b, ms) => { const t = Date.now(); while (await wo() !== b) { if (Date.now() - t > ms) throw new Error(`Bildschirm „${b}“ kam nicht, da ist „${await wo()}“`); await kurz(150); } await kurz(350); }, bild = n => page.screenshot({ path: path.join(OUT, 'clips-' + n + '.png') }), glas = async n => { const g = await glasIn(page), f = glasFehler(g).filter(Boolean); if (f.length) fails.push('Glas ' + n), console.log('FEHL Glas auf „' + n + '“: ' + f); await bild(n); };
+const tipp = s => page.locator(s).first().tap();
+try {
+  const t0 = Date.now(); await waehlen(page, F); await warte('lang', 20000); W.auf = Date.now() - t0; await kurz(900); await glas('lang');
+  check(W.auf < 5000 && (await page.locator('.ef-oben').innerText()).includes('4 Minuten'), 'V1 Ein langes Video (ab 3 Minuten) steht sofort da, ohne dass es geladen wird, und die App fragt, ob Clips daraus werden', `${W.auf} ms`);
+  await page.locator('#einfach button', { hasText: 'Bis 30 s' }).tap(); await tipp('#ef-suchen'); await warte('suche', 5000); await kurz(5000); await glas('suche');
+  W.laeuft = await page.evaluate(() => window.SP.einfach.arbeit()); const t1 = Date.now(); await warte('stellen', 600000); W.suche = (Date.now() - t1) / 1000 + 5; await kurz(600);
+  W.C = await page.evaluate(() => window.SP.einfach.stellen()); const trifft = c => soll.gut.some(([a, b]) => Math.min(b, c.b) - Math.max(a, c.a) > 0.7 * Math.min(b - a, c.b - c.a) && Math.abs(c.a - a) < 5), T3 = W.C.slice(0, 3).filter(trifft).length;
+  check(T3 === 3, 'V2 Die drei ersten Vorschläge sind Stellen, die für sich stehen (Frage oder starke Aussage am Anfang), nicht das Gerede dazwischen', `${T3} von 3; ${W.C.map(c => `${c.a.toFixed(1)}–${c.b.toFixed(1)} ${c.thema} (${c.grund})`).join(' | ')}`);
+  check(W.C.every(c => c.b - c.a >= 12 && c.b - c.a <= 30), 'V3 Kein Vorschlag ist länger als gewählt (hier höchstens 30 s)', W.C.map(c => (c.b - c.a).toFixed(0)).join(', ') + ' s');
+  check(W.laeuft && W.laeuft.p > 0 && /durchgehört/.test(W.laeuft.text), 'V4 Durchhören läuft als Vorgang der App (Benachrichtigung, auch im Hintergrund)', `${W.suche.toFixed(0)} s für ${soll.dauer.toFixed(0)} s Video`);
+  await tipp('.ef-stelle-t'); await kurz(1500); W.spielt = await page.evaluate(() => { const v = document.querySelector('#ef-lang-bild video'); return [v.currentTime, v.paused]; }); await glas('stellen');
+  const vor = W.C[0]; await page.locator('.ef-stelle.auf [aria-label="Ende früher"]').tap(); await kurz(700); W.C2 = await page.evaluate(() => window.SP.einfach.stellen());
+  check(Math.abs(W.spielt[0] - vor.a) < 3 && W.C2[0].b < vor.b - 0.3 && W.C2[0].a === vor.a, 'V5 Ein Tipp spielt die Stelle ab; Anfang und Ende lassen sich um einen Satz verschieben', `spielt bei ${W.spielt[0].toFixed(1)} s (Stelle ab ${vor.a.toFixed(1)}), Ende ${vor.b.toFixed(1)} → ${W.C2[0].b.toFixed(1)}`);
+  await tipp('#ef-eigene'); await warte('eigene', 5000); await kurz(500); await glas('eigene'); await page.evaluate(() => { const i = document.getElementById('ef-eigene-r'); i.value = 60; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); }); await kurz(500); await tipp('#ef-eigene-ok'); await warte('stellen', 5000); W.C3 = await page.evaluate(() => window.SP.einfach.stellen());
+  check(W.C3.length === W.C.length + 1 && Math.abs(W.C3.at(-1).a - 60) < 6 && W.C3.at(-1).an, 'V5 Eine eigene Stelle lässt sich dazunehmen', `ab ${W.C3.at(-1).a.toFixed(1)} s`);
+  // zwei Clips: die ersten beiden, der Rest wird abgewählt
+  for (let i = 2; i < W.C3.length; i++) if (W.C3[i].an) { await page.locator('.ef-stelle-an').nth(i).tap(); await kurz(200); }
+  const knopf = await page.locator('#ef-clips').innerText(); await tipp('#ef-clips'); await warte('stil', 20000); await until(page, () => !window.SP.importing(), 60000); await kurz(1500); await glas('stil');
+  const t2 = Date.now(); await tipp('#ef-los'); await warte('arbeit', 8000); await kurz(1500); await bild('arbeit'); W.titel = await page.locator('#einfach h1').innerText(); await warte('serie', 3000000); W.rechnen = (Date.now() - t2) / 1000; await kurz(1200); await glas('serie');
+  W.S = await page.evaluate(async () => { const o = []; for (const c of window.SP.einfach.serie()) { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(c.blob); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); o.push({ w: v.videoWidth, h: v.videoHeight, dur: v.duration, name: c.name, woerter: c.woerter }); } return o; }); W.saves = await page.evaluate(() => Object.values(window.__t.saves));
+  check(/^2 Clips machen/.test(knopf) && /^Clip 1 von 2/.test(W.titel) && W.S.length === 2 && W.S.every(c => c.w === 1080 && c.h === 1920 && c.dur > 8 && c.dur <= 30.5 && c.woerter > 10), 'V6 Aus einem Querformat werden in einem Rutsch zwei fertige Clips: hochkant 1080 × 1920, geschnitten, mit Untertiteln', W.S.map(c => `${c.dur.toFixed(1)} s, ${c.woerter} Wörter`).join('; ') + `; ${W.rechnen.toFixed(0)} s gerechnet`);
+  check(W.saves.length === 2 && W.saves.every(s => s.done && s.bytes > 1e5) && W.saves[0].name !== W.saves[1].name, 'V7 Beide liegen von selbst in der Galerie, jeder mit eigenem Namen', W.saves.map(s => s.name).join(', '));
+  await page.locator('.ef-clip').nth(1).tap(); await kurz(600); await tipp('#ef-clip-aendern'); await warte('fertig', 60000); W.auf2 = await page.evaluate(() => ({ alt: !!document.querySelector('#ef-neu'), name: window.SP.P.name })); await tipp('#ef-teilen'); await kurz(500); W.geteilt = await page.evaluate(() => window.__t.geteilt);
+  check(!W.auf2.alt && /Clip 2$/.test(W.auf2.name) && W.geteilt === W.saves[1].name, 'V8 Jeder Clip lässt sich wieder öffnen, ändern und teilen, ohne ihn neu zu rechnen', `${W.auf2.name}; geteilt: ${W.geteilt}`);
+  await page.evaluate(() => window.__spApp.back()); await warte('serie', 5000);
+} catch (e) { check(false, 'Der Lauf ging bis zum Ende', String(e && e.message || e)); await bild('fehler').catch(() => {}); }
+check(!errors.length, 'keine Fehler auf der Seite', errors.join(' | ').slice(0, 600));
+fs.writeFileSync(path.join(OUT, 'clips.json'), JSON.stringify({ rows, W }, null, 1)); await ctx.close(); await browser.close(); server.close();
+console.log(`  (${((Date.now() - t00) / 1000).toFixed(0)} s; Werte in tools/smoke/out/clips.json)`); console.log(fails.length ? `\nClips: ${fails.length} Prüfung(en) nicht bestanden.` : '\nClips: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0);
