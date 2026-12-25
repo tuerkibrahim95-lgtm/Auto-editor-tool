@@ -1,6 +1,6 @@
-// Aus einem langen Video kurze Clips (docs/ABNAHME.md, V1 bis V8): die Seite der App in Chrome mit Handy-Maßen bekommt ein langes
-// Video im Querformat (tools/quality/make_long.py), hört es durch, schlägt Stellen vor und macht zwei Clips daraus.
-// Aufruf: node tools/smoke/clips.mjs   (vorher: python3 tools/prepare_assets.py). Ergebnis: tools/smoke/out/clips.json
+// Aus einem langen Video kurze Clips (docs/ABNAHME.md, V1 bis V11): die Seite der App in Chrome mit Handy-Maßen bekommt ein langes
+// Video im Querformat (tools/quality/make_long.py), hört es durch, schlägt Stellen vor und macht zwei Clips daraus. Danach ein Video mit zwei Leuten (tools/quality/make_two.py).
+// Aufruf: node tools/smoke/clips.mjs   (nur die zwei Leute: SP_NUR=zwei; vorher: python3 tools/prepare_assets.py). Ergebnis: tools/smoke/out/clips.json
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -55,7 +55,7 @@ const waehlen = async (page, file) => { const ch = page.waitForEvent('filechoose
 const t00 = Date.now(), F = path.join(ROOT, 'tools/smoke/out/lang.mp4'), W = {}; if (!fs.existsSync(F)) execFileSync('python3', [path.join(ROOT, 'tools/quality/make_long.py'), F], { stdio: 'inherit' });
 const soll = JSON.parse(fs.readFileSync(F.replace('.mp4', '.json'), 'utf8')), { page, errors, ctx } = await seite(), wo = () => page.evaluate(() => window.SP.einfach.bildschirm()), warte = async (b, ms) => { const t = Date.now(); while (await wo() !== b) { if (Date.now() - t > ms) throw new Error(`Bildschirm „${b}“ kam nicht, da ist „${await wo()}“`); await kurz(150); } await kurz(350); }, bild = n => page.screenshot({ path: path.join(OUT, 'clips-' + n + '.png') }), glas = async n => { const g = await glasIn(page), f = glasFehler(g).filter(Boolean); if (f.length) fails.push('Glas ' + n), console.log('FEHL Glas auf „' + n + '“: ' + f); await bild(n); };
 const tipp = s => page.locator(s).first().tap();
-try {
+if (process.env.SP_NUR !== 'zwei') try {
   const t0 = Date.now(); await waehlen(page, F); await warte('lang', 20000); W.auf = Date.now() - t0; await kurz(900); await glas('lang');
   check(W.auf < 5000 && (await page.locator('.ef-oben').innerText()).includes('4 Minuten'), 'V1 Ein langes Video (ab 3 Minuten) steht sofort da, ohne dass es geladen wird, und die App fragt, ob Clips daraus werden', `${W.auf} ms`);
   await page.locator('#einfach button', { hasText: 'Bis 30 s' }).tap(); await tipp('#ef-suchen'); await warte('suche', 5000); await kurz(5000); await glas('suche');
@@ -81,5 +81,26 @@ try {
   await page.evaluate(() => window.__spApp.back()); await warte('serie', 5000);
 } catch (e) { check(false, 'Der Lauf ging bis zum Ende', String(e && e.message || e)); await bild('fehler').catch(() => {}); }
 check(!errors.length, 'keine Fehler auf der Seite', errors.join(' | ').slice(0, 600));
-fs.writeFileSync(path.join(OUT, 'clips.json'), JSON.stringify({ rows, W }, null, 1)); await ctx.close(); await browser.close(); server.close();
+await ctx.close();
+// Zwei Leute im Querformat: Der Ausschnitt folgt dem, der spricht. Hinter dem linken ist es rot, hinter dem rechten blau; die Folie ist grün, der eine allein steht vor Gelb
+const F2 = path.join(ROOT, 'tools/smoke/out/zwei.mp4'); if (!fs.existsSync(F2)) execFileSync('python3', [path.join(ROOT, 'tools/quality/make_two.py'), F2], { stdio: 'inherit' });
+const zw = JSON.parse(fs.readFileSync(F2.replace('.mp4', '.json'), 'utf8')), S2 = await seite();
+try {
+  const page = S2.page, wo = () => page.evaluate(() => window.SP.einfach.bildschirm()), warte = async (b, ms) => { const t = Date.now(); while (await wo() !== b) { if (Date.now() - t > ms) throw new Error(`Bildschirm „${b}“ kam nicht, da ist „${await wo()}“`); await kurz(150); } await kurz(350); };
+  await waehlen(page, F2); await warte('stil', 30000); await until(page, () => !window.SP.importing(), 60000); await kurz(1000); await page.locator('#ef-los').first().tap(); await warte('fertig', 1200000); await kurz(800);
+  // Aus dem fertigen Video: an jeder Stelle die Farbe hinter dem Kopf (oben links und rechts) und wo das Gesicht im Bild steht
+  W.zwei = await page.evaluate(async Z => {
+    const SP = window.SP, k = SP.P.takes[0], v = document.createElement('video'), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), o = []; v.muted = true; v.src = URL.createObjectURL(SP.exportState.res.blob); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); c.width = 108; c.height = 192;
+    const ort = s => { const q = SP.tlAt(k.id, s); return q.in ? q.t + 0.02 : null; };
+    for (const [wer, a, b] of Z.orte) for (const q of [0.12, 0.35, 0.6, 0.85]) { const s = a + (b - a) * q, t = ort(s); if (t === null) continue; v.currentTime = t; await new Promise(ok => { v.onseeked = ok; }); x.drawImage(v, 0, 0, 108, 192); const d = x.getImageData(0, 0, 108, 192).data, m = (x0, x1, y0, y1) => { const r = [0, 0, 0]; let n = 0; for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { for (let e = 0; e < 3; e++) r[e] += d[(j * 108 + i) * 4 + e]; n++; } return r.map(w => Math.round(w / n)); }; let sx = 0, n = 0; for (let j = 20; j < 110; j++) for (let i = 0; i < 108; i++) { const p = (j * 108 + i) * 4; if (d[p] + d[p + 1] + d[p + 2] < 150) { sx += i; n++; } } o.push({ wer, s: +s.toFixed(2), t: +t.toFixed(2), l: m(2, 14, 22, 40), r: m(94, 106, 22, 40), haar: n > 60 ? +(sx / n / 108).toFixed(2) : null }); }
+    return { o, blick: k.frame.blick, kept: k.kept };
+  }, zw);
+  const farbe = ([r, g, b]) => (b > r * 1.3 && b > g ? 'blau' : r > g * 1.6 ? 'rot' : g > r * 1.15 && g > b ? 'gruen' : r > b * 1.5 ? 'gelb' : '?'), soll2 = { l: 'rot', r: 'blau', allein: 'gelb' }, O = W.zwei.o, R = O.filter(q => q.wer === 'l' || q.wer === 'r'), richtig = R.filter(q => farbe(q.l) === soll2[q.wer] && farbe(q.r) === soll2[q.wer]);
+  check(R.length >= 9 && richtig.length === R.length, 'V9 Zwei Personen im Querformat: Zu sehen ist die, die spricht', `${richtig.length} von ${R.length} Stellen${richtig.length < R.length ? ': ' + R.filter(q => !richtig.includes(q)).map(q => `${q.wer} bei ${q.s} s ${q.l}/${q.r}`).join(', ') : ''}`);
+  const E = O.filter(q => q.wer !== 'folie'); check(E.length >= 11 && E.every(q => q.haar !== null && q.haar > 0.34 && q.haar < 0.66), 'V10 Der Kopf bleibt in der Bildmitte, auch wenn jemand umhergeht', E.map(q => q.haar).join(' '));
+  check((W.zwei.blick || []).some(q => q[1] < 0 && Math.abs(q[0] - zw.schnitte[0]) < 0.3) && (W.zwei.blick || []).some(q => q[1] >= 0 && Math.abs(q[0] - zw.schnitte[1]) < 0.3), 'V11 Ohne Gesicht (Folie) ist das ganze Bild zu sehen, gewechselt wird mit dem Schnitt der Aufnahme', JSON.stringify((W.zwei.blick || []).filter((q, i, L) => !i || q[1] < 0 || L[i - 1][1] < 0)));
+  await page.screenshot({ path: path.join(OUT, 'clips-zwei.png') });
+} catch (e) { check(false, 'Zwei Personen: Der Lauf ging bis zum Ende', String(e && e.message || e)); }
+check(!S2.errors.length, 'keine Fehler auf der Seite (zwei Personen)', S2.errors.join(' | ').slice(0, 600));
+fs.writeFileSync(path.join(OUT, 'clips.json'), JSON.stringify({ rows, W }, null, 1)); await S2.ctx.close(); await browser.close(); server.close();
 console.log(`  (${((Date.now() - t00) / 1000).toFixed(0)} s; Werte in tools/smoke/out/clips.json)`); console.log(fails.length ? `\nClips: ${fails.length} Prüfung(en) nicht bestanden.` : '\nClips: alle Prüfungen bestanden.'); process.exit(fails.length ? 1 : 0);

@@ -96,7 +96,7 @@
   const hoeren = async (q, o = {}) => {
     const SP = window.SP, G = window.SP_WORTGRENZEN, signal = o.signal || { aborted: false }, T = q.dm.audio, worte = [], pegel = new Float32Array(Math.ceil(q.dur / SCHRITT) + 60).fill(-90);
     const mit = o.lang === 'de' && G && G.oeffnen && await G.available(), kerne = navigator.hardwareConcurrency || 4, gb = navigator.deviceMemory || 4;
-    const K = Math.max(1, Math.min(q.dur < 240 ? 1 : 4, kerne <= 2 ? 2 : kerne - 3, gb >= 8 ? 4 : gb >= 6 ? 3 : gb >= 4 ? 2 : 1)), fertig = new Float64Array(K), t0 = performance.now();
+    const K = Math.max(1, Math.min(q.dur < 240 ? 1 : 3, kerne <= 2 ? 2 : kerne - 3, gb >= 8 ? 3 : gb >= 4 ? 2 : 1)), fertig = new Float64Array(K), t0 = performance.now();   // jede Spur braucht gut 450 MB (gemessen an einer Stunde Video)
     let n = T.n; while (n > 1 && T.pts[n - 1] >= q.dur) n--;
     let fehler = null; const zu = { get aborted() { return signal.aborted || !!fehler; } };
     const teil = async k => {
@@ -130,6 +130,8 @@
   const STARK = new Set('nie niemals immer kostenlos sofort geheimnis wichtig wichtigste wichtigsten beste besten größte größten größter fehler trick tricks problem lösung garantiert niemand jeder alles nichts verliert gewinnt achtung stopp wahrheit krass schlimmste schlimmsten verboten unglaublich verrückt tatsächlich ehrlich überrascht falsch gefährlich leben tod geld million millionen'.split(' '));
   const ZAHL = /^(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwanzig|dreißig|fünfzig|hundert|tausend|prozent|euro|million|millionen|\d+)$|(zehn|zig|hundert|tausend)$/, ANREDE = /^(du|dir|dich|dein|deine|deinen|deiner|ihr|euch|euer|eure)$/;
   const FUELL = new Set('diese dieser dieses diesen einen einem einer eines werden wurde wurden haben hatte hatten sollte könnte können müssen möchte irgendwie eigentlich natürlich vielleicht einfach wirklich immer wieder schon nicht sondern zwischen unter gegen durch ihnen andere anderen jetzt heute damit danach'.split(' '));
+  // Womit die Stelle anfängt, in ihren eigenen Worten: Daran erkennt man sie wieder, wenn kein Thema heraussticht
+  const anfang = (U, i, j) => { let t = ''; for (let x = i; x <= j; x++) for (const w of U[x].w) { if (t.length + w.t.length > 34) return t + ' …'; t += t ? ' ' + w.t : w.t[0].toUpperCase() + w.t.slice(1); } return t; };
   const stellen = (H, laenge = 'mittel') => {
     const U = H.U || (H.U = einheiten(H)), [min, max, ziel] = LAENGE[laenge] || LAENGE.mittel, n = U.length; if (!n) return [];
     const med = L => { const s = [...L].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; }, mdb = med(U.map(u => u.db)), mit = H.mit && H.worte.length > 20, tempo = med(U.filter(u => u.w.length > 3).map(u => u.w.length / (u.e - u.s))) || 2.5;
@@ -155,12 +157,12 @@
     // Worum es geht: Wörter, die in der Stelle mehrmals fallen und im Rest selten. Nur solche: Was das schnelle Mithören einmal
     // hört, kann falsch sein; was mehrmals gleich ankommt, stimmt fast immer
     const thema = c => { if (!mit) return ''; const z = new Map(); for (let x = c.i; x <= c.j; x++) for (const w of U[x].w) if (df.has(w.t)) z.set(w.t, (z.get(w.t) || 0) + 1); return [...z].filter(([t, n]) => n > 1 && n / df.get(t) >= 0.5).sort((a, b) => b[1] * b[1] / df.get(b[0]) - a[1] * a[1] / df.get(a[0]) || b[0].length - a[0].length).slice(0, 2).map(([t]) => t[0].toUpperCase() + t.slice(1)).join(', '); };
-    return o.map(c => ({ ...c, thema: thema(c), an: false }));
+    return o.map(c => ({ ...c, thema: thema(c), satz: mit ? anfang(U, c.i, c.j) : '', an: false }));
   };
   // Anfang oder Ende auf die nächste Pause rücken
-  const ruecken = (H, c, was, d) => { const U = H.U, k = { ...c }; if (was === 'a') k.i = Math.max(0, Math.min(k.j, k.i + d)); else k.j = Math.max(k.i, Math.min(U.length - 1, k.j + d)); k.a = U[k.i].s; k.b = U[k.j].e; return k.b - k.a > 180 || k.b - k.a < 3 ? c : k; };
+  const ruecken = (H, c, was, d) => { const U = H.U, k = { ...c }; if (was === 'a') k.i = Math.max(0, Math.min(k.j, k.i + d)); else k.j = Math.max(k.i, Math.min(U.length - 1, k.j + d)); k.a = U[k.i].s; k.b = U[k.j].e; if (c.satz) k.satz = anfang(U, k.i, k.j); return k.b - k.a > 180 || k.b - k.a < 3 ? c : k; };
   // Eigene Stelle ab t: der Satz, in dem t liegt, bis nahe an die gewünschte Länge
-  const eigene = (H, t, laenge) => { const U = H.U || (H.U = einheiten(H)), ziel = (LAENGE[laenge] || LAENGE.mittel)[2]; if (!U.length) return { i: 0, j: 0, a: t, b: Math.min(H.dur, t + ziel), an: true, grund: 'Selbst gewählt' }; let i = U.findIndex(u => u.e > t); if (i < 0) i = U.length - 1; let j = i; while (j + 1 < U.length && U[j + 1].e - U[i].s <= ziel) j++; return { i, j, a: U[i].s, b: U[j].e, an: true, grund: 'Selbst gewählt' }; };
+  const eigene = (H, t, laenge) => { const U = H.U || (H.U = einheiten(H)), ziel = (LAENGE[laenge] || LAENGE.mittel)[2]; if (!U.length) return { i: 0, j: 0, a: t, b: Math.min(H.dur, t + ziel), an: true, grund: 'Selbst gewählt' }; let i = U.findIndex(u => u.e > t); if (i < 0) i = U.length - 1; let j = i; while (j + 1 < U.length && U[j + 1].e - U[i].s <= ziel) j++; return { i, j, a: U[i].s, b: U[j].e, an: true, grund: 'Selbst gewählt', satz: H.mit ? anfang(U, i, j) : '' }; };
 
   window.SP_CLIPS = Object.freeze({ LANG, LAENGE, lesen, ausschnitt, hoeren, einheiten, stellen, ruecken, eigene, wandler });
 })();
