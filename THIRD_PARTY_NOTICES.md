@@ -15,8 +15,7 @@ Copyright (c) Microsoft Corporation. MIT-Lizenz.
 
 - Modell: vosk-model-small-de-0.15, Copyright © 2020 Alpha Cephei Inc., Apache License 2.0 (alphacephei.com/vosk/models,
   Datei `vosk-model-small-de-0.15.zip`, SHA-256 b7e53c90b1f0a38456f4cd62b366ecd58803cd97cd42b06438e2c131713d5e43). In der App
-  liegen die Dateien einzeln vor. Weggelassen ist `graph/Gr.fst` (Sprachmodell für freies Diktat, hier nicht gebraucht);
-  `graph/words.txt` ist dessen Wortliste. Lizenztext und Beschreibung des Modells liegen dabei (`asr/vosk/de/COPYING`, `README`).
+  liegen die Dateien einzeln vor. Lizenztext und Beschreibung des Modells liegen dabei (`asr/vosk/de/COPYING`, `README`).
 - vosk-browser 0.0.8, Copyright Ciaran O'Reilly, Apache License 2.0 (github.com/ccoreilly/vosk-browser, npm-Paket
   `vosk-browser-0.0.8.tgz`, SHA-256 fd16fc7e64c935d7a79cf07c8f67d84232b6485376a59144af8a234979a9a4b4). Geändert für
   Schnittplatz: Der Arbeiter (`asr/vosk/worker.js`) nimmt das Modell als einzelne Dateien und hält es nur im Arbeitsspeicher,
@@ -28,11 +27,15 @@ Copyright (c) Microsoft Corporation. MIT-Lizenz.
   zlib (Jean-loup Gailly und Mark Adler, zlib-Lizenz), die Laufzeit von Emscripten (MIT-Lizenz) und tslib (Microsoft
   Corporation, 0BSD).
 
+## Gesichter finden: Ultra-Light-Fast-Generic-Face-Detector (linzai)
+
+Modell `version-slim-320.onnx`, Copyright (c) 2019 linzai, MIT-Lizenz (github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB, SHA-256 e9adbd0f920ddcce9368434c4d34d72520dc0c19b526fd44b4ef49bde2c3b1a8). In der App liegt es unverändert als `app/gesicht.onnx`.
+
 ## Schriften
 
 Anton, Barlow Condensed, Bricolage Grotesque, Fira Mono, Fira Sans, Fira Sans Condensed, Montserrat, Poppins und Special Elite stehen unter der SIL Open Font License 1.1. Die Dateien stammen aus den @fontsource-Paketen; der volle Lizenztext jeder Familie liegt in `web/fonts/licenses/`.
 
-## MIT-Lizenz (Whisper, ONNX Runtime, Emscripten)
+## MIT-Lizenz (Whisper, ONNX Runtime, Emscripten, Gesichter finden)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 

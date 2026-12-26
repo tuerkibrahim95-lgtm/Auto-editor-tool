@@ -212,7 +212,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.evaluate(() => { window.__lese.bremse = 600; });          // das Lesen dauert so lange genug für alle Wechsel
   await waehlen(page, LANG);
   await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
-  const lage = () => page.evaluate(() => { const los = document.getElementById('ef-los'); return { b: window.SP.einfach.bildschirm(), an: window.SP.einfach.an(), laedt: !!window.SP.importing(), n: window.__lese.n, titel: (document.querySelector('#einfach .ef-mittel-t') || {}).textContent || '', weiter: (document.getElementById('ef-weiter') || {}).textContent || '', takes: window.SP.P.takes.length, los: !!los && !los.disabled, projekt: window.SP.P.id }; });
+  const lage = () => page.evaluate(() => { const los = document.getElementById('ef-los'); return { b: window.SP.einfach.bildschirm(), an: window.SP.einfach.an(), laedt: !!window.SP.importing() || window.SP.einfach.laedt(), n: window.__lese.n, titel: (document.querySelector('#einfach .ef-mittel-t') || {}).textContent || '', weiter: (document.getElementById('ef-weiter') || {}).textContent || '', takes: window.SP.P.takes.length, los: !!los && !los.disabled, projekt: window.SP.P.id }; });
   const kurz = ms => new Promise(r => setTimeout(r, ms)), zurueck = () => page.locator('#einfach .ef-kopf.zurueck .ef-ib').first().tap(), L = {};
   // zum Start zurück: Das ladende Video steht dort und führt wieder zum Stil
   await zurueck(); await kurz(300); L.start = await lage();
@@ -427,8 +427,8 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   const ein = a.ein[0] || { t0: 0, t1: 0 };
   const v = await page.evaluate(async E => {
     const SP = window.SP, PL = SP.player, rot = () => { const c = PL.canvas, x = document.createElement('canvas'); x.width = 90; x.height = 160; const g = x.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 90, 160); const d = g.getImageData(20, 40, 50, 80).data; let r = 0, b = 0, gr = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; } return r > b * 1.6 && r > gr * 1.6; };
-    PL.seek(E.t0 + 0.3); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.3) < 0.1) break; }
-    PL.draw(); const steht = { stand: PL.einStand(), rot: rot() };
+    PL.seek(E.t0 + 0.3); for (let i = 0; i < 40; i++) { await SP.sleep(100); const s = PL.einStand()[0]; if (s && s.bereit >= 2 && Math.abs(s.t - 0.3) < 0.1) break; }   // bereit zählt erst, wenn der Sprung fertig ist
+    await SP.sleep(120); PL.draw(); const steht = { stand: PL.einStand(), rot: rot() };
     // Im Takt: sechsmal im Abstand von 250 ms nachsehen, jeweils Zusatzvideo gegen die Uhr der Vorschau von genau diesem
     // Augenblick (PL.t stammt vom letzten gezeichneten Bild und kann unter Last eine halbe Sekunde alt sein)
     await PL.play(); const neben = [];

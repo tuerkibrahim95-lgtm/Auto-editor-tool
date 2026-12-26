@@ -119,6 +119,12 @@ final class AppBridge {
      * diese eine Datei. Gibt false zurück, wenn noch keins gesichert ist.
      */
     @JavascriptInterface
+    public boolean shareVideo(String title, String name) {
+        saver.choose(name);
+        return shareLast(title);
+    }
+
+    @JavascriptInterface
     public boolean shareLast(String title) {
         Uri uri = saver.lastVideo();
         if (uri == null) return false;

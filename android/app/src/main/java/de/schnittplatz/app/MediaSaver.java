@@ -25,6 +25,7 @@ final class MediaSaver {
         OutputStream out;
         String where;
         String mime;
+        String name;
     }
 
     private final ContentResolver resolver;
@@ -33,6 +34,8 @@ final class MediaSaver {
     /** Das zuletzt gesicherte Video, zum Teilen (AppBridge.shareLast). */
     private volatile Uri lastVideo;
     private volatile String lastVideoMime;
+    /** Die gesicherten Videos dieser Sitzung nach dem Namen, den die Seite kennt (mehrere Clips aus einem langen Video). */
+    private final Map<String, Uri> videos = new ConcurrentHashMap<>();
 
     MediaSaver(ContentResolver resolver) {
         this.resolver = resolver;
@@ -77,6 +80,7 @@ final class MediaSaver {
             j.out = out;
             j.where = label + "/Schnittplatz";
             j.mime = type;
+            j.name = name == null ? "" : name;
             String id = "s" + seq.incrementAndGet();
             jobs.put(id, j);
             return id;
@@ -123,6 +127,7 @@ final class MediaSaver {
                 if (j.mime.startsWith("video/")) {
                     lastVideoMime = j.mime;
                     lastVideo = j.uri;
+                    videos.put(j.name, j.uri);
                 }
                 return j.where;
             } catch (Exception e) {
@@ -136,6 +141,14 @@ final class MediaSaver {
             Log.w(MainActivity.TAG, "Sichern: aufräumen", e);
         }
         return "";
+    }
+
+    /** Dieses Video ist das nächste zum Teilen. Kennt die App den Namen nicht, bleibt es beim zuletzt gesicherten. */
+    void choose(String name) {
+        Uri u = name == null ? null : videos.get(name);
+        if (u != null) {
+            lastVideo = u;
+        }
     }
 
     Uri lastVideo() {

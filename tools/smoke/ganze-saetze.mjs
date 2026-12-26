@@ -79,7 +79,7 @@ const seite = async () => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }), page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
   await page.addInitScript(() => {
-    try { localStorage.setItem('sp-einfach', JSON.stringify({ modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
+    try { localStorage.setItem('sp-einfach', JSON.stringify({ aussehen: 2, modus: 'profi' })); } catch (e) { /* ohne Speicher */ }
     window.SPAppNative = { info: () => '{}', hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {}, work() {}, claude() {}, claudeCancel() {}, askKey() {}, shareLast: () => false };
   });
   await page.goto(`${base}/assets/www/index.html`);

@@ -362,7 +362,7 @@
   // film: Hat das Handy eine Kamera? wartet(): Seit wann eine Aufnahme auf die Seite wartet (Millisekunden, 0: keine)
   const kannFilmen = (() => { try { return typeof N.canFilm === 'function' && !!N.canFilm(); } catch (e) { return false; } })();
   const wartet = () => { try { const s = kannFilmen && typeof N.recording === 'function' ? N.recording() : ''; return s ? +(JSON.parse(s).seit) || 0 : 0; } catch (e) { return 0; } };
-  window.SPApp = Object.freeze({ info, film: kannFilmen, wartet, settings: () => N.openSettings(), share: typeof N.shareLast === 'function' ? title => { try { return !!N.shareLast(String(title || '')); } catch (e) { return false; } } : null });
+  window.SPApp = Object.freeze({ info, film: kannFilmen, wartet, settings: () => N.openSettings(), share: typeof N.shareLast === 'function' ? (title, name) => { try { return !!(name && typeof N.shareVideo === 'function' ? N.shareVideo(String(title || ''), String(name)) : N.shareLast(String(title || ''))); } catch (e) { return false; } } : null });
 
   /* ---------- Nach dem Laden: Zahnrad oben, Ort beim Sichern ---------- */
   const hook = () => {

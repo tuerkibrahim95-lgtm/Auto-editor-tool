@@ -671,6 +671,10 @@ der einfache Weg neu entstanden:
   „Etwas ändern“); solange der Clip läuft, liegt nichts über ihm. „Für Profis“ steht am Start und als letzte Zeile unter
   „Ändern“ („Etwas anderes“), nicht mehr unter jedem Clip.
 
+- **Die Profi-Werkzeuge tragen dasselbe Glas** (25. Dezember 2026, mittags). In 2.0.113 sahen sie noch aus wie früher, und wer dort zuletzt
+  war, startete dort und sah vom neuen Aussehen nichts (Ibo: „Wo ist das ganze UI?“). Nach dem Update beginnt die App deshalb einmal
+  im einfachen Weg.
+
 Was aus den Vorlagen geworden ist: Bestätigen mit einem Puls („Gesichert“), dasselbe Element wächst (das Blatt wird höher oder
 niedriger, statt neu zu erscheinen), Zeichen gehen unscharf ineinander über (Abspielen und Anhalten), Gummiband am Ende (Wischen
 über das Bild), Enthüllen mit einer Maske (Schnittkante), die Bühne gehört einem (Bild hinten, Bedienung vorn), große Ziele am
@@ -690,6 +694,43 @@ Statusleiste, Tastatur, Einstellungen in Gruppen, Zeitangaben, wie man sie sagt,
 | Z7 | Zeitangaben, wie man sie sagt | „heute“, „gestern“, der Wochentag (bis vor sechs Tagen), davor „17. Dezember“, mit Uhrzeit | E, nach Ibos Vorlage |
 | Z8 | Ränder und Tastatur | das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; mit offener Tastatur bleibt das Textfeld zu sehen; in den Profi-Werkzeugen hält die App selbst Abstand | E |
 | Z9 | Der fertige Clip | mindestens 70 % seiner Höhe frei zu sehen; solange er läuft, liegt nichts darüber, ein Tipp auf das Bild hält ihn an und holt alles zurück; „Gesichert“ schlägt einmal wie ein Puls, das Gelb wandert zu „Teilen“ | E |
+
+### Aus langen Videos kurze Clips (25. Dezember 2026)
+
+Ibo: „Was wir unbedingt noch in der Hauptversion brauchen, ist ein Clipping-Tool, mit dem wir ganz lange Videos in kurze Clips
+schneiden können.“ Wer ein Video ab drei Minuten auswählt, wird gefragt, ob Clips daraus werden sollen (`web/app/clips.js`):
+
+- **Geladen wird das lange Video nie.** Die App liest nur sein Verzeichnis und hört den Ton Stück für Stück durch. Behalten
+  werden Wörter und Lautstärke, sonst nichts.
+- **Durchhören mit Vosk, schreiben mit Whisper.** Vosk ist schnell und für die Suche genau genug; dafür liegt jetzt auch sein
+  großes Sprachmodell in der App (29 MB, gepackt rund 20). Die Untertitel eines Clips schreibt weiter Whisper. In anderen
+  Sprachen als Deutsch zählen nur Pausen und Stimme.
+- **Vorgeschlagen werden Stellen, die für sich stehen:** Anfang nach einer Pause, Ende vor einer, am besten mit einer Frage oder
+  einer starken Aussage zu Beginn, bei einem Thema, ohne langes Schweigen. Das sind feste Regeln; ob eine Stelle wirklich gut
+  ist, entscheidet, wer sie ansieht. Anfang und Ende lassen sich satzweise schieben, eigene Stellen dazunehmen.
+- **Aus der Stelle wird ein eigenes kurzes Video,** ohne neu zu rechnen: ein neues Verzeichnis vor dem alten Stück Datei. Ab da geht
+  alles den gewohnten Weg, ein Clip nach dem anderen, und jeder liegt am Ende von selbst in der Galerie.
+- **Der Ausschnitt folgt dem, der spricht** (`web/app/blick.js`). Von einem Querformat ist hochkant nur ein knappes Drittel zu
+  sehen. Ein kleines Netz (1,2 MB, `web/app/gesicht.onnx`) sucht dreimal je Sekunde die Gesichter; sind mehrere da, zählt, wessen
+  Mund sich bewegt. Gewechselt wird hart, wie zwischen zwei Kameras, höchstens alle zwei Sekunden und mit jedem Schnitt der
+  Aufnahme. Geht jemand umher, zieht der Ausschnitt mit. Ohne Gesicht (Folien, Bildschirm) bleibt das ganze Bild mit weichem Rand.
+  Das gilt für jedes Video im Querformat ab 720 Zeilen, nicht nur für Clips. Wer den Ausschnitt in den Werkzeugen für Profis
+  verschiebt, behält seinen festen. Es werden Gesichter gefunden, keine Personen erkannt, und gespeichert wird nur, wohin der
+  Ausschnitt zeigt.
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| V1 | Ein langes Video (ab 3 Minuten) auswählen | Frage „Kurze Clips daraus?“ nach höchstens 5 s, ohne das Video zu laden; kürzere Videos wie bisher | E |
+| V2 | Die Vorschläge | an einem Video mit vier guten Stellen zwischen belanglosem Gerede sind die ersten drei gute Stellen | E |
+| V3 | Länge | kein Vorschlag länger als gewählt (30, 60 oder 90 s) | E |
+| V4 | Durchhören | läuft als Vorgang mit Benachrichtigung, auch im Hintergrund, und lässt sich abbrechen | E |
+| V5 | Aussuchen | ein Tipp spielt die Stelle ab; Anfang und Ende satzweise verschiebbar; eigene Stelle möglich | E |
+| V6 | Mehrere Clips in einem Rutsch | jeder 1080 × 1920, geschnitten, mit Untertiteln; ein Fehler bei einem hält die anderen nicht auf | E |
+| V7 | Galerie | jeder Clip liegt danach mit eigenem Namen darin | E |
+| V8 | Danach | jeder Clip lässt sich öffnen, ändern und teilen, ohne ihn neu zu rechnen | E |
+| V9 | Zwei Personen im Querformat | zu sehen ist, wer spricht: an jeder geprüften Stelle des fertigen Videos (12 bis 85 % jedes Satzes) | E |
+| V10 | Jemand geht umher | der Kopf bleibt im mittleren Drittel | E |
+| V11 | Kein Gesicht, Schnitt in der Aufnahme | ganzes Bild, solange keins da ist; gewechselt wird höchstens 0,3 s neben dem Schnitt | E |
 
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 
@@ -1382,6 +1423,16 @@ Erste Messung dieser Runde, vor den Korrekturen, mit dem Stand von `main` (Regie
   Flächen (das blaustichige Testbild zu A1) korrigiert er weiter nicht.
 - **Gewollt:** Die Looks mit Fade (Doku, Matt, Retro, Pastell, S/W weich) heben Schwarz weiter an; das ist ihr Stil.
 - **Gemessen an gezeichneten Bildern und zwei echten Clips.** Wie es am Handy an neuen Aufnahmen aussieht, zeigt H26.
+
+### Aus langen Videos kurze Clips: was offen bleibt
+
+- **Am Handy noch nicht gemessen:** wie lange das Durchhören einer Stunde dort dauert. Hier am Rechner (zwei Kerne) dauerte es für
+  ein Video von 62 Minuten und 1,9 GB **8 Minuten**; es stand nach 0,4 s da, und der Speicher blieb bei rund 450 MB je Spur stehen,
+  statt mit der Länge zu wachsen. Die App nimmt je nach Handy eine bis drei Spuren.
+- **Wer spricht, liest die App am Mund ab,** nicht an der Stimme. Dreht sich jemand weg, hält sich die Hand vor den Mund oder ist im
+  Bild sehr klein (Gesicht unter 9 % der Bildhöhe), bleibt der Ausschnitt beim letzten oder zeigt das ganze Bild. Gemessen ist es an
+  gezeichneten Köpfen und an zwei echten Aufnahmen nebeneinander, noch nicht an einem echten Gespräch.
+- **Nur MP4 und MOV.** WebM und MKV gehen weiter den gewohnten Weg als ein Video.
 
 ### Leichter Einstieg und mattes Glas: was offen bleibt
 

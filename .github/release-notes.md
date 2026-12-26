@@ -4,7 +4,11 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Neues Aussehen.** Dein Video füllt jetzt den ganzen Bildschirm, und die Bedienung liegt als mattes Glas davor. Den Stil wechselst du mit einem Tipp oder einem Wisch über das Bild. Beim Rechnen siehst du deinen Clip entstehen: Links der Linie ist er fertig, rechts noch roh, und was die App gerade hört, steht schon als Untertitel auf dem Bild. Der fertige Clip füllt den Bildschirm; solange er läuft, liegt nichts darüber, ein Tipp darauf hält ihn an.
+**Aus langen Videos kurze Clips.** Wähl ein Video ab drei Minuten aus, auch eins von einer Stunde: Die App hört es durch, schlägt dir die besten Stellen vor, und du tippst an, welche Clips werden sollen. Anfang und Ende kannst du satzweise verschieben oder eine eigene Stelle nehmen. Danach entstehen alle in einem Rutsch, hochkant und mit Untertiteln, und liegen in deiner Galerie.
+
+**Der Ausschnitt folgt dem, der spricht.** Aus einem Querformat wird ein Hochkantvideo, in dem immer zu sehen ist, wer gerade redet: Sind zwei im Bild, wechselt die App zwischen ihnen wie zwischen zwei Kameras. Geht jemand umher, geht der Ausschnitt mit. Zeigt das Video eine Folie, bleibt das ganze Bild zu sehen.
+
+**Neues Aussehen.** Dein Video füllt jetzt den ganzen Bildschirm, und die Bedienung liegt als mattes Glas davor. Den Stil wechselst du mit einem Tipp oder einem Wisch über das Bild. Beim Rechnen siehst du deinen Clip entstehen: Links der Linie ist er fertig, rechts noch roh, und was die App gerade hört, steht schon als Untertitel auf dem Bild. Der fertige Clip füllt den Bildschirm; solange er läuft, liegt nichts darüber, ein Tipp darauf hält ihn an. Auch die Werkzeuge für Profis tragen jetzt dieses Glas.
 
 **Jetzt filmen.** Die Kamera deines Handys geht direkt aus der App auf, davor drei kurze Filmtipps. Nach dem Haken geht es gleich mit deiner Aufnahme weiter; sie liegt auch in deiner Galerie. Ein Recht auf deine Kamera bekommt Schnittplatz dafür nicht.
 

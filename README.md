@@ -15,6 +15,7 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
 1. **Video auswählen** oder **Jetzt filmen**: drei kurze Filmtipps, dann geht die Kamera deines Handys auf. Nach dem Haken ist die Aufnahme gleich da; sie liegt auch in deiner Galerie.
+   Ist das Video länger als drei Minuten, macht die App auf Wunsch **mehrere kurze Clips** daraus: Sie hört es durch, schlägt die besten Stellen vor, du wählst aus, und alle entstehen in einem Rutsch. Bei Videos im Querformat folgt der Ausschnitt dem, der gerade spricht.
 2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) oder über das Bild wischen, dann **Los geht's**. Dein eigenes Video füllt den Bildschirm, in den Farben des Stils und mit seinen Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video. Dabei siehst du es entstehen: links der Linie fertig, rechts noch roh.
 3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
@@ -66,6 +67,8 @@ web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, C
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
 web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/mattscheibe.js     Mattes Glas über dem eigenen Bild (gerechnet, nicht gefiltert) und die schräge Schnittkante
+web/app/clips.js           Aus langen Videos kurze Clips: durchhören, Stellen vorschlagen, Ausschnitt ohne neu zu rechnen
+web/app/blick.js           Der Ausschnitt folgt dem, der spricht (Gesichter finden mit web/app/gesicht.onnx)
 web/app/startbild.svg      Die Figur am Start, solange es noch keinen eigenen Clip gibt
 web/app/erklaerungen.js    Die Texte hinter dem „?“ (je höchstens zwei Sätze, einfache Sprache)
 web/app/regie.js           Regie per Ansage: Ansagen finden und verstehen, Zonen für Farbe und Zoom, „Deine Ansagen“

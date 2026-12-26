@@ -61,9 +61,9 @@ MODEL = [
      ['https://registry.npmjs.org/vosk-browser/-/' + VOSK_NPM]),
 ]
 VOSK_FILES = {VOSK_ZIP, VOSK_NPM}          # werden nicht verlinkt, sondern in asr/vosk/ aufbereitet (build_vosk)
-# Gr.fst ist das große Sprachmodell für freies Diktat (29 MB). Vosk bekommt hier immer eine Grammatik (den Text von
-# Whisper) und braucht es nicht; die Wortliste daraus steht als graph/words.txt dabei.
-VOSK_SKIP = {'graph/Gr.fst'}
+# Gr.fst ist das große Sprachmodell für freies Hören (29 MB). Es wird nur geladen, wenn die App ein langes Video nach guten Stellen
+# durchhört (app/clips.js); für die Wortgrenzen bekommt Vosk eine Grammatik (den Text von Whisper) und braucht es nicht.
+VOSK_SKIP = set()
 
 # Der Arbeiter von vosk-browser steckt als Base64 in dist/vosk.js. Er wird ausgepackt und an fünf Stellen angepasst.
 VOSK_WORKER_PATCHES = [
@@ -441,7 +441,7 @@ PATCHES = [
      '<link rel="stylesheet" href="fonts/fonts.css">', 1),
     ('Hintergrund, App-Brücke, Wortgrenzen, Regie per Ansage und einfacher Modus vor allen Skripten laden',
      '<script>window.SP_DEMO=', '<script src="app/hintergrund.js"></script>\n<script src="app/bridge.js"></script>\n<script src="app/wortgrenzen.js"></script>\n'
-     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
+     '<script src="app/regie.js"></script>\n<script src="app/erklaerungen.js"></script>\n<script src="app/mattscheibe.js"></script>\n<script src="app/blick.js"></script>\n<script src="app/clips.js"></script>\n<script src="app/einfach.js"></script>\n<script>window.SP_DEMO=', 1),
     ('Fehlermeldungen für den eigenen Claude-Schlüssel',
      'const MSG = { not_granted:',
      "const MSG = { bad_key: 'Der Claude-Schlüssel wurde abgelehnt. Trag ihn über das Zahnrad oben neu ein.', "
@@ -859,7 +859,7 @@ PATCHES = [
      "    }\n"
      "  }\n"
      "  PL.jetzt = () => (PL.playing ? Math.max(T0, now()) : PL.t);\n"
-     "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.readyState }));\n"
+     "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.seeking ? 1 : e.el.readyState }));\n"
      "  function prefetch(g) {", 1),
     # Fotos per Ansage („Regie: Foto einblenden“, „Jetzt wird mein Kater eingeblendet.“): Sie kommen zuerst an ihre Stelle,
     # die übrigen Fotos verteilt die Automatik wie bisher. Ist „Bilder einsetzen“ aus, kommen nur die angesagten.
@@ -1272,6 +1272,19 @@ PATCHES = [
     ('Härtung: Endkontrolle verkleinert das fertige Bild ebenso',
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;",
      "const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); x.imageSmoothingQuality = 'high'; let worst = 0;", 1),
+    # Der Ausschnitt folgt dem, der spricht (docs/ABNAHME.md, V9 bis V11; web/app/blick.js)
+    ('Ausschnitt: im Projekt bleibt, wohin er folgt',
+     "zoom: num(fr.zoom, 1, 4, 1) }, vol: num(k.vol, 0, 4, 1) });\n    }\n    if (isO(P.words))",
+     "zoom: num(fr.zoom, 1, 4, 1), ...(window.SP_BLICK && fr.blick ? { blick: window.SP_BLICK.sauber(fr.blick) } : {}) }, vol: num(k.vol, 0, 4, 1) });\n    }\n    if (isO(P.words))", 1),
+    ('Ausschnitt: gezeichnet wird der zur Zeit im Video',
+     "const tf = EB ? EB.seg.take.frame : g.take.frame, fr0",
+     "const tf = window.SP_BLICK && !EB ? window.SP_BLICK.rahmen(g.take.frame, s) : EB ? EB.seg.take.frame : g.take.frame, fr0", 1),
+    ('Ausschnitt: die Automatik sucht, wer spricht',
+     "go('bild', 0.62, 'Farbe und Ausschnitt'); await SP.sleep(30); halt(); gone();",
+     "go('bild', 0.62, 'Farbe und Ausschnitt'); await SP.sleep(30); halt(); gone(); const BL = window.SP_BLICK ? await window.SP_BLICK.alle(SP.P, halt, p => tick(0.62 + 0.1 * p, 'Ausschnitt suchen')) : new Map(); halt(); gone();", 1),
+    ('Ausschnitt: das Gefundene gilt',
+     "else if (wide <= 1.15 && wide >= 0.87) k.frame = { ...k.frame, y: sub ? +SP.clamp(sub.y, 0.28, 0.5).toFixed(3) : 0.4 }; }",
+     "else if (wide <= 1.15 && wide >= 0.87) k.frame = { ...k.frame, y: sub ? +SP.clamp(sub.y, 0.28, 0.5).toFixed(3) : 0.4 }; const bl = BL.get(k.id); if (bl) { k.frame = { mode: 'fill', zoom: 1, x: Math.max(0, bl.blick[0][1]), y: 0.42, blick: bl.blick }; res.reframe = true; } }", 1),
     # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
     # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
     ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
