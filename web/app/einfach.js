@@ -1045,18 +1045,29 @@
     SP.pick(o.abholen ? 'video/x-aufnahme' : o.filmen ? 'video/*' : 'video/*,.mp4,.mov,.m4v,.webm,.mkv', !o.filmen && !o.abholen, async files => {
       if (S.work) return; S.serie = null; langWeg();
       // Ein langes Video: Daraus werden auf Wunsch mehrere kurze Clips (app/clips.js, V1). Gelesen ist bis hier nur das Verzeichnis
-      if (files.length === 1 && window.SP_CLIPS) { const q = await window.SP_CLIPS.lesen(files[0]); if (q && q.dur >= window.SP_CLIPS.LANG) { S.lang = { q, laenge: 'mittel' }; go('lang', { reset: true }); S.stack = ['start']; return; } }
-      await nehmen(files);
+      // (höchstens ein paar Megabyte; unter 6 MB sind drei Minuten nicht zu haben). Dauert das länger als einen Augenblick, etwa weil noch ein
+      // anderes Video geladen wird, steht so lange schon „Dein Video wird geladen“ da: Auf einen Tipp folgt immer sofort etwas (L7)
+      let da = false;
+      if (files.length === 1 && window.SP_CLIPS && files[0].size > 6e6) {
+        const p = window.SP_CLIPS.lesen(files[0]); let q = await Promise.race([p, new Promise(r => setTimeout(r, 150, 0))]);
+        if (q === 0) { da = true; neuAnfang(); go('stil', { reset: true }); S.stack = ['start']; q = await p; }
+        // „Los geht’s“ ist schon getippt oder die Werkzeuge für Profis sind offen: Dann wird daraus ein Video, ohne Frage
+        if (q && q.dur >= window.SP_CLIPS.LANG && !(da && (S.work || root.hidden))) { S.waehlt = false; S.lang = { q, laenge: 'mittel' }; go('lang', { reset: true }); S.stack = ['start']; return; }
+      }
+      await nehmen(files, da ? { still: true, da } : {});
     });
     if (feld) feld.removeAttribute('capture');      // gilt nur für diesen einen Aufruf; dasselbe Feld holt auch Musik und Bilder
   }
+  // Ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel (sonst nähme es dessen Titel mit)
+  // und nach einer Datei, die kein Video war: Eine Tondatei würde sonst als Musik unter dem nächsten Video liegen bleiben
+  function neuAnfang() {
+    const SP = SPx();
+    if (SP.P.demo || SP.P.takes.length || videoLaedt() || Object.values(SP.P.assets || {}).some(a => a.kind === 'audio' || a.kind === 'video')) SP.startFresh();
+    S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
+    S.waehlt = true; ladeP = 0;
+  }
   async function nehmen(files, o = {}) {
-      const SP = SPx();
-      // ein neues Video ist ein neues Projekt; das alte bleibt unter „Projekte“. Auch nach dem Beispiel (sonst nähme es dessen Titel mit)
-      // und nach einer Datei, die kein Video war: Eine Tondatei würde sonst als Musik unter dem nächsten Video liegen bleiben
-      if (SP.P.demo || SP.P.takes.length || videoLaedt() || Object.values(SP.P.assets || {}).some(a => a.kind === 'audio' || a.kind === 'video')) SP.startFresh();
-      S.demo = false; S.bericht = null; S.gespeichert = null; S.zurueck = []; S.poster = null; S.art = undefined; S.alle = false;
-      S.waehlt = true; ladeP = 0;
+      const SP = SPx(); if (!o.da) neuAnfang();
       if (!o.still) { go('stil', { reset: true }); S.stack = o.stapel || ['start']; }
       try {
         // Erst Kopien alter Videos löschen (app/bridge.js): Die Kopie des neuen braucht den Platz und ist dann die dritte
@@ -1129,7 +1140,7 @@
     } catch (e) { L.halt = null; if (S.lang !== L) return; if (!e || e.name !== 'AbortError') { console.error(e); SP.toast('Der Ton in diesem Video ließ sich nicht durchhören.', { kind: 'fehler' }); } go('lang', { reset: true }); S.stack = ['start']; }
   }
   const restText = s => (s > 90 ? `Noch etwa ${Math.round(s / 60)} Minuten.` : s > 20 ? 'Noch etwa eine Minute.' : 'Gleich fertig.');
-  function sucheMalen() { const L = S.lang, p = Math.round(L.p * 100), z = root.querySelector('#ef-prozent'), b = root.querySelector('#ef-balken'), r = root.querySelector('#ef-rest'); if (!z) return; z.textContent = p + ' %'; b.setAttribute('aria-valuenow', p); b.firstChild.style.transform = `scaleX(${L.p})`; if (L.rest) r.textContent = restText(L.rest) + (window.SP_HG && window.SP_HG.app ? ' Du kannst die App verlassen, sie arbeitet weiter und meldet sich.' : ''); }
+  function sucheMalen() { const L = S.lang, p = Math.round(L.p * 100), z = root.querySelector('#ef-prozent'), b = root.querySelector('#ef-balken'), r = root.querySelector('#ef-rest'); if (!z) return; z.textContent = p + ' %'; b.setAttribute('aria-valuenow', p); b.firstChild.style.width = p + '%'; if (L.rest) r.textContent = restText(L.rest) + (window.SP_HG && window.SP_HG.app ? ' Du kannst die App verlassen, sie arbeitet weiter und meldet sich.' : ''); }
   SCREENS.suche = () => { Promise.resolve().then(sucheMalen); return schirm({ cls: 'ef-b-arbeit ef-b-suche', buehne: langBuehne(),
     inhalt: [el('div', { class: 'ef-arbeit-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Ich höre dein Video durch'), el('p', { class: 'ef-prozent', id: 'ef-prozent' }, '0 %')), el('div', { class: 'ef-balken', role: 'progressbar', 'aria-label': 'Fortschritt', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', id: 'ef-balken' }, el('i')), el('p', { class: 'ef-hinweis', id: 'ef-rest' }, 'Es geht los.')],
     fuss: [btn('Abbrechen', () => { if (S.lang && S.lang.halt) S.lang.halt.aborted = true; }, { id: 'ef-abbrechen' })] }); };
@@ -1503,7 +1514,7 @@
       // Eine Aufnahme von „Jetzt filmen“ wartet (app/bridge.js): Der Startbildschirm bietet sie an
       aufnahmeDa() { if (!root.hidden && S.screen === 'start') render(); },
       // Wird gerade ein Video gelesen? Anteil 0 bis 1, sonst null (für die Benachrichtigung, app/hintergrund.js)
-      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, gesang: S.gesang, art: S.art, stack: S.stack.slice(), zurueck: S.zurueck.length })
+      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, laedt: videoLaedt, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, gesang: S.gesang, art: S.art, stack: S.stack.slice(), zurueck: S.zurueck.length })
     });
     // Fortschritt des Lesens zeigen: höchstens alle 120 ms (gedrosselt, nicht aufgeschoben: bei dichten Meldungen käme
     // sonst nie eine an), auch am Start, und nie mitten in einem Tippen (der Knopf unter dem Finger bliebe sonst stumm)
@@ -1649,7 +1660,7 @@
   html:not(.ef-an) body { background: transparent; } html:not(.ef-an) #app { --t1: #fff; --t2: #e4e6e9; --t3: #cdd0d5; --b0: rgba(0,0,0,.26); --b1: transparent; --b2: transparent; --b3: rgba(255,255,255,.08); --b4: rgba(255,255,255,.13); --b5: rgba(255,255,255,.2); --li: transparent; --li2: transparent; --r: 12px; }
   html:not(.ef-an) #top, html:not(.ef-an) #transport, html:not(.ef-an) #time, html:not(.ef-an) #tl-tools, html:not(.ef-an) #viewbar { border-color: transparent; } html:not(.ef-an) #stage { background: transparent; } html:not(.ef-an) #cv { box-shadow: 0 10px 34px rgba(0,0,0,.34); border-radius: 14px; }
   html:not(.ef-an) #panel, html:not(.ef-an) #rail { margin: 0 10px; border: 0; border-radius: 26px; background: rgba(255,255,255,.055); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.11); } html:not(.ef-an) #rail { margin: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; } html:not(.ef-an) #rail button { border-radius: 20px; }
-  html:not(.ef-an) #panel .ph { background: rgba(48,50,52,.3); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); } html:not(.ef-an) #time canvas { opacity: .84; } html:not(.ef-an) #app .btn:not(.primary):not(.leicht):not(.rot) { background: rgba(255,255,255,.12); }
+  html:not(.ef-an) #panel .ph { position: static; background: none; border-bottom: 0; } html:not(.ef-an) #time canvas { opacity: .84; } html:not(.ef-an) #app .btn:not(.primary):not(.leicht):not(.rot) { background: rgba(255,255,255,.12); }
   html:not(.ef-an) #app .segc, html:not(.ef-an) #app .btn { border-radius: 14px; } html:not(.ef-an) #app .segc button { border-radius: 11px; } html:not(.ef-an) #app .segc button[aria-pressed="true"] { background: rgba(255,255,255,.2); } html:not(.ef-an) .ib.play { background: rgba(255,255,255,.16); color: #fff; border-radius: 50%; width: 46px; height: 46px; }
 }
 /* Aus einem langen Video kurze Clips */

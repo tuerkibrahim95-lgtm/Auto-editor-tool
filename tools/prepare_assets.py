@@ -859,7 +859,7 @@ PATCHES = [
      "    }\n"
      "  }\n"
      "  PL.jetzt = () => (PL.playing ? Math.max(T0, now()) : PL.t);\n"
-     "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.readyState }));\n"
+     "  PL.einStand = () => [...trk].filter(([id]) => String(id).startsWith('ein-')).map(([id, e]) => ({ id, t: e.el.codec ? -1 : +e.el.currentTime.toFixed(2), bereit: e.el.codec ? 4 : e.el.seeking ? 1 : e.el.readyState }));\n"
      "  function prefetch(g) {", 1),
     # Fotos per Ansage („Regie: Foto einblenden“, „Jetzt wird mein Kater eingeblendet.“): Sie kommen zuerst an ihre Stelle,
     # die übrigen Fotos verteilt die Automatik wie bisher. Ist „Bilder einsetzen“ aus, kommen nur die angesagten.

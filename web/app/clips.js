@@ -13,8 +13,11 @@
   const ab = () => Object.assign(new Error('abgebrochen'), { name: 'AbortError' });
 
   /* ---------- 1. Verzeichnis ---------- */
+  // Das Verzeichnis eines großen Videos sind einige Megabyte: Wird das Video danach doch ganz genommen, liest es das Laden nicht noch einmal
+  const gelesen = new WeakMap(); let einmal = false;
   const lesen = async file => {
-    const SP = window.SP; let dm = null; try { dm = await SP.demux(file); } catch (e) { return null; }
+    const SP = window.SP; let dm = null; if (!einmal) { const D = SP.demux; einmal = true; SP.demux = f => { const p = gelesen.get(f); if (p) { gelesen.delete(f); return p; } return D(f); }; }
+    try { const p = SP.demux(file); p.catch(() => {}); gelesen.set(file, p); dm = await p; } catch (e) { return null; }
     if (!dm.video || !dm.audio || dm.video.multi || dm.audio.pcm) return null;
     const dur = SP.lesbar({}, dm, file.size, Math.min(dm.dur, Math.max(dm.video.end, dm.audio.end))); return { file, dm, dur, name: String(file.name || 'Video').replace(/\.[^.]+$/, '') };
   };
