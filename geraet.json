@@ -1,0 +1,57 @@
+{
+ "werte": {
+  "Z8": {
+   "o": 48.76,
+   "u": 24,
+   "oben": 58.75595474243164,
+   "unten": 869.047607421875,
+   "hoehe": 915,
+   "geraet": 915
+  },
+  "kamera": "com.android.camera2",
+  "stile": 3849,
+  "K1": {
+   "lage": {
+    "schirm": "stil",
+    "takes": 1,
+    "name": "VID_20261226_140618.mp4",
+    "dauer": 1.45,
+    "w": 720,
+    "h": 1280,
+    "ton": false,
+    "projekt": "VID_20261226_140618 – Clip"
+   },
+   "galerie": {
+    "name": "VID_20261226_140618.mp4",
+    "ordner": "DCIM/Camera/",
+    "groesse": 492353,
+    "dauer": 1453,
+    "von": "de.schnittplatz.app"
+   }
+  },
+  "K2": {
+   "L2": {
+    "schirm": "filmen",
+    "takes": 1,
+    "name": "VID_20261226_140618.mp4",
+    "dauer": 1.45,
+    "w": 720,
+    "h": 1280,
+    "ton": false,
+    "projekt": "VID_20261226_140618 – Clip"
+   },
+   "neu": 0,
+   "leer": 0
+  },
+  "K3": {
+   "tot": true,
+   "angebot": null,
+   "lage": null
+  }
+ },
+ "fails": [
+  "E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp",
+  "E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2",
+  "Der Lauf ging bis zum Ende"
+ ]
+}

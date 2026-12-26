@@ -1,0 +1,24 @@
+Android 15 (API 35), sdk_gphone64_x86_64
+OK   Die App startet auf dem Gerät und zeigt den Start: WebView 124.0.6367.219
+OK   E13 K1 Das Handy hat eine Kamera, also steht „Jetzt filmen“ da; der Start passt ohne Rollen auf den Bildschirm: 412 × 915
+OK   Z8 Auf dem Gerät: Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter: Seite 915 von 915 hoch, Leisten 48.76 und 24, Knöpfe von 59 bis 869
+OK   E9 Auf dem Gerät: Schritt 2 zeigt die Aufnahme in jedem der vier Stile: nach 3.8 s, jedes Bild 62 px hoch
+FEHL E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp: com.android.camera2; VID_20261226_140618.mp4, 1.45 s, 720 × 1280, ohne Ton
+OK   E13 K1 Die Aufnahme liegt genau einmal in der Galerie, im Ordner der Kamera, mit dem üblichen Namen: DCIM/Camera/VID_20261226_140618.mp4, 481 KB
+OK   E13 K2 Kamera ohne Aufnahme geschlossen: Es geht bei den Tipps weiter, ohne Meldung und ohne leeren Eintrag in der Galerie: Bildschirm „filmen“, 0 neue Einträge
+     (Zeit abgelaufen: App kommt zurück)
+     (Zeit abgelaufen: Web-Ansicht)
+     (Zeit abgelaufen: Angebot am Start)
+FEHL E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2: „“
+     (Zeit abgelaufen: zurück zum Start)
+FEHL Der Lauf ging bis zum Ende: Error: nicht verbunden
+    at file:///home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/geraet/filmen.mjs:65:78
+    at new Promise (<anonymous>)
+    at cdp (file:///home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/geraet/filmen.mjs:65:38)
+    at js (file:///home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/geraet/filmen.mjs:66:48)
+    at file:///home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/geraet/filmen.mjs:158:21
+     vorn: {"app":"com.google.android.apps.nexuslauncher","bild":".NexusLauncherActivity"}
+     Bildschirm: content|| ; launcher|| ; drag_layer|| ; scrim_view|| ; workspace|| ; search_container_workspace|| ; bc_smartspace_view|| ; smartspace_card_pager||At a glance ; base_template_card_with_date|| ; text_group|| ; date|Sat, Dec 26|Sat, Dec 26 ; |Gmail|Gmail ; |Photos|Photos ; |YouTube|YouTube ; ||Home ; page_indicator|| ; hotseat|| ; |Phone|Phone ; |Messages|Messages ; |Chrome|Chrome ; |Gmail|Predicted app: Gmail ; search_container_hotseat||Google search ; g_icon||Google app ; end_part|| ; mic_icon||Voice search ; lens_icon||Google Lens ; overview_actions_view||
+     Rechner: 2956 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd handy -no-window -no-audio - | 4219 sh -c pgrep -af qemu-system | cut -c1-120; adb devices; free -m | head -2; dmesg 2>/dev/null | tail -5 | List of devices attached | emulator-5554	device |  |                total        used        free      shared  buff/cache   available | Mem:           15982        6528        1190          49        8657        9453 | 
+
+3 Prüfungen nicht bestanden.
