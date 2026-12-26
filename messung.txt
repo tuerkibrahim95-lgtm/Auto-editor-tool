@@ -1,0 +1,1822 @@
+
+Export des Beispiels (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 451 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 4.5 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 114 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 15.033 s, Ton 15.033 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Ton
+    OK    T1  Lautheit: -14.0 LUFS  (Grenze: -14 LUFS ± 1)
+    OK    T2  Spitze (True Peak): -4.8 dBTP  (Grenze: höchstens -1 dBTP)
+    –     T3  Lautheitsumfang: 1.6 LU
+
+  9 bestanden, 0 verfehlt, 3 nur Angabe
+
+Messlauf (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 240 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 0.1 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 58 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 8.000 s, Ton 8.000 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Bild (Prüfmuster)
+    OK    B1  Bildfolge: 240 Bilder, Nummern 0–239, 0 doppelt, 0 fehlen, 0 rückwärts  (Grenze: jedes Bild genau einmal)
+    –     B0  Bildausschnitt: unverändert
+    OK    B2  Farbtreue: größte Abweichung 1.0 von 255 (Rot: 191, 0, 1 statt 191, 0, 0)  (Grenze: höchstens 4 von 255 je Farbe)
+    OK    B3  Bildtreue zur Quelle: SSIM 0.9999 (Helligkeit), 0.9997 (gesamt)  (Grenze: mindestens 0.97)
+
+  Ton zu Bild (Prüfmuster)
+    OK    S1  Versatz: Ton im Mittel 0.0 ms nach dem Bild, größter Wert +0.0 ms, 7 Messpunkte  (Grenze: höchstens 16.7 ms (ein halbes Bild))
+    OK    S2  Auseinanderlaufen: -0.0 ms vom ersten zum letzten Messpunkt  (Grenze: höchstens 5 ms)
+
+  12 bestanden, 0 verfehlt, 3 nur Angabe
+
+Messlauf Übergänge (Chrome ohne Grafikkarte)
+
+  Datei
+    OK    D1  Behälter: MP4, Verzeichnis vorn  (Grenze: MP4, Verzeichnis vorn)
+    OK    D2  Bild-Kodierung: h264 High, yuv420p, Stufe 4.0  (Grenze: H.264, 4:2:0, 8 Bit)
+    OK    D3  Bildgröße: 1080 × 1920  (Grenze: 1080 × 1920)
+    OK    D4  Bildrate: 30.000 Bilder/s, 477 Bilder, größte Abweichung 0.00 ms  (Grenze: 30 Bilder/s, gleichmäßig auf 1 ms)
+    OK    D5  Farbkennzeichnung: bt709/bt709/bt709, Bereich tv  (Grenze: BT.709, begrenzter Bereich)
+    OK    D6  Schlüsselbilder: alle 2.00 s oder dichter  (Grenze: höchstens alle 2 s)
+    –     D9  Bild-Datenrate: 1.1 Mbit/s  [hängt vom Inhalt ab; Instagram rechnet ohnehin neu]
+    –     D7  Ton-Kodierung: opus, 48 kHz, 2 Kanäle, 160 kbit/s  (Grenze: AAC-LC, 48 kHz, Stereo, ab 128 kbit/s)  [Opus: Chrome unter Linux kann kein AAC schreiben. Am Handy muss hier AAC stehen]
+    OK    D8  Länge von Bild und Ton: Bild 15.900 s, Ton 15.900 s  (Grenze: Unterschied höchstens 50 ms)
+
+  Übergänge
+    OK    Ü4  Saubere Ränder: 304 Bilder außerhalb der Fenster, 0 mit Rest; ruhig: Abweichung 0.03, 99 % bis 1.7; schlimmstes Bild 77: +0.16, 99 % +3.0  (Grenze: höchstens +2 im Mittel, +12 bei 99 %)
+    OK    Ü1  Am Schnitt: 15 Übergänge, alle am Schnitt und rechtzeitig fertig  (Grenze: auf 1 Bild genau)
+    OK    Ü2  Gleichmäßiger Verlauf: 15 Übergänge ohne Rückschritt und Sprung  (Grenze: zurück höchstens 2 %, Schritt höchstens 50 %)
+    OK    Ü3  Keine Standbilder: 466 Zähler gelesen, alle richtig (altes Bild steht erlaubt an 2 Schnitten, Wisch ohne Zähler)  (Grenze: jedes lesbare Bild genau)
+    OK    Ü5  Keine Lücken: nirgends Fremdes in den Flächen  (Grenze: höchstens 0.5 % der Fläche)
+    OK    Ü6  Lichtempfindlichkeit: höchstens 1 Blitze in einer Sekunde (ab Bild 78), rot 0  (Grenze: höchstens 3 je Sekunde auf 25 % der Fläche)
+    OK    Ü7  Ton am Schnitt: über 4 kHz höchstens -87.7 dBFS (Schnitt 5 bei 5.50 s), sonst -103.3 dBFS  (Grenze: höchstens -70 dBFS)
+
+  14 bestanden, 0 verfehlt, 2 nur Angabe
+
+  Je Schnitt (Bild des Schnitts, Art, wirksam, Fenster, altes Bild; Ü1; Ü2-Verlauf; Ü5 fremd):
+     1 Bild  33 keiner    → keiner    [33, 33] 
+     2 Bild  66 ueber     → ueber     [66, 75] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 74, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.354, 0.642, 0.848, 0.955, 0.999, 0.999]  Ü5 0.0
+         Ü3 [(66, 'alt', 90, 90), (67, 'alt', 91, 91), (68, 'alt', 92, 92), (69, 'alt', 93, 93), (70, 'alt', 94, 94), (71, 'neu', 113, 113), (72, 'neu', 114, 114), (73, 'neu', 115, 115), (74, 'neu', 116, 116)]
+     3 Bild  99 schieben  → schieben  [99, 108] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.006, 0.044, 0.148, 0.351, 0.649, 0.852, 0.956, 0.995, 1.0]  Ü5 0.0
+         Ü3 [(99, 'alt', '…5', '…5'), (100, 'alt', '…6', '…6'), (101, 'alt', '…7', '…7'), (102, 'alt', '…0', '…0'), (103, 'alt', '…1', '…1'), (104, 'neu', '…4', '…4'), (105, 'neu', '…5', '…5'), (106, 'neu', '…6', '…6'), (107, 'neu', '…7', '…7')]
+     4 Bild 132 zoom      → zoom      [132, 141]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 138, 'bleibt': True, 'am_ende': True}
+         Ü2 [1.22, 1.155, 1.1025, 1.065, 1.0375, 1.02, 1.0075, 1.0025, 1.0, 1.0]  Ü5 0.0
+         Ü3 [(132, 'neu', 210, 210), (133, 'neu', 211, 211), (134, 'neu', 212, 212), (135, 'neu', 213, 213), (136, 'neu', 214, 214), (137, 'neu', 215, 215), (138, 'neu', 216, 216), (139, 'neu', 217, 217), (140, 'neu', 218, 218)]
+     5 Bild 165 wisch     → wisch     [165, 174] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.012, 0.045, 0.146, 0.348, 0.645, 0.848, 0.954, 0.988, 1.0]  Ü5 0.0
+     6 Bild 198 blitz     → blitz     [198, 207]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 206, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 110.2, 87.1, 67.3, 48.9, 34.4, 21.7, 12.3, 4.7, 1.3, 0.0]
+         Ü3 [(198, 'neu', 312, 312), (199, 'neu', 313, 313), (200, 'neu', 314, 314), (201, 'neu', 315, 315), (202, 'neu', 316, 316), (203, 'neu', 317, 317), (204, 'neu', 318, 318), (205, 'neu', 319, 319), (206, 'neu', 320, 320)]
+     7 Bild 231 blende    → blende    [227, 236]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 20.7, 48.2, 74.0, 100.3, 118.0, 94.0, 68.9, 44.3, 19.2, 0.0]
+         Ü3 [(227, 'alt', 341, 341), (228, 'alt', 342, 342), (229, 'alt', 343, 343), (230, 'alt', 344, 344), (232, 'neu', 364, 364), (233, 'neu', 365, 365), (234, 'neu', 366, 366), (235, 'neu', 367, 367)]
+     8 Bild 264 licht     → licht     [257, 277]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 272, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 1.3, 3.9, 7.6, 12.4, 18.5, 25.5, 47.4, 35.9, 26.5, 18.8, 13.0, 8.6, 5.3, 3.1, 1.8, 0.8, 0.0, 0.0, 0.0, 0.0]
+         Ü3 [(257, 'alt', 389, 389), (258, 'alt', 390, 390), (259, 'alt', 391, 391), (260, 'alt', 392, 392), (261, 'alt', 393, 393), (262, 'alt', 394, 394), (263, 'alt', 395, 395), (264, 'neu', 414, 414), (265, 'neu', 415, 415), (266, 'neu', 416, 416), (267, 'neu', 417, 417), (268, 'neu', 418, 418), (269, 'neu', 419, 419), (270, 'neu', 420, 420), (271, 'neu', 421, 421), (272, 'neu', 422, 422), (273, 'neu', 423, 423), (274, 'neu', 424, 424), (275, 'neu', 425, 425), (276, 'neu', 426, 426)]
+     9 Bild 297 blitz     → blitz     [297, 306]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 305, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 117.9, 93.7, 71.5, 52.8, 36.2, 23.5, 12.9, 5.6, 1.9, 0.0]
+         Ü3 [(297, 'neu', 465, 465), (298, 'neu', 466, 466), (299, 'neu', 467, 467), (300, 'neu', 468, 468), (301, 'neu', 469, 469), (302, 'neu', 470, 470), (303, 'neu', 471, 471), (304, 'neu', 472, 472), (305, 'neu', 473, 473)]
+    10 Bild 306 blitz     → keiner    [306, 306] 
+    11 Bild 315 blitz     → keiner    [315, 315] 
+    12 Bild 324 blitz     → keiner    [324, 324] 
+    13 Bild 333 blende    → blende    [329, 338]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 20.7, 48.2, 74.0, 100.3, 118.0, 94.0, 68.9, 44.3, 19.2, 0.0]
+         Ü3 [(329, 'alt', 551, 551), (330, 'alt', 552, 552), (331, 'alt', 553, 553), (332, 'alt', 554, 554), (334, 'neu', 574, 574), (335, 'neu', 575, 575), (336, 'neu', 576, 576), (337, 'neu', 577, 577)]
+    14 Bild 342 blende    → keiner    [342, 342] 
+    15 Bild 351 blende    → keiner    [351, 351] 
+    16 Bild 360 blende    → keiner    [360, 360] 
+    17 Bild 369 licht     → licht     [362, 378]   Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 377, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 2.0, 5.6, 10.8, 17.8, 26.3, 36.3, 33.4, 25.2, 18.5, 13.1, 9.0, 6.0, 3.8, 2.2, 1.1, 0.0]
+         Ü3 [(362, 'alt', 656, 656), (363, 'alt', 657, 657), (364, 'alt', 658, 658), (365, 'alt', 659, 659), (366, 'alt', 660, 660), (367, 'alt', 661, 661), (368, 'alt', 662, 662), (369, 'neu', 681, 681), (370, 'neu', 682, 682), (371, 'neu', 683, 683), (372, 'neu', 684, 684), (373, 'neu', 685, 685), (374, 'neu', 686, 686), (375, 'neu', 687, 687), (376, 'neu', 688, 688), (377, 'neu', 689, 689)]
+    18 Bild 378 licht     → keiner    [378, 378] 
+    19 Bild 387 ueber     → ueber     [387, 393] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.35, 0.646]  Ü5 0.0
+         Ü3 [(387, 'alt', 717, 717), (388, 'alt', 718, 718), (389, 'alt', 719, 719), (390, 'alt', 720, 720), (391, 'alt', 721, 721), (392, 'neu', 740, 740)]
+    20 Bild 393 ueber     → ueber     [393, 399] steht  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': None, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.0, 0.354, 0.654]  Ü5 0.0
+         Ü3 [(393, 'alt', 740, 740), (394, 'alt', 740, 740), (395, 'alt', 740, 740), (396, 'alt', 740, 740), (397, 'alt', 740, 740), (398, 'neu', 764, 764)]
+    21 Bild 399 ueber     → ueber     [399, 408] steht  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 407, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.153, 0.354, 0.65, 0.854, 0.969, 0.991, 0.999]  Ü5 0.0
+         Ü3 [(399, 'alt', 764, 764), (400, 'alt', 764, 764), (401, 'alt', 764, 764), (402, 'alt', 764, 764), (403, 'alt', 764, 764), (404, 'neu', 788, 788), (405, 'neu', 789, 789), (406, 'neu', 790, 790), (407, 'neu', 791, 791)]
+    22 Bild 411 ueber     → ueber     [411, 420] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 419, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.146, 0.353, 0.642, 0.848, 0.955, 0.999, 1.0]  Ü5 0.0
+         Ü3 [(411, 'alt', 795, 795), (412, 'alt', 796, 796), (413, 'alt', 797, 797), (414, 'alt', 798, 798), (415, 'alt', 799, 799), (416, 'neu', 818, 818), (417, 'neu', 819, 819), (418, 'neu', 820, 820), (419, 'neu', 821, 821)]
+    23 Bild 444 ueber     → ueber     [444, 453] griff  Ü1 {'erstes': True, 'davor': True, 'fertig_ab': 452, 'bleibt': True, 'am_ende': True}
+         Ü2 [0.0, 0.0, 0.0, 0.0, 0.147, 0.35, 0.646, 0.852, 0.962, 0.993, 1.0]  Ü5 0.0
+         Ü3 [(444, 'alt', 846, 846), (445, 'alt', 847, 847), (446, 'alt', 848, 848), (447, 'alt', 848, 848), (448, 'alt', 848, 848), (449, 'neu', 62, 62), (450, 'neu', 63, 63), (451, 'neu', 64, 64), (452, 'neu', 65, 65)]
+OK   unverändert    nur neu kodiert: verfehlt nichts
+OK   Bild doppelt   Bild 20 zeigt noch einmal Bild 19: verfehlt Ü3, Ü4
+OK   Rückschritt    Bilder 70 und 71 im Überblenden vertauscht: verfehlt Ü2, Ü3
+OK   zu spät        Blitz beginnt ein Bild nach dem Schnitt (Bild 198 ohne Blitz): verfehlt Ü1
+OK   Rest           nach der Schwarzblende noch 2 Bilder 8 % dunkler (ab Bild 237): verfehlt Ü4
+OK   Lücke          im Schieben 60 Pixel dunkler Grund am linken Rand (Bilder 104 bis 105): verfehlt Ü5
+OK   Blitze         vier weiße Bilder in einer Sekunde (Bilder 4, 10, 16, 22): verfehlt Ü3, Ü4, Ü6
+OK   Knacken        ein Abtastwert 0,3 am zweiten Schnitt: verfehlt Ü7
+
+Gegenprobe: 8 von 8 wie erwartet
+
+Untertitel und Schnitt, Aufnahme A (Chrome) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    OK    U5  Trefferquote: 5.2 % Wortfehler bei 77 Wörtern (4 falsch, 0 fehlen, 0 zu viel)  (Grenze: höchstens 8 % Wortfehler)  [Fehler: „schneiden“→„scheiden“, „keine“→„kein“, „Längen“→„Rängen“, „Schärfe“→„Schiffe,“]
+    OK    U1  Einsatz der Wörter: 100 % von 73 Wörtern höchstens 67 ms daneben, 90 % höchstens 25 ms, größte 51 ms, Mitte -3 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 8 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 8 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -11 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.99 bis 4.77 s, 0 von 8 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 18.5 Zeichen/s; über 17: 3 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 16.5 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 31 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 71 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 51 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  8 bestanden, 0 verfehlt, 0 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „ich“ +51 ms, „und“ -48 ms, „sag“ +45 ms, „Ende“ +30 ms, „machst“ +29 ms, „kommen“ -28 ms
+Aufnahme B: Erkennung in 21 s, gespeichert
+Aufnahme B: Wortgrenzen gehört bei 59 von 60 Wörtern, 18 Kanten an Pausen, Modell 0.9 s (115 MB), 0 zusammengesetzte Wörter geteilt, zusammen 2.9 s
+
+Aufnahme B (de+f3, 195 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 13.6 % Wortfehler bei 59 Wörtern (7 falsch, 0 fehlen, 1 zu viel)  [Fehler: „Beim“→„Mein“, „Beim“→„Mein“, „nichts“→„nicht“, „würdest“→„mögest“, „meine“ zu viel, „einer“→„Freunde“, „Freundin“→„net“, „etwas“→„was“]
+    OK    U1  Einsatz der Wörter: 100 % von 52 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 47 ms, Mitte -5 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 5 Untertiteln höchstens 67 ms daneben, 90 % höchstens 9 ms, größte 9 ms, Mitte -9 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.61 bis 3.44 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 21.1 Zeichen/s; über 17: 7 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 18.7 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 23 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 90 % von 50 Schnitten höchstens 30 ms daneben, 90 % höchstens 43 ms, größte 58 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „als“ -47 ms, „bis“ -36 ms, „hilft“ +31 ms, „dran“ +31 ms, „Fenster“ +30 ms, „Ton“ +29 ms
+Aufnahme C: Erkennung in 23 s, gespeichert
+Aufnahme C: Wortgrenzen gehört bei 61 von 61 Wörtern, 22 Kanten an Pausen, Modell 0.9 s (115 MB), 2 zusammengesetzte Wörter geteilt, zusammen 3.6 s
+
+Aufnahme C (de+m3, 150 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 4.9 % Wortfehler bei 61 Wörtern (3 falsch, 0 fehlen, 0 zu viel)  [Fehler: „Rad“→„Art“, „entdecken“→„entwecken“, „Reiher“→„Eier“]
+    OK    U1  Einsatz der Wörter: 100 % von 58 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 43 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 6 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 6 Untertiteln höchstens 67 ms daneben, 90 % höchstens 15 ms, größte 15 ms, Mitte -12 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 2.84 bis 5.11 s, 0 von 6 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 16.4 Zeichen/s; über 17: 0 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 15.3 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 22 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 98 % von 56 Schnitten höchstens 30 ms daneben, 90 % höchstens 24 ms, größte 32 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „er“ -43 ms, „und“ -41 ms (nach Pause), „solche“ +34 ms, „Fluss“ +32 ms, „angehalten“ +29 ms, „und“ -29 ms (nach Pause)
+Aufnahme A: Wortgrenzen gehört bei 76 von 77 Wörtern, 29 Kanten an Pausen, Modell 1.1 s (115 MB), 1 zusammengesetzte Wörter geteilt, zusammen 4.1 s
+
+Aufnahme A, eingefügter Text (de, 175 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 77 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 77 Wörtern höchstens 67 ms daneben, 90 % höchstens 26 ms, größte 51 ms, Mitte -2 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 8 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 8 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -11 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.99 bis 4.77 s, 0 von 8 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 18.5 Zeichen/s; über 17: 4 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 16.5 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 31 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 75 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 51 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „ich“ +51 ms, „und“ -48 ms, „sag“ +45 ms, „Ende“ +30 ms, „machst“ +29 ms, „keine“ -29 ms
+Aufnahme B: Wortgrenzen gehört bei 58 von 59 Wörtern, 18 Kanten an Pausen, Modell 1.1 s (115 MB), 0 zusammengesetzte Wörter geteilt, zusammen 3.2 s
+
+Aufnahme B, eingefügter Text (de+f3, 195 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 59 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 59 Wörtern höchstens 67 ms daneben, 90 % höchstens 29 ms, größte 47 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 7 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -9 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 1.61 bis 3.44 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 21.1 Zeichen/s; über 17: 7 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 18.7 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 23 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 93 % von 57 Schnitten höchstens 30 ms daneben, 90 % höchstens 30 ms, größte 58 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „als“ -47 ms, „bis“ -36 ms, „hilft“ +31 ms, „dran“ +31 ms, „Fenster“ +30 ms, „Ton“ +29 ms
+Aufnahme C: Wortgrenzen gehört bei 61 von 61 Wörtern, 22 Kanten an Pausen, Modell 1.1 s (115 MB), 1 zusammengesetzte Wörter geteilt, zusammen 3.9 s
+
+Aufnahme C, eingefügter Text (de+m3, 150 Wörter/min) (Stil pop, 3 Wörter je Zeile)
+
+  Untertitel
+    –     U5  Trefferquote: 0.0 % Wortfehler bei 61 Wörtern (0 falsch, 0 fehlen, 0 zu viel)  [alle Wörter richtig]
+    OK    U1  Einsatz der Wörter: 100 % von 61 Wörtern höchstens 67 ms daneben, 90 % höchstens 28 ms, größte 43 ms, Mitte -1 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U6  Untertitel-Datei richtig geschrieben: 7 Untertitel, ohne Fehler  (Grenze: Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand)
+    OK    U2  Einsatz der Untertitel (Datei): 100 % von 7 Untertiteln höchstens 67 ms daneben, 90 % höchstens 22 ms, größte 22 ms, Mitte -12 ms  (Grenze: 90 % höchstens 67 ms (2 Bilder), keine über 200 ms)  [Mitte: + heißt zu spät, − zu früh]
+    OK    U3  Standzeit eines Untertitels (Datei): 2.31 bis 4.88 s, 0 von 7 kürzer als 5/6 s  (Grenze: mindestens 5/6 s, höchstens 7 s)
+    OK    U4  Lesetempo (Datei): höchstens 19.0 Zeichen/s; über 17: 1 so schnell wie gesprochen, 0 zu schnell  (Grenze: höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf)  [Sprechtempo der Aufnahme 15.3 Zeichen/s]
+    OK    U7  Karten im Bild ohne verwaiste Wörter: 22 Karten, 0 mit einem einzelnen Wort mitten im Satz  (Grenze: ein Wort steht nur allein, wenn es allein eine Phrase ist)
+
+  Schnitt (Vergleichsaufnahme)
+    OK    W1  Schnitt an der Wortgrenze: 97 % von 59 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 32 ms  (Grenze: 90 % höchstens 30 ms, keiner über 80 ms)  [jedes Wort einzeln herausgeschnitten wie beim Löschen im Text]
+
+  7 bestanden, 0 verfehlt, 1 nur Angabe
+
+  Größte Abweichungen beim Einsatz der Wörter: „er“ -43 ms, „und“ -41 ms (nach Pause), „solche“ +34 ms, „Fluss“ +32 ms, „angehalten“ +29 ms, „und“ -29 ms (nach Pause)
+OK   W4 Versprecher-Suche läuft ohne Fehler auf der Seite
+OK   W4 Gewollte Wiederholungen bleiben: 58 von 58 Sätzen ohne Schnitt
+OK   W4 Echte Versprecher fliegen raus, genau die Wörter in Klammern: 12 von 12
+OK   W2 Aufbau: Aufnahme W mitgeschrieben: 57 Wörter in 25 s
+OK   W2 Mitschrift ohne Lücke: 7 von 7 Sätzen der Aufnahme W stehen in der Mitschrift: 57 von 58 Wörtern erkannt; Schleifen überwunden: 1
+OK   W2 Gegenprobe: bricht der Arbeiter an der Schleife ab wie bisher, fehlen Sätze: 1 von 7 Sätzen, 12 Wörter
+OK   W3 Aufbau: die Automatik lief und hat Pausen geschnitten: 3 Pausen, 0 Versprecher und Füllwörter, 0 Geräusche
+OK   W3 Gewollte Wiederholungen: nach der Automatik sind alle 58 Wörter der Aufnahme W ganz da: 24,04 von 25,37 s bleiben
+OK   W3 Gegenprobe: mit dem Abbruch an der Schleife fehlen Wörter (mindestens 5): 32 Wörter angeschnitten oder weg
+OK   W5 Aufbau: Aufnahme C, Satzenden 20 dB leiser, mitgeschrieben und geschnitten: 60 Wörter, 5 Pausen geschnitten
+OK   W5 Leise gesprochen (Satzenden 20 dB leiser: kann, bewegt, gewartet, hinweg, Geduld): alle 61 Wörter ganz da: 23,97 von 25,81 s bleiben
+OK   W5 Aufbau: Aufnahme C, Satzenden 26 dB leiser, mitgeschrieben und geschnitten: 61 Wörter, 6 Pausen geschnitten
+OK   W5 Leise gesprochen (Satzenden 26 dB leiser: kann, bewegt, gewartet, hinweg, Geduld): alle 61 Wörter ganz da: 23,67 von 25,81 s bleiben
+OK   W5 Gegenprobe: ohne gehörte Grenzen nimmt der Pausenschnitt leisen Enden etwas weg wie bisher: „bewegt“ 12,01 s (84 % drin, Ende 0 %), „gewartet“ 16,65 s (79 % drin, Ende 0 %)
+OK   W5 Aufbau: Aufnahme C, Satzanfänge 20 dB leiser, mitgeschrieben und geschnitten: 61 Wörter, 2 Pausen geschnitten
+OK   W5 Leise gesprochen (Satzanfänge 20 dB leiser: Wenn, Gestern, Ich, Nach, Genau): alle 61 Wörter ganz da: 24,65 von 25,81 s bleiben
+
+Ganze Sätze: alle Prüfungen bestanden.
+OK   Seite lädt app/belichtung.js
+  gut                 Haut 0,57 → vorher 0,52, jetzt 0,57 · Wand 0,77 → 0,70, 0,77 · Schwarz 0,016 → 0,016, 0,017 · Weiß 0,97 → 0,88, 0,97 · Mitte 0,74 → 0,67, 0,74
+  gut_bart            Haut 0,58 → vorher 0,53, jetzt 0,58 · Wand 0,77 → 0,70, 0,77 · Schwarz 0,016 → 0,016, 0,017 · Weiß 0,97 → 0,88, 0,97 · Mitte 0,74 → 0,67, 0,74
+  gegenlicht          Haut 0,35 → vorher 0,32, jetzt 0,46 · Wand 0,77 → 0,70, 0,80 · Schwarz 0,008 → 0,008, 0,009 · Weiß 0,97 → 0,88, 0,97 · Mitte 0,74 → 0,67, 0,77
+  gegenlicht_bart     Haut 0,38 → vorher 0,35, jetzt 0,51 · Wand 0,77 → 0,70, 0,80 · Schwarz 0,012 → 0,008, 0,015 · Weiß 0,97 → 0,88, 0,96 · Mitte 0,74 → 0,67, 0,77
+  unter               Haut 0,38 → vorher 0,36, jetzt 0,57 · Wand 0,51 → 0,49, 0,74 · Schwarz 0,012 → 0,008, 0,016 · Weiß 0,64 → 0,63, 0,90 · Mitte 0,49 → 0,47, 0,71
+  ueber               Haut 0,77 → vorher 0,70, jetzt 0,71 · Wand 1,00 → 0,91, 1,00 · Schwarz 0,024 → 0,024, 0,012 · Weiß 1,00 → 0,91, 1,00 · Mitte 0,99 → 0,90, 0,99
+  flach               Haut 0,53 → vorher 0,48, jetzt 0,56 · Wand 0,65 → 0,61, 0,73 · Schwarz 0,169 → 0,110, 0,008 · Weiß 0,78 → 0,73, 0,90 · Mitte 0,63 → 0,59, 0,71
+  hell                Haut 0,61 → vorher 0,56, jetzt 0,61 · Wand 0,93 → 0,85, 0,93 · Schwarz 0,058 → 0,011, 0,058 · Weiß 0,99 → 0,90, 0,99 · Mitte 0,89 → 0,82, 0,89
+  nacht               Haut 0,33 → vorher 0,45, jetzt 0,44 · Wand 0,21 → 0,30, 0,30 · Schwarz 0,008 → 0,016, 0,012 · Weiß 0,97 → 1,00, 0,98 · Mitte 0,21 → 0,29, 0,29
+  dunkel_gewollt      Haut 0,57 → vorher 0,73, jetzt 0,61 · Wand 0,21 → 0,30, 0,21 · Schwarz 0,016 → 0,028, 0,016 · Weiß 0,66 → 0,81, 0,70 · Mitte 0,21 → 0,30, 0,21
+  dunkle_haut         Haut 0,31 → vorher 0,27, jetzt 0,40 · Wand 0,77 → 0,70, 0,80 · Schwarz 0,058 → 0,022, 0,058 · Weiß 0,97 → 0,88, 0,97 · Mitte 0,74 → 0,68, 0,78
+  dunkle_haut_dunkel  Haut 0,31 → vorher 0,28, jetzt 0,40 · Wand 0,77 → 0,70, 0,80 · Schwarz 0,016 → 0,016, 0,012 · Weiß 0,97 → 0,88, 0,97 · Mitte 0,74 → 0,67, 0,77
+  holz                Haut – → vorher –, jetzt – · Wand 0,45 → 0,44, 0,45 · Schwarz 0,255 → 0,221, 0,250 · Weiß 0,93 → 0,93, 0,94 · Mitte 0,44 → 0,43, 0,44
+OK   B4 Gesicht im Gegenlicht: mindestens 0,8 Blenden heller, die Wand dahinter bleibt (höchstens 0,05 heller), Schwarz bleibt schwarz: Haut 0,35 → 0,46 (vorher 0,32), mit Bart 0,38 → 0,51 (vorher 0,35) · Wand 0,77 → 0,80 (vorher 0,70) · Schwarz 0,008 → 0,009 (vorher 0,008)
+OK   B4 Gegenprobe: vorher wurde das Gesicht nicht heller: vorher 0,32 bei 0,35
+OK   B5 zu dunkel (−1,3 Blenden): Gesicht 0,50 bis 0,62, das Hellste mindestens 0,85: Haut 0,38 → 0,57 (vorher 0,36) · Weiß 0,64 → 0,90 (vorher 0,63)
+OK   B6 zu hell (+1 Blende): Gesicht dunkler, was am Anschlag war, bleibt weiß: Haut 0,77 → 0,71 (vorher 0,70) · Weiß 1,00 → 1,00 (vorher 0,91)
+OK   B7 flau (Schwarz 0,16, Weiß 0,8): wieder Schwarz und Weiß, Gesicht 0,50 bis 0,62: Schwarz 0,169 → 0,008 (vorher 0,110) · Weiß 0,78 → 0,90 (vorher 0,73) · Haut 0,53 → 0,56 (vorher 0,48)
+OK   B8 gut belichtet bleibt, wie es ist (Haut, Wand, Mitte ±0,02; Schwarz ±0,01; Weiß ±0,03): Haut 0,57 → 0,57 (vorher 0,52) · Wand 0,77 → 0,77 (vorher 0,70) · Weiß 0,97 → 0,97 (vorher 0,88) · Schwarz 0,016 → 0,017 (vorher 0,016)
+OK   B8 Gegenprobe: vorher wurde ein gut belichtetes Bild grau: Weiß vorher 0,88 statt 0,97
+OK   B9 hell gewollt (weiße Wand, helles Hemd): bleibt hell: Wand 0,93 → 0,93 (vorher 0,85) · Haut 0,61 → 0,61 (vorher 0,56)
+OK   B10 Nacht: Gesicht heller (mindestens 0,40), der Raum bleibt dunkel (Wand höchstens 0,35), die Lampe hell: Haut 0,33 → 0,44 (vorher 0,45) · Wand 0,21 → 0,30 (vorher 0,30) · Weiß 0,97 → 0,98 (vorher 1,00)
+OK   B10 dunkler Raum mit richtig hellem Gesicht: das Gesicht bleibt (0,52 bis 0,64), der Raum bleibt dunkel (höchstens 0,05 heller): Haut 0,57 → 0,61 (vorher 0,73) · Wand 0,21 → 0,21 (vorher 0,30) · Weiß 0,66 → 0,70 (vorher 0,81)
+OK   B11 dunkle Haut, gut belichtet: wird nicht ausgebleicht (höchstens 0,42): mit hellem Hemd 0,31 → 0,40 (vorher 0,27) · mit dunklem 0,31 → 0,40 (vorher 0,28)
+OK   B12 Looks: Schwarz höchstens 0,02 angehoben und höchstens 0,02 bunter als ohne Look, keine Farbe läuft an den Anschlag, die ohne Look unter 240 lag (höchstens 0,5 % der Bildpunkte; 52 Bilder): höchstens: Schwarz +0,008, bunter +0,006, Farbe am Anschlag +0,00 %
+OK   B13 ohne Person (Holztisch, Tasse): kein Gesicht erkannt, das Bild bleibt (Mitte ±0,02): Mitte 0,44 → 0,44 (vorher 0,43) · Haut im Motiv 0,17, daneben 0,96
+OK   B14 Messung und Bild stimmen überein: Das Gesicht liegt im gezeichneten Bild, wo die Messung es hinlegen wollte (±0,035): gegenlicht -0,009, gegenlicht_bart -0,004, unter -0,003, ueber +0,018, flach +0,004, nacht -0,000, dunkle_haut -0,006, dunkle_haut_dunkel -0,007
+OK   B15 alte Projekte (ohne Schwarzpunkt und Mitten) gehen nicht durch die neue Tonwertkurve (ohne Look): größte Abweichung 0 von 255
+OK   B15 Schwarzpunkt und Mitten bleiben beim Speichern und Öffnen: {"bp":0.05,"mt":0.6,"exp":0.2}
+OK   B16 Weißabgleich lässt Weiß weiß: reines Weiß bleibt (mindestens 253, Kanäle höchstens 2 auseinander); fast Weißes (245) und die Mitten bekommen den Abgleich, fast Weißes wird dabei nicht grau (Helligkeit mindestens 240): Wärme +0.3, Tönung +0: Weiß 255/255/255, fast Weiß 253.5/243.7/232.2, Mitte 132.8/127.2/120.8 · Wärme -0.3, Tönung +0: Weiß 255/255/255, fast Weiß 233.4/242.9/255, Mitte 123.2/128.6/135.5 · Wärme +0, Tönung +0.3: Weiß 255/255/255, fast Weiß 250/243/250, Mitte 130.8/126.9/130.8 · Wärme +0, Tönung -0.3: Weiß 255/255/255, fast Weiß 240.1/246.9/240.1, Mitte 125.2/129/125.2
+OK   B17 Bildbearbeitung: 0 % ist das Original (der Grader bleibt weg), 100 % Punkt für Punkt wie bisher: volle Bearbeitung im Mittel 22,5 Stufen vom Original, 100 % gegen bisher höchstens 0 Stufen
+OK   B17 dazwischen liegt jeder Bildpunkt auf der Linie zwischen Original und voller Bearbeitung (höchstens 2 Stufen daneben), mehr Stärke heißt mehr Abstand vom Original: 25 %: 5,6 Stufen vom Original, höchstens 0,8 neben der Linie · 50 %: 11,3 Stufen vom Original, höchstens 0,5 neben der Linie · 75 %: 16,9 Stufen vom Original, höchstens 0,8 neben der Linie
+OK   B17 Stärke bleibt beim Speichern und Öffnen (alte Projekte und unsinnige Werte: voll): {"wert":0.4,"null":0,"zuviel":1,"text":1,"fehlt":1,"neu":1}
+OK   B17 Ersatzweg ohne WebGL2 nimmt die Stärke anteilig mit (50 %: jeder Filter halb so weit von „nichts“): brightness(1.490) contrast(1.180) saturate(0.956) sepia(0.000) → brightness(1.245) contrast(1.090) saturate(0.978) sepia(0.000)
+OK   Messung je Video schnell genug (40 Vorschaubilder, Chrome ohne Grafikkarte, höchstens 300 ms): 48 ms; bei 24 Bildern im Mittel 25 ms
+OK   keine Fehler auf der Seite
+  (37 s; Kontaktbogen tools/smoke/out/belichtung.jpg: roh, vorher, jetzt, jetzt mit Hollywood)
+
+Belichtung: alle Prüfungen bestanden.
+OK   I1 Natürlich: gehaltene Töne im Mittel höchstens 9 Cent neben dem Ziel, keiner mehr als 14: pop 31,9 → vorher 22,1, jetzt 7,3 (höchstens 11,4) · tief 31,7 → vorher 20,1, jetzt 6,6 (höchstens 11,0) · tonart 16,4 → vorher 11,0, jetzt 3,7 (höchstens 6,4) · zimmer 24,9 → vorher 16,4, jetzt 5,2 (höchstens 8,4) · hoch 25,4 → vorher 16,5, jetzt 5,9 (höchstens 9,9) · bass 26,9 → vorher 16,3, jetzt 6,0 (höchstens 7,9)
+OK   I1 Pop: gehaltene Töne im Mittel höchstens 2,5 Cent neben dem Ziel, keiner mehr als 6: pop 31,9 → vorher 13,1, jetzt 0,6 (höchstens 1,9) · tief 31,7 → vorher 9,4, jetzt 0,6 (höchstens 1,4) · tonart 16,4 → vorher 6,4, jetzt 0,5 (höchstens 1,7) · zimmer 24,9 → vorher 8,6, jetzt 0,5 (höchstens 1,6) · hoch 25,4 → vorher 8,3, jetzt 0,5 (höchstens 1,2) · bass 26,9 → vorher 7,2, jetzt 0,4 (höchstens 0,8)
+OK   I1 Effekt: gehaltene Töne im Mittel höchstens 2 Cent neben dem Ziel, keiner mehr als 5: pop 31,9 → vorher 6,9, jetzt 0,2 (höchstens 0,8) · tief 31,7 → vorher 0,2, jetzt 0,1 (höchstens 0,2) · tonart 16,4 → vorher 3,2, jetzt 0,1 (höchstens 0,2) · zimmer 24,9 → vorher 0,8, jetzt 0,2 (höchstens 0,6) · hoch 25,4 → vorher 1,9, jetzt 0,2 (höchstens 0,5) · bass 26,9 → vorher 0,1, jetzt 0,1 (höchstens 0,2)
+OK   I2 schnelle Läufe (Töne von 130 bis 200 ms): im Mittel höchstens 9 Cent daneben, keiner mehr als 15, besser als vorher: natur: schnell 18,0 → vorher 15,3, jetzt 4,4 (höchstens 7,8) · pop: schnell 18,0 → vorher 14,3, jetzt 2,0 (höchstens 7,3) · effekt: schnell 18,0 → vorher 16,3, jetzt 0,1 (höchstens 0,2)
+OK   I3 Vibrato bleibt bei Natürlich und Pop (Tiefe nachher 0,9- bis 1,15-mal so groß): 50 Töne, 0,98 bis 1,07
+OK   I4 Effekt: Vibrato wird glatt (höchstens 6 Cent Wackeln, höchstens 40 % des gesungenen), kein Flattern zwischen zwei Tönen: jetzt höchstens 4,7 Cent; vorher höchstens 3,1 Cent
+OK   I5 Anschleifen von unten bleibt bei Natürlich und Pop (75 bis 125 % der Tiefe): 99 %, 101 %, 98 %, 98 %, 98 %, 100 %, 94 %, 96 %
+OK   I6 sauber gesungene Töne außerhalb der Tonart (Fis und B in C-Dur) bleiben (höchstens 8 Cent daneben): jetzt 0,7 und −0,3 Cent; vorher zum Nachbarton gezogen: 77,7 und −75,6 Cent
+OK   I7 Tonart und Stimmung erst ab 4 s gehaltener Töne: im kurzen Lauf alle Halbtöne und A = 440 Hz; im Pop-Lied C-Dur: kurzer Lauf jetzt Maske 4095, Stimmung 0,0; vorher Maske 2741, Stimmung −16,2
+OK   I8 keine Klicks, Pegel im Stimmhaften ±1,5 dB (5 bis 95 %), Perioden so gleichmäßig wie vorher: Klicks 0, Pegel −1,0 bis 0,9 dB, Perioden höchstens 0,0064 schlechter
+OK   I8 Tonhöhenwandler: um 5 Cent verschoben näher am Ideal (dieselbe Stimme, so gesungen) als vorher: Abstand der Spektren 2,74 dB, vorher 3,17 dB (unbearbeitet 2,21 dB)
+OK   I9 alle Lieder als Gesang erkannt; Untersuchen und Stimmen höchstens 1,5 s je 10 s Gesang: pop gesang, tief gesang, tonart gesang, schnell gesang, text gesang, sprechen gesang, mikro gesang, hoch gesang, bass gesang, zimmer gesang; höchstens 287 ms je 10 s
+OK   I10 Zweitstimme (Terz darüber in C-Dur): jede Note auf ihrem Ton (höchstens 6 Cent daneben): jetzt höchstens 2,2 Cent, vorher höchstens 199,4 Cent
+OK   I11 Liedtext (Konsonanten vor den Tönen, hauchige Einsätze, raue Enden): Töne so genau wie in I1, keine Klicks, keine Sprünge: natur: text 24,8 → vorher 15,1, jetzt 5,4 (höchstens 8,7), Klicks 0, Sprünge 0 · pop: text 24,8 → vorher 6,6, jetzt 0,7 (höchstens 2,2), Klicks 0, Sprünge 0 · effekt: text 24,8 → vorher 0,5, jetzt 0,2 (höchstens 0,3), Klicks 0, Sprünge 0
+OK   I12 Abfallen am Ende (raues Ende, 300 Cent in 150 ms) bleibt bei Natürlich und Pop: höchstens 15 Cent zurück zum Ton gezogen: natur jetzt 0,8, 6,8, 3,4 · natur vorher 5,1, 26,0, 10,1 · pop jetzt 2,0, 8,2, 2,5 · pop vorher 8,6, 46,2, 13,1
+OK   I13 gesprochene Sätze im Lied bleiben bei Natürlich und Pop (im Mittel höchstens 2 Cent, 95 % höchstens 5 Cent verändert); die gesungenen Zeilen dazwischen wie in I1 (Pop): natur jetzt 0,0/0,0 · natur vorher 13,5/21,9 · pop jetzt 0,0/0,0 · pop vorher 21,8/37,6 · effekt jetzt 44,8/97,7 · effekt vorher 39,7/86,5; gesungen: sprechen 26,5 → vorher 7,0, jetzt 0,7 (höchstens 2,6)
+OK   I14 Musik im Mikrofon (Klang in C-Dur, 15 und 10 dB unter der Stimme): die Tonhöhe der App liegt nie eine Oktave oder Quinte daneben (in keinem Lied); die Stimme nach dem Stimmen (Pop) im Mittel höchstens 4 bzw. 6 Cent daneben, kein Ton mehr als 3 Cent schlechter als gesungen; wo nur Musik klingt, bleibt sie unverändert: daneben (Bilder) jetzt pop 0, tief 0, tonart 0, schnell 0, text 0, sprechen 0, hoch 0, bass 0, zimmer 0, mikro 0, mikro 10 dB 0, tief mit Musik 0; vorher mit Musik mikro 111, mikro 10 dB 457, tief mit Musik 0 · Stimme mikro jetzt 2,7 (höchstens 22,3), mikro vorher 16,4 (höchstens 87,3), mikro 10 dB jetzt 3,4 (höchstens 22,3), mikro 10 dB vorher 16,3 (höchstens 85,3) · schlechter als gesungen höchstens 0,0 Cent · Lücken 0.0e+0
+OK   I15 lange Aufnahme (gut 3 Minuten): Untersuchen und Stimmen höchstens 1,5 s je 10 s, Ergebnis vollständig, Pegel im Stimmhaften ±1,5 dB: 178 s in 3,5 s (194 ms je 10 s), vollständig, Pegel −0,6 bis 0,5 dB
+OK   I16 die Stärke ist stufenlos: bis 75 % rücken die Töne immer genauer aufs Ziel und das Vibrato bleibt (0,9- bis 1,15-mal); von 75 bis 100 % wird es je 5 % um mindestens 0,08 ruhiger (bei 90 % 0,4- bis 0,7-mal, bei 100 % höchstens 0,4-mal); nirgends Klicks, Pegel ±1,5 dB; die angezeigte Abweichung fällt mit: pop: Töne 31,9 17,5 7,3 1,5 0,6 0,4 0,3 0,4 0,2 0,2 Cent · Vibrato 1,00 1,01 1,02 1,03 1,05 0,88 0,72 0,55 0,38 0,22 · Anzeige 15,2 6,6 2,6 2,1 1,6 1,2 0,9 0,5 0,3 | tief: Töne 31,7 16,7 6,6 1,2 0,6 0,4 0,3 0,2 0,1 0,1 Cent · Vibrato 1,00 1,01 1,02 1,03 1,04 0,87 0,71 0,54 0,37 0,21 · Anzeige 15,5 6,5 2,6 2,1 1,6 1,2 0,8 0,5 0,2 | text: Töne 24,8 13,3 5,4 1,2 0,7 0,6 0,5 0,3 0,2 0,2 Cent · Vibrato 1,00 1,01 1,02 1,03 1,04 0,87 0,71 0,54 0,37 0,21 · Anzeige 12,9 5,7 2,6 2,0 1,6 1,1 0,8 0,4 0,2 | zimmer: Töne 24,9 13,2 5,2 1,2 0,5 0,5 0,4 0,3 0,2 0,2 Cent · Vibrato 1,00 1,01 1,01 1,02 1,03 0,87 0,70 0,54 0,38 0,24 · Anzeige 12,7 5,9 2,7 2,1 1,6 1,1 0,7 0,4 0,2
+OK   I17 die Enden des Reglers: bei 0 % bleibt jeder Abtastwert, wie er ist; 100 % ist genau der Stil Effekt: größter Unterschied 0 und 0
+OK   I18 sofort hören: Ein Ausschnitt, den der Arbeiter für die Vorschau stimmt, gleicht derselben Stelle im ganzen Lied (Unterschied höchstens −60 dB, höchstens 1 von 1000 Abtastwerten anders); das Ziel für das Bild ist dasselbe: pop −180 dB, 0,00 von 1000, Ziel gleich · tief −178 dB, 0,00 von 1000, Ziel gleich · text −185 dB, 0,00 von 1000, Ziel gleich · zimmer −183 dB, 0,00 von 1000, Ziel gleich
+  (81 s; Werte in tools/smoke/out/gesang.json)
+
+Gesang: alle Prüfungen bestanden.
+OK   I30 echter Gesang gilt als Gesang (die Automatik wählt Gesang ab 0,55): jede Aufnahme ganz mindestens 0,65, jeder Ausschnitt von 8 s und jede Variante (Rauschen, Telefonklang, Hall, langsamer) mindestens 0,55: vocadito_1 1,00 (lange Stücke 0,84, ruhig 0,43, 45 Stellen, Ausschnitte ab 0,95, Varianten ab 1,00) · vocadito_10 0,76 (lange Stücke 0,85, ruhig 0,20, 9 Stellen, Varianten ab 0,74) · vocadito_14 0,84 (lange Stücke 0,82, ruhig 0,23, 11 Stellen, Ausschnitte ab 0,83, Varianten ab 0,65)
+OK   I31 Sprache bleibt Sprache (echte Stimmen und künstliche): jede Aufnahme ganz höchstens 0,2, jeder Ausschnitt von 8 s höchstens 0,3, mit Hall und langsamer abgespielt höchstens 0,4: echt, Frau 0,04 (lange Stücke 0,16, ruhig 0,04; Varianten bis 0,04) · echt, Mann 0,00 (lange Stücke 0,50, ruhig 0,04; Varianten bis 0,00) · künstlich sprache 0,00 (lange Stücke 0,05, ruhig 0,05; Varianten bis 0,00) · künstlich sprache-b 0,00 (lange Stücke 0,23, ruhig 0,05; Varianten bis 0,00) · künstlich sprache-c 0,00 (lange Stücke 0,00, ruhig 0,01; Varianten bis 0,00) · künstlich sprache-w 0,00 (lange Stücke 0,10, ruhig 0,04; Varianten bis 0,00)
+OK   I32 Gegenprobe: Die Regel davor (gehaltene Töne ohne Wackeln) hält mindestens zwei der drei echten Sänger für Sprecher; dieser Test hätte das gezeigt: vocadito_1: Gesang (0,78, gehalten 0,33) · vocadito_10: Sprache (0,23, gehalten 0,13) · vocadito_14: Sprache (0,27, gehalten 0,09)
+OK   I33 das Stimmen erfindet keine Tonschritte (Natürlich 40 % und Pop 75 %, drei echte Stimmen): Nirgends ändert sich die Korrektur schneller als die Stimme (50 Cent in 80 ms, wo die Stimme sich höchstens 30 bewegt); in keinem Ton, den ein Musiker als einen gehört hat, ändert sie sich um 40 Cent in 100 ms; danach liegen mindestens 80 % der Töne höchstens 25 Cent neben dem gehörten Ton (gesungen: höchstens 55 %), höchstens 6 weiter weg als gesungen: 40 %: schneller als die Stimme 0; A1: Schritt im Ton 0, auf dem Ton 27 → 48 von 59, weiter weg 5 · A2: Schritt im Ton 0, auf dem Ton 32 → 55 von 64, weiter weg 5 | 75 %: schneller als die Stimme 0; A1: Schritt im Ton 0, auf dem Ton 27 → 50 von 59, weiter weg 5 · A2: Schritt im Ton 0, auf dem Ton 32 → 56 von 64, weiter weg 5
+OK   I34 Gegenprobe: Ohne die drei Regeln für echte Stimmen (ein gesungener Ton, ein Ziel; im Zweifel bleibt der Abstand; Wandern nur, wo die Stimme hält) macht die Korrektur bei 75 % mindestens 4 Bewegungen, die niemand gesungen hat, und setzt in mindestens 5 Tönen einen Schritt; dieser Test hätte das gezeigt: schneller als die Stimme 5; A1: Schritt im Ton 7 von 59 · A2: Schritt im Ton 7 von 64
+OK   I35 das Stimmen schadet echten Stimmen nicht (75, 90 und 100 %): Der Tonhöhenwandler trifft im Mittel auf 5 Cent, was er soll; keine Klicks; Pegel im Mittel ±0,3 dB (5 % bis 95 %: −2,5 bis +1,5 dB); die Perioden bleiben gleichmäßig (höchstens 0,01 schlechter); Klangfarbe im Mittel höchstens 3 dB anders; die Abweichung vom Ton sinkt auf höchstens 35 % (75 %), 20 % (90 %), 10 % (100 %): Wandler 1,6 bis 3,5 Cent, Klicks 0, Pegel im Mittel −0,1 bis −0,0 dB (äußerste −1,7 und 0,6), Perioden −0,003, Klangfarbe bis 2,3 dB; Abweichung bei 75 %: vocadito_1 21 → 4 Cent, vocadito_10 22 → 6 Cent, vocadito_14 31 → 6 Cent
+  (30 s; Werte in tools/smoke/out/gesang-echt.json)
+
+Gesang, echte Stimmen: alle Prüfungen bestanden.
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x56139fc26080] stream 0, offset 0xec25: partial file
+Chrome 159.0.8154.58
+OK   J1 gedreht: gelesen wie gefilmt: 720 × 1280, Drehung 90°, 4 s, Ton 4.1 s
+OK   J1 quer: gelesen wie gefilmt: 1920 × 1080, Drehung 0°, 4 s, Ton 4.1 s
+OK   J1 60fps: gelesen wie gefilmt: 720 × 1280, Drehung 0°, 4 s, Ton 4.1 s
+OK   J1 vfr: gelesen wie gefilmt: 720 × 1280, Drehung 0°, 4 s, Ton 4.1 s
+OK   J1 mono44: gelesen wie gefilmt: 720 × 1280, Drehung 0°, 4 s, Ton 4.11 s
+OK   J1 bildschirm: gelesen wie gefilmt: 1080 × 2400, Drehung 0°, 4 s, Ton 4.1 s
+OK   J1 hoch4k: gelesen wie gefilmt: 2160 × 3840, Drehung 0°, 2 s, Ton 2.09 s
+OK   J1 kurz: gelesen wie gefilmt: 720 × 1280, Drehung 0°, 0.8 s, Ton 0.9 s
+OK   J1 ohne-ton: gelesen wie gefilmt: 720 × 1280, Drehung 0°, 4 s, Ton keiner
+OK   J2 gedreht: Das fertige Video steht richtig herum (roter Streifen oben): oben [224,79,63], unten [118,122,124]
+OK   J3 quer: fertig in 1080 × 1920, ohne Fehler: 1080 × 1920, 3.5 s
+OK   J4 ohne Ton: fertig, „Es musste nichts raus.“, keine Meldung über fehlenden Ton: 4 s
+OK   J5 abgeschnittene Datei: der lesbare Teil zählt (Bild und Ton bis ans Ende), eine Meldung sagt es: Kopf verspricht 10.0 s, lesbar 3.10 s, App nimmt 3.09 s, Ton 3.2 s (zuletzt -25.3 dB); „„abgeschnitten.mp4“ ist nur bis 0:03 vollständig, der Rest der Datei fehlt. Die App nimmt, was da ist.“
+OK   J5 abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): klare Meldung, „Anderes Video wählen“, kein Hänger: „Dieses Video ließ sich nicht öffnen. Nimm ein anderes.“ nach 1 s
+OK   J6 Tondatei statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik: „Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik, Bilder“ darunter.“; danach Musik keine
+OK   J7 ein Video, das dieses Gerät nicht lesen kann: klare Meldung, „Anderes Video wählen“, kein Hänger: „Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer.“ nach 1 s
+OK   J8 Gesang über den einfachen Weg: als Gesang erkannt, gestimmt und fertig ohne Fehler: „Als Gesang erkannt: gestimmt und abgemischt.“, 10.73 s
+  (440 s; Werte in tools/smoke/out/eingaben.json)
+
+Eingaben: alle Prüfungen bestanden.
+Chrome 159.0.8154.58
+/home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/smoke/out/lang.mp4: 231 s, gute Stellen [[29.41, 52.01], [81.91, 102.2], [132.22, 152.4], [182.83, 201.74]]
+OK   V1 Ein langes Video (ab 3 Minuten) steht sofort da, ohne dass es geladen wird, und die App fragt, ob Clips daraus werden: 1176 ms
+OK   V2 Die drei ersten Vorschläge sind Stellen, die für sich stehen (Frage oder starke Aussage am Anfang), nicht das Gerede dazwischen: 3 von 3; 82.0–101.8 Strom, Kühlschrank (Beginnt mit einer Frage) | 182.9–201.4 Fahrrad (Beginnt mit einer Frage) | 132.2–152.0 Tomaten (Starker Anfang)
+OK   V3 Kein Vorschlag ist länger als gewählt (hier höchstens 30 s): 20, 18, 20 s
+OK   V4 Durchhören läuft als Vorgang der App (Benachrichtigung, auch im Hintergrund): 41 s für 231 s Video
+OK   V5 Ein Tipp spielt die Stelle ab; Anfang und Ende lassen sich um einen Satz verschieben: spielt bei 83.4 s (Stelle ab 82.0), Ende 101.8 → 97.8
+OK   V5 Eine eigene Stelle lässt sich dazunehmen: ab 58.7 s
+OK   V6 Aus einem Querformat werden in einem Rutsch zwei fertige Clips: hochkant 1080 × 1920, geschnitten, mit Untertiteln: 14.0 s, 31 Wörter; 16.1 s, 41 Wörter; 531 s gerechnet
+OK   V7 Beide liegen von selbst in der Galerie, jeder mit eigenem Namen: lang-clip-1.mp4, lang-clip-2.mp4
+OK   V8 Jeder Clip lässt sich wieder öffnen, ändern und teilen, ohne ihn neu zu rechnen: lang – Clip 2; geteilt: lang-clip-2.mp4
+OK   keine Fehler auf der Seite
+/home/runner/work/Auto-editor-tool/Auto-editor-tool/tools/smoke/out/zwei.mp4: 28 s, [['l', 0.4, 6.25], ['r', 6.6, 11.59], ['l', 11.94, 17.32], ['folie', 17.67, 22.66], ['allein', 23.01, 28.0]]
+OK   V9 Zwei Personen im Querformat: Zu sehen ist die, die spricht: 12 von 12 Stellen
+OK   V10 Der Kopf bleibt in der Bildmitte, auch wenn jemand umhergeht: 0.5 0.5 0.5 0.5 0.44 0.42 0.42 0.45 0.51 0.49 0.52 0.52 0.54 0.59 0.59 0.58
+OK   V11 Ohne Gesicht (Folie) ist das ganze Bild zu sehen, gewechselt wird mit dem Schnitt der Aufnahme: [[0.27,0.1518],[17.603,-1],[22.936,-1],[22.937,0.3033]]
+OK   keine Fehler auf der Seite (zwei Personen)
+  (1042 s; Werte in tools/smoke/out/clips.json)
+
+Clips: alle Prüfungen bestanden.
+Chrome 159.0.8154.58
+OK   I19 unter dem fertigen Video steht „Gesang gestimmt: 75 % (Pop)“; „Gesang stimmen“ öffnet sich, die Vorschau ist in höchstens 10 s bereit, das Bild der Tonhöhe ist gezeichnet, die Abweichung steht da: „Gesang gestimmt: 75 % (Pop) · Anhören und Stärke wählen“; bereit nach 0,9 s (Stelle 10,7 s, gestimmt in 568 ms); Bild 6957 gelbe, 12517 helle Punkte; „Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 2 Cent. Ein Halbton hat 100.“
+OK   I20 abspielen und umschalten: Die Stelle läuft, „Original“ und „Bearbeitet“ wechseln ohne Halt und sind gleich laut (höchstens 0,5 LU Unterschied, nichts übersteuert); „Original“ ist die Aufnahme, unbearbeitet: läuft (running), Stelle 8 % → 17 %; Original −14,0 LUFS, Bearbeitet −14,0 LUFS, Spitze 0,61; Original gegen die Aufnahme: Gleichlauf 1,000
+OK   I36 der Ton folgt dem Regler schon beim Ziehen: Wer auf eine neue Stärke zieht und dort bleibt, hört sie nach höchstens 8 s (im Raster von 5 %), ohne loszulassen; eine Stärke, die schon dran war, und ihre Nachbarn (5 und 10 % daneben, vorbereitet, während der Regler ruht) nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter, das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat: auf 55 %: zu hören nach 966 ms, auf 30 %: 745 ms, zurück auf 55 %: 1 ms (aus dem Vorrat); Nachbarn bereit nach 2,3 s; auf 60 %: 1 ms, auf 52 %: 4 ms; quer über den Regler: nach 2,0 s bei 70 %, Vorrat 9 (75, 55, 30, 45, 50, 60, 40, 90, 70 %), Projekt 0.75
+OK   I21 der Regler: Beim Bewegen folgen Zahl, Name, Abweichung und Bild sofort (höchstens 1,5 s), das Projekt bleibt dabei, wie es ist; beim Loslassen ist der Ausschnitt in höchstens 8 s mit genau dieser Stärke gestimmt und spielt weiter, das Video wird dabei nicht neu berechnet: bewegt auf 92 %: „Deutlich. Hörbar gestimmt. Die Töne sitzen fest, das Vibrato wird ruhiger.“ nach 170 ms, die Linie im Bild im Mittel 9,6 Cent anders und ruhiger (Weg auf und ab 3546 statt 5041 Cent), Projekt noch 0.75; losgelassen: neu gestimmt nach 1096 ms (gerechnet 730 ms), spielt weiter
+OK   I22 in der App so genau wie im Arbeiter allein (I1, I16): die gestimmte Stimme gegen die Wahrheit, im Mittel und höchstens: 40 % 9 und 14 Cent, 75 % 2,5 und 6, 90 % 2,5 und 6 mit ruhigerem Vibrato (0,4- bis 0,7-mal), 100 % 2 und 5 ohne Vibrato; keine Klicks: gesungen 32,0 / 49,4 Cent · 100 %: 0,2 / 0,8, Vibrato 0,22 · 40 %: 7,1 / 11,5, Vibrato 1,02 · 75 %: 0,5 / 2,4, Vibrato 1,05 · 90 %: 0,3 / 1,3, Vibrato 0,55
+OK   I23 „Übernehmen“ bei 90 %: Beim Berechnen stehen die Schritte des Lieds da; das fertige Video klingt an der Stelle wie die Vorschau (Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders); die Stärke ist gemerkt: Gleichlauf 0,9997, Pegel 0,01 dB, Töne höchstens 2,4 Cent anders, Vibrato 0,51 und 0,51; „Gesang gestimmt: 90 % (Deutlich) · Anhören und Stärke wählen“; neu berechnet in 148 s
+OK   I27 der Regler, bevor die Vorschau bereit ist: Die Vorschau kommt mit der gewählten Stärke (40 %), nicht mit der alten (90 %); Zahl und Abweichung passen dazu: geöffnet bei 90 %, sofort auf 40 % gestellt: Vorschau mit 40 %, „Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 7 Cent. Ein Halbton hat 100.“
+OK   I24 „Zurück“ verwirft: Die Stärke steht wieder wie vorher, das fertige Video gilt weiter (kein „Neu berechnen“), gemerkt bleibt die alte: im Bildschirm 0.4, nach Zurück 0.9; „Video sichern“
+OK   I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“: „Der Gesang soll anders klingen · Gesang stimmen: 90 %, Deutlich.“ → „Der Gesang soll anders klingen · Gesang stimmen: 60 %, Pop.“ → nach „Zurück, nichts ändern“ 0.9
+OK   I28 ein Projekt als Gesang, dessen Stimme die App für gesprochen hält: Die Zeile sagt „Gesang nicht gestimmt“; „Trotzdem stimmen“ schaltet das Stimmen ein, mit derselben Tonart und Stimmung wie „Als Gesang bearbeiten“ (dieselbe Rechnung wie die Planung, auch am gesungenen Video), die Vorschau geht und stimmt; ohne gehaltene Töne sagt der Bildschirm das, statt eine Zahl zu zeigen; „Zurück“ verwirft: „Gesang nicht gestimmt · Die App hat keinen Gesang erkannt.“ → Regler 90 %, Tonart gleich, 82 Bilder (je 10 ms) gestimmt, „In dieser Aufnahme hört die App keine gehaltenen Töne. Darum kann sie nicht sagen, wie weit du neben dem Ton liegst.“; nach „Zurück“ wieder aus; gesungenes Video: C-Dur, Planung und Rechnung gleich
+OK   I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo: erst „sprache“, Zeile „Hier wird gesungen · Gesang stimmen: aus.“ → „gesang“ mit 90 % → wieder „sprache“
+OK   I29 Bedienung: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen) und „Etwas ändern“ bei Gesang haben höchstens 1 gelben Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48: fertig (Gesang): 1 gelb, 6 Bedienelemente · Gesang stimmen (Regler): 1 gelb, 6 Bedienelemente · Etwas ändern (Gesang): 1 gelb, 4 Bedienelemente · Gesang stimmen (Sprechvideo): 1 gelb, 2 Bedienelemente · Gesang stimmen (Stimme gilt als gesprochen): 1 gelb, 2 Bedienelemente
+OK   I37 ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg: als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“, die Vorschau geht und spielt, bei 75 % sinkt die Abweichung mindestens auf die Hälfte: gesang, Gesang 0,76; „Gesang gestimmt: 90 % (Deutlich) · Anhören und Stärke wählen“; „Deine Töne liegen im Mittel 22 Cent neben dem Ton, gestimmt 6 Cent. Ein Halbton hat 100.“
+OK   keine Fehler in der Seite
+  (661 s; Werte in tools/smoke/out/gesang-hoeren.json)
+
+Gesang hören: alle Prüfungen bestanden.
+Chrome 159.0.8154.58
+OK   Die App startet im einfachen Modus
+OK   E2 start: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 5 Bedienelemente
+OK   E3 start: keine Fachwörter
+OK   E6 start: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 start: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.81 : 1 (6 Texte)
+OK   E14 Beim ersten Öffnen stehen genau zwei Knöpfe da, „Video auswählen“ und „Jetzt filmen“, darunter klein „Beispiel ansehen“ und „Für Profis“; alles ist ohne Rollen zu sehen: ef-waehlen, ef-filmen; darunter ef-beispiel, ef-profi; endet bei 893 von 915
+OK   E2 stil: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 5 Bedienelemente
+OK   E3 stil: keine Fachwörter
+OK   E6 stil: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 stil: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.48 : 1 (10 Texte)
+OK   Z3 Ein Tipp auf einen Stil wirkt sofort: Auswahl, Satz und Bild sind in höchstens 100 ms umgestellt: 13 ms
+OK   Z4 Das alte Bild wird entlang der Schnittkante weggezogen: schräg wie im Zeichen der App (6 zu 24), Linie und Bild im selben Takt, danach ist nichts übrig: 13 Bilder in 450 ms, Linie höchstens 0.00 px neben der Kante, Schräge 0.250
+OK   E9 Schritt 2 zeigt jeden Stil am eigenen Video: vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s, jedes ein Bild mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen: bereit nach 7 ms; kleinster Unterschied zweier Stile 7.7 von 255, Hollywood gegen TikTok in der großen Vorschau 10.5; Wechsel nach 92 ms; „Wie im Kino: warme Farben, ruhige Bewegung.“ → „Schnell: kräftige Farben, große Wörter.“; „Los geht’s“ endet bei 889 von 915
+OK   E2 arbeit: höchstens 1 gelber Knopf und 8 Bedienelemente: 0 gelb, 1 Bedienelemente
+OK   E3 arbeit: keine Fachwörter
+OK   E6 arbeit: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 arbeit: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 6.95 : 1 (7 Texte)
+OK   E15 In Schritt 2 hört die App schon zu (keine Benachrichtigung, kein Schritt im Verlauf); „Los geht’s“ übernimmt dieses Zuhören, statt neu zu beginnen: Der Fortschritt beginnt weiter vorn: Zuhören bei 32 % nach 2.0 s; nach „Los geht’s“ derselbe Lauf, Fortschritt 16 %
+OK   E11 beim Warten steht ein Tipp fürs nächste Video da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte: „Sag im ersten Satz, worum es geht.“ → „Schau in die Kamera, nicht auf dich selbst.“
+OK   Z5 Beim Rechnen: links der Linie das fertige Bild, rechts das rohe, die Linie wandert mit dem Fortschritt; was die App hört, steht schon als Untertitel auf dem Bild: fertig gegen roh im Mittel 6.4 von 255; Linie bei 13 % (Fortschritt 21 %), später 97 % (85 %); „„Hallo und herzlich willkommen zurück““
+OK   Automatik und Berechnen laufen bis „fertig“: 441 s
+OK   E2 fertig: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 fertig: keine Fachwörter
+OK   E6 fertig: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 fertig: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 9.84 : 1 (11 Texte)
+OK   Z9 Der fertige Clip: mindestens 70 % der Höhe sind frei zu sehen; solange er läuft, liegt nichts darüber; ein Tipp auf das Bild hält ihn an und holt alles zurück: 85 % frei; läuft: true, dann angehalten: true
+     Ergebnis der Automatik: {"before":30.733333333333334,"after":26.900000000000002,"slips":1,"fill":0,"pauses":2,"runs":1,"mode":"sprache"}
+OK   E10 der fertige Clip läuft von selbst los (in höchstens 6 s, der Knopf heißt „Anhalten“); nach „Video sichern“ ist es derselbe Spieler und er springt nicht zurück; der Knopf sagt „Gesichert“, keine Meldung verdeckt die Überschrift: läuft nach 620 ms; vor dem Sichern bei 2.2 s, danach 2.4 s; Meldungen 0; Knopf „Gesichert“
+OK   Z9 „Gesichert“ schlägt einmal wie ein Puls, das Gelb wandert zu „Teilen“: 1 Puls
+OK   E1 vom ersten Öffnen bis zum gesicherten Video: 4 Taps, versprecher-clip.mp4 2818056 Bytes
+OK   E2 gesichert: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 gesichert: keine Fachwörter
+OK   E6 gesichert: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 gesichert: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 9.84 : 1 (10 Texte)
+OK   E14 Unter dem ersten fertigen Clip steht der Tipp, beim Filmen Regie zu führen; er öffnet die Karte, danach ist er weg und der Clip steht unverändert da: „Tipp fürs nächste Video · Führ beim Filmen Regie.“ → „“
+OK   Teilen gibt das gesicherte Video an Android: [{"title":"Video teilen","name":"versprecher-clip.mp4"}]
+OK   E2 aendern: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 7 Bedienelemente
+OK   E3 aendern: keine Fachwörter
+OK   E6 aendern: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 aendern: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.68 : 1 (25 Texte)
+OK   E12 „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört, in Alltagsworten („Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“), darunter klein das Werkzeug; zuletzt „Etwas anderes“ mit den Werkzeugen für Profis; kein Satz ist abgeschnitten; die Einstellungen stehen darunter: woerter, raus, bild, schnittton, gesang, profi; „Da fehlt etwas · Eine Stelle ist raus. Hol sie zurück.“
+OK   E2 schnittton: höchstens 1 gelber Knopf und 8 Bedienelemente: 0 gelb, 2 Bedienelemente
+OK   E3 schnittton: keine Fachwörter
+OK   E6 schnittton: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 schnittton: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 8.02 : 1 (16 Texte)
+OK   Q6 „Ton am Schnitt“ einen Tipp von „Was soll anders sein?“: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist: Ton am Schnitt: Wisch. · Tipp einen an, dann hörst du ihn. Dieses Video hat gerade keinen Übergang, es bleibt also still.
+OK   Q6 Antippen wählt den Ton und spielt ihn einmal vor; gemerkt wird erst mit „Übernehmen“: kamera, 1-mal gespielt
+OK   Q6 „Kein Ton“ wählt die Stille und spielt nichts vor
+OK   Q6 zurück in „Was soll anders sein?“ steht der gewählte Ton in der Zeile: Ton am Schnitt: Wumms.
+OK   Q6 „Zurück, nichts ändern“ verwirft auch den Ton: wisch, Geräusche an
+OK   E2 bild: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 3 Bedienelemente
+OK   E3 bild: keine Fachwörter
+OK   E6 bild: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 bild: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 11.21 : 1 (7 Texte)
+OK   B17 „Bildbearbeitung“ ein Tipp von „Was soll anders sein?“: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung: Bildbearbeitung: voll. · bei 0 und 100 % im Mittel 35.6 Stufen auseinander, 40 % höchstens 0.4 neben der Mischung
+OK   B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“: Bildbearbeitung: 40 %.
+OK   B17 „Zurück, nichts ändern“ verwirft auch die Stärke: 1, gemerkt 1
+OK   E7 Zurück verwirft die Änderungen: normal, kino
+OK   E2 raus: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 3 Bedienelemente
+OK   E3 raus: keine Fachwörter
+OK   E6 raus: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 raus: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 8.44 : 1 (6 Texte)
+OK   E2 woerter: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 3 Bedienelemente
+OK   E3 woerter: keine Fachwörter
+OK   E6 woerter: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 woerter: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 11.21 : 1 (27 Texte)
+OK   N1/N2 „Untertitel prüfen“ zeigt die Zeilen des Videos in seiner Reihenfolge: 27 Zeilen
+OK   Z8 Mit offener Tastatur bleibt das Textfeld zu sehen, der Knopf darunter auch: Feld 179–227 im Bereich 94–472, Knopf bis 540 von 560
+OK   N3 Zeile antippen, ein Wort berichtigen: nur dieses Wort ändert sich, alle Zeiten bleiben: „Hallo und herzlich“ → „Prüfwort und herzlich“, 1 Wort geändert
+OK   N4 der Titel folgt der Berichtigung: „Hallo“ steht nicht im Titel „“
+OK   N5 Schreibweise merken: gilt für die übrigen Stellen und künftige Videos; „nicht mehr merken“ nimmt es zurück: „„Hallo“ immer als „Prüfwort“ schreiben?“ · künftig: „Prüfwort, bleibt“ · noch 0-mal alt
+OK   N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt: 2 → 3 Wörter in 1.52 bis 2.44 s
+OK   N3 Abbrechen lässt die Zeile, wie sie war
+OK   E7 einzelne Stelle zurückgeholt und neu berechnet: „Heute zeige ich dir, wie du aus einem...“
+OK   B17 „Übernehmen“ rechnet das Video mit 40 % Bildbearbeitung neu und merkt sich die Stärke für künftige Videos: 0.4, gemerkt 0.4
+OK   Q6 „Übernehmen“ behält den Ton, rechnet das Video neu und merkt ihn sich für künftige Videos: kamera, gemerkt: kamera
+OK   N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video: Video ist auf dem Stand des Projekts · Endkontrolle ohne Meldung
+OK   E7 Original bleibt unberührt: versprecher.mp4 (SHA-256 vorher und nachher gleich)
+OK   E7 Nicht gesicherter Clip: Zurück-Taste und „Neues Video“ fragen erst, „Abbrechen“ bleibt beim Clip: Noch nicht gesichert Dein Clip ist noch nicht in deiner Gale → fertig, fertig
+OK   E2 start-weiter: höchstens 1 gelber Knopf und 8 Bedienelemente: 1 gelb, 6 Bedienelemente
+OK   E3 start-weiter: keine Fachwörter
+OK   E6 start-weiter: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 start-weiter: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.25 : 1 (8 Texte)
+OK   E2 sprache: höchstens 1 gelber Knopf und 8 Bedienelemente: 0 gelb, 2 Bedienelemente
+OK   E3 sprache: keine Fachwörter
+OK   E6 sprache: Tippflächen mindestens 48 × 48
+OK   Z1/Z2/Z6 sprache: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.77 : 1 (11 Texte)
+OK   E7 Zurück-Taste des Handys: ein Bildschirm zurück: {"a":true,"s":"stil"}
+     (Taps außerhalb von E1: 0)
+OK   E4 jeder benennbare Bereich im Quelltext hat eine Erklärung (71 Titel)
+OK   E4 jede Werkzeug-Seite und jeder benannte Bereich mit „?“: 0 ohne: 
+OK   E4 Fachwörter in den Erklärungen erklärt
+OK   E5 Erklärungen: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7: 88 Erklärungen, Mittel 1.2, höchstens 6.2
+OK   E6 Profi-Werkzeuge: Tippflächen mindestens 44 × 44: 0
+OK   „?“ zeigt die Erklärung und verbirgt sie wieder: Sendelautheit macht dein Video so laut wie andere im Netz. LUFS misst,
+OK   E7 aus den Profi-Werkzeugen mit einem Tipp zurück
+OK   E7 Zurück-Taste in den Profi-Werkzeugen führt in den einfachen Modus: {"a":true,"an":true}
+OK   Z4 Der erste Start zeigt einmal vorher und nachher: Die Schnittkante geht über das Bild, danach steht es still
+OK   Z8 Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; in den Profi-Werkzeugen hält die App selbst Abstand: Knöpfe von 38 bis 845 von 915 (Leisten 28 und 48)
+OK   Z3 Ein neuer Bildschirm steht in höchstens 400 ms: 17, 19, 29, 15 ms
+OK   E2/E3/E6 filmen: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48: 1 gelb, 3 Bedienelemente
+OK   Z1/Z2/Z6 filmen: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 7.85 : 1 (11 Texte)
+OK   E2/E3/E6 karte: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48: 1 gelb, 3 Bedienelemente
+OK   Z1/Z2/Z6 karte: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 4.98 : 1 (18 Texte)
+OK   Z2 Auch vor einem weißen, schwarzen oder grellbunten Bild bleibt jede Schrift lesbar (mindestens 4,5 : 1): Das Glas tönt sich selbst: #fff 4.63, #000 8.21, #f00 5.42, #0f0 4.94, #00f 5.91, #ff0 4.7, #0ff 4.84, #f0f 5.37, Streifen 4.7
+OK   E13 „Jetzt filmen“ zeigt drei Filmtipps und den Weg zur Regie-Karte; „Kamera öffnen“ verlangt eine Aufnahme statt einer Datei, und die Aufnahme geht ohne weiteren Tipp in Schritt 2: Licht von vorn: Schau beim Filmen zum Fenster. | Handy hochkant, auf Augenhöhe: Lehn es irgendwo an, dann wackelt nichts. | Versprochen? Macht nichts: Kurz warten und den Satz noch einmal sagen. Die App schneidet den ersten Anlauf heraus.; gefragt wird nach video/*, capture=user
+OK   Z4 Über das Bild wischen wechselt den Stil: Die Kante folgt dem Finger, ein kurzer Zug springt zurück, vor dem ersten Stil gibt das Bild höchstens 54 px nach: kino → tiktok → (kurz) tiktok → kino; Gummiband 39 px
+OK   Z1 Schritt 2 passt auch auf kleine Bildschirme (360 × 640 und 412 × 805) ohne Rollen
+OK   E15 Das Vorhören folgt der Sprache (andere Sprache: neu zuhören) und endet, wenn man zum Anfang zurückgeht; ohne Meldung und ohne Benachrichtigung: beendet nach 0.0 s
+OK   E2/E3/E6 aufnahme-wartet: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48: 1 gelb, 7 Bedienelemente
+OK   Z1/Z2/Z6 aufnahme-wartet: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart: Kontrast mindestens 6.86 : 1 (9 Texte)
+OK   E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter: „Deine Aufnahme von 10:39“
+OK   D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz: Helligkeit 158, 158, 158, 137, 130, 147, 147 von 255, 10.8 s (soll 10.8)
+OK   D9 Kommt dabei keine lesbare Datei heraus, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen: Bildschirm „stil“, „Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.“
+     Glas: 15 Bildschirme gemessen, kleinster Kontrast 4.98 : 1 (karte: „Regie: das eben raus“)
+OK   Keine Fehler in der Seite
+
+Alle Prüfungen bestanden.
+R1 Erkennung: 244/244 = 100.0 % (Grenze 95 %) OK
+R2 Fehlalarm: 0 von 100 Fallen geschnitten, 1 als „Vielleicht?“ (1.0 %, Grenze 10 %) OK
+R7 ohne Internet: 240/240 = 100.0 % (Grenze 90 %) OK
+R8 Tempo: 1473 Wörter, 18 Ansagen in 4.6 ms (Grenze 200 ms) OK
+Claude-Antwort geprüft (nur Aktionen aus der festen Liste, Werte in Grenzen): OK
+Text von Claude nur wörtlich aus der Ansage: OK
+Richtung und Verneinung: 23/23 OK
+Schalter am Text (nur diese Ansage ändert sich): OK
+Erste Kontrolle: R1 110/110 = 100.0 % OK, R2 0 von 40 Fallen geschnitten, 3 „Vielleicht?“ OK
+Zweite Kontrolle: R1 124/124 = 100.0 % OK, R2 0 von 40 Fallen geschnitten, 2 „Vielleicht?“ OK
+Stichprobe (nur Angabe, nie eingestellt): 56/62 = 90.3 % verstanden, 0 von 20 Fallen geschnitten, 3 „Vielleicht?“
+  · Stichprobe {"auslöser":"Regie:","sag":"den Look wieder rausnehmen.","status":"vielleicht","aktionen":[],"offen":[]}
+  · Stichprobe {"auslöser":"Regie.","sag":"den Look wieder rausnehmen.","status":"vielleicht","aktionen":[],"offen":[]}
+  · Stichprobe {"auslöser":"Regie:","sag":"das eben auf jeden Fall behalten.","status":"vielleicht","aktionen":[],"offen":[]}
+  · Stichprobe {"auslöser":"Regie.","sag":"das eben auf jeden Fall behalten.","status":"vielleicht","aktionen":[],"offen":[]}
+  · Stichprobe {"auslöser":"Und Regie:","sag":"schneid das bitte etwas lockerer.","status":"unklar","aktionen":[],"offen":["schneid das bitte etwas lockerer"]}
+  · Stichprobe {"auslöser":"Okay, Regie:","sag":"schneid das bitte etwas lockerer.","status":"unklar","aktionen":[],"offen":["schneid das bitte etwas lockerer"]}
+Review (kein falscher Griff): 189/189 = 100.0 %, 0 von 23 Fallen geschnitten, 3 „Vielleicht?“, ohne Pause weitergeredet 8/8 OK
+Alle Prüfungen bestanden.
+OK   V1 „die letzten drei Sekunden raus“: genau die Wörter dieser Zeit, die Ansage selbst, sonst nichts: ..........xxxxxAAAAAA..... · gemessen 3 s
+OK   V1 mehr Sekunden als die Aufnahme lang ist: bis zu ihrem Anfang, die Aufnahme davor bleibt
+OK   V1 verstanden: „die letzten 20 Sekunden rausschneiden“: Die 20 Sekunden davor herausgeschnitten
+OK   V1 verstanden: „bitte die letzten zwanzig Sekunden raus“: Die 20 Sekunden davor herausgeschnitten
+OK   V1 verstanden: „die letzte halbe Minute raus“: Die 30 Sekunden davor herausgeschnitten
+OK   V1 verstanden: „die letzte Minute löschen“: Die eine Minute davor herausgeschnitten
+OK   V1 verstanden: „die letzten anderthalb Minuten kürzen“: Die anderthalb Minuten davor herausgeschnitten
+OK   V1 verstanden: „fünfundvierzig Sekunden zurück raus“: Die 45 Sekunden davor herausgeschnitten
+OK   V1 verstanden: „kannst du die letzten zehn Sekunden wegschneiden“: Die 10 Sekunden davor herausgeschnitten
+OK   V1 verstanden: „die letzten 2 Minuten bitte komplett raus“: Die 2 Minuten davor herausgeschnitten
+OK   V1 „ab hier raus“ … „ab hier wieder“: genau das Stück dazwischen
+OK   V1 „ab hier kürzen“ ohne „wieder“: bis zum Ende dieser Aufnahme, die nächste bleibt
+OK   V1 „alles bis hier raus“: vom Anfang der Aufnahme bis zur Ansage
+OK   V1 „bis hier raus“ schließt einen offenen Bereich
+OK   V1 „ab hier wieder“ ohne offenen Bereich: nur die Ansage ist weg
+OK   V1 … und steht als Ansage ohne Wirkung in der Liste
+OK   V1 eine andere Ansage mitten im Bereich bleibt Ansage, der Bereich läuft weiter
+OK   V1 verstanden: „ab hier raus“: ab
+OK   V1 verstanden: „ab jetzt bitte alles rausschneiden“: ab
+OK   V1 verstanden: „ab hier kürzen“: ab
+OK   V1 verstanden: „von hier an weglassen“: ab
+OK   V1 verstanden: „ab hier nicht mehr verwenden“: ab
+OK   V1 verstanden: „alles bis hier raus“: bis
+OK   V1 verstanden: „alles davor löschen“: bis
+OK   V1 verstanden: „bis hierhin bitte rausschneiden“: bis
+OK   V1 verstanden: „ab hier wieder“: rein
+OK   V1 verstanden: „ab hier wieder rein“: rein
+OK   V1 verstanden: „weiter“: rein
+OK   V1 verstanden: „hier geht es weiter“: rein
+OK   V1 verstanden: „ab jetzt wieder verwenden“: rein
+OK   V1 unverändert: „das eben raus“ ist raus: raus
+OK   V1 unverändert: „die letzten zwei Sätze raus“ ist raus: raus
+OK   V1 unverändert: „ab hier mehr Kontrast“ ist look: look
+OK   V1 unverändert: „ab hier Schwarzweiß“ ist look: look
+OK   V1 unverändert: „Musik ab hier raus“ ist nochnicht: nochnicht
+OK   V1 unverändert: „knapper schneiden“ ist menge: menge
+OK   V1 unverändert: „im ganzen Video kräftigere Farben“ ist look: look
+OK   V1 unverändert: „Kinolook für das ganze Video“ ist look: look
+OK   V1 unverändert: „Text einblenden: Drei Tipps“ ist text: text
+OK   V1 unverändert: „Untertitel einblenden“ ist untertitel: untertitel
+OK   V1 unverändert: „hier eine Blende“ ist uebergang: uebergang
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „Jetzt wird mein Kater eingeblendet.“: „Kater“ eingeblendet, deine Stimme läuft weiter
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „So, jetzt wird hier gleich mein Kater eingeblendet.“: „Kater“ eingeblendet, deine Stimme läuft weiter
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „Hier blenden wir den Kater ein.“: „Kater“ eingeblendet, deine Stimme läuft weiter
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „Hier bitte das zweite Video einblenden.“: Video 2 eingeblendet, deine Stimme läuft weiter
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „An dieser Stelle wird das Video vom Strand eingeblendet.“: Video („Strand“) eingeblendet, deine Stimme läuft weiter
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „Jetzt wird das Video vom Strand reingeschnitten.“: Video („Strand“) hier eingefügt, mit eigenem Ton
+OK   V2 eindeutig, umgesetzt und herausgeschnitten: „Hier schneiden wir das nächste Video rein.“: Video hier eingefügt, mit eigenem Ton
+OK   V2 eindeutig: „Das schneiden wir später raus.“ nimmt den Satz davor heraus: .....xxxxAAAAA......
+OK   V2 eindeutig: „Okay, das schneide ich nachher raus.“ nimmt den Satz davor heraus: .....xxxxAAAAAA......
+OK   V2 eindeutig: „Das bitte rausschneiden.“ nimmt den Satz davor heraus: .....xxxxAAA......
+OK   V2 eindeutig: „Den Teil bitte später rausschneiden.“ nimmt den Satz davor heraus: .....xxxxAAAAA......
+OK   V2 eindeutig: „Das war nichts, nochmal.“ nimmt den Satz davor heraus: .....xxxxAAAA......
+OK   V2 eindeutig: „Das kommt im Schnitt raus.“ nimmt den Satz davor heraus: .....xxxxAAAAA......
+OK   V2 eindeutig: „Die letzten zwei Sekunden bitte rausschneiden.“: ......xxxAAAAAA......
+OK   V2 unklar, nur vorgeschlagen, nichts geschnitten: „Das schneiden wir raus.“: ...................
+OK   V2 … nach „Ja“ umgesetzt: „Das schneiden wir raus.“: .....xxxxAAAA......
+OK   V2 … nach „Nein“ bleibt alles: „Das schneiden wir raus.“
+OK   V2 unklar, nur vorgeschlagen, nichts geschnitten: „Das kommt raus.“: ..................
+OK   V2 … nach „Ja“ umgesetzt: „Das kommt raus.“: .....xxxxAAA......
+OK   V2 … nach „Nein“ bleibt alles: „Das kommt raus.“
+OK   V2 unklar, nur vorgeschlagen, nichts geschnitten: „Das muss raus.“: ..................
+OK   V2 … nach „Ja“ umgesetzt: „Das muss raus.“: .....xxxxAAA......
+OK   V2 … nach „Nein“ bleibt alles: „Das muss raus.“
+OK   V2 unklar, nur vorgeschlagen, nichts geschnitten: „Das war nichts.“: ..................
+OK   V2 … nach „Ja“ umgesetzt: „Das war nichts.“: .....xxxxAAA......
+OK   V2 … nach „Nein“ bleibt alles: „Das war nichts.“
+OK   V2 normale Sätze bleiben: 26 Fallen, 0 geschnitten, 0 als Vorschlag (höchstens 2)
+OK   V2 mitten im Satz weitergeredet: keine Ansage
+OK   V3 verstanden: „nächstes Video einblenden“: ein, Nummer null, null s, „“
+OK   V3 verstanden: „das nächste Video bitte einblenden“: ein, Nummer null, null s, „“
+OK   V3 verstanden: „Video zwei einblenden“: ein, Nummer 2, null s, „“
+OK   V3 verstanden: „Video Nummer drei einblenden“: ein, Nummer 3, null s, „“
+OK   V3 verstanden: „das zweite Video einblenden“: ein, Nummer 2, null s, „“
+OK   V3 verstanden: „Video zwei zehn Sekunden einblenden“: ein, Nummer 2, 10 s, „“
+OK   V3 verstanden: „nächstes Video für acht Sekunden einblenden“: ein, Nummer null, 8 s, „“
+OK   V3 verstanden: „Clip 2 einblenden“: ein, Nummer 2, null s, „“
+OK   V3 verstanden: „Video zwei“: ein, Nummer 2, null s, „“
+OK   V3 verstanden: „nächstes Video“: ein, Nummer null, null s, „“
+OK   V3 verstanden: „den Kater einblenden“: ein, Nummer null, null s, „Kater“
+OK   V3 verstanden: „das Video vom Kater einblenden“: ein, Nummer null, null s, „Kater“
+OK   V3 verstanden: „jetzt das Video mit dem Hund einblenden“: ein, Nummer null, null s, „Hund“
+OK   V3 verstanden: „Video zwei reinschneiden“: rein, Nummer 2, null s, „“
+OK   V3 verstanden: „das nächste Video hier einfügen“: rein, Nummer null, null s, „“
+OK   V3 verstanden: „Video drei abspielen“: rein, Nummer 3, null s, „“
+OK   V3 verstanden: „den Clip vom Strand reinschneiden“: rein, Nummer null, null s, „Strand“
+OK   V3 verstanden: „nächstes Video fünf Sekunden reinschneiden“: rein, Nummer null, 5 s, „“
+OK   V3 verstanden: „nächstes Video einblenden“ meint ein Video: video, Nummer null, null s
+OK   V3 verstanden: „das Foto einblenden“ meint ein Foto: foto, Nummer null, null s
+OK   V3 verstanden: „Bild zwei einblenden“ meint ein Foto: foto, Nummer 2, null s
+OK   V3 verstanden: „das zweite Foto fünf Sekunden einblenden“ meint ein Foto: foto, Nummer 2, 5 s
+OK   V3 verstanden: „nächstes Bild“ meint ein Foto: foto, Nummer null, null s
+OK   V3 verstanden: „Foto vom Kater einblenden“ meint ein Foto: foto, Nummer null, null s
+OK   V3 verstanden: „den Kater einblenden“ meint das Nächste, Video oder Foto: null, Nummer null, null s
+OK   V3 keine Einblendung: „Bild heller“: look
+OK   V3 keine Einblendung: „im ganzen Bild mehr Kontrast“: look
+OK   V3 keine Einblendung: „das Bild etwas wärmer“: look
+OK   V3 verstanden: „zurück“ beendet die Einblendung
+OK   V3 verstanden: „wieder zurück“ beendet die Einblendung
+OK   V3 verstanden: „zurück zu mir“ beendet die Einblendung
+OK   V3 verstanden: „und zurück zur Kamera“ beendet die Einblendung
+OK   V3 verstanden: „Video wieder weg“ beendet die Einblendung
+OK   V3 verstanden: „wieder ich“ beendet die Einblendung
+OK   V3 Einblenden und „zurück“: nur die Ansagen sind weg, was du dazwischen sagst, bleibt
+OK   V3 … beide stehen als Ansagen in der Liste
+OK   V12 der Kern in 12 Schreibweisen: 408 von 408 verstanden und sauber herausgeschnitten
+OK   V12 „ab hier raus“ in 12 Schreibweisen: alles danach ist weg, der Satz davor bleibt: 12 von 12
+OK   V12 ohne Pause weitergeredet: „regie das eben raus und so geht es weiter mi…“ endet am Tätigkeitswort: ok raus · bleibt: Das war der Satz davor. und so geht es weiter mit dem nächsten Gedanken.
+OK   V12 ohne Pause weitergeredet: „Regie, nächstes Video einblenden und so geht…“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor. und so geht es weiter mit dem nächsten Gedanken hier.
+OK   V12 ohne Pause weitergeredet: „Regie, Bild zwei einblenden hier seht ihr me…“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor. hier seht ihr meinen Kater auf dem Sofa.
+OK   V12 ohne Pause weitergeredet: „Regie, Bild zwei und hier seht ihr meinen Ka…“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor. und hier seht ihr meinen Kater auf dem Sofa.
+OK   V12 ohne Pause weitergeredet: „Regie, nächstes Bild das ist mein Kater auf …“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor. das ist mein Kater auf dem Sofa.
+OK   V12 ohne Pause weitergeredet: „regie nächstes video ein blenden und so geht…“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor und so geht es weiter mit dem text
+OK   V12 ohne Pause weitergeredet: „regie video zwei rein schneiden und so geht …“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor und so geht es weiter mit dem text
+OK   V12 ohne Pause weitergeredet: „Regie, nächstes Bild von meinem süßen Kater …“ endet am Tätigkeitswort: ok video · bleibt: Das war der Satz davor. Und weiter.
+OK   V12 ohne Pause weitergeredet: „Regie: nächstes Video einblenden. / Er schlä…“ endet am Tätigkeitswort: ok video · bleibt: Das ist mein Kater. Er schläft viel. und jetzt erzähle ich von etwas ganz anderem.
+OK   V12 ohne Pause weitergeredet: „Regie: ab hier wieder und jetzt …“ endet nach „wieder“: Das war der Satz davor. und jetzt erzähle ich weiter von meinem Kater.
+OK   V12 kein halber Satz: „Regie: weiter geht es mit dem nächsten Punkt hier.“ wird nicht nach drei Wörtern abgeschnitten: Das war der Satz davor. Regie: weiter geht es mit dem nächsten Punkt hier. Und dann kommt der Schluss.
+OK   V12 kein Schnitt: „Die Regie, das Video einblenden war eine gute Idee von ihr.“
+OK   V12 kein Schnitt: „Regie, zurück in die Zukunft ist mein Lieblingsfilm.“
+OK   V12 kein Schnitt: „Die Regie hat die letzten zehn Sekunden rausgeschnitten und das war gut so.“
+OK   V12 „das eben raus“ sagt, wie lang der Satz war, und warnt bei einem auffällig langen: Den Satz davor herausgeschnitten (eine Sekunde) · Den Satz davor herausgeschnitten (19 Sekunden, ungewöhnlich lang: bitte ansehen)
+OK   V13 ohne eine einzige Ansage mit „Regie“ im Video: 7 Sätze, kein Schnitt, kein Vorschlag
+OK   V13 mit einer Ansage mit „Regie“ irgendwo im Video gilt der Satz
+OK   V13 … als „Keine Ansage“ markiert: dann gilt auch der Satz nicht mehr: keine
+OK   V13 … nur ausgeschaltet: Der Satz gilt weiter: ok,aus
+OK   V13 … nicht verstandene Ansage mit „Regie“: Der Satz gilt (du führst Regie): ok,unklar
+OK   V14 verstanden: „Bild einblenden“: foto, ein, Nummer null, null s, groß false, „“
+OK   V14 verstanden: „das Bild hier einblenden“: foto, ein, Nummer null, null s, groß false, „“
+OK   V14 verstanden: „Bild zwei einblenden“: foto, ein, Nummer 2, null s, groß false, „“
+OK   V14 verstanden: „das zweite Foto einblenden“: foto, ein, Nummer 2, null s, groß false, „“
+OK   V14 verstanden: „Bild drei zehn Sekunden einblenden“: foto, ein, Nummer 3, 10 s, groß false, „“
+OK   V14 verstanden: „nächstes Bild für zwanzig Sekunden einblenden“: foto, ein, Nummer null, 20 s, groß false, „“
+OK   V14 verstanden: „Bild einschneiden“: foto, rein, Nummer null, null s, groß false, „“
+OK   V14 verstanden: „das nächste Foto einschneiden“: foto, rein, Nummer null, null s, groß false, „“
+OK   V14 verstanden: „Bild zwei reinschneiden“: foto, rein, Nummer 2, null s, groß false, „“
+OK   V14 verstanden: „Bild groß einblenden“: foto, ein, Nummer null, null s, groß true, „“
+OK   V14 verstanden: „das große Bild einblenden“: foto, ein, Nummer null, null s, groß true, „“
+OK   V14 verstanden: „Bild zwei als Vollbild einblenden“: foto, ein, Nummer 2, null s, groß true, „“
+OK   V14 verstanden: „Foto bildfüllend einblenden“: foto, ein, Nummer null, null s, groß true, „“
+OK   V14 verstanden: „Bild ein schneiden“: foto, rein, Nummer null, null s, groß false, „“
+OK   V14 verstanden: „nächstes Bild eingeschnitten“: foto, rein, Nummer null, null s, groß false, „“
+OK   V14 „Bild Kater“ mit einem geladenen Bild dieses Namens: foto, „Kater“, null s
+OK   V14 „jetzt Bild Kater“ mit einem geladenen Bild dieses Namens: foto, „Kater“, null s
+OK   V14 „Bild vom Strand“ mit einem geladenen Bild dieses Namens: foto, „Strand“, null s
+OK   V14 „Foto Strand“ mit einem geladenen Bild dieses Namens: foto, „Strand“, null s
+OK   V14 „jetzt kommt das Bild vom Kater“ mit einem geladenen Bild dieses Namens: foto, „Kater“, null s
+OK   V14 „Bild Kater zehn Sekunden“ mit einem geladenen Bild dieses Namens: foto, „Kater“, 10 s
+OK   V14 „jetzt Bild Strand groß“ mit einem geladenen Bild dieses Namens: foto, „Strand“, null s
+OK   V14 keine Einblendung: „Bild Kater“ (kein Bild heißt so)
+OK   V14 keine Einblendung: „Bild Kater“ (ohne geladene Bilder)
+OK   V14 keine Einblendung: „Bild schärfer“ (kein Bild heißt so)
+OK   V14 keine Einblendung: „Bild ist schön geworden“ (kein Bild heißt so)
+OK   V14 keine Einblendung: „Bild für Bild geplant“ (kein Bild heißt so)
+OK   V14 ein Wort aus den Regeln gewinnt gegen einen Dateinamen: „Bild heller“ bleibt die Farbe
+OK   V14 „Regie: jetzt Bild Kater.“ im Video: verstanden und herausgeschnitten: ....AAAA.....
+OK   V14 … ohne ein Bild dieses Namens: keine Einblendung: vielleicht
+OK   V14 keine Einblendung: „Untertitel größer“: untertitel
+OK   V14 keine Einblendung: „Bild heller“: look
+OK   V14 keine Einblendung: „ganz nah“: zoom
+OK   V14 keine Einblendung: „großer Zoom“: zoom
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Egi, Bild 2.“: ok video · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Engie, die letzten 10 Sekunden aus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Beggy, nächstes Video einblenden.“: ok video · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Reggie, das eben raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Reschi, die letzten fünf Sekunden raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Engie, ab hier wieder.“: ok rein · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Regi, Video zwei reinschneiden.“: ok video · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Egi: nächstes Bild.“: ok video · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Okay, Egi, Bild zwei.“: ok video · bleibt: Das war der Satz davor. Und so geht es weiter.
+OK   V16 klingt wie „Regie“, dahinter der Kern: „Reji, den letzten Satz raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V16 „Beggy, zurück.“ beendet eine laufende Einblendung: Das ist mein Beet. Hier seht ihr es von oben. Und weiter im Text.
+OK   V16 „Beggy, zurück.“ ohne laufende Einblendung: nichts
+OK   V16 keine Ansage: „Egi, mehr Kontrast.“: weg:  · 
+OK   V16 keine Ansage: „Egi, näher ran.“: weg:  · 
+OK   V16 keine Ansage: „Peggy, komm mal bitte her.“: weg:  · 
+OK   V16 keine Ansage: „Egi, Bild zwei ist wirklich schön geworden.“: weg:  · 
+OK   V16 keine Ansage: „Beggy Bild zwei“: weg:  · 
+OK   V16 keine Ansage: „Regen, Bild zwei.“: weg:  · 
+OK   V16 keine Ansage: „Serie, Bild zwei.“: weg:  · 
+OK   V16 keine Ansage: „Eddie, Bild zwei.“: weg:  · 
+OK   V16 keine Ansage: „Steffi, nächstes Video einblenden.“: weg:  · 
+OK   V16 keine Ansage: „Regel, die letzten zehn Sekunden raus.“: weg:  · 
+OK   V16 keine Ansage: „Reise, ab hier raus.“: weg:  · 
+OK   V16 keine Ansage: „Energie, das eben raus.“: weg:  · 
+OK   V16 keine Ansage: „Egi, Text: Bild zwei.“: weg:  · 
+OK   V16 „aus“: „das eben aus“ → raus
+OK   V16 „aus“: „den letzten Satz aus“ → raus
+OK   V16 „aus“: „ab hier aus“ → raus
+OK   V16 „aus“: „die letzten zehn Sekunden aus“ → raus
+OK   V16 „aus“: „die letzten 10 Sekunden bitte aus“ → raus
+OK   V16 „aus“: „Untertitel aus“ → untertitel
+OK   V16 „aus“: „ab hier Untertitel aus“ → untertitel
+OK   V16 „aus“: „Musik aus“ → musik
+OK   V16 „Egi, das eben aus.“ (so gehört im Messlauf 64): Der Satz davor und die Ansage sind heraus: Im Sommer wachsen hier Tomaten.
+OK   V16 … und macht Sätze ohne „Regie“ im selben Video gültig (V13): ok,ok
+OK   V17 so geschrieben: „Regdie, das eben raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V17 so geschrieben: „Regis, nächstes Video einblenden.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V17 so geschrieben: „Predi, Bild 2“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V17 so geschrieben: „Regis, bitte die letzten 5 Sekunden raus schneiden,“: ok raus · bleibt: Und so geht es weiter.
+OK   V17 so geschrieben: „Regis, zehn Sekunden raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V17 so geschrieben: „Resi, Bild zwei.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V17 so geschrieben: „Régie, das eben raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V17 ohne Pause weiter: „ Predi, Bild 2 und das ist mein Kater der a…“: ok video · bleibt: Der Satz davor. und das ist mein Kater der am liebsten im Beet liegt.
+OK   V17 ohne Pause weiter: „ Engie, Bild 2 und dann erzähle ich einfach…“: ok video · bleibt: Der Satz davor. und dann erzähle ich einfach weiter davon.
+OK   V17 ohne Pause weiter: „ Regis, nächstes Video einblenden und hier …“: ok video · bleibt: Der Satz davor. und hier seht ihr das ganze Beet von oben.
+OK   V17 „Reggie, ab hier wieder, ge gossen wird …“: Das „wieder“ wird erkannt, der Rest der Aufnahme bleibt: ok raus | ok rein · bleibt: Der Satz davor. ge gossen wird bei mir immer am abend und noch ein Satz der bleiben soll.
+OK   V17 „Ab hier wieder.“ ohne Auslöser, solange ein „ab hier raus“ offen ist: schließt: ok raus | ok rein · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V17 „Ab hier wieder.“ ohne Auslöser und ohne offenes „ab hier raus“: nichts: ok look · bleibt: Der Satz davor. Ab hier wieder. Und so geht es weiter. Schluss.
+OK   V17 „Zurück.“ als ganzer Satz ohne Auslöser, solange eine Einblendung läuft: beendet sie: ok video | ok zurueck · bleibt: Das ist mein Beet. Hier seht ihr es von oben. Und weiter im Text.
+OK   V17 „Zurück.“ ohne laufende Einblendung: nichts: ok look
+OK   V17 „Zurück zum Thema, …“ ist ein Satz, auch während eine Einblendung läuft: ok video · bleibt: Das ist mein Beet. Hier seht ihr es von oben. Zurück zum Thema, denn darum geht es. Und weiter.
+OK   V17 „zehn Sekunden raus“ → die 10 Sekunden davor: raus 10
+OK   V17 „10 Sekunden raus“ → die 10 Sekunden davor: raus 10
+OK   V17 „bitte fünf Sekunden rausschneiden“ → die 5 Sekunden davor: raus 5
+OK   V17 „zehn Sekunden aus“ → die 10 Sekunden davor: raus 10
+OK   V17 „die nächsten zehn Sekunden raus“ schneidet nichts davor heraus
+OK   V17 „Jetzt wird mein Kater eingeblend.“ (Wortende verschluckt): verstanden: ok video | ok look
+OK   V17 keine Ansage: „Resi, komm mal bitte her.“: weg:  · 
+OK   V17 keine Ansage: „Freddy, das war wirklich super.“: weg:  · 
+OK   V17 keine Ansage: „Predi, Bild 2 ist wirklich das schönste.“: weg:  · 
+OK   V17 keine Ansage: „Regis, mehr Kontrast.“: weg:  · 
+OK   V17 keine Ansage: „Rede, Bild zwei.“: weg:  · 
+OK   V17 keine Ansage: „Teddy, Bild zwei.“: weg:  · 
+OK   V17 keine Ansage: „Rita, Bild zwei.“: weg:  · 
+OK   V17 keine Ansage: „Heidi, das eben raus.“: weg:  · 
+OK   V17 keine Ansage: „Rettich, Bild zwei.“: weg:  · 
+OK   V17 keine Ansage: „Regen, zehn Sekunden raus.“: weg:  · 
+OK   V18 nach der Stelle: „Preghi, bitte die letzten 5 Sekunden rausschneiden.“: ok raus · bleibt: Und so geht es weiter.
+OK   V18 nach der Stelle: „Preghi, nächstes Video einblenden.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 nach der Stelle: „Red, das eben raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V18 nach der Stelle: „Reni, das eben raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V18 nach der Stelle: „Rexi: die letzten zehn Sekunden raus.“: ok raus · bleibt: Und so geht es weiter.
+OK   V18 nach der Stelle: „Retsche, Video zwei reinschneiden.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 nach der Stelle: „Preghi, Bild 2.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 nach der Stelle: „Redie, Bild zwei einblenden.“: ok video · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Red, ab hier raus,“ … „Redie, ab hier wieder, ge gossen …“: beide erkannt, der Rest bleibt: ok raus | ok rein · bleibt: Der Satz davor. ge gossen wird bei mir immer am abend und noch ein Satz der bleiben soll.
+OK   V18 „Preghi, zurück.“ beendet die Einblendung von „Preghi, nächstes Video einblenden.“: ok video | ok zurueck · bleibt: Das ist mein Beet. Hier seht ihr es von oben. Und weiter im Text.
+OK   V18 „Redie, ab hier wieder, ge gossen …“ ohne offenes „ab hier raus“: Die Ansage ist heraus, sonst nichts: ok rein · bleibt: Der Satz davor. ge gossen wird bei mir immer am abend.
+OK   V18 „Regie, ab hier wieder mehr Kontrast.“ bleibt, was es ist, und nichts davon bleibt hörbar: ok look · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Regie: ab hier wieder mehr Kontrast.“ bleibt, was es ist, und nichts davon bleibt hörbar: ok look · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Regie, ab hier wieder ohne Untertitel.“ bleibt, was es ist, und nichts davon bleibt hörbar: ok untertitel · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Regie, ab hier wieder näher ran.“ bleibt, was es ist, und nichts davon bleibt hörbar: ok zoom · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Regie: ab hier wieder in Farbe.“ bleibt, was es ist, und nichts davon bleibt hörbar: ok look · bleibt: Der Satz davor. Und so geht es weiter.
+OK   V18 „Regie, ab hier wieder mit Musik.“: kein halber Rest („mit Musik.“) bleibt hörbar:  · bleibt: Der Satz davor. Regie, ab hier wieder mit Musik. Und so geht es weiter.
+OK   V18 keine Ansage: „Red, Bild 2.“: weg:  · 
+OK   V18 keine Ansage: „Renate, Bild zwei.“: weg:  · 
+OK   V18 keine Ansage: „Rechts, nächstes Video einblenden.“: weg:  · 
+OK   V18 keine Ansage: „Rechts: Bild zwei.“: weg:  · 
+OK   V18 keine Ansage: „Rede, das eben raus.“: weg:  · 
+OK   V18 keine Ansage: „Rest, ab hier raus.“: weg:  · 
+OK   V18 keine Ansage: „Preis, die letzten zehn Sekunden raus.“: weg:  · 
+OK   V18 keine Ansage: „Regisseur, das eben raus.“: weg:  · 
+OK   V18 keine Ansage: „Retro, mehr Kontrast.“: weg:  · 
+OK   V18 keine Ansage: „Renate, komm mal bitte her.“: weg:  · 
+OK   V18 keine Ansage: „Reni, das eben raus war wirklich knapp.“: weg:  · 
+OK   V18 keine Ansage: „Frei, das eben raus.“: weg:  · 
+OK   V18 keine Ansage: „Drei, zwei, eins, ab hier raus.“: weg:  · 
+OK   V18 keine Ansage: „Reden wir über das Video, das eben raus kam.“: weg:  · 
+OK   V18 keine Ansage: „Radio, das eben raus.“: weg:  · 
+OK   V18 keine Ansage: „Rudi, das eben raus.“: weg:  · 
+OK   V19 ohne „Danke“: Jede Ansage aus dem Kern endet an ihrem Befehl, auch ohne Punkt und ohne Pause, in jeder Schreibweise (49896 Fälle, 0 falsch)
+OK   V19 mit „Danke“ (auch ohne Punkt): das „Danke“ ist mit heraus, alles andere wie ohne (49896 Fälle, 0 falsch)
+OK   V19 Gegenprobe mit anderen Sätzen und Formen: 6720 Fälle, 0 falsch
+OK   V19 „Regie, Bild 2. 10 Sekunden.“ (Punkt mitten in der Ansage)
+OK   V19 „Regie, Bild zwei. Groß.“
+OK   V19 „Regie, Bild zwei. Zehn Sekunden. Groß.“
+OK   V19 „… Bild zwei. Zehn Sekunden später war alles fertig.“ bleibt ein Satz
+OK   V19 „… Bild zwei. Groß ist der Garten nicht.“ bleibt ein Satz
+OK   V19 „danke an alle“ bleibt
+OK   V19 „bitte abonniert …“ bleibt
+OK   V19 „danke schön“ ist mit heraus
+OK   V19 Fallen: „Regie“ mitten im Satz oder als Teil eines Satzes, nichts geschnitten (41 Sätze, still und laut)
+OK   V20 natürliche Formen ohne „Danke“: 33 Formen × 12 Sätze danach × Ende × Lärm = 3168 Fälle, 0 falsch
+OK   V20 „ab hier wieder weiter“ ganz heraus: raus rein
+OK   V20 „weiter“ beendet ein offenes „ab hier raus“: raus rein
+OK   V20 „Bild weg“ beendet die Einblendung: video zurueck
+OK   V20 „Danke.“ nach 1,5 s gehört noch dazu: video
+OK   V20 „Danke, dass ihr zuschaut“ bleibt: video
+OK   V20 „und so weiter“ nach der Ansage bleibt (nichts ist offen): video
+OK   V20 „und weiter gehts …“ nach der Ansage bleibt: raus
+OK   V20 „Regie, Wild 2.“ ist Bild zwei: video
+OK   V20 „Redi, Wild 2,“ ist Bild zwei: video
+OK   V20 „Reti, Wild 2.“ ist Bild zwei: video
+OK   V20 „Regie will zwei Takes“ bleibt ein Satz
+OK   V20 „Regie, Bild, 2“ ist Bild zwei, „Regie, Bild: …“ bleibt eine Ansage an das Bild: regie [{"typ":"video","art":"ein","was":"foto","nr":2,"sek":null,"name":"","umfang":null,"staerke":2}] | bild
+OK   V20 Falle: „links der Kater“ bleibt
+OK   V20 Falle: „oben seht ihr …“ bleibt
+OK   V20 Falle: „in der Ecke steht …“ bleibt
+OK   V20 Falle: „mit Ton ist …“ bleibt
+OK   V20 Falle: „dazu gibt es …“ bleibt
+OK   V20 Falle: „rein in die Küche …“ bleibt
+OK   V4 Zahlen: Ziffern und Zahlwörter
+Alle Prüfungen bestanden.
+OK   Q1 sieben Möglichkeiten, jede mit Name und einem Satz dazu: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms, Kein Ton
+OK   Q1 unbekannte Werte werden zum Wisch (auch Namen wie „constructor“)
+OK   Q1 „Kein Ton“ gibt nichts; der Wisch ist genau der bisherige (0,16 s vor dem Schnitt, Lautstärke 0,5)
+OK   Q1 Wisch: rechnet die Seite wie bisher oder ist still
+OK   Q1 Sanfter Wisch: 0.7 s lang, jedes Mal dieselbe Zahlenreihe
+OK   Q1 Sanfter Wisch: beginnt und endet bei null (kein Knacken), übersteuert nicht: Spitze 0.27 von 1
+OK   Q1 Sanfter Wisch: die lauteste Stelle liegt am Schnitt: 67 ms dahinter
+OK   Q1 Sanfter Wisch: so laut wie die anderen (lauteste 50 ms zwischen −25 und −15 dB): -21.0 dB
+OK   Q1 Sanfter Wisch: in der Vorschau (44,1 kHz) wie im fertigen Video (48 kHz): 0.2 dB Unterschied
+OK   Q1 Klick: 0.09 s lang, jedes Mal dieselbe Zahlenreihe
+OK   Q1 Klick: beginnt und endet bei null (kein Knacken), übersteuert nicht: Spitze 0.47 von 1
+OK   Q1 Klick: die lauteste Stelle liegt am Schnitt: -1 ms dahinter
+OK   Q1 Klick: so laut wie die anderen (lauteste 50 ms zwischen −25 und −15 dB): -22.9 dB
+OK   Q1 Klick: in der Vorschau (44,1 kHz) wie im fertigen Video (48 kHz): 0.3 dB Unterschied
+OK   Q1 Kamera: 0.22 s lang, jedes Mal dieselbe Zahlenreihe
+OK   Q1 Kamera: beginnt und endet bei null (kein Knacken), übersteuert nicht: Spitze 0.55 von 1
+OK   Q1 Kamera: die lauteste Stelle liegt am Schnitt: -1 ms dahinter
+OK   Q1 Kamera: so laut wie die anderen (lauteste 50 ms zwischen −25 und −15 dB): -23.2 dB
+OK   Q1 Kamera: in der Vorschau (44,1 kHz) wie im fertigen Video (48 kHz): 0.1 dB Unterschied
+OK   Q1 Plopp: rechnet die Seite wie bisher oder ist still
+OK   Q1 Wumms: 0.9 s lang, jedes Mal dieselbe Zahlenreihe
+OK   Q1 Wumms: beginnt und endet bei null (kein Knacken), übersteuert nicht: Spitze 0.29 von 1
+OK   Q1 Wumms: die lauteste Stelle liegt am Schnitt: 2 ms dahinter
+OK   Q1 Wumms: so laut wie die anderen (lauteste 50 ms zwischen −25 und −15 dB): -16.5 dB
+OK   Q1 Wumms: in der Vorschau (44,1 kHz) wie im fertigen Video (48 kHz): 0.0 dB Unterschied
+OK   Q1 Kein Ton: rechnet die Seite wie bisher oder ist still
+OK   Q1 Wumms: auch am Handy zu hören (mindestens ein Fünftel der Energie über 150 Hz): 33 %
+
+Alle Prüfungen bestanden.
+Chrome 159.0.8154.58
+OK   R10 start: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6): 1 gelb, 5 Bedienelemente
+OK   R10 start: Texte verständlich (Wiener Sachtextformel höchstens 7, E5): 5.72
+OK   R10 karte: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6): 1 gelb, 3 Bedienelemente
+OK   R10 karte: Texte verständlich (Wiener Sachtextformel höchstens 7, E5): 1.58 / 0.92 / 4.6
+OK   R10 Regie-Karte: ein Tipp vom Start, mit Beispielen: Beim Filmen Regie führen ·  · Mach eine kurze Pause, sag „Regie“ und dann eine Ansage von dieser Karte. Die App schneidet die Ansage heraus und setzt sie genau dort um.
+OK   Automatik mit Ansagen und Berechnen laufen bis „fertig“: 330 s
+OK   R10 fertig: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6): 1 gelb, 6 Bedienelemente
+OK   R10 fertig: Texte verständlich (Wiener Sachtextformel höchstens 7, E5): 5.83
+OK   R5 die Zeile unter dem fertigen Video nennt die Ansagen und behauptet nicht „Es musste nichts raus“: Eine Pause raus. 7 Ansagen umgesetzt.
+OK   R10 „Fertig“ zeigt „Deine Ansagen“: Deine 9 Ansagen · 7 umgesetzt und 2 offen
+     Ergebnis: {"slips":0,"ansagen":9,"ansagenOk":7,"style":"Hollywood"}
+     Endkontrolle: Zu schnell zum Lesen: „Dann bleiben die“
+OK   Ansagen bleiben nach Speichern und Laden erhalten (Projekt-Datei): 4 Zonen, 9 Ansagen
+OK   R5 jede Ansage steht in der Liste: 9 von 9
+OK   R5 Status je Ansage stimmt: Regie: überall etwas w → ok; Jetzt für die Kamera:  → ok; Regie: Zeitlupe. → nochnicht; Regie: das eben raus. → ok; Regie: ab hier etwas m → ok; Jetzt für den Schnitt: → ok; Regie: mach das irgend → unklar; Regie: Text: Drei Tipp → ok; Regie: ab hier Schwarz → ok
+OK   R5 umgesetzt mit Beschreibung, unverstanden wörtlich, „Kann ich noch nicht“ mit Grund: Etwas wärmer im ganzen Video | Näher ran ab hier | Zeitlupe (kommt noch) | Den Satz davor herausgeschnitten (4 Sekunden) | Etwas mehr Kontrast ab hier | Überblendung an diesem Schnitt | offen: mach das irgendwie lila | Text „Drei Tipps für dich.“ | Schwarzweiß ab hier
+OK   R3 kein Wort einer Ansage bleibt im Video: 0 von 44 Wörtern drin
+OK   R3 kein Wort einer Ansage in den Untertiteln: 0 sichtbar
+OK   R3 der Fallen-Satz „Das entsteht im Schnitt.“ bleibt drin: true,true,true,true
+OK   R4 „das eben raus“: der Satz davor ist herausgeschnitten: „Danach kommen die Untertitel, Wort für W …“
+OK   R3 Ansagen zählen nicht als Versprecher: {"slips":0,"ansagen":9,"ansagenOk":7,"style":"Hollywood"}
+OK   R4 „überall etwas wärmer“: wärmer, auch vor der Stelle (ganzes Video): Rot minus Blau +3.8 (vorher +3.5)
+OK   R4 „näher ran“: Zoom-Faktor 1,3 ab der Stelle, davor keiner: Faktor 1.271 (75/59 Kanten), 0,2 s vorher 85/85
+OK   R4 „ab hier etwas mehr Kontrast“: mindestens 3,5 % mehr Kontrast ab der Stelle, ohne ausgefressene Lichter: Kontrast +4.4 %, abgeschnitten 13.27 → 13.36 %, davor gleich: true
+OK   R4 „hier eine Blende“: Überblendung an genau diesem Schnitt: Übergang: ueber
+OK   R4 „Text: Drei Tipps für dich.“: Text im Bild ab der Stelle: Unterschied im Textbereich 0 vorher, 17.07 / 17.05 danach
+OK   R4 „ab hier Schwarzweiß“: ohne Farbe ab der Stelle, davor in Farbe: Farbe 66.75 → 0, davor gleich: true
+OK   R4 Text steht wörtlich im Video: [{"s":44.23,"text":"Drei Tipps für dich.","dur":2.8}]
+OK   R4 im fertigen Video: Schwarzweiß ab der Stelle, davor in Farbe: Farbe am Anfang 221.3, 0,5 s vor der Stelle 236.5, am Ende 0.0
+OK   R6 Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“
+OK   R10 ansagen: höchstens 1 gelber Knopf, 8 Bedienelemente, keine Fachwörter, Tippflächen 48 × 48 (E2, E3, E6): 1 gelb, 3 Bedienelemente
+OK   R10 ansagen: Texte verständlich (Wiener Sachtextformel höchstens 7, E5): 4.45
+OK   R6 je Ansage ein Schalter
+OK   R6 „Ausschalten“: die Wirkung ist weg: Status aus, Zonen dieser Ansage: 0
+OK   R6 die anderen Ansagen wirken unverändert
+OK   R6 die ausgeschaltete Ansage bleibt herausgeschnitten
+OK   R6 „War keine Ansage“ holt die Wörter zurück ins Video: Status keine
+OK   R6 sonst ist kein Wort anders geschnitten: 0 Wörter anders
+OK   R6 wieder an: derselbe Stand wie beim ersten Lauf
+OK   R6 der nächste Lauf stellt wieder her, was Ansagen geändert haben (Titel, Schlusstext, Untertitel, Musik): {"titel":"Mein eigener Titel","titelAn":true,"cta":"","ctaAn":false,"capsAn":true,"capsGr":70,"musik":0.4,"vor":null,"zonen":0}
+OK   R6 was seither von Hand geändert wurde, bleibt: Titel „Von Hand geändert“, Größe 96
+OK   Profi-Werkzeuge: Abschnitt „Deine Ansagen“ mit Erklärung und Schaltern (E4): Deine Ansagen ·  · 7 von 9 umgesetzt. Die Ansagen selbst sind aus Bild, Ton und Untertiteln herausge
+OK   E5 Erklärung „Deine Ansagen“: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7: Was du beim Filmen nach „Regie“ gesagt hast. Die Ansage ist aus dem Video geschnitten, die Wirkung setzt genau dort ein.
+OK   Zwei Aufnahmen: Schwarzweiß gilt bis in die zweite Aufnahme und endet bei „wieder in Farbe“: Schwarzweiß an sechs Stellen: 0 1 1 1 0 0
+OK   Ansage am Ende einer Aufnahme wirkt ab der nächsten (näher ran, Blende): Zoom 1 1.3 1.3, Übergang in die zweite Aufnahme: ueber
+OK   Einstieg: der Satz davor steht einmal vorn: 3 Stücke, vorn 2.68 bis 8.17 s
+OK   Titel und Text aus der zweiten Aufnahme stehen im Video: Titel „Mein Morgen.“, Text Fast geschafft.@2
+OK   Zweiter Lauf ändert nichts (kein doppelter Einstieg, kein doppelter Text): 3 Stücke, 1 Text
+OK   Einstieg ausgeschaltet: wieder zwei Stücke, alles andere wie vorher: 2 Stücke
+OK   keine Fehler auf der Seite
+Alle Prüfungen bestanden.
+Hörtest, Aufnahme A: 29 Sätze, 96.0 s, Stimme de, 160 Wörter je Minute, 0.9 s Pause um jede Ansage (eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data)
+Hörtest, Aufnahme B: 29 Sätze, 86.3 s, Stimme de+f3, 175 Wörter je Minute, 0.6 s Pause um jede Ansage (eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data)
+Hörtest, Aufnahme C: 29 Sätze, 86.9 s, Stimme piper, 150 Wörter je Minute, 0.9 s Pause um jede Ansage (Piper, de_DE-thorsten-medium.onnx)
+Hörtest, Aufnahme D: 29 Sätze, 74.5 s, Stimme piper, 172 Wörter je Minute, 0.6 s Pause um jede Ansage (Piper, de_DE-thorsten-medium.onnx)
+Hörtest, Aufnahme E: 29 Sätze, 77.6 s, Stimme piper, 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (Piper, de_DE-thorsten-medium.onnx)
+Hörtest, Aufnahme F: 29 Sätze, 77.7 s, Stimme piper, 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach, Raumgeräusch 22 dB unter der Stimme (Piper, de_DE-thorsten-medium.onnx)
+
+Hörtest, Aufnahme A (Gegenprobe ohne Ohr; Stimme de, 160 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regie: das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regie: den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie: die letzten zehn Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie: ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie: ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regie: nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,3 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regie: zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Regie: Bild zwei.“
+               App:    ok, Bild 2 eingeblendet (3,2 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme A (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme A, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest A: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme B (Gegenprobe ohne Ohr; Stimme de+f3, 175 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regie: das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regie: den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie: die letzten zehn Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie: ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie: ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regie: nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,9 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regie: zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Regie: Bild zwei.“
+               App:    ok, Bild 2 eingeblendet (2,9 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme B (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme B, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest B: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme C (Gegenprobe ohne Ohr; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regie: das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regie: den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie: die letzten zehn Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie: ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie: ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regie: nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regie: zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Regie: Bild zwei.“
+               App:    ok, Bild 2 eingeblendet (3 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme C (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme C, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest C: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme D (Gegenprobe ohne Ohr; natürliche Stimme (Piper, Thorsten), etwa 172 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regie: das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regie: den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (eine Sekunde)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie: die letzten zehn Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie: ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie: ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regie: nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regie: zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Regie: Bild zwei.“
+               App:    ok, Bild 2 eingeblendet (2,4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme D (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme D, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest D: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme E (Gegenprobe ohne Ohr; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“))
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „Regie: das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „Regie: den letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Regie: die letzten zehn Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „Regie: ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „Regie: ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „Regie: nächstes Video einblenden,“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,5 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück,“
+               gehört: „Regie: zurück,“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei,“
+               gehört: „Regie: Bild zwei,“
+               App:    ok, Bild 2 eingeblendet (2,7 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme E (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme E, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest E: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme F (Gegenprobe ohne Ohr; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“), Raumgeräusch 22 dB unter der Stimme)
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „Regie: das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „Regie: den letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Regie: die letzten zehn Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „Regie: ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „Regie: ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „Regie: nächstes Video einblenden,“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,3 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück,“
+               gehört: „Regie: zurück,“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei,“
+               gehört: „Regie: Bild zwei,“
+               App:    ok, Bild 2 eingeblendet (2,9 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O1 Aufnahme F (Gegenprobe ohne Ohr): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O1 Aufnahme F, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest F: die Automatik lief ohne Fehler
+
+Hörtest (Gegenprobe ohne Ohr): alle Prüfungen bestanden.
+
+Hörtest, Aufnahme A (Nachspiel: Mitschrift aus Messlauf 64; Stimme de, 160 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Egi, das eben aus.“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  NICHT      2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Egi, den letzten Latz aus.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Dieser Satz ist mir auch nic…“
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie, die letzten zehn Sekunden aus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie, ab hier aus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  NICHT      6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Beggy, bitte die letzten 5 Sekunden auscheiden.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Und noch ein Satz, der am En…“
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Beggy, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,3 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Beggy, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Egi, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (3,2 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme A (Nachspiel: Mitschrift aus Messlauf 64): 8 von 10 Ansagen umgesetzt (Grenze 8): nicht umgesetzt: Nr. 2, 6
+OK   O2 Aufnahme A, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 2 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 2, 6
+OK   Hörtest A: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme B (Nachspiel: Mitschrift aus Messlauf 64; Stimme de+f3, 175 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Engie, das eben aus.“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  NICHT      2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Engie, den letzten Latz aus.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Dieser Satz ist mir auch nic…“
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Engie, die letzten 10 Sekunden aus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Engie, ab hier aus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Engie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  NICHT      6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Engie, bitte die letzten 5 Sekunden ausscheiden.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Und noch ein Satz, der am En…“
+  NICHT      7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Engie, nächstes Video einglinden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,8 Sekunden)
+               fehlt:  keine Einblendung bei 26.38 s
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Engie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Egi, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (2,9 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme B (Nachspiel: Mitschrift aus Messlauf 64): 7 von 10 Ansagen umgesetzt (Grenze 6): nicht umgesetzt: Nr. 2, 6, 7
+OK   O2 Aufnahme B, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 3 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 2, 6, 7
+OK   Hörtest B: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme C (Nachspiel: Mitschrift aus Messlauf 68; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regdie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regdie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Reggie, die letzten 10 Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Reggie, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Reggie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regis, bitte die letzten 5 Sekunden raus schneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regis, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regis, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Predi, Bild 2“
+               App:    ok, Bild 2 eingeblendet (3 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblend.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme C (Nachspiel: Mitschrift aus Messlauf 68): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O2 Aufnahme C, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest C: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme D (Nachspiel: Mitschrift aus Messlauf 68; natürliche Stimme (Piper, Thorsten), etwa 172 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Reggie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Reggie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (eine Sekunde)
+  NICHT      3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Reggie, die jetzt in 10 Sekunden raus,“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Gestern war ich einkaufen un…“, „Das war wirklich ärgerlich, …“
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Reggie, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Reggie, ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Reggie, bitte die letzten 5 Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Reggie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Reggie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Reggie, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (2,4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme D (Nachspiel: Mitschrift aus Messlauf 68): 9 von 10 Ansagen umgesetzt (Grenze 9): nicht umgesetzt: Nr. 3
+OK   O2 Aufnahme D, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 1 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 3
+OK   Hörtest D: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme C (Nachspiel: Mitschrift aus Messlauf 69; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Regie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Regie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Redi, die letzten zehn Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Redi, ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Redi, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Reggie, bitte die letzten 5 Sekunden raus schneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Reggie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Reggie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Redi, Will 2.“
+               App:    ok, Bild 2 eingeblendet (3 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme C (Nachspiel: Mitschrift aus Messlauf 69): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O2 Aufnahme C, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest C: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme D (Nachspiel: Mitschrift aus Messlauf 69; natürliche Stimme (Piper, Thorsten), etwa 172 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Reggie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Reggie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (eine Sekunde)
+  NICHT      3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Redie, die letzten Zeh' Kunden raus,“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Gestern war ich einkaufen un…“, „Das war wirklich ärgerlich, …“
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Red, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Redie, ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Preghi, bitte die letzten 5 Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Preghi, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Preghi, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Preghi, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (2,4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme D (Nachspiel: Mitschrift aus Messlauf 69): 9 von 10 Ansagen umgesetzt (Grenze 9): nicht umgesetzt: Nr. 3
+OK   O2 Aufnahme D, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 1 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 3
+OK   Hörtest D: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme C (Nachspiel: Mitschrift aus Messlauf 82; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.9 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Reggie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Reggie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Redi, die letzten 10 Sekunden raus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Redi, ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Redi, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Reggie, bitte die letzten 5 Sekunden rausschneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Reggie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Reggie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Reti, Wild 2.“
+               App:    ok, Bild 2 eingeblendet (3 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme C (Nachspiel: Mitschrift aus Messlauf 82): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O2 Aufnahme C, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest C: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme D (Nachspiel: Mitschrift aus Messlauf 82; natürliche Stimme (Piper, Thorsten), etwa 172 Wörter je Minute, 0.6 s Pause um jede Ansage)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Rettie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Rettie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Reggie, die letzten zehn Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Reggie, ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Reggie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Redi, bitte die letzten 5 Sekunden raus schneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Redi, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Redi, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Redi, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (2,4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme D (Nachspiel: Mitschrift aus Messlauf 82): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O2 Aufnahme D, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest D: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme E (Nachspiel: Mitschrift aus Messlauf 82; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“))
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „Regie, das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „Regie, der letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Redi, die letzten 10 Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „Redi, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „Redi, ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Reggie, bitte die letzten 5 Sekunden raus schneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „Reggie, nächstes Video einblenden,“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,5 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück,“
+               gehört: „Reggie, zurück,“
+               App:    ok, Einblendung endet hier
+  NICHT      9  gesagt: „Regie: Bild zwei,“
+               gehört: „Redi will 2“
+               App:    nicht als Ansage gefunden
+               fehlt:  Bild 2 (Kater) steht nicht bei 22.9 s
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme E (Nachspiel: Mitschrift aus Messlauf 82): 9 von 10 Ansagen umgesetzt (Grenze 9): nicht umgesetzt: Nr. 9
+OK   O2 Aufnahme E, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 1 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 9
+OK   Hörtest E: die Automatik lief ohne Fehler
+
+Hörtest, Aufnahme F (Nachspiel: Mitschrift aus Messlauf 82; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“), Raumgeräusch 22 dB unter der Stimme)
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „Reggie, das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „Reggie, den letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Regis, die letzten 10 Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „Regis, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „Regis, ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Regie, bitte die letzten 5 Sekunden raus schneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „Regie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,3 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück,“
+               gehört: „Regie, zurück,“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei,“
+               gehört: „Redi, Wild 2,“
+               App:    ok, Bild 2 eingeblendet (2,9 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O2 Aufnahme F (Nachspiel: Mitschrift aus Messlauf 82): 10 von 10 Ansagen umgesetzt (Grenze 10)
+OK   O2 Aufnahme F, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest F: die Automatik lief ohne Fehler
+
+Hörtest (Nachspiel): alle Prüfungen bestanden.
+
+Hörtest, Aufnahme A (echte Erkennung; Stimme de, 160 Wörter je Minute, 0.9 s Pause um jede Ansage; Erkennung in 77 s)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „eben aus.“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  NICHT      2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „den letzten Latz aus.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Dieser Satz ist mir auch nic…“
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Regie, die letzten zehn Sekunden aus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Regie, ab hier aus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Regie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  NICHT      6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Beggy, bitte die letzten 5 Sekunden auscheiden.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Und noch ein Satz, der am En…“
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Beggy, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,3 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Beggy, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Egi, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (3,2 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O3 Aufnahme A (echte Erkennung): 8 von 10 Ansagen umgesetzt (Bericht, ohne Grenze): nicht umgesetzt: Nr. 2, 6
+OK   O3 Aufnahme A, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 2 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 2, 6
+OK   Hörtest A: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Egi, das eben aus. Im Lommer machen hier mehr viele Tomaten. Dieser Latz ist mir auch nicht gut gelungen. Egi, den letzten Latz aus. Die Tomaten brauchen viel Lohnen und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Regie, die letzten zehn Sekunden aus. Zurück zum Garten, denn darum geht es heute. Regie, ab hier aus. Das hier soll niemand lehnen, weil ich mich verhaskelt habe. Ich suche gerade noch meinen Zettel. Regie, ab hier wieder. Gedossen wird Mami immer am Abend. Und noch ein Lads, der am Ende nicht bleiben soll. Beggy, bitte die letzten 5 Sekunden auscheiden. Dann verdunstet das Wasser nicht so schnell. Beggy, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben, mit allen Pflanzen. Ganz hinten stehern die Bohnen an ihren Stangen. Beggy, zurück. So sieht das, also im ganzen aus. Egi, Bild 2. Und das ist mein Kater, der am liebsten mitten im Bett liegt. Jetzt wird mein Kater eingeblendet. Er schläft dort fast den ganzen Tag. Das war es, für heute, bis zum nächsten Mal.
+
+Hörtest, Aufnahme B (echte Erkennung; Stimme de+f3, 175 Wörter je Minute, 0.6 s Pause um jede Ansage; Erkennung in 75 s)
+  NICHT      1  gesagt: „Regie: das eben raus.“
+               gehört: „Engie, lass eben aus.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Das hier war jetzt leider ei…“
+  NICHT      2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Engie, den letzten Latz raus.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Dieser Satz ist mir auch nic…“
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Reggae, die letzten 10 Sekunden aus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Reggae, ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Reggae, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  NICHT      6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Engie, bitte die letzten 5 Sekunden ausscheiden.“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Und noch ein Satz, der am En…“
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Engie, nächstes Video einglinden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Engie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Engie, Wild 2.“
+               App:    ok, Bild 2 eingeblendet (2,9 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O3 Aufnahme B (echte Erkennung): 7 von 10 Ansagen umgesetzt (Bericht, ohne Grenze): nicht umgesetzt: Nr. 1, 2, 6
+OK   O3 Aufnahme B, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 4 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 1, 2, 6, 7
+OK   Hörtest B: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch meinen Garten. Das hier mache jetzt leider ein ganz schlimmer Versprecher. Engie, lass eben aus. Im Nommer machen hier mehr viele Tomaten. Die Mazz ist mir auch nicht gut gelungen. Engie, den letzten Latz raus. Die Tomaten brauchen viel Nonna und viel Wasser. Gestern mache ich Einkaufen und habe den Schlüssel im Auto vergessen. Das mag wirklich ärgerlich, aber es gehört nicht vieler. Reggae, die letzten 10 Sekunden aus. Zurück zum Garten, denn darum geht es heute. Reggae, ab hier raus. Das hier soll niemand nähen, weil ich mich verhaskelt habe. Ich muhe gerade noch meinen Zettel. Reggae, ab hier wieder. Genossen wird mein Leben am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Engie, bitte die letzten 5 Sekunden ausscheiden. Dann verdunstet das Masser nicht so schnell. Engie, nächstes Video einglinden. Hier nähti das ganze Met von oben, mit allen Pflanzen. Ganz hinten steh'n die Monen an die Bohnsteinen. Engie, zurück. Wo liegt das Almo im ganzen Haus? Engie, Wild 2. Und das ist mein Kater, der am liebsten mitten im Bett liegt. Jetzt wird mein Kater eingeblendet. Er schläft notfast den ganzen Tag. Das war es für heute bis zum nächsten Mal.
+
+Hörtest, Aufnahme C (echte Erkennung; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.9 s Pause um jede Ansage; Erkennung in 83 s)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Reggie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Reggie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Reggie, die letzten 10 Sekunden heraus.“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „Reggie, ab hier heraus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „Reggie, ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regdie, bitte die letzten 5 Sekunden raus schneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regdie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regi zurück,“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „will 2“
+               App:    ok, Bild 2 eingeblendet (4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird Menkata eingeblendet.“
+               App:    ok, Video 2 („Menkata“) eingeblendet, deine Stimme läuft weiter (4 Sekunden)
+OK   O4 Aufnahme C (echte Erkennung): 10 von 10 Ansagen umgesetzt (Bericht, ohne Grenze)
+OK   O4 Aufnahme C, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest C: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch mal ein Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Reggie, das eben raus. Im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Reggie, den letzten Satz raus. Die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Reggie, die letzten 10 Sekunden heraus. Zurück zum Garten, denn darum geht es heute. Reggie, ab hier heraus. Das hier soll niemand sehen, weil ich mich verhasbelt habe. Ich suche gerade noch meinen Zettel. Reggie, ab hier wieder. Gegossen wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Regdie, bitte die letzten 5 Sekunden raus schneiden, dann verdunste das Wasser nicht so schnell. Regdie, nächstes Video einblenden. Hier seht ihr das ganze Bit von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stangen. Regi zurück, so sieht es also im Ganzen aus. Regi will 2 und das ist Menkata, der am liebsten mitten im Bet liegt. Jetzt wird Menkata eingeblendet. Er schläft dort fast den Ganzen Tag. Das war es für heute bis zum nächsten Mal.
+
+Hörtest, Aufnahme D (echte Erkennung; natürliche Stimme (Piper, Thorsten), etwa 172 Wörter je Minute, 0.6 s Pause um jede Ansage; Erkennung in 65 s)
+  umgesetzt  1  gesagt: „Regie: das eben raus.“
+               gehört: „Reggie, das eben raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus.“
+               gehört: „Reggie, den letzten Satz raus.“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  NICHT      3  gesagt: „Regie: die letzten zehn Sekunden raus.“
+               gehört: „Redie, die letzten Zehensikunden raus,“
+               App:    nicht als Ansage gefunden
+               fehlt:  davor noch im Video: „Gestern war ich einkaufen un…“, „Das war wirklich ärgerlich, …“
+  umgesetzt  4  gesagt: „Regie: ab hier raus.“
+               gehört: „ab hier raus.“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder.“
+               gehört: „ab hier wieder.“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden.“
+               gehört: „Regie, bitte die letzten 5 Sekunden rausschneiden.“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden.“
+               gehört: „Regie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück.“
+               gehört: „Regie, zurück.“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei.“
+               gehört: „Regie, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (2,4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird mein Kater eingeblendet.“
+               App:    ok, Bild 2 („Kater“) eingeblendet (4 Sekunden)
+OK   O4 Aufnahme D (echte Erkennung): 9 von 10 Ansagen umgesetzt (Bericht, ohne Grenze): nicht umgesetzt: Nr. 3
+OK   O4 Aufnahme D, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 1 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 3
+OK   Hörtest D: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Verspreche. Reggie, das eben raus. Im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Reggie, den letzten Satz raus. Die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Redie, die letzten Zehensikunden raus, zurück zum Garten, denn darum geht es heute. Redie, ab hier raus. Das hier soll niemand sehen, weil ich mich verhaspelt habe. Ich suche gerade noch meinen Zettel. Redie, ab hier wieder. Gegossen wird bei mir immer am Abend. Und noch ein Satz der am Ende nicht bleiben sollen. Regie, bitte die letzten 5 Sekunden rausschneiden. Dann verdunste das Wasser nicht zu schnell. Regie, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stamm. Regie, zurück. So sieht das also im Ganzen aus. Regie, Bild 2. Und das ist mein Kater, der am liebsten mitten im Beet liegt. Jetzt wird mein Kater eingeblendet. Er schläft dort fast den ganzen Tag. Das war es für heute, bis zum nächsten Mal.
+
+Hörtest, Aufnahme E (echte Erkennung; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“); Erkennung in 80 s)
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (3 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „der letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Regi, die letzten 10 Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Redy, bitte die letzten 5 Sekunden raus schneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „nächstes Video einblönten,“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (4 Sekunden)
+  NICHT      8  gesagt: „Regie: zurück,“
+               gehört: „zurück“
+               App:    nicht als Ansage gefunden
+               fehlt:  keine Einblendung endet bei 21.61 s
+  umgesetzt  9  gesagt: „Regie: Bild zwei,“
+               gehört: „Regi will 2“
+               App:    ok, Bild 2 eingeblendet (4 Sekunden)
+  NICHT     10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird Mankata eingelblendet.“
+               App:    nicht als Ansage gefunden
+               fehlt:  der Satz ist noch im Video
+OK   O4 Aufnahme E (echte Erkennung): 8 von 10 Ansagen umgesetzt (Bericht, ohne Grenze): nicht umgesetzt: Nr. 8, 10
+OK   O4 Aufnahme E, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 3 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage: hörbar: Nr. 7, 8, 10
+OK   Hörtest E: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Retti, das eben raus, im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Retti, der letzten Satz raus, die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Regi, die letzten 10 Sekunden raus, zurück zum Garten, denn darum geht es heute. Regi, ab hier raus, das hier soll niemand sehen, weil ich mich verhaspit habe. Ich suche gerade noch meinen Zettel. Regi, ab hier wieder, be kosten wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Redy, bitte die letzten 5 Sekunden raus schneiden, dann verdunste das Wasser nicht zu schnell. Redy, nächstes Video einblönten, hier seht ihr das ganze Bede von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stammen. Redy zurück so sieht das also im Ganzen aus. Regi will 2 und das ist Mankata, der am liebsten mitten im Beet liegt. Jetzt wird Mankata eingelblendet. Er schläft dort fast den ganzen Tag. Das war es für heute, bis zum nächsten Mal.
+
+Hörtest, Aufnahme F (echte Erkennung; natürliche Stimme (Piper, Thorsten), etwa 150 Wörter je Minute, 0.6 s Pause vor jeder Ansage, 0.15 s danach (kein „Danke“), Raumgeräusch 22 dB unter der Stimme; Erkennung in 65 s)
+  umgesetzt  1  gesagt: „Regie: das eben raus,“
+               gehört: „Regdie, das eben raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  2  gesagt: „Regie: den letzten Satz raus,“
+               gehört: „Regdie, der letzten Satz raus,“
+               App:    ok, Den Satz davor herausgeschnitten (2 Sekunden)
+  umgesetzt  3  gesagt: „Regie: die letzten zehn Sekunden raus,“
+               gehört: „Reggie, die letzten 10 Sekunden raus,“
+               App:    ok, Die 10 Sekunden davor herausgeschnitten
+  umgesetzt  4  gesagt: „Regie: ab hier raus,“
+               gehört: „Reggie, ab hier raus,“
+               App:    ok, Ab hier herausgeschnitten, bis du „wieder“ sagst
+  umgesetzt  5  gesagt: „Regie: ab hier wieder,“
+               gehört: „Reggie, ab hier wieder,“
+               App:    ok, Ab hier wieder im Video
+  umgesetzt  6  gesagt: „Regie: bitte die letzten fünf Sekunden rausschneiden,“
+               gehört: „Regdie, bitte die letzten 5 Sekunden rausschneiden,“
+               App:    ok, Die 5 Sekunden davor herausgeschnitten
+  umgesetzt  7  gesagt: „Regie: nächstes Video einblenden,“
+               gehört: „Regdie, nächstes Video einblenden.“
+               App:    ok, Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,5 Sekunden)
+  umgesetzt  8  gesagt: „Regie: zurück,“
+               gehört: „Regdie, zurück,“
+               App:    ok, Einblendung endet hier
+  umgesetzt  9  gesagt: „Regie: Bild zwei,“
+               gehört: „Regdie, Bild 2.“
+               App:    ok, Bild 2 eingeblendet (4 Sekunden)
+  umgesetzt 10  gesagt: „Jetzt wird mein Kater eingeblendet.“
+               gehört: „Jetzt wird Menkata eingeblendet.“
+               App:    ok, Video 2 („Menkata“) eingeblendet, deine Stimme läuft weiter (4 Sekunden)
+OK   O4 Aufnahme F (echte Erkennung): 10 von 10 Ansagen umgesetzt (Bericht, ohne Grenze)
+OK   O4 Aufnahme F, kein Schaden: 12 von 12 Sätzen, die bleiben sollen, sind ganz im Video; 0 Ansagen noch hörbar; 0 Sätze fälschlich als Ansage
+OK   Hörtest F: die Automatik lief ohne Fehler
+  Mitschrift: Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Regdie, das eben raus, im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Regdie, der letzten Satz raus, die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Reggie, die letzten 10 Sekunden raus, zurück zum Garten, denn darum geht es heute. Reggie, ab hier raus, das hier soll niemand sehen, weil ich mich verhasbelt habe. Ich suche gerade noch meinen Zettel. Reggie, ab hier wieder, gegossen wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Regdie, bitte die letzten 5 Sekunden rausschneiden, dann verdunste das Wasser nicht zu schnell. Regdie, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stangen. Regdie, zurück, so sieht das also im Ganzen aus. Regdie, Bild 2. Und das ist Menkata, der am liebsten mitten im Beet liegt. Jetzt wird Menkata eingeblendet. Er schläft dort fast den ganzen Tag. Das war's für heute bis zum nächsten Mal.
+
+Hörtest: alle Prüfungen bestanden.
+OK   T4 Aufbau: die Automatik lief mit „Pegel ausgleichen“ und Stimmbearbeitung: 38,9 s, Lautheit −19,8 → −14,1 LUFS
+OK   T4 Aufbau: alle drei Videos kommen im fertigen Video vor: stimme 26,9 s, rauschen 6,0 s, unruhig 6,0 s
+OK   T4 Die App erkennt die zwei Videos ohne Sprecher und gleicht sie nicht an: Ausgleich Rauschen 0 dB, unruhiges Geräusch 0 dB (Gegenprobe: 14 und 9 dB)
+OK   T4 Die Automatik entrauscht nicht alle Videos, nur weil eines ohne Sprecher dabei ist: die Stimme geht unverändert in die Mischung: Entrauschen aus (Gegenprobe: Stufe 0,75 von höchstens 0,75 für alle Videos, Stimme verändert: Unterschied zur Aufnahme 60,0 dB unter der Stimme)
+OK   T4 Gleichmäßiges Rauschen: die Mischung lässt es so laut, wie es aufgenommen wurde (höchstens 0,5 dB Abweichung): Aufnahme −51,6 dBFS, in der Mischung −51,6 dBFS; der letzte Schritt hebt das ganze Video um 6,6 dB, fertig −45,0 dBFS
+OK   T4 Gleichmäßiges Rauschen: bleibt mindestens so weit unter der Stimme wie in den Aufnahmen: Abstand in den Aufnahmen 27,6 dB, im fertigen Video 28,6 dB
+OK   T4 Gleichmäßiges Rauschen: Ton nicht gegen das Bild verschoben: Versatz 0,00 ms
+OK   T4 Gegenprobe Gleichmäßiges Rauschen: ohne die Erkennung zeigt dieselbe Messung den alten Fehler (mindestens 10 dB zu laut): 14,3 dB zu laut, fertig bei −32,8 dBFS
+OK   T4 Unruhiges Geräusch: die Mischung lässt es so laut, wie es aufgenommen wurde (höchstens 0,5 dB Abweichung): Aufnahme −31,1 dBFS, in der Mischung −31,1 dBFS; der letzte Schritt hebt das ganze Video um 6,6 dB, fertig −24,5 dBFS
+OK   T4 Unruhiges Geräusch: bleibt mindestens so weit unter der Stimme wie in den Aufnahmen: Abstand in den Aufnahmen 7,2 dB, im fertigen Video 8,2 dB
+OK   T4 Unruhiges Geräusch: Ton nicht gegen das Bild verschoben: Versatz 0,00 ms
+OK   T4 Gegenprobe Unruhiges Geräusch: ohne die Erkennung zeigt dieselbe Messung den alten Fehler (mindestens 10 dB zu laut): 11,2 dB zu laut, fertig bei −15,5 dBFS
+OK   T4 Die Stimme bleibt so laut wie vor der Korrektur (in der Mischung höchstens 0,5 dB Unterschied): Stimme in der Mischung −22,20 dBFS, ohne die Erkennung −22,21 dBFS; fertig −16,4 dBFS
+OK   T4 Ohne Mitschrift: gleichmäßiges Rauschen gilt trotzdem nicht als Sprecher, die Stimme schon: unruhiges Geräusch ohne Mitschrift: gilt als Sprecher (bekannte Grenze, siehe docs/ABNAHME.md)
+
+Ton ohne Sprecher: alle Prüfungen bestanden.
+Chrome 159.0.8154.58
+OK   Laden sichtbar: zwei Minuten Video mit Ton gelesen und ausgewertet: 0.4 s
+OK   L1 Laden liest höchstens das Doppelte des Tons aus der Datei: 5.0 MB gelesen, Ton 2.9 MB, Datei 93 MB, 128 Stücke
+OK   L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s): 0.5 s verdeckt, 0.4 s sichtbar, Grenze 2.4 s
+OK   L4 vier Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen: größte Abweichung 0.0e+0, Abstand -333 dB, 0 Löcher, 5626 Tonstücke; einer 0.31 s, vier 0.15 s
+OK   Laden ohne Fehler der Seite
+OK   K3 Motiv im Schatten vor heller Wand wird aufgehellt (Mitten), ein richtig helles Motiv nicht: Schatten: Mitten 0.433, Belichtung 0.258; hell: Mitten 0, Belichtung 0.258
+OK   K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt: nigerianischen Nigerianer, Nigeria Kater
+OK   K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt: ["","Drei Fehler, die fast jeder macht","Das ist mein Kater","Drei Tricks für bessere Videos",""]
+OK   F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht: {"start":true,"vor":"ef-rein","zur":"ef-rein-z zurück","dauer":0.2,"tipps":["tipp"],"ruhig":"none"}
+OK   F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf: ["tipp"]
+OK   N5 gemerkte Schreibweise: ganzes Wort ohne Satzzeichen, Groß und Klein gleich; die Gegenrichtung hebt eine alte Regel auf: „Gizmo!“ Gismurs · Gizmo>Gismo,Gismur>Gizmo · Gismo>Gizmo,Gismur>Gizmo
+OK   N6 eine Berichtigung übersteht den Stilwechsel (die Automatik schneidet neu, schreibt aber nicht neu mit): „Jede Pause fliegt mit“ → steht nach dem zweiten Lauf noch berichtigt da
+OK   L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt: zurück: „Dein Video wird geladen, 0 %“, gelesen 2 → 3 Stücke, am Ende „Dein Video, 2:00“
+OK   L6 am Start steht das ladende Video und führt zurück zum Stil: „WeitermachenDein Video wird geladen, 0 %“
+OK   L7 ein weiteres Video während des Ladens ist ein neues Projekt mit einem Video: Videos im Projekt: 1
+OK   L8 die Benachrichtigung zeigt das Lesen in Prozent und meldet am Ende „Dein Video ist geladen“: 13 Meldungen, zuletzt „Video wird gelesen · 80 %“, dann „Dein Video ist geladen“
+OK   A1 harte Schnitte mit anderem Licht werden auf ein Bild genau gefunden: 4.200 und 7.912 s (soll 4,200 und 7,900) · 18 Bilder geholt, 340 ms, 10 Vorschaubilder
+OK   A2 jede Szene bekommt ihre eigene Korrektur: die dunkle wird stärker aufgehellt als die helle: Belichtung 1.20 · 0.00 · 0.47
+OK   A3 beim Zeichnen gilt je Stelle die Korrektur ihrer Szene; ohne Stelle die fürs ganze Video: Belichtung bei 2, 5 und 10 s: 1.2 · 0 · 0.466
+OK   A3 nah am Schnitt entscheidet das Bild selbst, zu welcher Szene es gehört (kein Bild mit der falschen Korrektur): Zeit 4,19 mit neuem Bild → 0; Zeit 4,21 mit altem Bild → 1.2
+OK   A3 gezeichnet: Ein Bild direkt am Schnitt sieht aus wie mitten in seiner Szene (kein Aufblitzen der Nachbar-Korrektur): mittlere Helligkeit neues Bild am Schnitt 103.7, in seiner Szene 103.79, mit der falschen Korrektur wäre es 137.85
+OK   A6 ein wieder geöffnetes Projekt behält seine Szenen; verbogene oder fremde Angaben fallen heraus: {"gleich":true,"krumm":true,"fremd":true}
+OK   A3 im fertigen Video: die Bilder direkt vor und nach jedem Schnitt sind so hell wie ihre Szene (kein Bild mit der Korrektur der Nachbarszene): erster Schnitt: … 85.4 85.5 | 107.4 107.7 … (Szenen 85.5 und 108.7) · zweiter: … 110.8 110.8 | 89.6 89.6 … (Szenen 110.5 und 89.4) · 12 s, 12.5 MB
+OK   A6 die Automatik misst jede Szene, legt sie zur Korrektur des Videos und meldet ihre Zahl: 2 Schnitte im Projekt, gemeldet: 3 Szenen
+OK   A4 kein Schnitt, wo keiner ist: langsamer Wechsel, Sprung im selben Licht, Blitz: langsam heller: 1 Szene (42 Bilder, 700 ms) · Sprung im selben Licht: 1 Szene (0 Bilder, 13 ms) · drei helle Bilder (Blitz): 1 Szene (0 Bilder, 14 ms)
+OK   A8 bleibt jeder vierte Sprung aus (das Element zeigt noch das alte Bild), entsteht trotzdem kein falscher Schnitt: langsam heller: 1 Szene, 12 Sprünge ausgeblieben, 2 verworfen · drei Szenen: Schnitte bei 4.200 und 7.912 s (erlaubt nur 4,200 und 7,900), 0 verworfen
+OK   A5 lässt sich kein Bild holen, bleibt es bei der einen Messung wie bisher: nach 2 ms: kein Bild
+OK   V5 zwei Ansagen verstanden: das nächste Video eingeblendet, Video zwei eingefügt: Video 1 eingeblendet, deine Stimme läuft weiter (2,9 Sekunden) · Video 2 hier eingefügt, mit eigenem Ton (5 Sekunden)
+OK   V5 einblenden: höchstens 4 s Bild aus dem roten Video und nie über das eingefügte Video hinweg, die Zeitleiste bleibt; reinschneiden: das blaue Video steht zwischen zwei Stücken des Hauptvideos; kein Zusatzvideo läuft doppelt: Reihe: haupt 0.0–10.5 | blau 0.0–5.0 | haupt 10.5–14.0 · Einblendung 2.93–5.87 s · 14.33 s
+OK   V5 die Ansagen sind herausgeschnitten, alles andere ist zu hören: Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Und jetzt geht es normal weiter.
+OK   V5 gezeichnet: während der Einblendung das rote Video, direkt davor und danach das Hauptvideo; das eingefügte Stück ist blau: {"vor":"bunt","drin1":"rot","drin2":"rot","nach":"blau","eingefuegt":"blau","danach":"bunt"}
+OK   V6 im fertigen Video: die Einblendung beginnt und endet auf zwei Bilder genau, das eingefügte Video steht an seiner Stelle, die Länge stimmt: {"ok":true,"dauer":14.33,"soll":14.33,"vor":"bunt","erstes":"rot","letztes":"rot","nach":"blau","eingefuegt":"blau","danach":"bunt"}
+OK   V7 ein zweiter Lauf der Automatik ändert nichts (nichts doppelt, nichts geteilt): Reihe: haupt 0.0–10.5 | blau 0.0–5.0 | haupt 10.5–14.0
+OK   V7 Ansagen ausgeschaltet: das Hauptvideo ist wieder ein Stück, beide Zusatzvideos stehen wie vorher in der Reihe (rot, dann blau): Reihe: haupt 0.0–14.0 | rot 0.0–6.0 | blau 0.0–5.0
+OK   V5 „zurück“ beendet die Einblendung an dieser Stelle; „die letzten zwei Sekunden raus“ nimmt den Satz davor heraus: Einblendung 2.43–5.17 s · Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 2,7 Sekunden) · Einblendung endet hier · Die 2 Sekunden davor herausgeschnitten · zu hören: Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Und Schluss.
+OK   V8 drei Ansagen: Video eingeblendet; der Satz ohne „Regie“ holt das Foto, das „Kater“ heißt; Schnitt nach der Uhr: Video 1 eingeblendet, deine Stimme läuft weiter (4 Sekunden) · Bild 2 („Kater“) eingeblendet (3,7 Sekunden) · Die 2 Sekunden davor herausgeschnitten
+OK   V8 das Foto steht am ersten Wort nach dem Satz; ohne „Bilder einsetzen“ kommt nur das angesagte Foto: [{"name":"kater.png","s":10,"dur":4,"t0":5.38,"t1":9.07}] {"ein":1,"rein":0,"fotos":1,"zusatz":3}
+OK   V9 „die letzten zwei Sekunden raus“ nimmt auch eine stille Stelle heraus (dort wurde nichts gesprochen); die Sätze davor und danach bleiben: Stücke in der stillen Stelle: 0 · zu hören: Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. So sieht er aus. Und Schluss damit.
+OK   V10 Vorschau: das Zusatzvideo steht an der richtigen Stelle, läuft beim Abspielen im Takt mit und ist davor wieder weg: {"steht":{"stand":[{"id":"ein-a0kf0mbp","t":0.3,"bereit":4}],"rot":true},"laeuft":{"stand":[{"id":"ein-a0kf0mbp","t":1.73,"bereit":4}],"rot":true,"t":3.04,"spielt":true,"neben":[0.06,0.03,0.02,0.02,0.01,0.01],"mitte":0.02},"davor":{"stand":[],"rot":false}}
+OK   V8 mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das zweite liegt weder auf der Einblendung noch auf dem ersten; ein zweiter Lauf verdoppelt nichts: [{"name":"kater.png","s":10,"dur":4,"t0":5.38,"t1":9.07},{"name":"garten.png","s":0.6,"dur":1.65,"t0":0.6,"t1":2.25}] · Einblendung 2.4–6.4 s
+OK   V10 Werkzeuge für Profis: die Zeitleiste mit der Einblendung zeichnet ohne Fehler: {"profi":true,"felder":1}
+OK   V11 Schnitte in der Einblendung und an ihrem Ende bleiben hart, alle anderen blenden über (sonst käme im Übergang das Hauptvideo durch): {"ein":[2.4,6.4],"schnitte":[{"t":2.4,"art":"ueber","drin":false},{"t":5.27,"art":"hart","drin":true},{"t":7.1,"art":"ueber","drin":false}]}
+OK   V11 die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo gilt: {"vorher":"rot","mitSchwarzweiss":"grau"}
+OK   Q2 an jedem Übergang steht der gewählte Ton, mit seinem Vorlauf und seiner Lautstärke; „Kein Ton“ lässt die übrigen Geräusche stehen: 2 Übergänge, 2 andere Geräusche · wisch 2, luft 2, klick 2, kamera 2, plopp 2, wumms 2
+OK   Q3 im fertigen Ton: Der Unterschied zu „Kein Ton“ liegt nur an den Schnitten, beginnt zur richtigen Zeit (auf 30 ms, ein Wisch schwillt erst an) und übersteuert nicht: wisch: ab 2.245 s (soll 2.24), Spitze 0.27, daneben 0.00 % · luft: ab 2.121 s (soll 2.1), Spitze 0.266, daneben 0.00 % · klick: ab 2.398 s (soll 2.398), Spitze 0.475, daneben 0.00 % · kamera: ab 2.398 s (soll 2.398), Spitze 0.546, daneben 0.00 % · plopp: ab 2.4 s (soll 2.4), Spitze 0.267, daneben 0.00 % · wumms: ab 2.398 s (soll 2.398), Spitze 0.287, daneben 0.00 %
+OK   Q4 Speichern und Öffnen: Die Wahl bleibt; ein altes Projekt und ein unbekannter Wert bekommen den Wisch: ["kamera","wisch","wisch"]
+OK   Q5 Werkzeuge für Profis: „Ton am Schnitt“ unter Ton → Effekte, sieben Möglichkeiten, die Wahl ist sofort zu hören: {"da":true,"wahl":["Wisch","Sanfter Wisch","Klick","Kamera","Plopp","Wumms","Kein Ton"],"cut":"klick","gespielt":1,"zuletzt":"klick"}
+OK   Q4 Automatik: Der ausgesuchte Ton gilt auch im Stil ohne Geräusche; ohne Wahl entscheidet der Stil, der Ton des Projekts bleibt: [{"cut":"wumms","sfx":true},{"cut":"wumms","sfx":false},{"cut":"aus","sfx":false}]
+OK   V15 die Karte zeigt nur den Kern (Schneiden; Videos und Bilder), jedes Beispiel darauf wird verstanden, und sie sagt, wann Sätze ohne „Regie“ gelten: {"gruppen":["Schneiden","Videos und Bilder dazu"],"bsp":["Regie: das eben raus","Regie: die letzten 20 Sekunden raus","Regie: ab hier raus","Regie: ab hier wieder","Regie: Bild zwei","Regie: nächstes Bild","Regie: Bild zwei zehn Sekunden","Regie: nächstes Video einblenden","Regie: zurück","Regie: Video zwei reinschneiden"],"unverstanden":[],"alle":6,"hinweis":"Danach redest du einfach weiter. Ein „Danke“ brauchst du nicht. Sagst du in einem Video einmal „Regie“, versteht die App dort auch klare Sätze ohne das Wort. Zum Beispiel: „Jetzt wird mein Kater eingeblendet.“"}
+OK   V14 Schritt 2 zeigt deine Bilder mit ihren Nummern, in der Reihenfolge der Aufnahme (nicht der Auswahl): [{"text":"Bild 1","farbe":"grün"},{"text":"Bild 2","farbe":"gelb"},{"text":"Bild 3","farbe":"blau"}]
+OK   V14 vier Ansagen für Bilder und ein „zurück“: alle umgesetzt, jedes Bild ist das angesagte, die Ansagen sind heraus, was du dazwischen sagst, bleibt: ok: Bild 1 eingeblendet (2,2 Sekunden) · ok: Bild 2 eingeblendet (7 Sekunden) · ok: Bild 3 („Strand“) bildfüllend eingeblendet (bis „zurück“, 4,6 Sekunden) · ok: Einblendung endet hier · ok: Bild 1 eingeblendet (4 Sekunden)
+OK   V14 das nächste angesagte Bild beendet das vorige (sonst stünde das erste vier Sekunden und das zweite fände keinen Platz): [{"name":"garten.png","dur":2.21,"layout":"karte","t0":2.61,"t1":4.82},{"name":"kater.png","dur":7,"layout":"karte","t0":5.22,"t1":12.22}]
+OK   V14 „Bild zwei sieben Sekunden“: Das zweite Bild steht sieben Sekunden (die Automatik selbst zeigt Bilder höchstens 4,5): 7 s · Bild 2 eingeblendet (7 Sekunden)
+OK   V14 „jetzt Bild Strand groß“ … „Regie: zurück“: Das Bild mit diesem Namen füllt das Bild und endet am ersten Wort nach „zurück“: {"name":"strand.png","dur":4.55,"layout":"voll","t0":16.82,"t1":21.37} · erstes Wort danach bei 21.39 s · Bild 3 („Strand“) bildfüllend eingeblendet (bis „zurück“, 4,6 Sekunden)
+OK   V14 „Regie: Bild eins“ am Ende: Dasselbe Bild kommt ein zweites Mal, am ersten Wort danach: {"name":"garten.png","dur":4,"layout":"karte","t0":23.51,"t1":27.51} · Wort bei 23.63 s · Bild 1 eingeblendet (4 Sekunden)
+OK   V14 gezeichnet: Das große Bild reicht bis in die Ecke, das Bild ohne „groß“ liegt als Karte auf dem Video: [[31,108,14],[44,94,15],[3,27,158],[47,109,15]]
+OK   M2 Das gemerkte „aus“ aus Fassung 2.0.78 gilt nicht: Die Regie ist an, solange sie niemand auf der Karte ausschaltet: Regie an
+OK   M2 Regie per Ansage ist beim ersten Öffnen an; auf der Karte schaltet man sie mit „Auf Ansagen hören“ aus, und die Karte sagt, was „Aus“ heißt: {"zuerst":"Aus:false An:true","merk":"an","danach":"Aus:true An:false","text":"Aus: Die App schneidet Pausen und Versprecher. Alles, was du sagst, bleibt im Video.","aus":"aus","gemerkt":"aus"}
+OK   M1 Schritt 2 zeigt mehrere Videos als Liste 1, 2, 3 in der Reihenfolge der Aufnahme; das erste lässt sich nicht nach vorn, das letzte nicht nach hinten schieben: {"zeilen":["1 folge-sprache","2 folge-rot","3 folge-blau"],"takes":["folge-sprache","folge-rot","folge-blau"],"aus":"011111101","bildnr":false}
+OK   M1 „nach vorn“ stellt um: Liste und Projekt haben die neue Reihenfolge: {"zeilen":["1 folge-blau","2 folge-sprache","3 folge-rot"],"takes":["folge-blau","folge-sprache","folge-rot"],"aus":"011111101","bildnr":false}
+OK   M4 Das Kreuz nimmt ein Video aus der Liste und aus dem Projekt; eine Meldung bietet „Rückgängig“ an: {"zeilen":["1 folge-blau","2 folge-sprache"],"takes":["folge-blau","folge-sprache"],"meldung":{"text":"Video entfernt.","knopf":"Rückgängig"}}
+OK   M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton: {"zeilen":["1 folge-blau","2 folge-sprache","3 folge-rot"],"da":true}
+OK   M1/Z7 Namen vom Handy: In der Liste steht statt „VID_20…“, wann aufgenommen wurde, wie man es sagt („heute“, „gestern“, der Wochentag, „17. Dezember“), andere Namen bleiben: {"z":["17. Dezember, 15:45:12","17. Dezember, 15:45:30","Mein Garten"],"nah":["heute, 07:09","gestern, 07:09","Mittwoch, 07:09"],"tag":"Mittwoch","zurueck":["folge-blau","folge-sprache","folge-rot"]}
+OK   M1 Das fertige Video hängt die Videos in der festgelegten Reihenfolge aneinander: folge-blau, folge-sprache, folge-rot; 34.9 s
+OK   M2 Ausgeschaltet bleibt alles Gesagte im Video: die Ansage und der Satz davor stehen drin, es gibt keine Zeile „Deine Ansagen“: Ansagen 0; … Pausen heraus damit es keine Längen gibt. Regie: das eben raus. Wort für Wort genau …
+OK   M3 Gegenprobe mit eingeschalteter Regie: dieselbe Ansage wird umgesetzt (der Satz davor und die Ansage sind heraus): ok; … Kurzvideo machst. Wort für Wort genau im Takt der Sprache Klingt einfach Ist …
+OK   L3 „Los geht’s“ ist sofort da, ohne die Meldung „ließ sich nicht öffnen“ dazwischen: das Video war schon gelesen
+OK   Sichtbar: einfacher Weg läuft bis zum fertigen Video: 433 s
+OK   G2 verdeckt: einfacher Weg läuft bis zum Ende, ohne dass die Seite sichtbar wird: 428 s, 2 Bildtakte und 1115 Zeitgeber wurden zurückgehalten
+OK   G2 verdeckt: gleiches Ergebnis wie sichtbar (Schnitte, Wörter, Untertitel, Bilder und Länge des Videos): Schnitte [[[0.49,2.583],[5.33,30.12]]], 85 Wörter, 25 Karten, 807 Bilder
+OK   G2 verdeckt: das Video besteht die Prüfung der Seite
+OK   K1 Untertitel stehen unter dem Gesicht: zwischen 60 % und 79 % der Höhe: von 66 % bis 74 %
+OK   G2 verdeckt: höchstens 25 % langsamer als sichtbar (oder 20 s): 428 s verdeckt, 433 s sichtbar, Grenze 542 s
+OK   G3 sichtbar: die App erfährt Beginn und genau ein Ende: 35 Meldungen „arbeitet“, 1 „fertig“
+OK   G3 sichtbar: der Fortschritt steigt bis ans Ende: 1 % … 99 %, 3 Schritte in Worten
+OK   G3 sichtbar: am Ende „Dein Video ist fertig“: Dein Video ist fertig
+OK   G3 sichtbar: der Bildschirm darf danach wieder ausgehen
+OK   G3 verdeckt: die App erfährt Beginn und genau ein Ende: 34 Meldungen „arbeitet“, 1 „fertig“
+OK   G3 verdeckt: der Fortschritt steigt bis ans Ende: 1 % … 99 %, 3 Schritte in Worten
+OK   G3 verdeckt: am Ende „Dein Video ist fertig“: Dein Video ist fertig
+OK   G3 verdeckt: der Bildschirm darf danach wieder ausgehen
+OK   G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen: 1080×1920, 26.9 s
+OK   E10 verdeckt fertig geworden: Der Clip läuft nicht los, solange die Seite verdeckt ist, und beginnt von selbst, sobald sie wieder zu sehen ist: verdeckt: still, zurück: läuft
+OK   Beide Läufe ohne Fehler der Seite
+OK   L3 „Los geht’s“ ist tippbar, während das Video noch gelesen wird; danach beginnt die Automatik von selbst: Titel „Dein Video wird geladen, 0 %“, Schritt „Video wird gelesen“
+OK   G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten: Bildschirm „stil“, Hinweis „Schnittplatz wartet auf dich“
+OK   P1 nach fünf Videos: Kopien nur für die letzten drei Projekte, alle Projekte bleiben in der Liste: 3 Kopien, 5 Projekte
+
+Alle Prüfungen bestanden.

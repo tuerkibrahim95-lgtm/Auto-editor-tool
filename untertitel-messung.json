@@ -1,0 +1,1645 @@
+{
+ "ergebnisse": [
+  {
+   "id": "U5",
+   "gruppe": "Untertitel",
+   "name": "Trefferquote",
+   "wert": "5.2 % Wortfehler bei 77 Wörtern (4 falsch, 0 fehlen, 0 zu viel)",
+   "grenze": "höchstens 8 % Wortfehler",
+   "ok": true,
+   "hinweis": "Fehler: „schneiden“→„scheiden“, „keine“→„kein“, „Längen“→„Rängen“, „Schärfe“→„Schiffe,“",
+   "bekannt": false
+  },
+  {
+   "id": "U1",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Wörter",
+   "wert": "100 % von 73 Wörtern höchstens 67 ms daneben, 90 % höchstens 25 ms, größte 51 ms, Mitte -3 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U6",
+   "gruppe": "Untertitel",
+   "name": "Untertitel-Datei richtig geschrieben",
+   "wert": "8 Untertitel, ohne Fehler",
+   "grenze": "Zeiten auf 1 ms wie berechnet, dieselben Wörter wie im Bild, höchstens 2 Zeilen zu 42 Zeichen, 2 Bilder Abstand",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U2",
+   "gruppe": "Untertitel",
+   "name": "Einsatz der Untertitel (Datei)",
+   "wert": "100 % von 8 Untertiteln höchstens 67 ms daneben, 90 % höchstens 17 ms, größte 17 ms, Mitte -11 ms",
+   "grenze": "90 % höchstens 67 ms (2 Bilder), keine über 200 ms",
+   "ok": true,
+   "hinweis": "Mitte: + heißt zu spät, − zu früh",
+   "bekannt": false
+  },
+  {
+   "id": "U3",
+   "gruppe": "Untertitel",
+   "name": "Standzeit eines Untertitels (Datei)",
+   "wert": "1.99 bis 4.77 s, 0 von 8 kürzer als 5/6 s",
+   "grenze": "mindestens 5/6 s, höchstens 7 s",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "U4",
+   "gruppe": "Untertitel",
+   "name": "Lesetempo (Datei)",
+   "wert": "höchstens 18.5 Zeichen/s; über 17: 3 so schnell wie gesprochen, 0 zu schnell",
+   "grenze": "höchstens 17 Zeichen je Sekunde; spricht der Sprecher schneller, volle 12 Bilder Nachlauf",
+   "ok": true,
+   "hinweis": "Sprechtempo der Aufnahme 16.5 Zeichen/s",
+   "bekannt": false
+  },
+  {
+   "id": "U7",
+   "gruppe": "Untertitel",
+   "name": "Karten im Bild ohne verwaiste Wörter",
+   "wert": "31 Karten, 0 mit einem einzelnen Wort mitten im Satz",
+   "grenze": "ein Wort steht nur allein, wenn es allein eine Phrase ist",
+   "ok": true,
+   "hinweis": "",
+   "bekannt": false
+  },
+  {
+   "id": "W1",
+   "gruppe": "Schnitt (Vergleichsaufnahme)",
+   "name": "Schnitt an der Wortgrenze",
+   "wert": "93 % von 71 Schnitten höchstens 30 ms daneben, 90 % höchstens 26 ms, größte 51 ms",
+   "grenze": "90 % höchstens 30 ms, keiner über 80 ms",
+   "ok": true,
+   "hinweis": "jedes Wort einzeln herausgeschnitten wie beim Löschen im Text",
+   "bekannt": false
+  }
+ ],
+ "einzeln": {
+  "woerter": [
+   {
+    "wort": "Hallo",
+    "soll": 0.6086,
+    "ist": 0.6,
+    "abweichung": -0.0086,
+    "nach_pause": true
+   },
+   {
+    "wort": "und",
+    "soll": 0.87,
+    "ist": 0.89,
+    "abweichung": 0.02,
+    "nach_pause": false
+   },
+   {
+    "wort": "herzlich",
+    "soll": 1.064,
+    "ist": 1.07,
+    "abweichung": 0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "willkommen",
+    "soll": 1.536,
+    "ist": 1.52,
+    "abweichung": -0.016,
+    "nach_pause": false
+   },
+   {
+    "wort": "zurück",
+    "soll": 1.98,
+    "ist": 2,
+    "abweichung": 0.02,
+    "nach_pause": false
+   },
+   {
+    "wort": "Heute",
+    "soll": 2.7537,
+    "ist": 2.74,
+    "abweichung": -0.0137,
+    "nach_pause": true
+   },
+   {
+    "wort": "zeige",
+    "soll": 3.082,
+    "ist": 3.08,
+    "abweichung": -0.002,
+    "nach_pause": false
+   },
+   {
+    "wort": "ich",
+    "soll": 3.449,
+    "ist": 3.5,
+    "abweichung": 0.051,
+    "nach_pause": false
+   },
+   {
+    "wort": "dir",
+    "soll": 3.571,
+    "ist": 3.56,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "wie",
+    "soll": 4.0259,
+    "ist": 4.01,
+    "abweichung": -0.0159,
+    "nach_pause": true
+   },
+   {
+    "wort": "du",
+    "soll": 4.159,
+    "ist": 4.16,
+    "abweichung": 0.001,
+    "nach_pause": false
+   },
+   {
+    "wort": "aus",
+    "soll": 4.324,
+    "ist": 4.31,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "einem",
+    "soll": 4.54,
+    "ist": 4.55,
+    "abweichung": 0.01,
+    "nach_pause": false
+   },
+   {
+    "wort": "langen",
+    "soll": 4.769,
+    "ist": 4.79,
+    "abweichung": 0.021,
+    "nach_pause": false
+   },
+   {
+    "wort": "Video",
+    "soll": 5.043,
+    "ist": 5.06,
+    "abweichung": 0.017,
+    "nach_pause": false
+   },
+   {
+    "wort": "in",
+    "soll": 5.508,
+    "ist": 5.51,
+    "abweichung": 0.002,
+    "nach_pause": false
+   },
+   {
+    "wort": "wenigen",
+    "soll": 5.635,
+    "ist": 5.66,
+    "abweichung": 0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "Minuten",
+    "soll": 6.042,
+    "ist": 6.05,
+    "abweichung": 0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "ein",
+    "soll": 6.453,
+    "ist": 6.44,
+    "abweichung": -0.013,
+    "nach_pause": false
+   },
+   {
+    "wort": "starkes",
+    "soll": 6.594,
+    "ist": 6.62,
+    "abweichung": 0.026,
+    "nach_pause": false
+   },
+   {
+    "wort": "Kurzvideo",
+    "soll": 7.035,
+    "ist": 7.01,
+    "abweichung": -0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "machst",
+    "soll": 7.671,
+    "ist": 7.7,
+    "abweichung": 0.029,
+    "nach_pause": false
+   },
+   {
+    "wort": "Zuerst",
+    "soll": 8.3909,
+    "ist": 8.38,
+    "abweichung": -0.0109,
+    "nach_pause": true
+   },
+   {
+    "wort": "wir",
+    "soll": 9.334,
+    "ist": 9.35,
+    "abweichung": 0.016,
+    "nach_pause": false
+   },
+   {
+    "wort": "alle",
+    "soll": 9.519,
+    "ist": 9.53,
+    "abweichung": 0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "Pausen",
+    "soll": 9.703,
+    "ist": 9.71,
+    "abweichung": 0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "heraus",
+    "soll": 10.057,
+    "ist": 10.07,
+    "abweichung": 0.013,
+    "nach_pause": false
+   },
+   {
+    "wort": "damit",
+    "soll": 10.7206,
+    "ist": 10.71,
+    "abweichung": -0.0106,
+    "nach_pause": true
+   },
+   {
+    "wort": "es",
+    "soll": 11.012,
+    "ist": 11,
+    "abweichung": -0.012,
+    "nach_pause": false
+   },
+   {
+    "wort": "gibt",
+    "soll": 11.693,
+    "ist": 11.69,
+    "abweichung": -0.003,
+    "nach_pause": false
+   },
+   {
+    "wort": "Danach",
+    "soll": 12.4168,
+    "ist": 12.4,
+    "abweichung": -0.0168,
+    "nach_pause": true
+   },
+   {
+    "wort": "kommen",
+    "soll": 12.678,
+    "ist": 12.65,
+    "abweichung": -0.028,
+    "nach_pause": false
+   },
+   {
+    "wort": "die",
+    "soll": 12.955,
+    "ist": 12.95,
+    "abweichung": -0.005,
+    "nach_pause": false
+   },
+   {
+    "wort": "Untertitel",
+    "soll": 13.084,
+    "ist": 13.07,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "Wort",
+    "soll": 13.8934,
+    "ist": 13.88,
+    "abweichung": -0.0134,
+    "nach_pause": true
+   },
+   {
+    "wort": "für",
+    "soll": 14.186,
+    "ist": 14.18,
+    "abweichung": -0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "Wort",
+    "soll": 14.383,
+    "ist": 14.39,
+    "abweichung": 0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "genau",
+    "soll": 14.9211,
+    "ist": 14.91,
+    "abweichung": -0.0111,
+    "nach_pause": true
+   },
+   {
+    "wort": "im",
+    "soll": 15.241,
+    "ist": 15.23,
+    "abweichung": -0.011,
+    "nach_pause": false
+   },
+   {
+    "wort": "Takt",
+    "soll": 15.37,
+    "ist": 15.38,
+    "abweichung": 0.01,
+    "nach_pause": false
+   },
+   {
+    "wort": "der",
+    "soll": 15.698,
+    "ist": 15.71,
+    "abweichung": 0.012,
+    "nach_pause": false
+   },
+   {
+    "wort": "Sprache",
+    "soll": 15.823,
+    "ist": 15.83,
+    "abweichung": 0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "Klingt",
+    "soll": 16.6971,
+    "ist": 16.69,
+    "abweichung": -0.0071,
+    "nach_pause": true
+   },
+   {
+    "wort": "einfach",
+    "soll": 17.037,
+    "ist": 17.03,
+    "abweichung": -0.007,
+    "nach_pause": false
+   },
+   {
+    "wort": "Ist",
+    "soll": 17.8195,
+    "ist": 17.81,
+    "abweichung": -0.0095,
+    "nach_pause": true
+   },
+   {
+    "wort": "es",
+    "soll": 18.004,
+    "ist": 17.99,
+    "abweichung": -0.014,
+    "nach_pause": false
+   },
+   {
+    "wort": "auch",
+    "soll": 18.157,
+    "ist": 18.14,
+    "abweichung": -0.017,
+    "nach_pause": false
+   },
+   {
+    "wort": "Am",
+    "soll": 18.7624,
+    "ist": 18.75,
+    "abweichung": -0.0124,
+    "nach_pause": true
+   },
+   {
+    "wort": "Ende",
+    "soll": 18.89,
+    "ist": 18.92,
+    "abweichung": 0.03,
+    "nach_pause": false
+   },
+   {
+    "wort": "prüfen",
+    "soll": 19.145,
+    "ist": 19.16,
+    "abweichung": 0.015,
+    "nach_pause": false
+   },
+   {
+    "wort": "wir",
+    "soll": 19.562,
+    "ist": 19.58,
+    "abweichung": 0.018,
+    "nach_pause": false
+   },
+   {
+    "wort": "Ton",
+    "soll": 19.725,
+    "ist": 19.75,
+    "abweichung": 0.025,
+    "nach_pause": false
+   },
+   {
+    "wort": "Farbe",
+    "soll": 20.2689,
+    "ist": 20.27,
+    "abweichung": 0.0011,
+    "nach_pause": true
+   },
+   {
+    "wort": "und",
+    "soll": 20.558,
+    "ist": 20.54,
+    "abweichung": -0.018,
+    "nach_pause": false
+   },
+   {
+    "wort": "bevor",
+    "soll": 21.3166,
+    "ist": 21.3,
+    "abweichung": -0.0166,
+    "nach_pause": true
+   },
+   {
+    "wort": "das",
+    "soll": 21.626,
+    "ist": 21.62,
+    "abweichung": -0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "Video",
+    "soll": 21.795,
+    "ist": 21.8,
+    "abweichung": 0.005,
+    "nach_pause": false
+   },
+   {
+    "wort": "auf",
+    "soll": 22.258,
+    "ist": 22.25,
+    "abweichung": -0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "dein",
+    "soll": 22.422,
+    "ist": 22.43,
+    "abweichung": 0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "Handy",
+    "soll": 22.606,
+    "ist": 22.61,
+    "abweichung": 0.004,
+    "nach_pause": false
+   },
+   {
+    "wort": "geht",
+    "soll": 22.932,
+    "ist": 22.94,
+    "abweichung": 0.008,
+    "nach_pause": false
+   },
+   {
+    "wort": "Probier",
+    "soll": 23.6014,
+    "ist": 23.59,
+    "abweichung": -0.0114,
+    "nach_pause": true
+   },
+   {
+    "wort": "es",
+    "soll": 23.984,
+    "ist": 23.99,
+    "abweichung": 0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "gleich",
+    "soll": 24.112,
+    "ist": 24.11,
+    "abweichung": -0.002,
+    "nach_pause": false
+   },
+   {
+    "wort": "selbst",
+    "soll": 24.404,
+    "ist": 24.41,
+    "abweichung": 0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "aus",
+    "soll": 24.91,
+    "ist": 24.89,
+    "abweichung": -0.02,
+    "nach_pause": false
+   },
+   {
+    "wort": "und",
+    "soll": 25.238,
+    "ist": 25.19,
+    "abweichung": -0.048,
+    "nach_pause": false
+   },
+   {
+    "wort": "sag",
+    "soll": 25.445,
+    "ist": 25.49,
+    "abweichung": 0.045,
+    "nach_pause": false
+   },
+   {
+    "wort": "mir",
+    "soll": 25.766,
+    "ist": 25.76,
+    "abweichung": -0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "wie",
+    "soll": 26.2254,
+    "ist": 26.21,
+    "abweichung": -0.0154,
+    "nach_pause": true
+   },
+   {
+    "wort": "es",
+    "soll": 26.362,
+    "ist": 26.36,
+    "abweichung": -0.002,
+    "nach_pause": false
+   },
+   {
+    "wort": "geklappt",
+    "soll": 26.486,
+    "ist": 26.48,
+    "abweichung": -0.006,
+    "nach_pause": false
+   },
+   {
+    "wort": "hat",
+    "soll": 27.002,
+    "ist": 26.99,
+    "abweichung": -0.012,
+    "nach_pause": false
+   }
+  ],
+  "zeilen": [
+   {
+    "text": "Hallo und herzlich willkommen zurück.",
+    "soll": 0.6086,
+    "ist": 0.6,
+    "abweichung": -0.0086
+   },
+   {
+    "text": "Heute zeige ich dir, wie du aus einem langen Video",
+    "soll": 2.7537,
+    "ist": 2.74,
+    "abweichung": -0.0137
+   },
+   {
+    "text": "in wenigen Minuten ein starkes Kurzvideo machst.",
+    "soll": 5.508,
+    "ist": 5.51,
+    "abweichung": 0.002
+   },
+   {
+    "text": "Zuerst scheiden wir alle Pausen heraus, damit es kein Rängen gibt.",
+    "soll": 8.3909,
+    "ist": 8.38,
+    "abweichung": -0.0109
+   },
+   {
+    "text": "Danach kommen die Untertitel, Wort für Wort, genau im Takt der Sprache.",
+    "soll": 12.4168,
+    "ist": 12.4,
+    "abweichung": -0.0168
+   },
+   {
+    "text": "Klingt einfach, ist es auch.",
+    "soll": 16.6971,
+    "ist": 16.69,
+    "abweichung": -0.0071
+   },
+   {
+    "text": "Am Ende prüfen wir Ton, Farbe und Schiffe, bevor das Video auf dein Handy geht.",
+    "soll": 18.7624,
+    "ist": 18.75,
+    "abweichung": -0.0124
+   },
+   {
+    "text": "Probier es gleich selbst aus und sag mir, wie es geklappt hat.",
+    "soll": 23.6014,
+    "ist": 23.59,
+    "abweichung": -0.0114
+   }
+  ],
+  "schnitte": [
+   {
+    "wort": "und",
+    "von": 0.905,
+    "bis": 1.06,
+    "soll_von": [
+     0.87,
+     0.87
+    ],
+    "soll_bis": [
+     1.064,
+     1.064
+    ],
+    "abweichung": 0.035
+   },
+   {
+    "wort": "herzlich",
+    "von": 1.06,
+    "bis": 1.535,
+    "soll_von": [
+     1.064,
+     1.064
+    ],
+    "soll_bis": [
+     1.536,
+     1.536
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "willkommen",
+    "von": 1.535,
+    "bis": 1.99,
+    "soll_von": [
+     1.536,
+     1.536
+    ],
+    "soll_bis": [
+     1.98,
+     1.98
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "zurück",
+    "von": 1.99,
+    "bis": 2.64,
+    "soll_von": [
+     1.98,
+     1.98
+    ],
+    "soll_bis": [
+     2.4395,
+     2.7537
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "Heute",
+    "von": 2.572,
+    "bis": 3.095,
+    "soll_von": [
+     2.4395,
+     2.7537
+    ],
+    "soll_bis": [
+     3.082,
+     3.082
+    ],
+    "abweichung": 0.013
+   },
+   {
+    "wort": "zeige",
+    "von": 3.095,
+    "bis": 3.5,
+    "soll_von": [
+     3.082,
+     3.082
+    ],
+    "soll_bis": [
+     3.449,
+     3.449
+    ],
+    "abweichung": 0.051
+   },
+   {
+    "wort": "ich",
+    "von": 3.5,
+    "bis": 3.575,
+    "soll_von": [
+     3.449,
+     3.449
+    ],
+    "soll_bis": [
+     3.571,
+     3.571
+    ],
+    "abweichung": 0.051
+   },
+   {
+    "wort": "dir",
+    "von": 3.575,
+    "bis": 3.92,
+    "soll_von": [
+     3.571,
+     3.571
+    ],
+    "soll_bis": [
+     3.8612,
+     4.0259
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "wie",
+    "von": 3.92,
+    "bis": 4.175,
+    "soll_von": [
+     3.8612,
+     4.0259
+    ],
+    "soll_bis": [
+     4.159,
+     4.159
+    ],
+    "abweichung": 0.016
+   },
+   {
+    "wort": "du",
+    "von": 4.175,
+    "bis": 4.3,
+    "soll_von": [
+     4.159,
+     4.159
+    ],
+    "soll_bis": [
+     4.324,
+     4.324
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "aus",
+    "von": 4.3,
+    "bis": 4.52,
+    "soll_von": [
+     4.324,
+     4.324
+    ],
+    "soll_bis": [
+     4.54,
+     4.54
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "einem",
+    "von": 4.52,
+    "bis": 4.775,
+    "soll_von": [
+     4.54,
+     4.54
+    ],
+    "soll_bis": [
+     4.769,
+     4.769
+    ],
+    "abweichung": 0.02
+   },
+   {
+    "wort": "langen",
+    "von": 4.775,
+    "bis": 5.05,
+    "soll_von": [
+     4.769,
+     4.769
+    ],
+    "soll_bis": [
+     5.043,
+     5.043
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "Video",
+    "von": 5.05,
+    "bis": 5.49,
+    "soll_von": [
+     5.043,
+     5.043
+    ],
+    "soll_bis": [
+     5.508,
+     5.508
+    ],
+    "abweichung": 0.018
+   },
+   {
+    "wort": "in",
+    "von": 5.49,
+    "bis": 5.645,
+    "soll_von": [
+     5.508,
+     5.508
+    ],
+    "soll_bis": [
+     5.635,
+     5.635
+    ],
+    "abweichung": 0.018
+   },
+   {
+    "wort": "wenigen",
+    "von": 5.645,
+    "bis": 6.04,
+    "soll_von": [
+     5.635,
+     5.635
+    ],
+    "soll_bis": [
+     6.042,
+     6.042
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "Minuten",
+    "von": 6.04,
+    "bis": 6.43,
+    "soll_von": [
+     6.042,
+     6.042
+    ],
+    "soll_bis": [
+     6.453,
+     6.453
+    ],
+    "abweichung": 0.023
+   },
+   {
+    "wort": "ein",
+    "von": 6.43,
+    "bis": 6.605,
+    "soll_von": [
+     6.453,
+     6.453
+    ],
+    "soll_bis": [
+     6.594,
+     6.594
+    ],
+    "abweichung": 0.023
+   },
+   {
+    "wort": "starkes",
+    "von": 6.605,
+    "bis": 7.025,
+    "soll_von": [
+     6.594,
+     6.594
+    ],
+    "soll_bis": [
+     7.035,
+     7.035
+    ],
+    "abweichung": 0.011
+   },
+   {
+    "wort": "Kurzvideo",
+    "von": 7.025,
+    "bis": 7.69,
+    "soll_von": [
+     7.035,
+     7.035
+    ],
+    "soll_bis": [
+     7.671,
+     7.671
+    ],
+    "abweichung": 0.019
+   },
+   {
+    "wort": "machst",
+    "von": 7.69,
+    "bis": 8.28,
+    "soll_von": [
+     7.671,
+     7.671
+    ],
+    "soll_bis": [
+     8.0517,
+     8.3909
+    ],
+    "abweichung": 0.019
+   },
+   {
+    "wort": "Zuerst",
+    "von": 8.192,
+    "bis": 8.9,
+    "soll_von": [
+     8.0517,
+     8.3909
+    ],
+    "soll_bis": [
+     8.91,
+     8.91
+    ],
+    "abweichung": 0.01
+   },
+   {
+    "wort": "wir",
+    "von": 9.34,
+    "bis": 9.52,
+    "soll_von": [
+     9.334,
+     9.334
+    ],
+    "soll_bis": [
+     9.519,
+     9.519
+    ],
+    "abweichung": 0.006
+   },
+   {
+    "wort": "alle",
+    "von": 9.52,
+    "bis": 9.725,
+    "soll_von": [
+     9.519,
+     9.519
+    ],
+    "soll_bis": [
+     9.703,
+     9.703
+    ],
+    "abweichung": 0.022
+   },
+   {
+    "wort": "Pausen",
+    "von": 9.725,
+    "bis": 10.06,
+    "soll_von": [
+     9.703,
+     9.703
+    ],
+    "soll_bis": [
+     10.057,
+     10.057
+    ],
+    "abweichung": 0.022
+   },
+   {
+    "wort": "heraus",
+    "von": 10.06,
+    "bis": 10.675,
+    "soll_von": [
+     10.057,
+     10.057
+    ],
+    "soll_bis": [
+     10.561,
+     10.7206
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "damit",
+    "von": 10.675,
+    "bis": 10.99,
+    "soll_von": [
+     10.561,
+     10.7206
+    ],
+    "soll_bis": [
+     11.012,
+     11.012
+    ],
+    "abweichung": 0.022
+   },
+   {
+    "wort": "es",
+    "von": 10.99,
+    "bis": 11.135,
+    "soll_von": [
+     11.012,
+     11.012
+    ],
+    "soll_bis": [
+     11.149,
+     11.149
+    ],
+    "abweichung": 0.022
+   },
+   {
+    "wort": "gibt",
+    "von": 11.7,
+    "bis": 12.3,
+    "soll_von": [
+     11.693,
+     11.693
+    ],
+    "soll_bis": [
+     12.1025,
+     12.4168
+    ],
+    "abweichung": 0.007
+   },
+   {
+    "wort": "Danach",
+    "von": 12.242,
+    "bis": 12.64,
+    "soll_von": [
+     12.1025,
+     12.4168
+    ],
+    "soll_bis": [
+     12.678,
+     12.678
+    ],
+    "abweichung": 0.038
+   },
+   {
+    "wort": "kommen",
+    "von": 12.64,
+    "bis": 12.96,
+    "soll_von": [
+     12.678,
+     12.678
+    ],
+    "soll_bis": [
+     12.955,
+     12.955
+    ],
+    "abweichung": 0.038
+   },
+   {
+    "wort": "die",
+    "von": 12.96,
+    "bis": 13.07,
+    "soll_von": [
+     12.955,
+     12.955
+    ],
+    "soll_bis": [
+     13.084,
+     13.084
+    ],
+    "abweichung": 0.014
+   },
+   {
+    "wort": "Untertitel",
+    "von": 13.07,
+    "bis": 13.79,
+    "soll_von": [
+     13.084,
+     13.084
+    ],
+    "soll_bis": [
+     13.7338,
+     13.8934
+    ],
+    "abweichung": 0.014
+   },
+   {
+    "wort": "Wort",
+    "von": 13.79,
+    "bis": 14.19,
+    "soll_von": [
+     13.7338,
+     13.8934
+    ],
+    "soll_bis": [
+     14.186,
+     14.186
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "für",
+    "von": 14.19,
+    "bis": 14.38,
+    "soll_von": [
+     14.186,
+     14.186
+    ],
+    "soll_bis": [
+     14.383,
+     14.383
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "Wort",
+    "von": 14.38,
+    "bis": 14.82,
+    "soll_von": [
+     14.383,
+     14.383
+    ],
+    "soll_bis": [
+     14.7615,
+     14.9211
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "genau",
+    "von": 14.82,
+    "bis": 15.22,
+    "soll_von": [
+     14.7615,
+     14.9211
+    ],
+    "soll_bis": [
+     15.241,
+     15.241
+    ],
+    "abweichung": 0.021
+   },
+   {
+    "wort": "im",
+    "von": 15.22,
+    "bis": 15.39,
+    "soll_von": [
+     15.241,
+     15.241
+    ],
+    "soll_bis": [
+     15.37,
+     15.37
+    ],
+    "abweichung": 0.021
+   },
+   {
+    "wort": "Takt",
+    "von": 15.39,
+    "bis": 15.71,
+    "soll_von": [
+     15.37,
+     15.37
+    ],
+    "soll_bis": [
+     15.698,
+     15.698
+    ],
+    "abweichung": 0.02
+   },
+   {
+    "wort": "der",
+    "von": 15.71,
+    "bis": 15.82,
+    "soll_von": [
+     15.698,
+     15.698
+    ],
+    "soll_bis": [
+     15.823,
+     15.823
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "Sprache",
+    "von": 15.82,
+    "bis": 16.58,
+    "soll_von": [
+     15.823,
+     15.823
+    ],
+    "soll_bis": [
+     16.3478,
+     16.6971
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "Klingt",
+    "von": 16.492,
+    "bis": 17.04,
+    "soll_von": [
+     16.3478,
+     16.6971
+    ],
+    "soll_bis": [
+     17.037,
+     17.037
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "einfach",
+    "von": 17.04,
+    "bis": 17.7,
+    "soll_von": [
+     17.037,
+     17.037
+    ],
+    "soll_bis": [
+     17.5202,
+     17.8195
+    ],
+    "abweichung": 0.003
+   },
+   {
+    "wort": "Ist",
+    "von": 17.652,
+    "bis": 17.98,
+    "soll_von": [
+     17.5202,
+     17.8195
+    ],
+    "soll_bis": [
+     18.004,
+     18.004
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "es",
+    "von": 17.98,
+    "bis": 18.13,
+    "soll_von": [
+     18.004,
+     18.004
+    ],
+    "soll_bis": [
+     18.157,
+     18.157
+    ],
+    "abweichung": 0.027
+   },
+   {
+    "wort": "auch",
+    "von": 18.13,
+    "bis": 18.64,
+    "soll_von": [
+     18.157,
+     18.157
+    ],
+    "soll_bis": [
+     18.4431,
+     18.7624
+    ],
+    "abweichung": 0.027
+   },
+   {
+    "wort": "Am",
+    "von": 18.572,
+    "bis": 18.905,
+    "soll_von": [
+     18.4431,
+     18.7624
+    ],
+    "soll_bis": [
+     18.89,
+     18.89
+    ],
+    "abweichung": 0.015
+   },
+   {
+    "wort": "Ende",
+    "von": 18.905,
+    "bis": 19.17,
+    "soll_von": [
+     18.89,
+     18.89
+    ],
+    "soll_bis": [
+     19.145,
+     19.145
+    ],
+    "abweichung": 0.025
+   },
+   {
+    "wort": "prüfen",
+    "von": 19.17,
+    "bis": 19.565,
+    "soll_von": [
+     19.145,
+     19.145
+    ],
+    "soll_bis": [
+     19.562,
+     19.562
+    ],
+    "abweichung": 0.025
+   },
+   {
+    "wort": "wir",
+    "von": 19.565,
+    "bis": 19.74,
+    "soll_von": [
+     19.562,
+     19.562
+    ],
+    "soll_bis": [
+     19.725,
+     19.725
+    ],
+    "abweichung": 0.015
+   },
+   {
+    "wort": "Ton",
+    "von": 19.74,
+    "bis": 20.18,
+    "soll_von": [
+     19.725,
+     19.725
+    ],
+    "soll_bis": [
+     20.1093,
+     20.2689
+    ],
+    "abweichung": 0.015
+   },
+   {
+    "wort": "Farbe",
+    "von": 20.18,
+    "bis": 20.55,
+    "soll_von": [
+     20.1093,
+     20.2689
+    ],
+    "soll_bis": [
+     20.558,
+     20.558
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "und",
+    "von": 20.55,
+    "bis": 20.74,
+    "soll_von": [
+     20.558,
+     20.558
+    ],
+    "soll_bis": [
+     20.751,
+     20.751
+    ],
+    "abweichung": 0.011
+   },
+   {
+    "wort": "bevor",
+    "von": 21.215,
+    "bis": 21.63,
+    "soll_von": [
+     21.1519,
+     21.3166
+    ],
+    "soll_bis": [
+     21.626,
+     21.626
+    ],
+    "abweichung": 0.004
+   },
+   {
+    "wort": "das",
+    "von": 21.63,
+    "bis": 21.8,
+    "soll_von": [
+     21.626,
+     21.626
+    ],
+    "soll_bis": [
+     21.795,
+     21.795
+    ],
+    "abweichung": 0.005
+   },
+   {
+    "wort": "Video",
+    "von": 21.8,
+    "bis": 22.24,
+    "soll_von": [
+     21.795,
+     21.795
+    ],
+    "soll_bis": [
+     22.258,
+     22.258
+    ],
+    "abweichung": 0.018
+   },
+   {
+    "wort": "auf",
+    "von": 22.24,
+    "bis": 22.43,
+    "soll_von": [
+     22.258,
+     22.258
+    ],
+    "soll_bis": [
+     22.422,
+     22.422
+    ],
+    "abweichung": 0.018
+   },
+   {
+    "wort": "dein",
+    "von": 22.43,
+    "bis": 22.61,
+    "soll_von": [
+     22.422,
+     22.422
+    ],
+    "soll_bis": [
+     22.606,
+     22.606
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "Handy",
+    "von": 22.61,
+    "bis": 22.94,
+    "soll_von": [
+     22.606,
+     22.606
+    ],
+    "soll_bis": [
+     22.932,
+     22.932
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "geht",
+    "von": 22.94,
+    "bis": 23.49,
+    "soll_von": [
+     22.932,
+     22.932
+    ],
+    "soll_bis": [
+     23.2621,
+     23.6014
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "Probier",
+    "von": 23.402,
+    "bis": 23.96,
+    "soll_von": [
+     23.2621,
+     23.6014
+    ],
+    "soll_bis": [
+     23.984,
+     23.984
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "es",
+    "von": 23.96,
+    "bis": 24.12,
+    "soll_von": [
+     23.984,
+     23.984
+    ],
+    "soll_bis": [
+     24.112,
+     24.112
+    ],
+    "abweichung": 0.024
+   },
+   {
+    "wort": "gleich",
+    "von": 24.12,
+    "bis": 24.4,
+    "soll_von": [
+     24.112,
+     24.112
+    ],
+    "soll_bis": [
+     24.404,
+     24.404
+    ],
+    "abweichung": 0.008
+   },
+   {
+    "wort": "selbst",
+    "von": 24.4,
+    "bis": 24.89,
+    "soll_von": [
+     24.404,
+     24.404
+    ],
+    "soll_bis": [
+     24.91,
+     24.91
+    ],
+    "abweichung": 0.02
+   },
+   {
+    "wort": "aus",
+    "von": 24.89,
+    "bis": 25.16,
+    "soll_von": [
+     24.91,
+     24.91
+    ],
+    "soll_bis": [
+     25.1329,
+     25.238
+    ],
+    "abweichung": 0.02
+   },
+   {
+    "wort": "und",
+    "von": 25.16,
+    "bis": 25.445,
+    "soll_von": [
+     25.1329,
+     25.238
+    ],
+    "soll_bis": [
+     25.445,
+     25.445
+    ],
+    "abweichung": 0.0
+   },
+   {
+    "wort": "sag",
+    "von": 25.445,
+    "bis": 25.74,
+    "soll_von": [
+     25.445,
+     25.445
+    ],
+    "soll_bis": [
+     25.766,
+     25.766
+    ],
+    "abweichung": 0.026
+   },
+   {
+    "wort": "mir",
+    "von": 25.74,
+    "bis": 26.12,
+    "soll_von": [
+     25.766,
+     25.766
+    ],
+    "soll_bis": [
+     26.0608,
+     26.2254
+    ],
+    "abweichung": 0.026
+   },
+   {
+    "wort": "wie",
+    "von": 26.12,
+    "bis": 26.35,
+    "soll_von": [
+     26.0608,
+     26.2254
+    ],
+    "soll_bis": [
+     26.362,
+     26.362
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "es",
+    "von": 26.35,
+    "bis": 26.49,
+    "soll_von": [
+     26.362,
+     26.362
+    ],
+    "soll_bis": [
+     26.486,
+     26.486
+    ],
+    "abweichung": 0.012
+   },
+   {
+    "wort": "geklappt",
+    "von": 26.49,
+    "bis": 27,
+    "soll_von": [
+     26.486,
+     26.486
+    ],
+    "soll_bis": [
+     27.002,
+     27.002
+    ],
+    "abweichung": 0.004
+   }
+  ]
+ }
+}

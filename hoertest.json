@@ -1,0 +1,7906 @@
+{
+ "a": {
+  "stimme": "de",
+  "tempo": 160,
+  "pause": 0.9,
+  "nach": null,
+  "rauschen": null,
+  "sekunden": 77.14430000000074,
+  "umgesetzt": 8,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus.",
+    "gehoert": "eben aus.",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (3 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus.",
+    "gehoert": "den letzten Latz aus.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Dieser Satz ist mir auch nic…“",
+    "heraus": false
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus.",
+    "gehoert": "Regie, die letzten zehn Sekunden aus.",
+    "status": "ok",
+    "was": "Die 10 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus.",
+    "gehoert": "Regie, ab hier aus.",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder.",
+    "gehoert": "Regie, ab hier wieder.",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "gehoert": "Beggy, bitte die letzten 5 Sekunden auscheiden.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Und noch ein Satz, der am En…“",
+    "heraus": false
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden.",
+    "gehoert": "Beggy, nächstes Video einblenden.",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,3 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück.",
+    "gehoert": "Beggy, zurück.",
+    "status": "ok",
+    "was": "Einblendung endet hier",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei.",
+    "gehoert": "Egi, Bild 2.",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (3,2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird mein Kater eingeblendet.",
+    "status": "ok",
+    "was": "Bild 2 („Kater“) eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Egi, das eben aus. Im Lommer machen hier mehr viele Tomaten. Dieser Latz ist mir auch nicht gut gelungen. Egi, den letzten Latz aus. Die Tomaten brauchen viel Lohnen und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Regie, die letzten zehn Sekunden aus. Zurück zum Garten, denn darum geht es heute. Regie, ab hier aus. Das hier soll niemand lehnen, weil ich mich verhaskelt habe. Ich suche gerade noch meinen Zettel. Regie, ab hier wieder. Gedossen wird Mami immer am Abend. Und noch ein Lads, der am Ende nicht bleiben soll. Beggy, bitte die letzten 5 Sekunden auscheiden. Dann verdunstet das Wasser nicht so schnell. Beggy, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben, mit allen Pflanzen. Ganz hinten stehern die Bohnen an ihren Stangen. Beggy, zurück. So sieht das, also im ganzen aus. Egi, Bild 2. Und das ist mein Kater, der am liebsten mitten im Bett liegt. Jetzt wird mein Kater eingeblendet. Er schläft dort fast den ganzen Tag. Das war es, für heute, bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.6,
+    0.92
+   ],
+   [
+    "zusammen,",
+    0.92,
+    1.42
+   ],
+   [
+    "heute",
+    1.59,
+    1.97
+   ],
+   [
+    "zeige",
+    1.97,
+    2.39
+   ],
+   [
+    "ich",
+    2.39,
+    2.48
+   ],
+   [
+    "euch",
+    2.48,
+    2.69
+   ],
+   [
+    "meinen",
+    2.69,
+    2.96
+   ],
+   [
+    "Garten.",
+    2.96,
+    3.39
+   ],
+   [
+    "Das",
+    3.85,
+    4.01
+   ],
+   [
+    "hier",
+    4.01,
+    4.24
+   ],
+   [
+    "war",
+    4.24,
+    4.43
+   ],
+   [
+    "jetzt",
+    4.46,
+    4.82
+   ],
+   [
+    "leider",
+    4.82,
+    5.15
+   ],
+   [
+    "ein",
+    5.15,
+    5.3
+   ],
+   [
+    "ganz",
+    5.3,
+    5.6
+   ],
+   [
+    "schlimmer",
+    5.63,
+    5.99
+   ],
+   [
+    "Versprecher.",
+    5.99,
+    6.57
+   ],
+   [
+    "Egi,",
+    6.59,
+    6.62
+   ],
+   [
+    "das",
+    6.62,
+    8.39
+   ],
+   [
+    "eben",
+    8.39,
+    8.72
+   ],
+   [
+    "aus.",
+    8.72,
+    9.1
+   ],
+   [
+    "Im",
+    10.01,
+    10.16
+   ],
+   [
+    "Lommer",
+    10.19,
+    10.43
+   ],
+   [
+    "machen",
+    10.43,
+    10.7
+   ],
+   [
+    "hier",
+    10.89,
+    11.06
+   ],
+   [
+    "mehr",
+    11.15,
+    11.36
+   ],
+   [
+    "viele",
+    11.36,
+    11.66
+   ],
+   [
+    "Tomaten.",
+    11.66,
+    12.26
+   ],
+   [
+    "Dieser",
+    12.72,
+    12.98
+   ],
+   [
+    "Latz",
+    12.98,
+    13.25
+   ],
+   [
+    "ist",
+    13.25,
+    13.46
+   ],
+   [
+    "mir",
+    13.46,
+    13.61
+   ],
+   [
+    "auch",
+    13.61,
+    13.82
+   ],
+   [
+    "nicht",
+    13.82,
+    14.12
+   ],
+   [
+    "gut",
+    14.12,
+    14.39
+   ],
+   [
+    "gelungen.",
+    14.39,
+    14.82
+   ],
+   [
+    "Egi,",
+    14.84,
+    16.42
+   ],
+   [
+    "den",
+    16.44,
+    16.6
+   ],
+   [
+    "letzten",
+    16.6,
+    17.05
+   ],
+   [
+    "Latz",
+    17.05,
+    17.38
+   ],
+   [
+    "aus.",
+    17.38,
+    17.75
+   ],
+   [
+    "Die",
+    18.67,
+    18.79
+   ],
+   [
+    "Tomaten",
+    18.79,
+    19.33
+   ],
+   [
+    "brauchen",
+    19.33,
+    19.75
+   ],
+   [
+    "viel",
+    19.84,
+    20.02
+   ],
+   [
+    "Lohnen",
+    20.05,
+    20.38
+   ],
+   [
+    "und",
+    20.44,
+    20.68
+   ],
+   [
+    "viel",
+    20.77,
+    20.98
+   ],
+   [
+    "Wasser.",
+    21.1,
+    21.41
+   ],
+   [
+    "Gestern",
+    21.87,
+    22.27
+   ],
+   [
+    "war",
+    22.27,
+    22.45
+   ],
+   [
+    "ich",
+    22.45,
+    22.54
+   ],
+   [
+    "einkaufen",
+    22.63,
+    23.23
+   ],
+   [
+    "und",
+    23.29,
+    23.53
+   ],
+   [
+    "habe",
+    23.53,
+    23.86
+   ],
+   [
+    "den",
+    23.86,
+    24.04
+   ],
+   [
+    "Schlüssel",
+    24.04,
+    24.46
+   ],
+   [
+    "im",
+    24.46,
+    24.64
+   ],
+   [
+    "Auto",
+    24.64,
+    24.97
+   ],
+   [
+    "vergessen.",
+    24.97,
+    25.49
+   ],
+   [
+    "Das",
+    25.96,
+    26.11
+   ],
+   [
+    "war",
+    26.11,
+    26.32
+   ],
+   [
+    "wirklich",
+    26.35,
+    26.8
+   ],
+   [
+    "ärgerlich,",
+    26.8,
+    27.29
+   ],
+   [
+    "aber",
+    27.44,
+    27.7
+   ],
+   [
+    "es",
+    27.7,
+    27.82
+   ],
+   [
+    "gehört",
+    27.82,
+    28.24
+   ],
+   [
+    "nicht",
+    28.24,
+    28.54
+   ],
+   [
+    "hierher.",
+    28.72,
+    28.75
+   ],
+   [
+    "Regie,",
+    31.62,
+    32.08
+   ],
+   [
+    "die",
+    32.34,
+    32.45
+   ],
+   [
+    "letzten",
+    32.45,
+    32.93
+   ],
+   [
+    "zehn",
+    32.93,
+    33.26
+   ],
+   [
+    "Sekunden",
+    33.38,
+    33.86
+   ],
+   [
+    "aus.",
+    33.86,
+    34.22
+   ],
+   [
+    "Zurück",
+    35.13,
+    35.58
+   ],
+   [
+    "zum",
+    35.58,
+    35.85
+   ],
+   [
+    "Garten,",
+    35.88,
+    36.28
+   ],
+   [
+    "denn",
+    36.45,
+    36.6
+   ],
+   [
+    "darum",
+    36.63,
+    37.02
+   ],
+   [
+    "geht",
+    37.02,
+    37.26
+   ],
+   [
+    "es",
+    37.26,
+    37.44
+   ],
+   [
+    "heute.",
+    37.44,
+    37.88
+   ],
+   [
+    "Regie,",
+    38.79,
+    39.24
+   ],
+   [
+    "ab",
+    39.51,
+    39.66
+   ],
+   [
+    "hier",
+    39.66,
+    40.01
+   ],
+   [
+    "aus.",
+    40.01,
+    40.36
+   ],
+   [
+    "Das",
+    41.27,
+    41.41
+   ],
+   [
+    "hier",
+    41.41,
+    41.73
+   ],
+   [
+    "soll",
+    41.73,
+    41.91
+   ],
+   [
+    "niemand",
+    41.91,
+    42.33
+   ],
+   [
+    "lehnen,",
+    42.33,
+    42.71
+   ],
+   [
+    "weil",
+    42.88,
+    43.17
+   ],
+   [
+    "ich",
+    43.17,
+    43.29
+   ],
+   [
+    "mich",
+    43.29,
+    43.47
+   ],
+   [
+    "verhaskelt",
+    43.76,
+    43.79
+   ],
+   [
+    "habe.",
+    44.11,
+    44.46
+   ],
+   [
+    "Ich",
+    44.91,
+    45.06
+   ],
+   [
+    "suche",
+    45.06,
+    45.42
+   ],
+   [
+    "gerade",
+    45.42,
+    45.87
+   ],
+   [
+    "noch",
+    45.87,
+    46.02
+   ],
+   [
+    "meinen",
+    46.02,
+    46.32
+   ],
+   [
+    "Zettel.",
+    46.32,
+    46.78
+   ],
+   [
+    "Regie,",
+    47.68,
+    48.14
+   ],
+   [
+    "ab",
+    48.41,
+    48.59
+   ],
+   [
+    "hier",
+    48.59,
+    48.83
+   ],
+   [
+    "wieder.",
+    48.89,
+    49.28
+   ],
+   [
+    "Gedossen",
+    50.54,
+    50.57
+   ],
+   [
+    "wird",
+    50.6,
+    50.87
+   ],
+   [
+    "Mami",
+    50.87,
+    51.17
+   ],
+   [
+    "immer",
+    51.2,
+    51.44
+   ],
+   [
+    "am",
+    51.44,
+    51.56
+   ],
+   [
+    "Abend.",
+    51.62,
+    52.06
+   ],
+   [
+    "Und",
+    52.51,
+    52.7
+   ],
+   [
+    "noch",
+    52.73,
+    52.91
+   ],
+   [
+    "ein",
+    52.91,
+    53.06
+   ],
+   [
+    "Lads,",
+    53.42,
+    53.44
+   ],
+   [
+    "der",
+    53.6,
+    53.72
+   ],
+   [
+    "am",
+    53.72,
+    53.9
+   ],
+   [
+    "Ende",
+    53.9,
+    54.2
+   ],
+   [
+    "nicht",
+    54.2,
+    54.47
+   ],
+   [
+    "bleiben",
+    54.47,
+    54.89
+   ],
+   [
+    "soll.",
+    54.95,
+    55.17
+   ],
+   [
+    "Beggy,",
+    57.26,
+    57.72
+   ],
+   [
+    "bitte",
+    57.98,
+    58.24
+   ],
+   [
+    "die",
+    58.24,
+    58.39
+   ],
+   [
+    "letzten",
+    58.39,
+    58.84
+   ],
+   [
+    "5",
+    58.84,
+    59.17
+   ],
+   [
+    "Sekunden",
+    59.26,
+    59.74
+   ],
+   [
+    "auscheiden.",
+    60.37,
+    60.4
+   ],
+   [
+    "Dann",
+    61.28,
+    61.45
+   ],
+   [
+    "verdunstet",
+    61.45,
+    62.02
+   ],
+   [
+    "das",
+    62.05,
+    62.2
+   ],
+   [
+    "Wasser",
+    62.2,
+    62.53
+   ],
+   [
+    "nicht",
+    62.53,
+    62.8
+   ],
+   [
+    "so",
+    62.8,
+    63.01
+   ],
+   [
+    "schnell.",
+    63.01,
+    63.42
+   ],
+   [
+    "Beggy,",
+    64.77,
+    64.79
+   ],
+   [
+    "nächstes",
+    65.03,
+    65.49
+   ],
+   [
+    "Video",
+    65.49,
+    66
+   ],
+   [
+    "einblenden.",
+    66,
+    66.65
+   ],
+   [
+    "Hier",
+    67.56,
+    67.78
+   ],
+   [
+    "seht",
+    67.84,
+    68.11
+   ],
+   [
+    "ihr",
+    68.11,
+    68.2
+   ],
+   [
+    "das",
+    68.26,
+    68.38
+   ],
+   [
+    "ganze",
+    68.38,
+    68.8
+   ],
+   [
+    "Beet",
+    68.82,
+    69.1
+   ],
+   [
+    "von",
+    69.13,
+    69.37
+   ],
+   [
+    "oben,",
+    69.37,
+    69.74
+   ],
+   [
+    "mit",
+    69.9,
+    70.12
+   ],
+   [
+    "allen",
+    70.12,
+    70.39
+   ],
+   [
+    "Pflanzen.",
+    70.39,
+    70.96
+   ],
+   [
+    "Ganz",
+    71.42,
+    71.71
+   ],
+   [
+    "hinten",
+    71.77,
+    72.13
+   ],
+   [
+    "stehern",
+    72.13,
+    72.49
+   ],
+   [
+    "die",
+    72.52,
+    72.64
+   ],
+   [
+    "Bohnen",
+    72.64,
+    72.97
+   ],
+   [
+    "an",
+    73,
+    73.12
+   ],
+   [
+    "ihren",
+    73.12,
+    73.39
+   ],
+   [
+    "Stangen.",
+    73.39,
+    73.79
+   ],
+   [
+    "Beggy,",
+    75.13,
+    75.16
+   ],
+   [
+    "zurück.",
+    75.44,
+    75.92
+   ],
+   [
+    "So",
+    76.84,
+    77.04
+   ],
+   [
+    "sieht",
+    77.05,
+    77.31
+   ],
+   [
+    "das,",
+    77.34,
+    77.53
+   ],
+   [
+    "also",
+    77.67,
+    78.03
+   ],
+   [
+    "im",
+    78.03,
+    78.21
+   ],
+   [
+    "ganzen",
+    78.21,
+    78.63
+   ],
+   [
+    "aus.",
+    78.63,
+    78.96
+   ],
+   [
+    "Egi,",
+    80.31,
+    80.33
+   ],
+   [
+    "Bild",
+    80.58,
+    80.91
+   ],
+   [
+    "2.",
+    80.94,
+    81.46
+   ],
+   [
+    "Und",
+    82.36,
+    82.57
+   ],
+   [
+    "das",
+    82.6,
+    82.78
+   ],
+   [
+    "ist",
+    82.78,
+    82.99
+   ],
+   [
+    "mein",
+    82.99,
+    83.17
+   ],
+   [
+    "Kater,",
+    83.17,
+    83.66
+   ],
+   [
+    "der",
+    83.83,
+    83.95
+   ],
+   [
+    "am",
+    83.95,
+    84.1
+   ],
+   [
+    "liebsten",
+    84.1,
+    84.58
+   ],
+   [
+    "mitten",
+    84.58,
+    84.88
+   ],
+   [
+    "im",
+    84.88,
+    85.03
+   ],
+   [
+    "Bett",
+    85.03,
+    85.3
+   ],
+   [
+    "liegt.",
+    85.3,
+    85.74
+   ],
+   [
+    "Jetzt",
+    86.64,
+    87.01
+   ],
+   [
+    "wird",
+    87.01,
+    87.31
+   ],
+   [
+    "mein",
+    87.31,
+    87.52
+   ],
+   [
+    "Kater",
+    87.52,
+    87.94
+   ],
+   [
+    "eingeblendet.",
+    87.94,
+    88.69
+   ],
+   [
+    "Er",
+    89.61,
+    89.71
+   ],
+   [
+    "schläft",
+    89.71,
+    90.1
+   ],
+   [
+    "dort",
+    90.13,
+    90.4
+   ],
+   [
+    "fast",
+    90.4,
+    90.73
+   ],
+   [
+    "den",
+    90.76,
+    90.94
+   ],
+   [
+    "ganzen",
+    90.94,
+    91.39
+   ],
+   [
+    "Tag.",
+    91.39,
+    91.77
+   ],
+   [
+    "Das",
+    92.24,
+    92.41
+   ],
+   [
+    "war",
+    92.41,
+    92.59
+   ],
+   [
+    "es,",
+    92.59,
+    92.77
+   ],
+   [
+    "für",
+    92.9,
+    93.1
+   ],
+   [
+    "heute,",
+    93.13,
+    93.54
+   ],
+   [
+    "bis",
+    93.7,
+    93.88
+   ],
+   [
+    "zum",
+    93.88,
+    94.12
+   ],
+   [
+    "nächsten",
+    94.12,
+    94.57
+   ],
+   [
+    "Mal.",
+    94.57,
+    94.95
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 3.406
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.856,
+    "e": 6.59
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus.",
+    "s": 7.49,
+    "e": 9.111
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 10.011,
+    "e": 12.276
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 12.726,
+    "e": 14.833
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus.",
+    "s": 15.733,
+    "e": 17.769
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 18.669,
+    "e": 21.429
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 21.879,
+    "e": 25.509
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 25.959,
+    "e": 28.986
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus.",
+    "s": 31.629,
+    "e": 34.233,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 35.133,
+    "e": 37.895
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus.",
+    "s": 38.795,
+    "e": 40.375
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 41.275,
+    "e": 44.477
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 44.927,
+    "e": 46.793
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder.",
+    "s": 47.693,
+    "e": 49.29
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 50.19,
+    "e": 52.073
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 52.523,
+    "e": 55.19
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "s": 57.273,
+    "e": 60.382,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 61.282,
+    "e": 63.437
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden.",
+    "s": 64.337,
+    "e": 66.661
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 67.561,
+    "e": 70.978
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 71.428,
+    "e": 73.81
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück.",
+    "s": 74.71,
+    "e": 75.943
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 76.843,
+    "e": 78.978
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei.",
+    "s": 79.878,
+    "e": 81.475
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 82.375,
+    "e": 85.755
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 86.655,
+    "e": 88.711
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 89.611,
+    "e": 91.797
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 92.247,
+    "e": 94.971
+   }
+  ]
+ },
+ "b": {
+  "stimme": "de+f3",
+  "tempo": 175,
+  "pause": 0.6,
+  "nach": null,
+  "rauschen": null,
+  "sekunden": 75.45379999999982,
+  "umgesetzt": 7,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus.",
+    "gehoert": "Engie, lass eben aus.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Das hier war jetzt leider ei…“",
+    "heraus": false
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus.",
+    "gehoert": "Engie, den letzten Latz raus.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Dieser Satz ist mir auch nic…“",
+    "heraus": false
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus.",
+    "gehoert": "Reggae, die letzten 10 Sekunden aus.",
+    "status": "ok",
+    "was": "Die 10 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus.",
+    "gehoert": "Reggae, ab hier raus.",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder.",
+    "gehoert": "Reggae, ab hier wieder.",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "gehoert": "Engie, bitte die letzten 5 Sekunden ausscheiden.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Und noch ein Satz, der am En…“",
+    "heraus": false
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden.",
+    "gehoert": "Engie, nächstes Video einglinden.",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 6,7 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": false
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück.",
+    "gehoert": "Engie, zurück.",
+    "status": "ok",
+    "was": "Einblendung endet hier",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei.",
+    "gehoert": "Engie, Wild 2.",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (2,9 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird mein Kater eingeblendet.",
+    "status": "ok",
+    "was": "Bild 2 („Kater“) eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch meinen Garten. Das hier mache jetzt leider ein ganz schlimmer Versprecher. Engie, lass eben aus. Im Nommer machen hier mehr viele Tomaten. Die Mazz ist mir auch nicht gut gelungen. Engie, den letzten Latz raus. Die Tomaten brauchen viel Nonna und viel Wasser. Gestern mache ich Einkaufen und habe den Schlüssel im Auto vergessen. Das mag wirklich ärgerlich, aber es gehört nicht vieler. Reggae, die letzten 10 Sekunden aus. Zurück zum Garten, denn darum geht es heute. Reggae, ab hier raus. Das hier soll niemand nähen, weil ich mich verhaskelt habe. Ich muhe gerade noch meinen Zettel. Reggae, ab hier wieder. Genossen wird mein Leben am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Engie, bitte die letzten 5 Sekunden ausscheiden. Dann verdunstet das Masser nicht so schnell. Engie, nächstes Video einglinden. Hier nähti das ganze Met von oben, mit allen Pflanzen. Ganz hinten steh'n die Monen an die Bohnsteinen. Engie, zurück. Wo liegt das Almo im ganzen Haus? Engie, Wild 2. Und das ist mein Kater, der am liebsten mitten im Bett liegt. Jetzt wird mein Kater eingeblendet. Er schläft notfast den ganzen Tag. Das war es für heute bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.6,
+    0.89
+   ],
+   [
+    "zusammen,",
+    0.89,
+    1.4
+   ],
+   [
+    "heute",
+    1.52,
+    1.85
+   ],
+   [
+    "zeige",
+    1.85,
+    2.21
+   ],
+   [
+    "ich",
+    2.21,
+    2.33
+   ],
+   [
+    "euch",
+    2.33,
+    2.51
+   ],
+   [
+    "meinen",
+    2.51,
+    2.75
+   ],
+   [
+    "Garten.",
+    2.75,
+    3.18
+   ],
+   [
+    "Das",
+    3.65,
+    3.8
+   ],
+   [
+    "hier",
+    3.8,
+    4.01
+   ],
+   [
+    "mache",
+    4.01,
+    4.22
+   ],
+   [
+    "jetzt",
+    4.22,
+    4.55
+   ],
+   [
+    "leider",
+    4.55,
+    4.85
+   ],
+   [
+    "ein",
+    4.85,
+    4.97
+   ],
+   [
+    "ganz",
+    4.97,
+    5.27
+   ],
+   [
+    "schlimmer",
+    5.3,
+    5.6
+   ],
+   [
+    "Versprecher.",
+    5.6,
+    6.24
+   ],
+   [
+    "Engie,",
+    7.35,
+    7.38
+   ],
+   [
+    "lass",
+    7.47,
+    7.68
+   ],
+   [
+    "eben",
+    7.68,
+    7.98
+   ],
+   [
+    "aus.",
+    7.98,
+    8.31
+   ],
+   [
+    "Im",
+    8.92,
+    9.06
+   ],
+   [
+    "Nommer",
+    9.12,
+    9.33
+   ],
+   [
+    "machen",
+    9.33,
+    9.69
+   ],
+   [
+    "hier",
+    9.69,
+    9.87
+   ],
+   [
+    "mehr",
+    9.9,
+    10.14
+   ],
+   [
+    "viele",
+    10.17,
+    10.44
+   ],
+   [
+    "Tomaten.",
+    10.44,
+    11.03
+   ],
+   [
+    "Die",
+    11.5,
+    11.61
+   ],
+   [
+    "Mazz",
+    11.61,
+    12.01
+   ],
+   [
+    "ist",
+    12.01,
+    12.18
+   ],
+   [
+    "mir",
+    12.18,
+    12.33
+   ],
+   [
+    "auch",
+    12.33,
+    12.48
+   ],
+   [
+    "nicht",
+    12.48,
+    12.75
+   ],
+   [
+    "gut",
+    12.75,
+    12.99
+   ],
+   [
+    "gelungen.",
+    12.99,
+    13.44
+   ],
+   [
+    "Engie,",
+    14.55,
+    14.58
+   ],
+   [
+    "den",
+    14.64,
+    14.85
+   ],
+   [
+    "letzten",
+    14.85,
+    15.27
+   ],
+   [
+    "Latz",
+    15.27,
+    15.57
+   ],
+   [
+    "raus.",
+    15.57,
+    16.47
+   ],
+   [
+    "Die",
+    16.51,
+    16.62
+   ],
+   [
+    "Tomaten",
+    16.62,
+    17.1
+   ],
+   [
+    "brauchen",
+    17.1,
+    17.55
+   ],
+   [
+    "viel",
+    17.55,
+    17.76
+   ],
+   [
+    "Nonna",
+    17.88,
+    18
+   ],
+   [
+    "und",
+    18.12,
+    18.36
+   ],
+   [
+    "viel",
+    18.36,
+    18.6
+   ],
+   [
+    "Wasser.",
+    18.72,
+    19.09
+   ],
+   [
+    "Gestern",
+    19.57,
+    19.92
+   ],
+   [
+    "mache",
+    19.92,
+    20.13
+   ],
+   [
+    "ich",
+    20.13,
+    20.19
+   ],
+   [
+    "Einkaufen",
+    20.25,
+    20.79
+   ],
+   [
+    "und",
+    20.79,
+    21.06
+   ],
+   [
+    "habe",
+    21.06,
+    21.36
+   ],
+   [
+    "den",
+    21.36,
+    21.54
+   ],
+   [
+    "Schlüssel",
+    21.54,
+    21.9
+   ],
+   [
+    "im",
+    21.93,
+    22.05
+   ],
+   [
+    "Auto",
+    22.05,
+    22.38
+   ],
+   [
+    "vergessen.",
+    22.38,
+    22.88
+   ],
+   [
+    "Das",
+    23.34,
+    23.49
+   ],
+   [
+    "mag",
+    23.49,
+    23.67
+   ],
+   [
+    "wirklich",
+    23.67,
+    24.12
+   ],
+   [
+    "ärgerlich,",
+    24.12,
+    24.57
+   ],
+   [
+    "aber",
+    24.63,
+    24.93
+   ],
+   [
+    "es",
+    24.93,
+    25.02
+   ],
+   [
+    "gehört",
+    25.02,
+    25.41
+   ],
+   [
+    "nicht",
+    25.41,
+    25.68
+   ],
+   [
+    "vieler.",
+    25.68,
+    25.95
+   ],
+   [
+    "Reggae,",
+    29.32,
+    29.5
+   ],
+   [
+    "die",
+    29.5,
+    29.84
+   ],
+   [
+    "letzten",
+    30.07,
+    30.47
+   ],
+   [
+    "10",
+    30.47,
+    30.8
+   ],
+   [
+    "Sekunden",
+    30.83,
+    31.34
+   ],
+   [
+    "aus.",
+    31.34,
+    31.68
+   ],
+   [
+    "Zurück",
+    32.29,
+    32.66
+   ],
+   [
+    "zum",
+    32.72,
+    32.96
+   ],
+   [
+    "Garten,",
+    32.96,
+    33.38
+   ],
+   [
+    "denn",
+    33.47,
+    33.62
+   ],
+   [
+    "darum",
+    33.62,
+    34.01
+   ],
+   [
+    "geht",
+    34.01,
+    34.25
+   ],
+   [
+    "es",
+    34.25,
+    34.4
+   ],
+   [
+    "heute.",
+    34.43,
+    34.9
+   ],
+   [
+    "Reggae,",
+    35.51,
+    35.72
+   ],
+   [
+    "ab",
+    36.11,
+    36.41
+   ],
+   [
+    "hier",
+    36.41,
+    36.53
+   ],
+   [
+    "raus.",
+    36.59,
+    36.93
+   ],
+   [
+    "Das",
+    37.54,
+    37.7
+   ],
+   [
+    "hier",
+    37.73,
+    37.88
+   ],
+   [
+    "soll",
+    37.91,
+    38.12
+   ],
+   [
+    "niemand",
+    38.12,
+    38.51
+   ],
+   [
+    "nähen,",
+    38.51,
+    38.9
+   ],
+   [
+    "weil",
+    38.9,
+    39.33
+   ],
+   [
+    "ich",
+    39.33,
+    39.58
+   ],
+   [
+    "mich",
+    39.58,
+    40.1
+   ],
+   [
+    "verhaskelt",
+    40.1,
+    40.13
+   ],
+   [
+    "habe.",
+    40.16,
+    40.56
+   ],
+   [
+    "Ich",
+    41.03,
+    41.15
+   ],
+   [
+    "muhe",
+    41.15,
+    41.36
+   ],
+   [
+    "gerade",
+    41.39,
+    41.9
+   ],
+   [
+    "noch",
+    41.9,
+    42.05
+   ],
+   [
+    "meinen",
+    42.05,
+    42.32
+   ],
+   [
+    "Zettel.",
+    42.32,
+    42.77
+   ],
+   [
+    "Reggae,",
+    43.39,
+    43.62
+   ],
+   [
+    "ab",
+    44.01,
+    44.19
+   ],
+   [
+    "hier",
+    44.28,
+    44.43
+   ],
+   [
+    "wieder.",
+    44.55,
+    44.92
+   ],
+   [
+    "Genossen",
+    45.54,
+    45.91
+   ],
+   [
+    "wird",
+    45.94,
+    46.18
+   ],
+   [
+    "mein",
+    46.18,
+    46.39
+   ],
+   [
+    "Leben",
+    46.45,
+    46.63
+   ],
+   [
+    "am",
+    46.69,
+    46.84
+   ],
+   [
+    "Abend.",
+    46.84,
+    47.27
+   ],
+   [
+    "Und",
+    47.72,
+    47.89
+   ],
+   [
+    "noch",
+    47.89,
+    48.1
+   ],
+   [
+    "ein",
+    48.1,
+    48.25
+   ],
+   [
+    "Satz,",
+    48.25,
+    48.58
+   ],
+   [
+    "der",
+    48.72,
+    48.82
+   ],
+   [
+    "am",
+    48.85,
+    49.03
+   ],
+   [
+    "Ende",
+    49.03,
+    49.27
+   ],
+   [
+    "nicht",
+    49.27,
+    49.51
+   ],
+   [
+    "bleiben",
+    49.51,
+    49.9
+   ],
+   [
+    "soll.",
+    49.93,
+    50.17
+   ],
+   [
+    "Engie,",
+    52.47,
+    53.06
+   ],
+   [
+    "bitte",
+    53.06,
+    53.36
+   ],
+   [
+    "die",
+    53.36,
+    53.48
+   ],
+   [
+    "letzten",
+    53.48,
+    53.9
+   ],
+   [
+    "5",
+    53.9,
+    54.2
+   ],
+   [
+    "Sekunden",
+    54.2,
+    54.71
+   ],
+   [
+    "ausscheiden.",
+    54.71,
+    55.34
+   ],
+   [
+    "Dann",
+    55.96,
+    56.12
+   ],
+   [
+    "verdunstet",
+    56.12,
+    56.66
+   ],
+   [
+    "das",
+    56.66,
+    56.81
+   ],
+   [
+    "Masser",
+    56.81,
+    57.11
+   ],
+   [
+    "nicht",
+    57.11,
+    57.35
+   ],
+   [
+    "so",
+    57.35,
+    57.53
+   ],
+   [
+    "schnell.",
+    57.53,
+    57.92
+   ],
+   [
+    "Engie,",
+    58.8,
+    58.83
+   ],
+   [
+    "nächstes",
+    59.17,
+    59.62
+   ],
+   [
+    "Video",
+    59.62,
+    60.07
+   ],
+   [
+    "einglinden.",
+    60.07,
+    60.69
+   ],
+   [
+    "Hier",
+    61.31,
+    61.52
+   ],
+   [
+    "nähti",
+    61.52,
+    61.92
+   ],
+   [
+    "das",
+    61.92,
+    62.08
+   ],
+   [
+    "ganze",
+    62.08,
+    62.44
+   ],
+   [
+    "Met",
+    62.44,
+    62.71
+   ],
+   [
+    "von",
+    62.74,
+    62.95
+   ],
+   [
+    "oben,",
+    62.95,
+    63.34
+   ],
+   [
+    "mit",
+    63.4,
+    63.64
+   ],
+   [
+    "allen",
+    63.64,
+    63.88
+   ],
+   [
+    "Pflanzen.",
+    63.88,
+    64.45
+   ],
+   [
+    "Ganz",
+    64.92,
+    65.17
+   ],
+   [
+    "hinten",
+    65.26,
+    65.57
+   ],
+   [
+    "steh'n",
+    65.57,
+    65.92
+   ],
+   [
+    "die",
+    65.92,
+    66.04
+   ],
+   [
+    "Monen",
+    66.04,
+    66.34
+   ],
+   [
+    "an",
+    66.34,
+    66.46
+   ],
+   [
+    "die",
+    66.46,
+    66.55
+   ],
+   [
+    "Bohnsteinen.",
+    66.55,
+    67.13
+   ],
+   [
+    "Engie,",
+    67.96,
+    67.99
+   ],
+   [
+    "zurück.",
+    68.41,
+    68.87
+   ],
+   [
+    "Wo",
+    69.49,
+    69.66
+   ],
+   [
+    "liegt",
+    69.66,
+    69.9
+   ],
+   [
+    "das",
+    69.93,
+    70.11
+   ],
+   [
+    "Almo",
+    70.17,
+    70.53
+   ],
+   [
+    "im",
+    70.56,
+    70.71
+   ],
+   [
+    "ganzen",
+    70.71,
+    71.1
+   ],
+   [
+    "Haus?",
+    71.1,
+    71.4
+   ],
+   [
+    "Engie,",
+    72.48,
+    72.51
+   ],
+   [
+    "Wild",
+    72.6,
+    72.96
+   ],
+   [
+    "2.",
+    72.96,
+    73.5
+   ],
+   [
+    "Und",
+    74.16,
+    74.35
+   ],
+   [
+    "das",
+    74.35,
+    74.56
+   ],
+   [
+    "ist",
+    74.56,
+    74.71
+   ],
+   [
+    "mein",
+    74.71,
+    74.89
+   ],
+   [
+    "Kater,",
+    74.89,
+    75.37
+   ],
+   [
+    "der",
+    75.46,
+    75.61
+   ],
+   [
+    "am",
+    75.61,
+    75.73
+   ],
+   [
+    "liebsten",
+    75.73,
+    76.18
+   ],
+   [
+    "mitten",
+    76.18,
+    76.45
+   ],
+   [
+    "im",
+    76.45,
+    76.57
+   ],
+   [
+    "Bett",
+    76.57,
+    76.84
+   ],
+   [
+    "liegt.",
+    76.84,
+    77.24
+   ],
+   [
+    "Jetzt",
+    77.84,
+    78.19
+   ],
+   [
+    "wird",
+    78.22,
+    78.46
+   ],
+   [
+    "mein",
+    78.46,
+    78.64
+   ],
+   [
+    "Kater",
+    78.64,
+    79.06
+   ],
+   [
+    "eingeblendet.",
+    79.06,
+    79.76
+   ],
+   [
+    "Er",
+    80.38,
+    80.47
+   ],
+   [
+    "schläft",
+    80.47,
+    80.83
+   ],
+   [
+    "notfast",
+    80.83,
+    81.37
+   ],
+   [
+    "den",
+    81.4,
+    81.58
+   ],
+   [
+    "ganzen",
+    81.58,
+    82
+   ],
+   [
+    "Tag.",
+    82,
+    82.36
+   ],
+   [
+    "Das",
+    82.83,
+    82.96
+   ],
+   [
+    "war",
+    82.96,
+    83.14
+   ],
+   [
+    "es",
+    83.14,
+    83.32
+   ],
+   [
+    "für",
+    83.38,
+    83.62
+   ],
+   [
+    "heute",
+    83.65,
+    84.01
+   ],
+   [
+    "bis",
+    84.1,
+    84.31
+   ],
+   [
+    "zum",
+    84.31,
+    84.55
+   ],
+   [
+    "nächsten",
+    84.55,
+    84.91
+   ],
+   [
+    "Mal.",
+    84.91,
+    85.3
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 3.206
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.656,
+    "e": 6.272
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus.",
+    "s": 6.872,
+    "e": 8.323
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 8.923,
+    "e": 11.056
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 11.506,
+    "e": 13.462
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus.",
+    "s": 14.062,
+    "e": 15.919
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 16.519,
+    "e": 19.129
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 19.579,
+    "e": 22.898
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 23.348,
+    "e": 26.2
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus.",
+    "s": 29.329,
+    "e": 31.694,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 32.294,
+    "e": 34.927
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus.",
+    "s": 35.527,
+    "e": 36.944
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 37.544,
+    "e": 40.59
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 41.04,
+    "e": 42.801
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder.",
+    "s": 43.401,
+    "e": 44.946
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 45.546,
+    "e": 47.281
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 47.731,
+    "e": 50.209
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "s": 52.481,
+    "e": 55.365,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 55.965,
+    "e": 57.972
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden.",
+    "s": 58.572,
+    "e": 60.713
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 61.313,
+    "e": 64.476
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 64.926,
+    "e": 67.152
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück.",
+    "s": 67.752,
+    "e": 68.895
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 69.495,
+    "e": 71.424
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei.",
+    "s": 72.024,
+    "e": 73.57
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 74.17,
+    "e": 77.255
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 77.855,
+    "e": 79.782
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 80.382,
+    "e": 82.382
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 82.832,
+    "e": 85.344
+   }
+  ]
+ },
+ "c": {
+  "stimme": "piper",
+  "tempo": 150,
+  "pause": 0.9,
+  "nach": null,
+  "rauschen": null,
+  "sekunden": 83.11439999999943,
+  "umgesetzt": 10,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus.",
+    "gehoert": "Reggie, das eben raus.",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus.",
+    "gehoert": "Reggie, den letzten Satz raus.",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus.",
+    "gehoert": "Reggie, die letzten 10 Sekunden heraus.",
+    "status": "ok",
+    "was": "Die 10 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus.",
+    "gehoert": "Reggie, ab hier heraus.",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder.",
+    "gehoert": "Reggie, ab hier wieder.",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "gehoert": "Regdie, bitte die letzten 5 Sekunden raus schneiden,",
+    "status": "ok",
+    "was": "Die 5 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden.",
+    "gehoert": "Regdie, nächstes Video einblenden.",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,6 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück.",
+    "gehoert": "Regi zurück,",
+    "status": "ok",
+    "was": "Einblendung endet hier",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei.",
+    "gehoert": "will 2",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird Menkata eingeblendet.",
+    "status": "ok",
+    "was": "Video 2 („Menkata“) eingeblendet, deine Stimme läuft weiter (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch mal ein Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Reggie, das eben raus. Im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Reggie, den letzten Satz raus. Die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Reggie, die letzten 10 Sekunden heraus. Zurück zum Garten, denn darum geht es heute. Reggie, ab hier heraus. Das hier soll niemand sehen, weil ich mich verhasbelt habe. Ich suche gerade noch meinen Zettel. Reggie, ab hier wieder. Gegossen wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Regdie, bitte die letzten 5 Sekunden raus schneiden, dann verdunste das Wasser nicht so schnell. Regdie, nächstes Video einblenden. Hier seht ihr das ganze Bit von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stangen. Regi zurück, so sieht es also im Ganzen aus. Regi will 2 und das ist Menkata, der am liebsten mitten im Bet liegt. Jetzt wird Menkata eingeblendet. Er schläft dort fast den Ganzen Tag. Das war es für heute bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.61,
+    0.86
+   ],
+   [
+    "zusammen,",
+    0.86,
+    1.37
+   ],
+   [
+    "heute",
+    1.59,
+    1.79
+   ],
+   [
+    "zeige",
+    1.79,
+    2.09
+   ],
+   [
+    "ich",
+    2.09,
+    2.21
+   ],
+   [
+    "euch",
+    2.21,
+    2.36
+   ],
+   [
+    "mal",
+    2.36,
+    2.51
+   ],
+   [
+    "ein",
+    2.51,
+    2.57
+   ],
+   [
+    "Garten.",
+    2.57,
+    2.98
+   ],
+   [
+    "Das",
+    3.46,
+    3.65
+   ],
+   [
+    "hier",
+    3.65,
+    3.92
+   ],
+   [
+    "war",
+    3.92,
+    4.04
+   ],
+   [
+    "jetzt",
+    4.04,
+    4.31
+   ],
+   [
+    "leider",
+    4.31,
+    4.58
+   ],
+   [
+    "ein",
+    4.58,
+    4.73
+   ],
+   [
+    "ganz",
+    4.73,
+    4.97
+   ],
+   [
+    "schlimmer",
+    4.97,
+    5.3
+   ],
+   [
+    "Versprecher.",
+    5.3,
+    5.84
+   ],
+   [
+    "Reggie,",
+    6.77,
+    7.22
+   ],
+   [
+    "das",
+    7.39,
+    7.56
+   ],
+   [
+    "eben",
+    7.56,
+    7.77
+   ],
+   [
+    "raus.",
+    7.77,
+    8.15
+   ],
+   [
+    "Im",
+    9.08,
+    9.24
+   ],
+   [
+    "Sommer",
+    9.24,
+    9.51
+   ],
+   [
+    "wachsen",
+    9.51,
+    9.9
+   ],
+   [
+    "hier",
+    9.9,
+    10.11
+   ],
+   [
+    "sehr",
+    10.11,
+    10.32
+   ],
+   [
+    "viele",
+    10.32,
+    10.62
+   ],
+   [
+    "Tomaten.",
+    10.62,
+    11.15
+   ],
+   [
+    "Dieser",
+    11.62,
+    11.85
+   ],
+   [
+    "Satz",
+    11.85,
+    12.09
+   ],
+   [
+    "ist",
+    12.09,
+    12.27
+   ],
+   [
+    "mir",
+    12.27,
+    12.42
+   ],
+   [
+    "auch",
+    12.42,
+    12.57
+   ],
+   [
+    "nicht",
+    12.57,
+    12.75
+   ],
+   [
+    "gut",
+    12.75,
+    12.93
+   ],
+   [
+    "gelungen.",
+    12.93,
+    13.35
+   ],
+   [
+    "Reggie,",
+    14.3,
+    14.76
+   ],
+   [
+    "den",
+    14.96,
+    15.08
+   ],
+   [
+    "letzten",
+    15.08,
+    15.38
+   ],
+   [
+    "Satz",
+    15.38,
+    15.59
+   ],
+   [
+    "raus.",
+    15.59,
+    15.95
+   ],
+   [
+    "Die",
+    16.89,
+    16.98
+   ],
+   [
+    "Tomaten",
+    16.98,
+    17.58
+   ],
+   [
+    "brauchen",
+    17.58,
+    17.94
+   ],
+   [
+    "viel",
+    17.94,
+    18.18
+   ],
+   [
+    "Sonne",
+    18.18,
+    18.63
+   ],
+   [
+    "und",
+    18.69,
+    18.87
+   ],
+   [
+    "viel",
+    18.87,
+    19.11
+   ],
+   [
+    "Wasser.",
+    19.11,
+    19.44
+   ],
+   [
+    "Gestern",
+    19.93,
+    20.46
+   ],
+   [
+    "war",
+    20.49,
+    20.7
+   ],
+   [
+    "ich",
+    20.7,
+    20.85
+   ],
+   [
+    "einkaufen",
+    20.85,
+    21.57
+   ],
+   [
+    "und",
+    21.57,
+    21.75
+   ],
+   [
+    "habe",
+    21.75,
+    22.02
+   ],
+   [
+    "den",
+    22.02,
+    22.14
+   ],
+   [
+    "Schlüssel",
+    22.14,
+    22.56
+   ],
+   [
+    "im",
+    22.56,
+    22.68
+   ],
+   [
+    "Auto",
+    22.68,
+    22.98
+   ],
+   [
+    "vergessen.",
+    22.98,
+    23.42
+   ],
+   [
+    "Das",
+    23.9,
+    24.06
+   ],
+   [
+    "war",
+    24.06,
+    24.24
+   ],
+   [
+    "wirklich",
+    24.24,
+    24.66
+   ],
+   [
+    "ärgerlich,",
+    24.66,
+    25.15
+   ],
+   [
+    "aber",
+    25.36,
+    25.56
+   ],
+   [
+    "es",
+    25.56,
+    25.68
+   ],
+   [
+    "gehört",
+    25.68,
+    26.04
+   ],
+   [
+    "nicht",
+    26.04,
+    26.28
+   ],
+   [
+    "hierher.",
+    26.28,
+    26.69
+   ],
+   [
+    "Reggie,",
+    29.72,
+    30.18
+   ],
+   [
+    "die",
+    30.35,
+    30.42
+   ],
+   [
+    "letzten",
+    30.42,
+    30.81
+   ],
+   [
+    "10",
+    30.81,
+    31.05
+   ],
+   [
+    "Sekunden",
+    31.05,
+    31.53
+   ],
+   [
+    "heraus.",
+    31.53,
+    31.91
+   ],
+   [
+    "Zurück",
+    32.84,
+    33.22
+   ],
+   [
+    "zum",
+    33.22,
+    33.37
+   ],
+   [
+    "Garten,",
+    33.37,
+    33.79
+   ],
+   [
+    "denn",
+    33.85,
+    34.03
+   ],
+   [
+    "darum",
+    34.03,
+    34.36
+   ],
+   [
+    "geht",
+    34.36,
+    34.54
+   ],
+   [
+    "es",
+    34.54,
+    34.66
+   ],
+   [
+    "heute.",
+    34.66,
+    35.02
+   ],
+   [
+    "Reggie,",
+    36,
+    36.42
+   ],
+   [
+    "ab",
+    36.58,
+    36.74
+   ],
+   [
+    "hier",
+    36.74,
+    36.92
+   ],
+   [
+    "heraus.",
+    36.92,
+    37.26
+   ],
+   [
+    "Das",
+    38.2,
+    38.41
+   ],
+   [
+    "hier",
+    38.41,
+    38.59
+   ],
+   [
+    "soll",
+    38.59,
+    38.8
+   ],
+   [
+    "niemand",
+    38.8,
+    39.1
+   ],
+   [
+    "sehen,",
+    39.1,
+    39.49
+   ],
+   [
+    "weil",
+    39.55,
+    39.76
+   ],
+   [
+    "ich",
+    39.76,
+    39.82
+   ],
+   [
+    "mich",
+    39.82,
+    40
+   ],
+   [
+    "verhasbelt",
+    40,
+    40.48
+   ],
+   [
+    "habe.",
+    40.48,
+    40.79
+   ],
+   [
+    "Ich",
+    41.26,
+    41.38
+   ],
+   [
+    "suche",
+    41.38,
+    41.71
+   ],
+   [
+    "gerade",
+    41.71,
+    42.01
+   ],
+   [
+    "noch",
+    42.01,
+    42.16
+   ],
+   [
+    "meinen",
+    42.16,
+    42.4
+   ],
+   [
+    "Zettel.",
+    42.4,
+    42.75
+   ],
+   [
+    "Reggie,",
+    43.7,
+    44.07
+   ],
+   [
+    "ab",
+    44.25,
+    44.43
+   ],
+   [
+    "hier",
+    44.43,
+    44.61
+   ],
+   [
+    "wieder.",
+    44.61,
+    44.95
+   ],
+   [
+    "Gegossen",
+    45.88,
+    46.3
+   ],
+   [
+    "wird",
+    46.3,
+    46.48
+   ],
+   [
+    "bei",
+    46.48,
+    46.63
+   ],
+   [
+    "mir",
+    46.63,
+    46.81
+   ],
+   [
+    "immer",
+    46.81,
+    47.02
+   ],
+   [
+    "am",
+    47.02,
+    47.2
+   ],
+   [
+    "Abend.",
+    47.2,
+    47.6
+   ],
+   [
+    "Und",
+    48.08,
+    48.28
+   ],
+   [
+    "noch",
+    48.28,
+    48.49
+   ],
+   [
+    "ein",
+    48.49,
+    48.67
+   ],
+   [
+    "Satz,",
+    48.67,
+    48.98
+   ],
+   [
+    "der",
+    49.21,
+    49.33
+   ],
+   [
+    "am",
+    49.33,
+    49.48
+   ],
+   [
+    "Ende",
+    49.48,
+    49.72
+   ],
+   [
+    "nicht",
+    49.72,
+    49.96
+   ],
+   [
+    "bleiben",
+    49.96,
+    50.32
+   ],
+   [
+    "soll.",
+    50.32,
+    50.62
+   ],
+   [
+    "Regdie,",
+    52.84,
+    53.31
+   ],
+   [
+    "bitte",
+    53.45,
+    53.66
+   ],
+   [
+    "die",
+    53.66,
+    53.78
+   ],
+   [
+    "letzten",
+    53.78,
+    54.14
+   ],
+   [
+    "5",
+    54.14,
+    54.41
+   ],
+   [
+    "Sekunden",
+    54.41,
+    54.95
+   ],
+   [
+    "raus",
+    54.95,
+    55.22
+   ],
+   [
+    "schneiden,",
+    55.22,
+    55.67
+   ],
+   [
+    "dann",
+    56.6,
+    56.76
+   ],
+   [
+    "verdunste",
+    56.76,
+    57.21
+   ],
+   [
+    "das",
+    57.27,
+    57.45
+   ],
+   [
+    "Wasser",
+    57.45,
+    57.72
+   ],
+   [
+    "nicht",
+    57.72,
+    57.9
+   ],
+   [
+    "so",
+    57.9,
+    58.02
+   ],
+   [
+    "schnell.",
+    58.02,
+    58.36
+   ],
+   [
+    "Regdie,",
+    59.31,
+    59.83
+   ],
+   [
+    "nächstes",
+    60.03,
+    60.37
+   ],
+   [
+    "Video",
+    60.37,
+    60.76
+   ],
+   [
+    "einblenden.",
+    60.76,
+    61.37
+   ],
+   [
+    "Hier",
+    62.31,
+    62.54
+   ],
+   [
+    "seht",
+    62.54,
+    62.87
+   ],
+   [
+    "ihr",
+    62.87,
+    62.99
+   ],
+   [
+    "das",
+    62.99,
+    63.11
+   ],
+   [
+    "ganze",
+    63.11,
+    63.41
+   ],
+   [
+    "Bit",
+    63.41,
+    63.62
+   ],
+   [
+    "von",
+    63.62,
+    63.8
+   ],
+   [
+    "oben",
+    63.8,
+    64.16
+   ],
+   [
+    "mit",
+    64.44,
+    64.58
+   ],
+   [
+    "allen",
+    64.58,
+    64.88
+   ],
+   [
+    "Pflanzen.",
+    64.88,
+    65.33
+   ],
+   [
+    "Ganz",
+    65.8,
+    66.05
+   ],
+   [
+    "hinten",
+    66.05,
+    66.41
+   ],
+   [
+    "stehen",
+    66.41,
+    66.68
+   ],
+   [
+    "die",
+    66.68,
+    66.77
+   ],
+   [
+    "Bohnen",
+    66.77,
+    67.16
+   ],
+   [
+    "an",
+    67.16,
+    67.28
+   ],
+   [
+    "ihren",
+    67.28,
+    67.46
+   ],
+   [
+    "Stangen.",
+    67.46,
+    67.85
+   ],
+   [
+    "Regi",
+    68.83,
+    69.34
+   ],
+   [
+    "zurück,",
+    69.34,
+    69.69
+   ],
+   [
+    "so",
+    70.63,
+    70.79
+   ],
+   [
+    "sieht",
+    70.79,
+    71
+   ],
+   [
+    "es",
+    71,
+    71.12
+   ],
+   [
+    "also",
+    71.12,
+    71.36
+   ],
+   [
+    "im",
+    71.36,
+    71.42
+   ],
+   [
+    "Ganzen",
+    71.42,
+    71.78
+   ],
+   [
+    "aus.",
+    71.78,
+    72.07
+   ],
+   [
+    "Regi",
+    72.11,
+    73.57
+   ],
+   [
+    "will",
+    73.63,
+    73.78
+   ],
+   [
+    "2",
+    73.78,
+    74.16
+   ],
+   [
+    "und",
+    75.1,
+    75.3
+   ],
+   [
+    "das",
+    75.3,
+    75.54
+   ],
+   [
+    "ist",
+    75.54,
+    75.72
+   ],
+   [
+    "Menkata,",
+    75.72,
+    76.4
+   ],
+   [
+    "der",
+    76.72,
+    76.83
+   ],
+   [
+    "am",
+    76.83,
+    76.95
+   ],
+   [
+    "liebsten",
+    76.95,
+    77.31
+   ],
+   [
+    "mitten",
+    77.31,
+    77.58
+   ],
+   [
+    "im",
+    77.58,
+    77.67
+   ],
+   [
+    "Bet",
+    77.67,
+    77.88
+   ],
+   [
+    "liegt.",
+    77.88,
+    78.23
+   ],
+   [
+    "Jetzt",
+    79.17,
+    79.43
+   ],
+   [
+    "wird",
+    79.43,
+    79.58
+   ],
+   [
+    "Menkata",
+    79.58,
+    80.09
+   ],
+   [
+    "eingeblendet.",
+    80.09,
+    80.83
+   ],
+   [
+    "Er",
+    81.78,
+    81.87
+   ],
+   [
+    "schläft",
+    81.87,
+    82.23
+   ],
+   [
+    "dort",
+    82.23,
+    82.38
+   ],
+   [
+    "fast",
+    82.38,
+    82.62
+   ],
+   [
+    "den",
+    82.62,
+    82.71
+   ],
+   [
+    "Ganzen",
+    82.71,
+    83.04
+   ],
+   [
+    "Tag.",
+    83.04,
+    83.33
+   ],
+   [
+    "Das",
+    83.81,
+    83.97
+   ],
+   [
+    "war",
+    83.97,
+    84.15
+   ],
+   [
+    "es",
+    84.15,
+    84.27
+   ],
+   [
+    "für",
+    84.27,
+    84.42
+   ],
+   [
+    "heute",
+    84.42,
+    84.86
+   ],
+   [
+    "bis",
+    84.99,
+    85.14
+   ],
+   [
+    "zum",
+    85.14,
+    85.29
+   ],
+   [
+    "nächsten",
+    85.29,
+    85.65
+   ],
+   [
+    "Mal.",
+    85.65,
+    85.91
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 3.005
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.455,
+    "e": 5.865
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus.",
+    "s": 6.765,
+    "e": 8.186
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 9.086,
+    "e": 11.17
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 11.62,
+    "e": 13.387
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus.",
+    "s": 14.287,
+    "e": 15.992
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 16.892,
+    "e": 19.474
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 19.924,
+    "e": 23.443
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 23.893,
+    "e": 26.713
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus.",
+    "s": 29.674,
+    "e": 31.942,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 32.842,
+    "e": 35.056
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus.",
+    "s": 35.956,
+    "e": 37.299
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 38.199,
+    "e": 40.809
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 41.259,
+    "e": 42.77
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder.",
+    "s": 43.67,
+    "e": 44.976
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 45.876,
+    "e": 47.633
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 48.083,
+    "e": 50.641
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "s": 52.833,
+    "e": 55.695,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 56.595,
+    "e": 58.39
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden.",
+    "s": 59.29,
+    "e": 61.394
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 62.294,
+    "e": 65.347
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 65.797,
+    "e": 67.883
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück.",
+    "s": 68.783,
+    "e": 69.725
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 70.625,
+    "e": 72.1
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei.",
+    "s": 73,
+    "e": 74.207
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 75.107,
+    "e": 78.263
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 79.163,
+    "e": 80.86
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 81.76,
+    "e": 83.358
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 83.808,
+    "e": 85.939
+   }
+  ]
+ },
+ "d": {
+  "stimme": "piper",
+  "tempo": 172,
+  "pause": 0.6,
+  "nach": null,
+  "rauschen": null,
+  "sekunden": 64.7325,
+  "umgesetzt": 9,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus.",
+    "gehoert": "Reggie, das eben raus.",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus.",
+    "gehoert": "Reggie, den letzten Satz raus.",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus.",
+    "gehoert": "Redie, die letzten Zehensikunden raus,",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "davor noch im Video: „Gestern war ich einkaufen un…“, „Das war wirklich ärgerlich, …“",
+    "heraus": false
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus.",
+    "gehoert": "ab hier raus.",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder.",
+    "gehoert": "ab hier wieder.",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "gehoert": "Regie, bitte die letzten 5 Sekunden rausschneiden.",
+    "status": "ok",
+    "was": "Die 5 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden.",
+    "gehoert": "Regie, nächstes Video einblenden.",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 4,7 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück.",
+    "gehoert": "Regie, zurück.",
+    "status": "ok",
+    "was": "Einblendung endet hier",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei.",
+    "gehoert": "Regie, Bild 2.",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (2,4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird mein Kater eingeblendet.",
+    "status": "ok",
+    "was": "Bild 2 („Kater“) eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Verspreche. Reggie, das eben raus. Im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Reggie, den letzten Satz raus. Die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Redie, die letzten Zehensikunden raus, zurück zum Garten, denn darum geht es heute. Redie, ab hier raus. Das hier soll niemand sehen, weil ich mich verhaspelt habe. Ich suche gerade noch meinen Zettel. Redie, ab hier wieder. Gegossen wird bei mir immer am Abend. Und noch ein Satz der am Ende nicht bleiben sollen. Regie, bitte die letzten 5 Sekunden rausschneiden. Dann verdunste das Wasser nicht zu schnell. Regie, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stamm. Regie, zurück. So sieht das also im Ganzen aus. Regie, Bild 2. Und das ist mein Kater, der am liebsten mitten im Beet liegt. Jetzt wird mein Kater eingeblendet. Er schläft dort fast den ganzen Tag. Das war es für heute, bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.63,
+    0.85
+   ],
+   [
+    "zusammen,",
+    0.85,
+    1.31
+   ],
+   [
+    "heute",
+    1.47,
+    1.63
+   ],
+   [
+    "zeige",
+    1.63,
+    1.96
+   ],
+   [
+    "ich",
+    1.96,
+    2.05
+   ],
+   [
+    "euch",
+    2.05,
+    2.2
+   ],
+   [
+    "meinen",
+    2.2,
+    2.41
+   ],
+   [
+    "Garten.",
+    2.41,
+    2.7
+   ],
+   [
+    "Das",
+    3.17,
+    3.34
+   ],
+   [
+    "hier",
+    3.34,
+    3.55
+   ],
+   [
+    "war",
+    3.55,
+    3.7
+   ],
+   [
+    "jetzt",
+    3.7,
+    3.94
+   ],
+   [
+    "leider",
+    3.94,
+    4.18
+   ],
+   [
+    "ein",
+    4.18,
+    4.27
+   ],
+   [
+    "ganz",
+    4.27,
+    4.48
+   ],
+   [
+    "schlimmer",
+    4.48,
+    4.72
+   ],
+   [
+    "Verspreche.",
+    4.72,
+    5.17
+   ],
+   [
+    "Reggie,",
+    5.79,
+    6.21
+   ],
+   [
+    "das",
+    6.37,
+    6.56
+   ],
+   [
+    "eben",
+    6.56,
+    6.71
+   ],
+   [
+    "raus.",
+    6.71,
+    7.05
+   ],
+   [
+    "Im",
+    7.69,
+    7.8
+   ],
+   [
+    "Sommer",
+    7.8,
+    8.07
+   ],
+   [
+    "wachsen",
+    8.07,
+    8.43
+   ],
+   [
+    "hier",
+    8.43,
+    8.61
+   ],
+   [
+    "sehr",
+    8.61,
+    8.79
+   ],
+   [
+    "viele",
+    8.79,
+    9.06
+   ],
+   [
+    "Tomaten.",
+    9.06,
+    9.53
+   ],
+   [
+    "Dieser",
+    10,
+    10.23
+   ],
+   [
+    "Satz",
+    10.23,
+    10.44
+   ],
+   [
+    "ist",
+    10.44,
+    10.59
+   ],
+   [
+    "mir",
+    10.59,
+    10.71
+   ],
+   [
+    "auch",
+    10.71,
+    10.86
+   ],
+   [
+    "nicht",
+    10.86,
+    11.01
+   ],
+   [
+    "gut",
+    11.01,
+    11.16
+   ],
+   [
+    "gelungen.",
+    11.16,
+    11.46
+   ],
+   [
+    "Reggie,",
+    12.09,
+    12.48
+   ],
+   [
+    "den",
+    12.66,
+    12.78
+   ],
+   [
+    "letzten",
+    12.78,
+    13.05
+   ],
+   [
+    "Satz",
+    13.05,
+    13.2
+   ],
+   [
+    "raus.",
+    13.2,
+    13.53
+   ],
+   [
+    "Die",
+    14.16,
+    14.26
+   ],
+   [
+    "Tomaten",
+    14.26,
+    14.74
+   ],
+   [
+    "brauchen",
+    14.74,
+    15.1
+   ],
+   [
+    "viel",
+    15.1,
+    15.28
+   ],
+   [
+    "Sonne",
+    15.28,
+    15.7
+   ],
+   [
+    "und",
+    15.7,
+    15.88
+   ],
+   [
+    "viel",
+    15.88,
+    16.09
+   ],
+   [
+    "Wasser.",
+    16.09,
+    16.41
+   ],
+   [
+    "Gestern",
+    16.89,
+    17.35
+   ],
+   [
+    "war",
+    17.41,
+    17.59
+   ],
+   [
+    "ich",
+    17.59,
+    17.71
+   ],
+   [
+    "einkaufen",
+    17.71,
+    18.28
+   ],
+   [
+    "und",
+    18.28,
+    18.43
+   ],
+   [
+    "habe",
+    18.43,
+    18.67
+   ],
+   [
+    "den",
+    18.67,
+    18.79
+   ],
+   [
+    "Schlüssel",
+    18.79,
+    19.15
+   ],
+   [
+    "im",
+    19.15,
+    19.27
+   ],
+   [
+    "Auto",
+    19.27,
+    19.54
+   ],
+   [
+    "vergessen.",
+    19.54,
+    19.92
+   ],
+   [
+    "Das",
+    20.39,
+    20.59
+   ],
+   [
+    "war",
+    20.59,
+    20.74
+   ],
+   [
+    "wirklich",
+    20.74,
+    21.07
+   ],
+   [
+    "ärgerlich,",
+    21.07,
+    21.53
+   ],
+   [
+    "aber",
+    21.75,
+    21.94
+   ],
+   [
+    "es",
+    21.94,
+    22
+   ],
+   [
+    "gehört",
+    22,
+    22.3
+   ],
+   [
+    "nicht",
+    22.3,
+    22.51
+   ],
+   [
+    "hierher.",
+    22.51,
+    22.88
+   ],
+   [
+    "Redie,",
+    26.67,
+    27.13
+   ],
+   [
+    "die",
+    27.13,
+    27.25
+   ],
+   [
+    "letzten",
+    27.25,
+    27.61
+   ],
+   [
+    "Zehensikunden",
+    27.61,
+    27.91
+   ],
+   [
+    "raus,",
+    28.18,
+    28.52
+   ],
+   [
+    "zurück",
+    29.15,
+    29.42
+   ],
+   [
+    "zum",
+    29.42,
+    29.57
+   ],
+   [
+    "Garten,",
+    29.57,
+    29.99
+   ],
+   [
+    "denn",
+    30.02,
+    30.17
+   ],
+   [
+    "darum",
+    30.17,
+    30.44
+   ],
+   [
+    "geht",
+    30.44,
+    30.62
+   ],
+   [
+    "es",
+    30.62,
+    30.71
+   ],
+   [
+    "heute.",
+    30.71,
+    31.05
+   ],
+   [
+    "Redie,",
+    31.07,
+    32.03
+   ],
+   [
+    "ab",
+    32.03,
+    32.21
+   ],
+   [
+    "hier",
+    32.21,
+    32.45
+   ],
+   [
+    "raus.",
+    32.45,
+    32.74
+   ],
+   [
+    "Das",
+    33.37,
+    33.54
+   ],
+   [
+    "hier",
+    33.54,
+    33.72
+   ],
+   [
+    "soll",
+    33.72,
+    33.9
+   ],
+   [
+    "niemand",
+    33.9,
+    34.2
+   ],
+   [
+    "sehen,",
+    34.2,
+    34.53
+   ],
+   [
+    "weil",
+    34.59,
+    34.74
+   ],
+   [
+    "ich",
+    34.74,
+    34.8
+   ],
+   [
+    "mich",
+    34.8,
+    34.95
+   ],
+   [
+    "verhaspelt",
+    34.95,
+    35.4
+   ],
+   [
+    "habe.",
+    35.4,
+    35.62
+   ],
+   [
+    "Ich",
+    36.09,
+    36.21
+   ],
+   [
+    "suche",
+    36.21,
+    36.51
+   ],
+   [
+    "gerade",
+    36.51,
+    36.78
+   ],
+   [
+    "noch",
+    36.78,
+    36.93
+   ],
+   [
+    "meinen",
+    36.93,
+    37.14
+   ],
+   [
+    "Zettel.",
+    37.14,
+    37.4
+   ],
+   [
+    "Redie,",
+    37.44,
+    38.61
+   ],
+   [
+    "ab",
+    38.65,
+    38.79
+   ],
+   [
+    "hier",
+    38.79,
+    38.94
+   ],
+   [
+    "wieder.",
+    38.94,
+    39.21
+   ],
+   [
+    "Gegossen",
+    39.84,
+    40.26
+   ],
+   [
+    "wird",
+    40.26,
+    40.44
+   ],
+   [
+    "bei",
+    40.44,
+    40.59
+   ],
+   [
+    "mir",
+    40.59,
+    40.74
+   ],
+   [
+    "immer",
+    40.74,
+    40.95
+   ],
+   [
+    "am",
+    40.95,
+    41.07
+   ],
+   [
+    "Abend.",
+    41.07,
+    41.36
+   ],
+   [
+    "Und",
+    41.84,
+    42
+   ],
+   [
+    "noch",
+    42,
+    42.21
+   ],
+   [
+    "ein",
+    42.21,
+    42.36
+   ],
+   [
+    "Satz",
+    42.36,
+    42.64
+   ],
+   [
+    "der",
+    42.77,
+    42.9
+   ],
+   [
+    "am",
+    42.9,
+    43.02
+   ],
+   [
+    "Ende",
+    43.02,
+    43.23
+   ],
+   [
+    "nicht",
+    43.23,
+    43.44
+   ],
+   [
+    "bleiben",
+    43.44,
+    43.77
+   ],
+   [
+    "sollen.",
+    43.77,
+    44.01
+   ],
+   [
+    "Regie,",
+    46.6,
+    47.07
+   ],
+   [
+    "bitte",
+    47.24,
+    47.45
+   ],
+   [
+    "die",
+    47.45,
+    47.54
+   ],
+   [
+    "letzten",
+    47.54,
+    47.87
+   ],
+   [
+    "5",
+    47.87,
+    48.08
+   ],
+   [
+    "Sekunden",
+    48.08,
+    48.5
+   ],
+   [
+    "rausschneiden.",
+    48.5,
+    49.15
+   ],
+   [
+    "Dann",
+    49.78,
+    49.94
+   ],
+   [
+    "verdunste",
+    49.94,
+    50.3
+   ],
+   [
+    "das",
+    50.36,
+    50.48
+   ],
+   [
+    "Wasser",
+    50.48,
+    50.75
+   ],
+   [
+    "nicht",
+    50.75,
+    50.87
+   ],
+   [
+    "zu",
+    50.87,
+    50.96
+   ],
+   [
+    "schnell.",
+    50.96,
+    51.23
+   ],
+   [
+    "Regie,",
+    51.85,
+    52.31
+   ],
+   [
+    "nächstes",
+    52.4,
+    52.76
+   ],
+   [
+    "Video",
+    52.76,
+    53.06
+   ],
+   [
+    "einblenden.",
+    53.06,
+    53.58
+   ],
+   [
+    "Hier",
+    54.23,
+    54.34
+   ],
+   [
+    "seht",
+    54.34,
+    54.58
+   ],
+   [
+    "ihr",
+    54.58,
+    54.67
+   ],
+   [
+    "das",
+    54.67,
+    54.76
+   ],
+   [
+    "ganze",
+    54.76,
+    55.03
+   ],
+   [
+    "Beet",
+    55.03,
+    55.21
+   ],
+   [
+    "von",
+    55.21,
+    55.39
+   ],
+   [
+    "oben",
+    55.39,
+    55.66
+   ],
+   [
+    "mit",
+    55.8,
+    55.93
+   ],
+   [
+    "allen",
+    55.93,
+    56.17
+   ],
+   [
+    "Pflanzen.",
+    56.17,
+    56.59
+   ],
+   [
+    "Ganz",
+    57.08,
+    57.31
+   ],
+   [
+    "hinten",
+    57.31,
+    57.61
+   ],
+   [
+    "stehen",
+    57.61,
+    57.88
+   ],
+   [
+    "die",
+    57.88,
+    57.94
+   ],
+   [
+    "Bohnen",
+    57.94,
+    58.27
+   ],
+   [
+    "an",
+    58.27,
+    58.36
+   ],
+   [
+    "ihren",
+    58.36,
+    58.57
+   ],
+   [
+    "Stamm.",
+    58.57,
+    58.88
+   ],
+   [
+    "Regie,",
+    59.53,
+    59.92
+   ],
+   [
+    "zurück.",
+    59.98,
+    60.34
+   ],
+   [
+    "So",
+    60.97,
+    61.1
+   ],
+   [
+    "sieht",
+    61.1,
+    61.28
+   ],
+   [
+    "das",
+    61.28,
+    61.4
+   ],
+   [
+    "also",
+    61.4,
+    61.64
+   ],
+   [
+    "im",
+    61.64,
+    61.73
+   ],
+   [
+    "Ganzen",
+    61.73,
+    62
+   ],
+   [
+    "aus.",
+    62,
+    62.26
+   ],
+   [
+    "Regie,",
+    62.92,
+    63.29
+   ],
+   [
+    "Bild",
+    63.48,
+    63.65
+   ],
+   [
+    "2.",
+    63.65,
+    63.97
+   ],
+   [
+    "Und",
+    64.59,
+    64.77
+   ],
+   [
+    "das",
+    64.77,
+    64.98
+   ],
+   [
+    "ist",
+    64.98,
+    65.1
+   ],
+   [
+    "mein",
+    65.1,
+    65.22
+   ],
+   [
+    "Kater,",
+    65.22,
+    65.66
+   ],
+   [
+    "der",
+    65.87,
+    65.97
+   ],
+   [
+    "am",
+    65.97,
+    66.06
+   ],
+   [
+    "liebsten",
+    66.06,
+    66.33
+   ],
+   [
+    "mitten",
+    66.33,
+    66.63
+   ],
+   [
+    "im",
+    66.63,
+    66.72
+   ],
+   [
+    "Beet",
+    66.72,
+    66.87
+   ],
+   [
+    "liegt.",
+    66.87,
+    67.17
+   ],
+   [
+    "Jetzt",
+    67.8,
+    68.01
+   ],
+   [
+    "wird",
+    68.01,
+    68.16
+   ],
+   [
+    "mein",
+    68.16,
+    68.31
+   ],
+   [
+    "Kater",
+    68.31,
+    68.61
+   ],
+   [
+    "eingeblendet.",
+    68.61,
+    69.16
+   ],
+   [
+    "Er",
+    69.78,
+    69.9
+   ],
+   [
+    "schläft",
+    69.9,
+    70.14
+   ],
+   [
+    "dort",
+    70.14,
+    70.29
+   ],
+   [
+    "fast",
+    70.29,
+    70.5
+   ],
+   [
+    "den",
+    70.5,
+    70.59
+   ],
+   [
+    "ganzen",
+    70.59,
+    70.86
+   ],
+   [
+    "Tag.",
+    70.86,
+    71.11
+   ],
+   [
+    "Das",
+    71.59,
+    71.76
+   ],
+   [
+    "war",
+    71.76,
+    71.94
+   ],
+   [
+    "es",
+    71.94,
+    72
+   ],
+   [
+    "für",
+    72,
+    72.18
+   ],
+   [
+    "heute,",
+    72.18,
+    72.54
+   ],
+   [
+    "bis",
+    72.68,
+    72.81
+   ],
+   [
+    "zum",
+    72.81,
+    72.96
+   ],
+   [
+    "nächsten",
+    72.96,
+    73.26
+   ],
+   [
+    "Mal.",
+    73.26,
+    73.46
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 2.721
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.171,
+    "e": 5.192
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus.",
+    "s": 5.792,
+    "e": 7.09
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 7.69,
+    "e": 9.553
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 10.003,
+    "e": 11.485
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus.",
+    "s": 12.085,
+    "e": 13.563
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 14.163,
+    "e": 16.44
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 16.89,
+    "e": 19.94
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 20.39,
+    "e": 22.897
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus.",
+    "s": 26.64,
+    "e": 28.546,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 29.146,
+    "e": 31.069
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus.",
+    "s": 31.669,
+    "e": 32.773
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 33.373,
+    "e": 35.64
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 36.09,
+    "e": 37.42
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder.",
+    "s": 38.02,
+    "e": 39.235
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 39.835,
+    "e": 41.394
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 41.844,
+    "e": 44.032
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden.",
+    "s": 46.594,
+    "e": 49.17,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 49.77,
+    "e": 51.259
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden.",
+    "s": 51.859,
+    "e": 53.598
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 54.198,
+    "e": 56.632
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 57.082,
+    "e": 58.897
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück.",
+    "s": 59.497,
+    "e": 60.37
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 60.97,
+    "e": 62.287
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei.",
+    "s": 62.887,
+    "e": 63.996
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 64.596,
+    "e": 67.2
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 67.8,
+    "e": 69.182
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 69.782,
+    "e": 71.138
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 71.588,
+    "e": 73.49
+   }
+  ]
+ },
+ "e": {
+  "stimme": "piper",
+  "tempo": 150,
+  "pause": 0.6,
+  "nach": 0.15,
+  "rauschen": null,
+  "sekunden": 80.38290000000038,
+  "umgesetzt": 8,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus,",
+    "gehoert": "das eben raus,",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (3 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus,",
+    "gehoert": "der letzten Satz raus,",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus,",
+    "gehoert": "Regi, die letzten 10 Sekunden raus,",
+    "status": "ok",
+    "was": "Die 10 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus,",
+    "gehoert": "ab hier raus,",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder,",
+    "gehoert": "ab hier wieder,",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden,",
+    "gehoert": "Redy, bitte die letzten 5 Sekunden raus schneiden,",
+    "status": "ok",
+    "was": "Die 5 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden,",
+    "gehoert": "nächstes Video einblönten,",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": false
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück,",
+    "gehoert": "zurück",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "keine Einblendung endet bei 21.61 s",
+    "heraus": false
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei,",
+    "gehoert": "Regi will 2",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird Mankata eingelblendet.",
+    "status": "",
+    "was": "",
+    "ok": false,
+    "warum": "der Satz ist noch im Video",
+    "heraus": false
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Retti, das eben raus, im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Retti, der letzten Satz raus, die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Regi, die letzten 10 Sekunden raus, zurück zum Garten, denn darum geht es heute. Regi, ab hier raus, das hier soll niemand sehen, weil ich mich verhaspit habe. Ich suche gerade noch meinen Zettel. Regi, ab hier wieder, be kosten wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Redy, bitte die letzten 5 Sekunden raus schneiden, dann verdunste das Wasser nicht zu schnell. Redy, nächstes Video einblönten, hier seht ihr das ganze Bede von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stammen. Redy zurück so sieht das also im Ganzen aus. Regi will 2 und das ist Mankata, der am liebsten mitten im Beet liegt. Jetzt wird Mankata eingelblendet. Er schläft dort fast den ganzen Tag. Das war es für heute, bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.61,
+    0.83
+   ],
+   [
+    "zusammen,",
+    0.83,
+    1.33
+   ],
+   [
+    "heute",
+    1.53,
+    1.73
+   ],
+   [
+    "zeige",
+    1.73,
+    2.09
+   ],
+   [
+    "ich",
+    2.09,
+    2.21
+   ],
+   [
+    "euch",
+    2.21,
+    2.36
+   ],
+   [
+    "meinen",
+    2.36,
+    2.6
+   ],
+   [
+    "Garten.",
+    2.6,
+    2.99
+   ],
+   [
+    "Das",
+    3.47,
+    3.68
+   ],
+   [
+    "hier",
+    3.68,
+    3.89
+   ],
+   [
+    "war",
+    3.89,
+    4.04
+   ],
+   [
+    "jetzt",
+    4.04,
+    4.37
+   ],
+   [
+    "leider",
+    4.37,
+    4.64
+   ],
+   [
+    "ein",
+    4.64,
+    4.79
+   ],
+   [
+    "ganz",
+    4.79,
+    5.06
+   ],
+   [
+    "schlimmer",
+    5.06,
+    5.36
+   ],
+   [
+    "Versprecher.",
+    5.36,
+    5.93
+   ],
+   [
+    "Retti,",
+    5.93,
+    7.06
+   ],
+   [
+    "das",
+    7.12,
+    7.3
+   ],
+   [
+    "eben",
+    7.3,
+    7.54
+   ],
+   [
+    "raus,",
+    7.54,
+    7.96
+   ],
+   [
+    "im",
+    8.15,
+    8.26
+   ],
+   [
+    "Sommer",
+    8.26,
+    8.56
+   ],
+   [
+    "wachsen",
+    8.56,
+    8.95
+   ],
+   [
+    "hier",
+    8.95,
+    9.13
+   ],
+   [
+    "sehr",
+    9.13,
+    9.43
+   ],
+   [
+    "viele",
+    9.43,
+    9.73
+   ],
+   [
+    "Tomaten.",
+    9.73,
+    10.25
+   ],
+   [
+    "Dieser",
+    10.73,
+    10.96
+   ],
+   [
+    "Satz",
+    10.96,
+    11.23
+   ],
+   [
+    "ist",
+    11.23,
+    11.41
+   ],
+   [
+    "mir",
+    11.41,
+    11.53
+   ],
+   [
+    "auch",
+    11.53,
+    11.71
+   ],
+   [
+    "nicht",
+    11.71,
+    11.92
+   ],
+   [
+    "gut",
+    11.92,
+    12.07
+   ],
+   [
+    "gelungen.",
+    12.07,
+    12.51
+   ],
+   [
+    "Retti,",
+    12.52,
+    13.87
+   ],
+   [
+    "der",
+    13.92,
+    14.02
+   ],
+   [
+    "letzten",
+    14.02,
+    14.35
+   ],
+   [
+    "Satz",
+    14.35,
+    14.53
+   ],
+   [
+    "raus,",
+    14.53,
+    14.91
+   ],
+   [
+    "die",
+    15.09,
+    15.19
+   ],
+   [
+    "Tomaten",
+    15.19,
+    15.7
+   ],
+   [
+    "brauchen",
+    15.7,
+    16.03
+   ],
+   [
+    "viel",
+    16.03,
+    16.27
+   ],
+   [
+    "Sonne",
+    16.27,
+    16.66
+   ],
+   [
+    "und",
+    16.69,
+    16.87
+   ],
+   [
+    "viel",
+    16.87,
+    17.11
+   ],
+   [
+    "Wasser.",
+    17.11,
+    17.43
+   ],
+   [
+    "Gestern",
+    17.91,
+    18.4
+   ],
+   [
+    "war",
+    18.46,
+    18.64
+   ],
+   [
+    "ich",
+    18.64,
+    18.79
+   ],
+   [
+    "einkaufen",
+    18.79,
+    19.51
+   ],
+   [
+    "und",
+    19.51,
+    19.75
+   ],
+   [
+    "habe",
+    19.75,
+    20.02
+   ],
+   [
+    "den",
+    20.02,
+    20.14
+   ],
+   [
+    "Schlüssel",
+    20.14,
+    20.56
+   ],
+   [
+    "im",
+    20.56,
+    20.68
+   ],
+   [
+    "Auto",
+    20.68,
+    20.98
+   ],
+   [
+    "vergessen.",
+    20.98,
+    21.4
+   ],
+   [
+    "Das",
+    21.88,
+    22.09
+   ],
+   [
+    "war",
+    22.09,
+    22.27
+   ],
+   [
+    "wirklich",
+    22.27,
+    22.72
+   ],
+   [
+    "ärgerlich,",
+    22.72,
+    23.29
+   ],
+   [
+    "aber",
+    23.43,
+    23.68
+   ],
+   [
+    "es",
+    23.68,
+    23.77
+   ],
+   [
+    "gehört",
+    23.77,
+    24.1
+   ],
+   [
+    "nicht",
+    24.1,
+    24.31
+   ],
+   [
+    "hierher.",
+    24.31,
+    24.73
+   ],
+   [
+    "Regi,",
+    27.68,
+    28.29
+   ],
+   [
+    "die",
+    28.33,
+    28.41
+   ],
+   [
+    "letzten",
+    28.41,
+    28.77
+   ],
+   [
+    "10",
+    28.77,
+    28.98
+   ],
+   [
+    "Sekunden",
+    28.98,
+    29.49
+   ],
+   [
+    "raus,",
+    29.49,
+    29.87
+   ],
+   [
+    "zurück",
+    30.05,
+    30.42
+   ],
+   [
+    "zum",
+    30.42,
+    30.6
+   ],
+   [
+    "Garten,",
+    30.6,
+    30.99
+   ],
+   [
+    "denn",
+    31.13,
+    31.26
+   ],
+   [
+    "darum",
+    31.26,
+    31.56
+   ],
+   [
+    "geht",
+    31.56,
+    31.74
+   ],
+   [
+    "es",
+    31.74,
+    31.86
+   ],
+   [
+    "heute.",
+    31.86,
+    32.19
+   ],
+   [
+    "Regi,",
+    32.25,
+    33.29
+   ],
+   [
+    "ab",
+    33.29,
+    33.44
+   ],
+   [
+    "hier",
+    33.44,
+    33.65
+   ],
+   [
+    "raus,",
+    33.65,
+    34
+   ],
+   [
+    "das",
+    34.21,
+    34.4
+   ],
+   [
+    "hier",
+    34.4,
+    34.58
+   ],
+   [
+    "soll",
+    34.58,
+    34.76
+   ],
+   [
+    "niemand",
+    34.76,
+    35.18
+   ],
+   [
+    "sehen,",
+    35.18,
+    35.61
+   ],
+   [
+    "weil",
+    35.77,
+    35.9
+   ],
+   [
+    "ich",
+    35.9,
+    35.99
+   ],
+   [
+    "mich",
+    35.99,
+    36.14
+   ],
+   [
+    "verhaspit",
+    36.14,
+    36.59
+   ],
+   [
+    "habe.",
+    36.59,
+    36.87
+   ],
+   [
+    "Ich",
+    37.33,
+    37.46
+   ],
+   [
+    "suche",
+    37.46,
+    37.76
+   ],
+   [
+    "gerade",
+    37.76,
+    38.03
+   ],
+   [
+    "noch",
+    38.03,
+    38.18
+   ],
+   [
+    "meinen",
+    38.18,
+    38.45
+   ],
+   [
+    "Zettel.",
+    38.45,
+    38.8
+   ],
+   [
+    "Regi,",
+    38.84,
+    40.18
+   ],
+   [
+    "ab",
+    40.22,
+    40.39
+   ],
+   [
+    "hier",
+    40.39,
+    40.6
+   ],
+   [
+    "wieder,",
+    40.6,
+    40.95
+   ],
+   [
+    "be",
+    41.12,
+    41.2
+   ],
+   [
+    "kosten",
+    41.2,
+    41.56
+   ],
+   [
+    "wird",
+    41.56,
+    41.74
+   ],
+   [
+    "bei",
+    41.74,
+    41.92
+   ],
+   [
+    "mir",
+    41.92,
+    42.07
+   ],
+   [
+    "immer",
+    42.07,
+    42.31
+   ],
+   [
+    "am",
+    42.31,
+    42.49
+   ],
+   [
+    "Abend.",
+    42.49,
+    42.87
+   ],
+   [
+    "Und",
+    43.36,
+    43.54
+   ],
+   [
+    "noch",
+    43.54,
+    43.75
+   ],
+   [
+    "ein",
+    43.75,
+    43.93
+   ],
+   [
+    "Satz,",
+    43.93,
+    44.29
+   ],
+   [
+    "der",
+    44.49,
+    44.59
+   ],
+   [
+    "am",
+    44.59,
+    44.74
+   ],
+   [
+    "Ende",
+    44.74,
+    44.95
+   ],
+   [
+    "nicht",
+    44.95,
+    45.22
+   ],
+   [
+    "bleiben",
+    45.22,
+    45.58
+   ],
+   [
+    "soll.",
+    45.58,
+    45.86
+   ],
+   [
+    "Redy,",
+    48.14,
+    48.87
+   ],
+   [
+    "bitte",
+    48.92,
+    49.11
+   ],
+   [
+    "die",
+    49.11,
+    49.2
+   ],
+   [
+    "letzten",
+    49.2,
+    49.59
+   ],
+   [
+    "5",
+    49.59,
+    49.83
+   ],
+   [
+    "Sekunden",
+    49.83,
+    50.31
+   ],
+   [
+    "raus",
+    50.31,
+    50.58
+   ],
+   [
+    "schneiden,",
+    50.58,
+    51.08
+   ],
+   [
+    "dann",
+    51.26,
+    51.45
+   ],
+   [
+    "verdunste",
+    51.45,
+    51.9
+   ],
+   [
+    "das",
+    51.99,
+    52.17
+   ],
+   [
+    "Wasser",
+    52.17,
+    52.44
+   ],
+   [
+    "nicht",
+    52.44,
+    52.59
+   ],
+   [
+    "zu",
+    52.59,
+    52.71
+   ],
+   [
+    "schnell.",
+    52.71,
+    53.05
+   ],
+   [
+    "Redy,",
+    53.07,
+    54.2
+   ],
+   [
+    "nächstes",
+    54.25,
+    54.62
+   ],
+   [
+    "Video",
+    54.62,
+    55.01
+   ],
+   [
+    "einblönten,",
+    55.01,
+    55.76
+   ],
+   [
+    "hier",
+    55.87,
+    56.03
+   ],
+   [
+    "seht",
+    56.03,
+    56.3
+   ],
+   [
+    "ihr",
+    56.3,
+    56.39
+   ],
+   [
+    "das",
+    56.39,
+    56.51
+   ],
+   [
+    "ganze",
+    56.51,
+    56.84
+   ],
+   [
+    "Bede",
+    56.84,
+    57.05
+   ],
+   [
+    "von",
+    57.05,
+    57.26
+   ],
+   [
+    "oben",
+    57.26,
+    57.65
+   ],
+   [
+    "mit",
+    57.86,
+    57.98
+   ],
+   [
+    "allen",
+    57.98,
+    58.28
+   ],
+   [
+    "Pflanzen.",
+    58.28,
+    58.75
+   ],
+   [
+    "Ganz",
+    59.22,
+    59.45
+   ],
+   [
+    "hinten",
+    59.45,
+    59.81
+   ],
+   [
+    "stehen",
+    59.81,
+    60.11
+   ],
+   [
+    "die",
+    60.11,
+    60.23
+   ],
+   [
+    "Bohnen",
+    60.23,
+    60.59
+   ],
+   [
+    "an",
+    60.59,
+    60.74
+   ],
+   [
+    "ihren",
+    60.74,
+    60.92
+   ],
+   [
+    "Stammen.",
+    60.92,
+    61.32
+   ],
+   [
+    "Redy",
+    61.34,
+    62.37
+   ],
+   [
+    "zurück",
+    62.37,
+    62.8
+   ],
+   [
+    "so",
+    62.98,
+    63.18
+   ],
+   [
+    "sieht",
+    63.18,
+    63.39
+   ],
+   [
+    "das",
+    63.39,
+    63.57
+   ],
+   [
+    "also",
+    63.57,
+    63.84
+   ],
+   [
+    "im",
+    63.84,
+    63.93
+   ],
+   [
+    "Ganzen",
+    63.93,
+    64.26
+   ],
+   [
+    "aus.",
+    64.26,
+    64.55
+   ],
+   [
+    "Regi",
+    65.2,
+    65.78
+   ],
+   [
+    "will",
+    65.83,
+    65.96
+   ],
+   [
+    "2",
+    65.96,
+    66.38
+   ],
+   [
+    "und",
+    66.55,
+    66.74
+   ],
+   [
+    "das",
+    66.74,
+    66.92
+   ],
+   [
+    "ist",
+    66.92,
+    67.1
+   ],
+   [
+    "Mankata,",
+    67.1,
+    67.72
+   ],
+   [
+    "der",
+    67.99,
+    68.09
+   ],
+   [
+    "am",
+    68.09,
+    68.21
+   ],
+   [
+    "liebsten",
+    68.21,
+    68.57
+   ],
+   [
+    "mitten",
+    68.57,
+    68.87
+   ],
+   [
+    "im",
+    68.87,
+    68.96
+   ],
+   [
+    "Beet",
+    68.96,
+    69.17
+   ],
+   [
+    "liegt.",
+    69.17,
+    69.56
+   ],
+   [
+    "Jetzt",
+    70.14,
+    70.44
+   ],
+   [
+    "wird",
+    70.44,
+    70.62
+   ],
+   [
+    "Mankata",
+    70.62,
+    71.07
+   ],
+   [
+    "eingelblendet.",
+    71.07,
+    71.8
+   ],
+   [
+    "Er",
+    72.43,
+    72.52
+   ],
+   [
+    "schläft",
+    72.52,
+    72.88
+   ],
+   [
+    "dort",
+    72.88,
+    73.06
+   ],
+   [
+    "fast",
+    73.06,
+    73.27
+   ],
+   [
+    "den",
+    73.27,
+    73.39
+   ],
+   [
+    "ganzen",
+    73.39,
+    73.69
+   ],
+   [
+    "Tag.",
+    73.69,
+    74.01
+   ],
+   [
+    "Das",
+    74.5,
+    74.65
+   ],
+   [
+    "war",
+    74.65,
+    74.86
+   ],
+   [
+    "es",
+    74.86,
+    74.95
+   ],
+   [
+    "für",
+    74.95,
+    75.1
+   ],
+   [
+    "heute,",
+    75.1,
+    75.49
+   ],
+   [
+    "bis",
+    75.58,
+    75.76
+   ],
+   [
+    "zum",
+    75.76,
+    75.91
+   ],
+   [
+    "nächsten",
+    75.91,
+    76.27
+   ],
+   [
+    "Mal.",
+    76.27,
+    76.54
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 3.014
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.464,
+    "e": 5.956
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus,",
+    "s": 6.556,
+    "e": 8
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 8.15,
+    "e": 10.275
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 10.725,
+    "e": 12.536
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus,",
+    "s": 13.136,
+    "e": 14.945
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 15.095,
+    "e": 17.465
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 17.915,
+    "e": 21.425
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 21.875,
+    "e": 24.756
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus,",
+    "s": 27.665,
+    "e": 29.902,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 30.052,
+    "e": 32.228
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus,",
+    "s": 32.828,
+    "e": 34.053
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 34.203,
+    "e": 36.886
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 37.336,
+    "e": 38.826
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder,",
+    "s": 39.426,
+    "e": 40.974
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 41.124,
+    "e": 42.91
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 43.36,
+    "e": 45.888
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden,",
+    "s": 48.11,
+    "e": 51.1,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 51.25,
+    "e": 53.073
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden,",
+    "s": 53.673,
+    "e": 55.645
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 55.795,
+    "e": 58.767
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 59.217,
+    "e": 61.345
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück,",
+    "s": 61.945,
+    "e": 62.828
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 62.978,
+    "e": 64.584
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei,",
+    "s": 65.184,
+    "e": 66.403
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 66.553,
+    "e": 69.54
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 70.14,
+    "e": 71.826
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 72.426,
+    "e": 74.047
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 74.497,
+    "e": 76.572
+   }
+  ]
+ },
+ "f": {
+  "stimme": "piper",
+  "tempo": 150,
+  "pause": 0.6,
+  "nach": 0.15,
+  "rauschen": 22,
+  "sekunden": 65.11839999999944,
+  "umgesetzt": 10,
+  "zeilen": [
+   {
+    "nr": 1,
+    "soll": "Regie: das eben raus,",
+    "gehoert": "Regdie, das eben raus,",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 2,
+    "soll": "Regie: den letzten Satz raus,",
+    "gehoert": "Regdie, der letzten Satz raus,",
+    "status": "ok",
+    "was": "Den Satz davor herausgeschnitten (2 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 3,
+    "soll": "Regie: die letzten zehn Sekunden raus,",
+    "gehoert": "Reggie, die letzten 10 Sekunden raus,",
+    "status": "ok",
+    "was": "Die 10 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 4,
+    "soll": "Regie: ab hier raus,",
+    "gehoert": "Reggie, ab hier raus,",
+    "status": "ok",
+    "was": "Ab hier herausgeschnitten, bis du „wieder“ sagst",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 5,
+    "soll": "Regie: ab hier wieder,",
+    "gehoert": "Reggie, ab hier wieder,",
+    "status": "ok",
+    "was": "Ab hier wieder im Video",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 6,
+    "soll": "Regie: bitte die letzten fünf Sekunden rausschneiden,",
+    "gehoert": "Regdie, bitte die letzten 5 Sekunden rausschneiden,",
+    "status": "ok",
+    "was": "Die 5 Sekunden davor herausgeschnitten",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 7,
+    "soll": "Regie: nächstes Video einblenden,",
+    "gehoert": "Regdie, nächstes Video einblenden.",
+    "status": "ok",
+    "was": "Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 5,5 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 8,
+    "soll": "Regie: zurück,",
+    "gehoert": "Regdie, zurück,",
+    "status": "ok",
+    "was": "Einblendung endet hier",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 9,
+    "soll": "Regie: Bild zwei,",
+    "gehoert": "Regdie, Bild 2.",
+    "status": "ok",
+    "was": "Bild 2 eingeblendet (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   },
+   {
+    "nr": 10,
+    "soll": "Jetzt wird mein Kater eingeblendet.",
+    "gehoert": "Jetzt wird Menkata eingeblendet.",
+    "status": "ok",
+    "was": "Video 2 („Menkata“) eingeblendet, deine Stimme läuft weiter (4 Sekunden)",
+    "ok": true,
+    "warum": "",
+    "heraus": true
+   }
+  ],
+  "fehlen": [],
+  "fremd": [],
+  "mitschrift": "Hallo zusammen, heute zeige ich euch meinen Garten. Das hier war jetzt leider ein ganz schlimmer Versprecher. Regdie, das eben raus, im Sommer wachsen hier sehr viele Tomaten. Dieser Satz ist mir auch nicht gut gelungen. Regdie, der letzten Satz raus, die Tomaten brauchen viel Sonne und viel Wasser. Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen. Das war wirklich ärgerlich, aber es gehört nicht hierher. Reggie, die letzten 10 Sekunden raus, zurück zum Garten, denn darum geht es heute. Reggie, ab hier raus, das hier soll niemand sehen, weil ich mich verhasbelt habe. Ich suche gerade noch meinen Zettel. Reggie, ab hier wieder, gegossen wird bei mir immer am Abend. Und noch ein Satz, der am Ende nicht bleiben soll. Regdie, bitte die letzten 5 Sekunden rausschneiden, dann verdunste das Wasser nicht zu schnell. Regdie, nächstes Video einblenden. Hier seht ihr das ganze Beet von oben mit allen Pflanzen. Ganz hinten stehen die Bohnen an ihren Stangen. Regdie, zurück, so sieht das also im Ganzen aus. Regdie, Bild 2. Und das ist Menkata, der am liebsten mitten im Beet liegt. Jetzt wird Menkata eingeblendet. Er schläft dort fast den ganzen Tag. Das war's für heute bis zum nächsten Mal.",
+  "woerter": [
+   [
+    "Hallo",
+    0.66,
+    0.81
+   ],
+   [
+    "zusammen,",
+    0.81,
+    1.34
+   ],
+   [
+    "heute",
+    1.58,
+    1.77
+   ],
+   [
+    "zeige",
+    1.77,
+    2.1
+   ],
+   [
+    "ich",
+    2.1,
+    2.22
+   ],
+   [
+    "euch",
+    2.22,
+    2.34
+   ],
+   [
+    "meinen",
+    2.34,
+    2.55
+   ],
+   [
+    "Garten.",
+    2.55,
+    2.88
+   ],
+   [
+    "Das",
+    3.38,
+    3.57
+   ],
+   [
+    "hier",
+    3.57,
+    3.84
+   ],
+   [
+    "war",
+    3.84,
+    3.99
+   ],
+   [
+    "jetzt",
+    3.99,
+    4.26
+   ],
+   [
+    "leider",
+    4.26,
+    4.59
+   ],
+   [
+    "ein",
+    4.59,
+    4.71
+   ],
+   [
+    "ganz",
+    4.71,
+    4.98
+   ],
+   [
+    "schlimmer",
+    4.98,
+    5.28
+   ],
+   [
+    "Versprecher.",
+    5.28,
+    5.76
+   ],
+   [
+    "Regdie,",
+    6.47,
+    6.84
+   ],
+   [
+    "das",
+    7.16,
+    7.33
+   ],
+   [
+    "eben",
+    7.33,
+    7.51
+   ],
+   [
+    "raus,",
+    7.51,
+    7.87
+   ],
+   [
+    "im",
+    8.08,
+    8.23
+   ],
+   [
+    "Sommer",
+    8.23,
+    8.5
+   ],
+   [
+    "wachsen",
+    8.5,
+    8.89
+   ],
+   [
+    "hier",
+    8.89,
+    9.07
+   ],
+   [
+    "sehr",
+    9.07,
+    9.34
+   ],
+   [
+    "viele",
+    9.34,
+    9.64
+   ],
+   [
+    "Tomaten.",
+    9.64,
+    10.19
+   ],
+   [
+    "Dieser",
+    10.68,
+    10.93
+   ],
+   [
+    "Satz",
+    10.93,
+    11.2
+   ],
+   [
+    "ist",
+    11.2,
+    11.38
+   ],
+   [
+    "mir",
+    11.38,
+    11.5
+   ],
+   [
+    "auch",
+    11.5,
+    11.65
+   ],
+   [
+    "nicht",
+    11.65,
+    11.83
+   ],
+   [
+    "gut",
+    11.83,
+    11.98
+   ],
+   [
+    "gelungen.",
+    11.98,
+    12.4
+   ],
+   [
+    "Regdie,",
+    13.08,
+    13.51
+   ],
+   [
+    "der",
+    13.97,
+    14.03
+   ],
+   [
+    "letzten",
+    14.03,
+    14.36
+   ],
+   [
+    "Satz",
+    14.36,
+    14.57
+   ],
+   [
+    "raus,",
+    14.57,
+    14.93
+   ],
+   [
+    "die",
+    15.13,
+    15.23
+   ],
+   [
+    "Tomaten",
+    15.23,
+    15.77
+   ],
+   [
+    "brauchen",
+    15.77,
+    16.19
+   ],
+   [
+    "viel",
+    16.19,
+    16.46
+   ],
+   [
+    "Sonne",
+    16.46,
+    16.85
+   ],
+   [
+    "und",
+    16.88,
+    17.06
+   ],
+   [
+    "viel",
+    17.06,
+    17.27
+   ],
+   [
+    "Wasser.",
+    17.27,
+    17.65
+   ],
+   [
+    "Gestern",
+    18.15,
+    18.65
+   ],
+   [
+    "war",
+    18.71,
+    18.89
+   ],
+   [
+    "ich",
+    18.89,
+    19.01
+   ],
+   [
+    "einkaufen",
+    19.01,
+    19.67
+   ],
+   [
+    "und",
+    19.73,
+    19.94
+   ],
+   [
+    "habe",
+    19.94,
+    20.21
+   ],
+   [
+    "den",
+    20.21,
+    20.33
+   ],
+   [
+    "Schlüssel",
+    20.33,
+    20.69
+   ],
+   [
+    "im",
+    20.69,
+    20.81
+   ],
+   [
+    "Auto",
+    20.81,
+    21.11
+   ],
+   [
+    "vergessen.",
+    21.11,
+    21.58
+   ],
+   [
+    "Das",
+    22.07,
+    22.25
+   ],
+   [
+    "war",
+    22.25,
+    22.46
+   ],
+   [
+    "wirklich",
+    22.46,
+    22.88
+   ],
+   [
+    "ärgerlich,",
+    22.88,
+    23.4
+   ],
+   [
+    "aber",
+    23.65,
+    23.84
+   ],
+   [
+    "es",
+    23.84,
+    23.93
+   ],
+   [
+    "gehört",
+    23.93,
+    24.26
+   ],
+   [
+    "nicht",
+    24.26,
+    24.5
+   ],
+   [
+    "hierher.",
+    24.5,
+    24.87
+   ],
+   [
+    "Reggie,",
+    27.97,
+    28.32
+   ],
+   [
+    "die",
+    28.54,
+    28.6
+   ],
+   [
+    "letzten",
+    28.6,
+    28.93
+   ],
+   [
+    "10",
+    28.93,
+    29.2
+   ],
+   [
+    "Sekunden",
+    29.2,
+    29.68
+   ],
+   [
+    "raus,",
+    29.68,
+    30.07
+   ],
+   [
+    "zurück",
+    30.32,
+    30.64
+   ],
+   [
+    "zum",
+    30.64,
+    30.82
+   ],
+   [
+    "Garten,",
+    30.82,
+    31.27
+   ],
+   [
+    "denn",
+    31.3,
+    31.48
+   ],
+   [
+    "darum",
+    31.48,
+    31.78
+   ],
+   [
+    "geht",
+    31.78,
+    31.96
+   ],
+   [
+    "es",
+    31.96,
+    32.08
+   ],
+   [
+    "heute.",
+    32.08,
+    32.45
+   ],
+   [
+    "Reggie,",
+    33.13,
+    33.48
+   ],
+   [
+    "ab",
+    33.76,
+    33.89
+   ],
+   [
+    "hier",
+    33.89,
+    34.13
+   ],
+   [
+    "raus,",
+    34.13,
+    34.46
+   ],
+   [
+    "das",
+    34.67,
+    34.85
+   ],
+   [
+    "hier",
+    34.85,
+    35.06
+   ],
+   [
+    "soll",
+    35.06,
+    35.27
+   ],
+   [
+    "niemand",
+    35.27,
+    35.63
+   ],
+   [
+    "sehen,",
+    35.63,
+    36.05
+   ],
+   [
+    "weil",
+    36.14,
+    36.32
+   ],
+   [
+    "ich",
+    36.32,
+    36.41
+   ],
+   [
+    "mich",
+    36.41,
+    36.56
+   ],
+   [
+    "verhasbelt",
+    36.56,
+    37.07
+   ],
+   [
+    "habe.",
+    37.07,
+    37.34
+   ],
+   [
+    "Ich",
+    37.83,
+    37.94
+   ],
+   [
+    "suche",
+    37.94,
+    38.27
+   ],
+   [
+    "gerade",
+    38.27,
+    38.54
+   ],
+   [
+    "noch",
+    38.54,
+    38.72
+   ],
+   [
+    "meinen",
+    38.72,
+    38.99
+   ],
+   [
+    "Zettel.",
+    38.99,
+    39.31
+   ],
+   [
+    "Reggie,",
+    39.98,
+    40.42
+   ],
+   [
+    "ab",
+    40.6,
+    40.77
+   ],
+   [
+    "hier",
+    40.77,
+    40.92
+   ],
+   [
+    "wieder,",
+    40.92,
+    41.22
+   ],
+   [
+    "gegossen",
+    41.43,
+    41.88
+   ],
+   [
+    "wird",
+    41.88,
+    42.06
+   ],
+   [
+    "bei",
+    42.06,
+    42.18
+   ],
+   [
+    "mir",
+    42.18,
+    42.33
+   ],
+   [
+    "immer",
+    42.33,
+    42.57
+   ],
+   [
+    "am",
+    42.57,
+    42.75
+   ],
+   [
+    "Abend.",
+    42.75,
+    43.08
+   ],
+   [
+    "Und",
+    43.59,
+    43.74
+   ],
+   [
+    "noch",
+    43.74,
+    43.95
+   ],
+   [
+    "ein",
+    43.95,
+    44.13
+   ],
+   [
+    "Satz,",
+    44.13,
+    44.49
+   ],
+   [
+    "der",
+    44.67,
+    44.76
+   ],
+   [
+    "am",
+    44.76,
+    44.91
+   ],
+   [
+    "Ende",
+    44.91,
+    45.12
+   ],
+   [
+    "nicht",
+    45.12,
+    45.36
+   ],
+   [
+    "bleiben",
+    45.36,
+    45.72
+   ],
+   [
+    "soll.",
+    45.72,
+    46
+   ],
+   [
+    "Regdie,",
+    48.45,
+    48.81
+   ],
+   [
+    "bitte",
+    49.05,
+    49.25
+   ],
+   [
+    "die",
+    49.25,
+    49.37
+   ],
+   [
+    "letzten",
+    49.37,
+    49.7
+   ],
+   [
+    "5",
+    49.7,
+    50
+   ],
+   [
+    "Sekunden",
+    50,
+    50.48
+   ],
+   [
+    "rausschneiden,",
+    50.48,
+    51.22
+   ],
+   [
+    "dann",
+    51.41,
+    51.59
+   ],
+   [
+    "verdunste",
+    51.59,
+    52.01
+   ],
+   [
+    "das",
+    52.09,
+    52.22
+   ],
+   [
+    "Wasser",
+    52.22,
+    52.52
+   ],
+   [
+    "nicht",
+    52.52,
+    52.7
+   ],
+   [
+    "zu",
+    52.7,
+    52.79
+   ],
+   [
+    "schnell.",
+    52.79,
+    53.14
+   ],
+   [
+    "Regdie,",
+    53.79,
+    54.24
+   ],
+   [
+    "nächstes",
+    54.46,
+    54.83
+   ],
+   [
+    "Video",
+    54.83,
+    55.19
+   ],
+   [
+    "einblenden.",
+    55.19,
+    55.75
+   ],
+   [
+    "Hier",
+    56.04,
+    56.21
+   ],
+   [
+    "seht",
+    56.21,
+    56.54
+   ],
+   [
+    "ihr",
+    56.54,
+    56.66
+   ],
+   [
+    "das",
+    56.66,
+    56.81
+   ],
+   [
+    "ganze",
+    56.81,
+    57.14
+   ],
+   [
+    "Beet",
+    57.14,
+    57.35
+   ],
+   [
+    "von",
+    57.35,
+    57.56
+   ],
+   [
+    "oben",
+    57.56,
+    57.95
+   ],
+   [
+    "mit",
+    58.13,
+    58.25
+   ],
+   [
+    "allen",
+    58.25,
+    58.52
+   ],
+   [
+    "Pflanzen.",
+    58.52,
+    59
+   ],
+   [
+    "Ganz",
+    59.46,
+    59.7
+   ],
+   [
+    "hinten",
+    59.7,
+    60.03
+   ],
+   [
+    "stehen",
+    60.03,
+    60.3
+   ],
+   [
+    "die",
+    60.3,
+    60.42
+   ],
+   [
+    "Bohnen",
+    60.42,
+    60.75
+   ],
+   [
+    "an",
+    60.75,
+    60.87
+   ],
+   [
+    "ihren",
+    60.87,
+    61.08
+   ],
+   [
+    "Stangen.",
+    61.08,
+    61.47
+   ],
+   [
+    "Regdie,",
+    62.13,
+    62.53
+   ],
+   [
+    "zurück,",
+    62.53,
+    62.92
+   ],
+   [
+    "so",
+    63.18,
+    63.28
+   ],
+   [
+    "sieht",
+    63.28,
+    63.52
+   ],
+   [
+    "das",
+    63.52,
+    63.64
+   ],
+   [
+    "also",
+    63.64,
+    63.88
+   ],
+   [
+    "im",
+    63.88,
+    63.97
+   ],
+   [
+    "Ganzen",
+    63.97,
+    64.3
+   ],
+   [
+    "aus.",
+    64.3,
+    64.54
+   ],
+   [
+    "Regdie,",
+    65.25,
+    65.71
+   ],
+   [
+    "Bild",
+    65.88,
+    66.06
+   ],
+   [
+    "2.",
+    66.06,
+    66.41
+   ],
+   [
+    "Und",
+    66.6,
+    66.81
+   ],
+   [
+    "das",
+    66.81,
+    67.02
+   ],
+   [
+    "ist",
+    67.02,
+    67.23
+   ],
+   [
+    "Menkata,",
+    67.23,
+    67.95
+   ],
+   [
+    "der",
+    68.27,
+    68.37
+   ],
+   [
+    "am",
+    68.37,
+    68.49
+   ],
+   [
+    "liebsten",
+    68.49,
+    68.82
+   ],
+   [
+    "mitten",
+    68.82,
+    69.12
+   ],
+   [
+    "im",
+    69.12,
+    69.21
+   ],
+   [
+    "Beet",
+    69.21,
+    69.42
+   ],
+   [
+    "liegt.",
+    69.42,
+    69.84
+   ],
+   [
+    "Jetzt",
+    70.44,
+    70.69
+   ],
+   [
+    "wird",
+    70.69,
+    70.87
+   ],
+   [
+    "Menkata",
+    70.87,
+    71.35
+   ],
+   [
+    "eingeblendet.",
+    71.35,
+    72.04
+   ],
+   [
+    "Er",
+    72.71,
+    72.79
+   ],
+   [
+    "schläft",
+    72.79,
+    73.12
+   ],
+   [
+    "dort",
+    73.12,
+    73.27
+   ],
+   [
+    "fast",
+    73.27,
+    73.48
+   ],
+   [
+    "den",
+    73.48,
+    73.57
+   ],
+   [
+    "ganzen",
+    73.57,
+    73.87
+   ],
+   [
+    "Tag.",
+    73.87,
+    74.17
+   ],
+   [
+    "Das",
+    74.66,
+    74.83
+   ],
+   [
+    "war's",
+    74.83,
+    75.13
+   ],
+   [
+    "für",
+    75.13,
+    75.28
+   ],
+   [
+    "heute",
+    75.28,
+    75.67
+   ],
+   [
+    "bis",
+    75.73,
+    75.88
+   ],
+   [
+    "zum",
+    75.88,
+    76.06
+   ],
+   [
+    "nächsten",
+    76.06,
+    76.42
+   ],
+   [
+    "Mal.",
+    76.42,
+    76.7
+   ]
+  ],
+  "saetze": [
+   {
+    "rolle": "text",
+    "text": "Hallo zusammen, heute zeige ich euch meinen Garten.",
+    "s": 0.6,
+    "e": 2.921
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier war jetzt leider ein ganz schlimmer Versprecher.",
+    "s": 3.371,
+    "e": 5.82
+   },
+   {
+    "rolle": "A1",
+    "text": "Regie: das eben raus,",
+    "s": 6.42,
+    "e": 7.928
+   },
+   {
+    "rolle": "text",
+    "text": "Im Sommer wachsen hier sehr viele Tomaten.",
+    "s": 8.078,
+    "e": 10.232
+   },
+   {
+    "rolle": "weg",
+    "text": "Dieser Satz ist mir auch nicht gut gelungen.",
+    "s": 10.682,
+    "e": 12.438
+   },
+   {
+    "rolle": "A2",
+    "text": "Regie: den letzten Satz raus,",
+    "s": 13.038,
+    "e": 14.977
+   },
+   {
+    "rolle": "text",
+    "text": "Die Tomaten brauchen viel Sonne und viel Wasser.",
+    "s": 15.127,
+    "e": 17.693
+   },
+   {
+    "rolle": "weg",
+    "text": "Gestern war ich einkaufen und habe den Schlüssel im Auto vergessen.",
+    "s": 18.143,
+    "e": 21.617
+   },
+   {
+    "rolle": "weg",
+    "text": "Das war wirklich ärgerlich, aber es gehört nicht hierher.",
+    "s": 22.067,
+    "e": 24.915
+   },
+   {
+    "rolle": "A3",
+    "text": "Regie: die letzten zehn Sekunden raus,",
+    "s": 27.893,
+    "e": 30.13,
+    "fenster": 10
+   },
+   {
+    "rolle": "text",
+    "text": "Zurück zum Garten, denn darum geht es heute.",
+    "s": 30.28,
+    "e": 32.488
+   },
+   {
+    "rolle": "A4",
+    "text": "Regie: ab hier raus,",
+    "s": 33.088,
+    "e": 34.519
+   },
+   {
+    "rolle": "weg",
+    "text": "Das hier soll niemand sehen, weil ich mich verhaspelt habe.",
+    "s": 34.669,
+    "e": 37.383
+   },
+   {
+    "rolle": "weg",
+    "text": "Ich suche gerade noch meinen Zettel.",
+    "s": 37.833,
+    "e": 39.344
+   },
+   {
+    "rolle": "A5",
+    "text": "Regie: ab hier wieder,",
+    "s": 39.944,
+    "e": 41.275
+   },
+   {
+    "rolle": "text",
+    "text": "Gegossen wird bei mir immer am Abend.",
+    "s": 41.425,
+    "e": 43.132
+   },
+   {
+    "rolle": "weg",
+    "text": "Und noch ein Satz, der am Ende nicht bleiben soll.",
+    "s": 43.582,
+    "e": 46.027
+   },
+   {
+    "rolle": "A6",
+    "text": "Regie: bitte die letzten fünf Sekunden rausschneiden,",
+    "s": 48.332,
+    "e": 51.251,
+    "fenster": 5
+   },
+   {
+    "rolle": "text",
+    "text": "Dann verdunstet das Wasser nicht so schnell.",
+    "s": 51.401,
+    "e": 53.181
+   },
+   {
+    "rolle": "A7",
+    "text": "Regie: nächstes Video einblenden,",
+    "s": 53.781,
+    "e": 55.84
+   },
+   {
+    "rolle": "text",
+    "text": "Hier seht ihr das ganze Beet von oben, mit allen Pflanzen.",
+    "s": 55.99,
+    "e": 59.009
+   },
+   {
+    "rolle": "text",
+    "text": "Ganz hinten stehen die Bohnen an ihren Stangen.",
+    "s": 59.459,
+    "e": 61.504
+   },
+   {
+    "rolle": "A8",
+    "text": "Regie: zurück,",
+    "s": 62.104,
+    "e": 62.964
+   },
+   {
+    "rolle": "text",
+    "text": "So sieht das also im Ganzen aus.",
+    "s": 63.114,
+    "e": 64.617
+   },
+   {
+    "rolle": "A9",
+    "text": "Regie: Bild zwei,",
+    "s": 65.217,
+    "e": 66.454
+   },
+   {
+    "rolle": "text",
+    "text": "Und das ist mein Kater, der am liebsten mitten im Beet liegt.",
+    "s": 66.604,
+    "e": 69.828
+   },
+   {
+    "rolle": "A10",
+    "text": "Jetzt wird mein Kater eingeblendet.",
+    "s": 70.428,
+    "e": 72.083
+   },
+   {
+    "rolle": "text",
+    "text": "Er schläft dort fast den ganzen Tag.",
+    "s": 72.683,
+    "e": 74.204
+   },
+   {
+    "rolle": "text",
+    "text": "Das war es für heute, bis zum nächsten Mal.",
+    "s": 74.654,
+    "e": 76.725
+   }
+  ]
+ }
+}

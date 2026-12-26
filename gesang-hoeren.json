@@ -1,0 +1,600 @@
+{
+ "rows": [
+  {
+   "ok": true,
+   "what": "I19 unter dem fertigen Video steht „Gesang gestimmt: 75 % (Pop)“; „Gesang stimmen“ öffnet sich, die Vorschau ist in höchstens 10 s bereit, das Bild der Tonhöhe ist gezeichnet, die Abweichung steht da",
+   "info": "„Gesang gestimmt: 75 % (Pop) · Anhören und Stärke wählen“; bereit nach 0,9 s (Stelle 10,7 s, gestimmt in 568 ms); Bild 6957 gelbe, 12517 helle Punkte; „Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 2 Cent. Ein Halbton hat 100.“"
+  },
+  {
+   "ok": true,
+   "what": "I20 abspielen und umschalten: Die Stelle läuft, „Original“ und „Bearbeitet“ wechseln ohne Halt und sind gleich laut (höchstens 0,5 LU Unterschied, nichts übersteuert); „Original“ ist die Aufnahme, unbearbeitet",
+   "info": "läuft (running), Stelle 8 % → 17 %; Original −14,0 LUFS, Bearbeitet −14,0 LUFS, Spitze 0,61; Original gegen die Aufnahme: Gleichlauf 1,000"
+  },
+  {
+   "ok": true,
+   "what": "I36 der Ton folgt dem Regler schon beim Ziehen: Wer auf eine neue Stärke zieht und dort bleibt, hört sie nach höchstens 8 s (im Raster von 5 %), ohne loszulassen; eine Stärke, die schon dran war, und ihre Nachbarn (5 und 10 % daneben, vorbereitet, während der Regler ruht) nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter, das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat",
+   "info": "auf 55 %: zu hören nach 966 ms, auf 30 %: 745 ms, zurück auf 55 %: 1 ms (aus dem Vorrat); Nachbarn bereit nach 2,3 s; auf 60 %: 1 ms, auf 52 %: 4 ms; quer über den Regler: nach 2,0 s bei 70 %, Vorrat 9 (75, 55, 30, 45, 50, 60, 40, 90, 70 %), Projekt 0.75"
+  },
+  {
+   "ok": true,
+   "what": "I21 der Regler: Beim Bewegen folgen Zahl, Name, Abweichung und Bild sofort (höchstens 1,5 s), das Projekt bleibt dabei, wie es ist; beim Loslassen ist der Ausschnitt in höchstens 8 s mit genau dieser Stärke gestimmt und spielt weiter, das Video wird dabei nicht neu berechnet",
+   "info": "bewegt auf 92 %: „Deutlich. Hörbar gestimmt. Die Töne sitzen fest, das Vibrato wird ruhiger.“ nach 170 ms, die Linie im Bild im Mittel 9,6 Cent anders und ruhiger (Weg auf und ab 3546 statt 5041 Cent), Projekt noch 0.75; losgelassen: neu gestimmt nach 1096 ms (gerechnet 730 ms), spielt weiter"
+  },
+  {
+   "ok": true,
+   "what": "I22 in der App so genau wie im Arbeiter allein (I1, I16): die gestimmte Stimme gegen die Wahrheit, im Mittel und höchstens: 40 % 9 und 14 Cent, 75 % 2,5 und 6, 90 % 2,5 und 6 mit ruhigerem Vibrato (0,4- bis 0,7-mal), 100 % 2 und 5 ohne Vibrato; keine Klicks",
+   "info": "gesungen 32,0 / 49,4 Cent · 100 %: 0,2 / 0,8, Vibrato 0,22 · 40 %: 7,1 / 11,5, Vibrato 1,02 · 75 %: 0,5 / 2,4, Vibrato 1,05 · 90 %: 0,3 / 1,3, Vibrato 0,55"
+  },
+  {
+   "ok": true,
+   "what": "I23 „Übernehmen“ bei 90 %: Beim Berechnen stehen die Schritte des Lieds da; das fertige Video klingt an der Stelle wie die Vorschau (Gleichlauf der Wellenform mindestens 0,99, Pegel höchstens 0,5 dB anders, jeder Ton höchstens 3 Cent anders); die Stärke ist gemerkt",
+   "info": "Gleichlauf 0,9997, Pegel 0,01 dB, Töne höchstens 2,4 Cent anders, Vibrato 0,51 und 0,51; „Gesang gestimmt: 90 % (Deutlich) · Anhören und Stärke wählen“; neu berechnet in 148 s"
+  },
+  {
+   "ok": true,
+   "what": "I27 der Regler, bevor die Vorschau bereit ist: Die Vorschau kommt mit der gewählten Stärke (40 %), nicht mit der alten (90 %); Zahl und Abweichung passen dazu",
+   "info": "geöffnet bei 90 %, sofort auf 40 % gestellt: Vorschau mit 40 %, „Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 7 Cent. Ein Halbton hat 100.“"
+  },
+  {
+   "ok": true,
+   "what": "I24 „Zurück“ verwirft: Die Stärke steht wieder wie vorher, das fertige Video gilt weiter (kein „Neu berechnen“), gemerkt bleibt die alte",
+   "info": "im Bildschirm 0.4, nach Zurück 0.9; „Video sichern“"
+  },
+  {
+   "ok": true,
+   "what": "I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“",
+   "info": "„Der Gesang soll anders klingen · Gesang stimmen: 90 %, Deutlich.“ → „Der Gesang soll anders klingen · Gesang stimmen: 60 %, Pop.“ → nach „Zurück, nichts ändern“ 0.9"
+  },
+  {
+   "ok": true,
+   "what": "I28 ein Projekt als Gesang, dessen Stimme die App für gesprochen hält: Die Zeile sagt „Gesang nicht gestimmt“; „Trotzdem stimmen“ schaltet das Stimmen ein, mit derselben Tonart und Stimmung wie „Als Gesang bearbeiten“ (dieselbe Rechnung wie die Planung, auch am gesungenen Video), die Vorschau geht und stimmt; ohne gehaltene Töne sagt der Bildschirm das, statt eine Zahl zu zeigen; „Zurück“ verwirft",
+   "info": "„Gesang nicht gestimmt · Die App hat keinen Gesang erkannt.“ → Regler 90 %, Tonart gleich, 82 Bilder (je 10 ms) gestimmt, „In dieser Aufnahme hört die App keine gehaltenen Töne. Darum kann sie nicht sagen, wie weit du neben dem Ton liegst.“; nach „Zurück“ wieder aus; gesungenes Video: C-Dur, Planung und Rechnung gleich"
+  },
+  {
+   "ok": true,
+   "what": "I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo",
+   "info": "erst „sprache“, Zeile „Hier wird gesungen · Gesang stimmen: aus.“ → „gesang“ mit 90 % → wieder „sprache“"
+  },
+  {
+   "ok": true,
+   "what": "I29 Bedienung: fertiges Video, „Gesang stimmen“ (Regler; Sprechvideo; Stimme gilt als gesprochen) und „Etwas ändern“ bei Gesang haben höchstens 1 gelben Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48",
+   "info": "fertig (Gesang): 1 gelb, 6 Bedienelemente · Gesang stimmen (Regler): 1 gelb, 6 Bedienelemente · Etwas ändern (Gesang): 1 gelb, 4 Bedienelemente · Gesang stimmen (Sprechvideo): 1 gelb, 2 Bedienelemente · Gesang stimmen (Stimme gilt als gesprochen): 1 gelb, 2 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "I37 ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg: als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“, die Vorschau geht und spielt, bei 75 % sinkt die Abweichung mindestens auf die Hälfte",
+   "info": "gesang, Gesang 0,76; „Gesang gestimmt: 90 % (Deutlich) · Anhören und Stärke wählen“; „Deine Töne liegen im Mittel 22 Cent neben dem Ton, gestimmt 6 Cent. Ein Halbton hat 100.“"
+  },
+  {
+   "ok": true,
+   "what": "keine Fehler in der Seite",
+   "info": ""
+  }
+ ],
+ "E": {
+  "lauf1": 152.706,
+  "oeffnen": 892,
+  "I19": {
+   "screen": "gesang",
+   "bereit": true,
+   "fehler": "",
+   "dev": [
+    28.123818188444535,
+    2.072483410542297
+   ],
+   "ms": 568,
+   "stellen": 1,
+   "dauer": 10.733333333333333,
+   "gelb": 6957,
+   "hell": 12517,
+   "wert": "75 %",
+   "zahl": "Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 2 Cent. Ein Halbton hat 100.",
+   "play": true,
+   "regler": "75",
+   "zeile": "Gesang gestimmt: 75 % (Pop)\nAnhören und Stärke wählen",
+   "lauf": 152.706,
+   "oeffnen": 892
+  },
+  "I20": {
+   "A1": {
+    "spielt": true,
+    "hoert": "fertig",
+    "pos": 0.07739130434782618,
+    "ctx": "running",
+    "knopf": "Anhalten"
+   },
+   "A2": {
+    "spielt": true,
+    "hoert": "roh",
+    "pos": 0.17279503105590063,
+    "roh": "true",
+    "fertig": "false"
+   },
+   "A3": {
+    "roh": -14.000000001871173,
+    "fertig": -14.000000000243029,
+    "korr": 0.999999999999823,
+    "spitze": 0.6123703718185425,
+    "hoert": "fertig"
+   }
+  },
+  "bewegen": 170,
+  "vorrat": 2330,
+  "quer": 2026,
+  "I36": {
+   "Z1": {
+    "ms": 966,
+    "aus": false,
+    "spielt": true,
+    "klang": 0.75,
+    "wert": "55 %",
+    "fehler": ""
+   },
+   "Z2": {
+    "ms": 745,
+    "aus": false,
+    "spielt": true,
+    "klang": 0.75,
+    "wert": "30 %",
+    "fehler": ""
+   },
+   "Z3": {
+    "ms": 1,
+    "aus": true,
+    "spielt": true,
+    "klang": 0.75,
+    "wert": "55 %",
+    "fehler": ""
+   },
+   "Z4": {
+    "ms": 1,
+    "aus": true,
+    "spielt": true,
+    "klang": 0.75,
+    "wert": "60 %",
+    "fehler": ""
+   },
+   "Z5": {
+    "ms": 4,
+    "aus": true,
+    "spielt": true,
+    "klang": 0.75,
+    "wert": "52 %",
+    "fehler": ""
+   },
+   "vorrat": 2330,
+   "quer": 2026,
+   "Q36": {
+    "vorrat": [
+     0.75,
+     0.55,
+     0.3,
+     0.45,
+     0.5,
+     0.6,
+     0.4,
+     0.9,
+     0.7
+    ],
+    "tune": 0.7,
+    "gezeigt": 0.7,
+    "klang": 0.75,
+    "spielt": true,
+    "fehler": "",
+    "wert": "70 %",
+    "stand": true
+   }
+  },
+  "loslassen": 1096,
+  "I21": {
+   "B0": {
+    "bild": 28.408444684857294,
+    "stand": true
+   },
+   "B1": {
+    "wert": "92 %",
+    "text": "Deutlich. Hörbar gestimmt. Die Töne sitzen fest, das Vibrato wird ruhiger.",
+    "zahl": "Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 1 Cent. Ein Halbton hat 100.",
+    "dev": [
+     28.123818188444535,
+     0.7109522770623914
+    ],
+    "tune": 0.75,
+    "klang": 0.75,
+    "spielt": true,
+    "valuetext": "92 %, Deutlich"
+   },
+   "weg75": 5040.90478515625,
+   "weg92": 3545.5341796875,
+   "dBild": 9.617454867534356,
+   "B2": {
+    "tune": 0.92,
+    "ms": 730,
+    "spielt": true,
+    "klang": 0.92,
+    "hard": false,
+    "veraltet": true,
+    "rechnetVideo": false,
+    "screen": "gesang"
+   },
+   "bewegen": 170,
+   "loslassen": 1096
+  },
+  "I22": {
+   "1": {
+    "mittel": 0.19402014627365385,
+    "maxi": 0.7664310524576763,
+    "vib": 0.21951473091272944,
+    "klicks": 0,
+    "je": [
+     -0.021354590279031527,
+     -0.07175336734337634,
+     0.3583743835628965,
+     -0.026920623635163565,
+     -0.03233364143477502,
+     -0.5956357791544065,
+     -0.11224848003191279,
+     0.05172345587891414,
+     0.30528519875940674,
+     -0.0320529251807784,
+     -0.041193043946123,
+     -0.005735022167982606,
+     0.19663184592823768,
+     0.2197534438355482,
+     0.7664310524576763,
+     0.2668954867822322
+    ]
+   },
+   "roh": {
+    "mittel": 31.977056889670042,
+    "maxi": 49.40843003753858,
+    "vib": 1.0000064853996964,
+    "klicks": 0,
+    "je": [
+     39.569255231688146,
+     -43.46104985478587,
+     24.57141623610602,
+     -27.609801426876402,
+     -49.40843003753858,
+     -24.05321029217535,
+     -29.307465588364575,
+     20.48924201563389,
+     47.23524275860774,
+     -27.467779242949064,
+     35.54937639263608,
+     -28.835456328370242,
+     47.74259021688019,
+     -32.025066336341595,
+     -24.431122939404645,
+     -9.876405336362268
+    ]
+   },
+   "0.4": {
+    "mittel": 7.08829066250049,
+    "maxi": 11.479510547031424,
+    "vib": 1.0227990562483196,
+    "klicks": 0,
+    "je": [
+     8.661242926877094,
+     -8.800855277911523,
+     5.327199461493621,
+     -6.479257896344848,
+     -10.8522642457296,
+     -4.83260179625762,
+     -6.143656456695822,
+     3.8610583116010844,
+     10.795038340084716,
+     -6.286332164723149,
+     7.965663430821564,
+     -6.848720883850888,
+     11.479510547031424,
+     -7.132311609092755,
+     -5.68480330981842,
+     -2.26213394167371
+    ]
+   },
+   "0.75": {
+    "mittel": 0.5408771954027184,
+    "maxi": 2.413790938507134,
+    "vib": 1.047158160399782,
+    "klicks": 0,
+    "je": [
+     -0.0011689054461498927,
+     0.3152821323246826,
+     0.47244765497163543,
+     -0.6942581147405065,
+     -0.3037323358785784,
+     -2.413790938507134,
+     0.13131077422779816,
+     -0.9227108037482878,
+     0.6859422344834343,
+     -0.05002672313725043,
+     0.2919969174806738,
+     -0.3478803906986059,
+     0.6085970301317332,
+     -0.12792341109873767,
+     0.28414438356716687,
+     1.0028223760011201
+    ]
+   },
+   "0.9": {
+    "mittel": 0.3404373393050319,
+    "maxi": 1.339865638034837,
+    "vib": 0.5478197633851355,
+    "klicks": 0,
+    "je": [
+     0.01957350009365655,
+     -0.054735373664897224,
+     0.4114053612118608,
+     -0.4256177440672957,
+     -0.135794922956336,
+     -1.339865638034837,
+     -0.10601249646749554,
+     -0.4728671787663359,
+     0.45755582688002505,
+     -0.04150078254502887,
+     0.08805880117688503,
+     -0.21674982702836587,
+     0.45595989597663333,
+     0.11177435072398545,
+     0.576174508933093,
+     0.5333512203537794
+    ]
+   }
+  },
+  "lauf2": 147.898,
+  "I23": {
+   "G23": {
+    "lag": -312,
+    "korr": 0.9996628891746804,
+    "pegel": 0.00815019773438998,
+    "ton": 2.4173859221046428,
+    "vib": [
+     0.5096379675197664,
+     0.5088341752622734
+    ]
+   },
+   "zeile": "Gesang gestimmt: 90 % (Deutlich)\nAnhören und Stärke wählen",
+   "lauf": 147.898,
+   "pruefung": [],
+   "schritte": [
+    "Stimmen erkennen",
+    "Aufnahmen übereinanderlegen",
+    "Gesang stimmen und abmischen",
+    "Farbe und Schnitt",
+    "Prüfen und Video fertig machen"
+   ]
+  },
+  "I27": {
+   "R27": {
+    "screen": "gesang",
+    "offen": true,
+    "bereit": false,
+    "roh": false,
+    "regler": "90"
+   },
+   "S27": {
+    "tune": 0.4,
+    "dev": [
+     28.123818188444535,
+     6.621215658278049
+    ],
+    "klang": 0.4,
+    "wert": "40 %",
+    "zahl": "Deine Töne liegen im Mittel 28 Cent neben dem Ton, gestimmt 7 Cent. Ein Halbton hat 100.",
+    "warte": ""
+   }
+  },
+  "I24": {
+   "C1": {
+    "kind": "gesang",
+    "tune": 0.4,
+    "hard": false,
+    "alle": false
+   },
+   "C2": {
+    "kind": "gesang",
+    "tune": 0.9,
+    "hard": false,
+    "alle": false,
+    "screen": "fertig",
+    "neu": false,
+    "sichern": true
+   }
+  },
+  "I25": {
+   "text": "Was soll anders sein?\nDer Gesang soll anders klingen\nGesang stimmen: 90 %, Deutlich.\nZu hell, zu dunkel, zu bunt\nBildbearbeitung: voll.\nEtwas anderes\nAlle Werkzeuge für Profis öffnen.\nStil\nHollywood\nTikTok\nPodcast\nDoku\nÜbernehmen",
+   "zeile": "Der Gesang soll anders klingen\nGesang stimmen: 90 %, Deutlich.",
+   "zeile2": "Der Gesang soll anders klingen\nGesang stimmen: 60 %, Pop.",
+   "nach": {
+    "kind": "gesang",
+    "tune": 0.9,
+    "hard": false,
+    "alle": false
+   },
+   "reihen": [
+    "ef-gesang",
+    "ef-bild",
+    "ef-profi"
+   ]
+  },
+  "I28": {
+   "T19": {
+    "plan": "{\"key\":{\"root\":0,\"minor\":false,\"scale\":2741,\"conf\":0.854},\"tuning\":0}",
+    "neu": "{\"key\":{\"root\":0,\"minor\":false,\"scale\":2741,\"conf\":0.854},\"tuning\":0}",
+    "name": "C-Dur"
+   },
+   "K0": {
+    "key": "{\"root\":0,\"minor\":false,\"scale\":4095,\"conf\":0}",
+    "tuning": 0,
+    "art": "sprache",
+    "singt": false
+   },
+   "K1": {
+    "zeile": "Gesang nicht gestimmt\nDie App hat keinen Gesang erkannt.",
+    "neu": true
+   },
+   "K2": "Gesang stimmen\n\nDie App hält diese Stimme für gesprochen und hat sie darum nicht gestimmt.\n\nWird hier gesungen?\n\nDann stimmt die App die Töne trotzdem. Wie stark, stellst du danach ein.\n\nTrotzdem stimmen",
+   "K3": {
+    "screen": "gesang",
+    "alle": true,
+    "key": "{\"root\":0,\"minor\":false,\"scale\":4095,\"conf\":0}",
+    "tuning": 0,
+    "bereit": true,
+    "fehler": "",
+    "regler": "90",
+    "singt": true,
+    "bewegt": 82,
+    "zahl": "In dieser Aufnahme hört die App keine gehaltenen Töne. Darum kann sie nicht sagen, wie weit du neben dem Ton liegst."
+   },
+   "K4": {
+    "screen": "fertig",
+    "multi": {
+     "kind": "gesang",
+     "tune": 0.9,
+     "hard": false,
+     "alle": false
+    }
+   },
+   "K5": {
+    "zeile": "Gesang gestimmt: 90 % (Deutlich)\nAnhören und Stärke wählen",
+    "neu": false,
+    "sichern": true
+   }
+  },
+  "I26": {
+   "F0": {
+    "mode": "sprache",
+    "zeile": ""
+   },
+   "F1": "Hier wird gesungen\nGesang stimmen: aus.",
+   "reihen": [
+    "ef-woerter",
+    "ef-bild",
+    "ef-schnittton",
+    "ef-gesang",
+    "ef-profi"
+   ],
+   "schritte": [
+    "Stimmen erkennen",
+    "Aufnahmen übereinanderlegen",
+    "Gesang stimmen und abmischen",
+    "Farbe und Schnitt",
+    "Prüfen und Video fertig machen"
+   ],
+   "F2": "Gesang stimmen\n\nDie App hat in diesem Video Sprache gehört, keinen Gesang. Darum hat sie geschnitten und nichts gestimmt.\n\nWird hier gesungen?\n\nDann bearbeitet die App das Video als Gesang: Sie stimmt die Töne und mischt die Stimme ab. Versprecher und Pausen schneidet sie dann nicht heraus, und Untertitel gibt es nicht.\n\nAls Gesang bearbeiten",
+   "F3": {
+    "mode": "gesang",
+    "multi": {
+     "kind": "gesang",
+     "tune": 0.9,
+     "hard": false,
+     "alle": true
+    },
+    "zeile": "Gesang gestimmt: 90 % (Deutlich)\nAnhören und Stärke wählen",
+    "art": "gesang"
+   },
+   "F4": {
+    "bereit": true,
+    "fehler": "",
+    "keine": false,
+    "regler": "90",
+    "link": true
+   },
+   "F5": {
+    "mode": "sprache",
+    "multi": null,
+    "art": "sprache"
+   }
+  },
+  "I29": [
+   {
+    "name": "fertig (Gesang)",
+    "n": 6,
+    "gelb": [
+     "Video sichern"
+    ],
+    "klein": [],
+    "fach": [],
+    "glas": []
+   },
+   {
+    "name": "Gesang stimmen (Regler)",
+    "n": 6,
+    "gelb": [
+     "Übernehmen"
+    ],
+    "klein": [],
+    "fach": [],
+    "glas": []
+   },
+   {
+    "name": "Etwas ändern (Gesang)",
+    "n": 4,
+    "gelb": [
+     "Übernehmen"
+    ],
+    "klein": [],
+    "fach": [],
+    "glas": []
+   },
+   {
+    "name": "Gesang stimmen (Sprechvideo)",
+    "n": 2,
+    "gelb": [
+     "Als Gesang bearbeiten"
+    ],
+    "klein": [],
+    "fach": [],
+    "glas": []
+   },
+   {
+    "name": "Gesang stimmen (Stimme gilt als gesprochen)",
+    "n": 2,
+    "gelb": [
+     "Trotzdem stimmen"
+    ],
+    "klein": [],
+    "fach": [],
+    "glas": []
+   }
+  ],
+  "I37": {
+   "L5": {
+    "screen": "fertig",
+    "stack": "start",
+    "art": "",
+    "gemerkt": 0.9,
+    "mode": "gesang",
+    "multi": {
+     "kind": "gesang",
+     "tune": 0.9,
+     "hard": false,
+     "alle": false
+    },
+    "zeile": "Gesang gestimmt: 90 % (Deutlich)\nAnhören und Stärke wählen",
+    "neu": false,
+    "sichern": true,
+    "text": "Neues Video\nDein Clip ist fertig\n\n0:09\n\nAls Gesang erkannt: gestimmt und abgemischt.\n\nGesang gestimmt: 90 % (Deutlich)\nAnhören und Stärke wählen\nVideo sichern\nTeilen\nÄndern\n\nLandet in deiner Galerie im Ordner Schnittplatz."
+   },
+   "S5": {
+    "screen": "gesang",
+    "bereit": true,
+    "fehler": "",
+    "dev": [
+     22.035440662031693,
+     5.887678208846423
+    ],
+    "zahl": "Deine Töne liegen im Mittel 22 Cent neben dem Ton, gestimmt 6 Cent. Ein Halbton hat 100.",
+    "sing": 0.7581378200644562,
+    "art": "gesang"
+   },
+   "A5": {
+    "spielt": true,
+    "fassung": 0.75
+   }
+  },
+  "meldungen": [],
+  "sek": 661.156
+ }
+}

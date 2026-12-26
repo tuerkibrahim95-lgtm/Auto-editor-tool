@@ -1,0 +1,1120 @@
+{
+ "laden": {
+  "sichtbar": {
+   "ok": true,
+   "sek": 0.44579999999981373,
+   "lese": {
+    "n": 128,
+    "bytes": 5036465,
+    "bremse": 0
+   },
+   "ton": 120.08533333333334,
+   "env": true,
+   "gleich": {
+    "n": 5626,
+    "len": [
+     5764096,
+     5764096
+    ],
+    "max": 0,
+    "db": -332.8763738062439,
+    "loch": 0,
+    "ms1": 313.09999999962747,
+    "ms4": 153.90000000037253
+   },
+   "errors": []
+  },
+  "verdeckt": {
+   "ok": true,
+   "sek": 0.5272000000001863,
+   "lese": {
+    "n": 128,
+    "bytes": 5036465,
+    "bremse": 0
+   },
+   "ton": 120.08533333333334,
+   "env": true,
+   "gleich": null,
+   "errors": []
+  },
+  "tonBytes": 2881494
+ },
+ "sichtbar": {
+  "sofort": {
+   "da": true,
+   "an": true,
+   "laedt": false
+  },
+  "arbeit": true,
+  "fertig": true,
+  "sek": 433.325,
+  "blind": null,
+  "spielt": null,
+  "errors": [],
+  "screen": "fertig",
+  "kept": [
+   [
+    [
+     0.49,
+     2.583
+    ],
+    [
+     5.33,
+     30.12
+    ]
+   ]
+  ],
+  "frames": 807,
+  "woerter": 85,
+  "karten": 25,
+  "unten": {
+   "oben": 0.659,
+   "unten": 0.741,
+   "y": 0.7
+  },
+  "video": {
+   "w": 1080,
+   "h": 1920,
+   "frames": 807,
+   "dur": 26.9,
+   "size": 2797122,
+   "hw": "no-preference"
+  },
+  "pruefung": [],
+  "work": [
+   {
+    "t": 2964.0999999996275,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 1,
+    "ask": true
+   },
+   {
+    "t": 3964.7999999998137,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 2,
+    "ask": true
+   },
+   {
+    "t": 4465.0999999996275,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 6,
+    "ask": true
+   },
+   {
+    "t": 4965.299999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 13,
+    "ask": true
+   },
+   {
+    "t": 5465.5999999996275,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 15,
+    "ask": true
+   },
+   {
+    "t": 7467,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 16,
+    "ask": true
+   },
+   {
+    "t": 19471.5,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 20,
+    "ask": true
+   },
+   {
+    "t": 41993.799999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 46,
+    "ask": true
+   },
+   {
+    "t": 44514.799999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 47,
+    "ask": true
+   },
+   {
+    "t": 48515.799999999814,
+    "on": true,
+    "text": "Farbe und Ton verbessern",
+    "p": 62,
+    "ask": true
+   },
+   {
+    "t": 49119.5,
+    "on": true,
+    "text": "Farbe und Ton verbessern",
+    "p": 66,
+    "ask": true
+   },
+   {
+    "t": 49838.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 76,
+    "ask": true
+   },
+   {
+    "t": 62067.200000000186,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 77,
+    "ask": true
+   },
+   {
+    "t": 79017.40000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 78,
+    "ask": true
+   },
+   {
+    "t": 95100.29999999981,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 79,
+    "ask": true
+   },
+   {
+    "t": 112061.09999999963,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 80,
+    "ask": true
+   },
+   {
+    "t": 128172.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 81,
+    "ask": true
+   },
+   {
+    "t": 145306.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 82,
+    "ask": true
+   },
+   {
+    "t": 161535.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 83,
+    "ask": true
+   },
+   {
+    "t": 178553.2999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 84,
+    "ask": true
+   },
+   {
+    "t": 194607.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 85,
+    "ask": true
+   },
+   {
+    "t": 211584,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 86,
+    "ask": true
+   },
+   {
+    "t": 227634.40000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 87,
+    "ask": true
+   },
+   {
+    "t": 244710.7999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 88,
+    "ask": true
+   },
+   {
+    "t": 260750,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 89,
+    "ask": true
+   },
+   {
+    "t": 277642.2999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 90,
+    "ask": true
+   },
+   {
+    "t": 293599.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 91,
+    "ask": true
+   },
+   {
+    "t": 310475.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 92,
+    "ask": true
+   },
+   {
+    "t": 326457.2999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 93,
+    "ask": true
+   },
+   {
+    "t": 343469.4000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 94,
+    "ask": true
+   },
+   {
+    "t": 359594.5,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 95,
+    "ask": true
+   },
+   {
+    "t": 376684.4000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 96,
+    "ask": true
+   },
+   {
+    "t": 392846.7000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 97,
+    "ask": true
+   },
+   {
+    "t": 409908.5999999996,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 98,
+    "ask": true
+   },
+   {
+    "t": 426126.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 99,
+    "ask": true
+   },
+   {
+    "t": 436279.0999999996,
+    "on": false,
+    "title": "Dein Video ist fertig",
+    "text": "Tippen zum Ansehen und Sichern."
+   }
+  ],
+  "bildschirmAn": [
+   {
+    "t": 4416.799999999814,
+    "on": true
+   },
+   {
+    "t": 48414,
+    "on": false
+   },
+   {
+    "t": 50654.299999999814,
+    "on": true
+   },
+   {
+    "t": 433839,
+    "on": false
+   }
+  ],
+  "hg": {
+   "an": false,
+   "raf": 0,
+   "timer": 0
+  }
+ },
+ "verdeckt": {
+  "sofort": {
+   "da": true,
+   "an": true,
+   "laedt": false
+  },
+  "arbeit": true,
+  "fertig": true,
+  "sek": 428.289,
+  "blind": {
+   "vis": "hidden",
+   "screen": "fertig",
+   "laeuft": false
+  },
+  "spielt": {
+   "da": true,
+   "dur": 26.9,
+   "w": 1080,
+   "h": 1920,
+   "laeuft": true
+  },
+  "errors": [],
+  "screen": "fertig",
+  "kept": [
+   [
+    [
+     0.49,
+     2.583
+    ],
+    [
+     5.33,
+     30.12
+    ]
+   ]
+  ],
+  "frames": 807,
+  "woerter": 85,
+  "karten": 25,
+  "unten": {
+   "oben": 0.659,
+   "unten": 0.741,
+   "y": 0.7
+  },
+  "video": {
+   "w": 1080,
+   "h": 1920,
+   "frames": 807,
+   "dur": 26.9,
+   "size": 2792839,
+   "hw": "no-preference"
+  },
+  "pruefung": [],
+  "work": [
+   {
+    "t": 3114.5,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 1,
+    "ask": true
+   },
+   {
+    "t": 4638.700000000186,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 4,
+    "ask": true
+   },
+   {
+    "t": 5141.100000000559,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 7,
+    "ask": true
+   },
+   {
+    "t": 5642.299999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 14,
+    "ask": true
+   },
+   {
+    "t": 6143.600000000559,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 15,
+    "ask": true
+   },
+   {
+    "t": 8145.100000000559,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 16,
+    "ask": true
+   },
+   {
+    "t": 21173,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 20,
+    "ask": true
+   },
+   {
+    "t": 44708.799999999814,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 46,
+    "ask": true
+   },
+   {
+    "t": 46710.5,
+    "on": true,
+    "text": "Zuhören und mitschreiben",
+    "p": 47,
+    "ask": true
+   },
+   {
+    "t": 50825.90000000037,
+    "on": true,
+    "text": "Farbe und Ton verbessern",
+    "p": 66,
+    "ask": true
+   },
+   {
+    "t": 51555.200000000186,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 76,
+    "ask": true
+   },
+   {
+    "t": 63459.10000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 77,
+    "ask": true
+   },
+   {
+    "t": 80283.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 78,
+    "ask": true
+   },
+   {
+    "t": 96637,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 79,
+    "ask": true
+   },
+   {
+    "t": 112415.10000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 80,
+    "ask": true
+   },
+   {
+    "t": 129140.29999999981,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 81,
+    "ask": true
+   },
+   {
+    "t": 145070.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 82,
+    "ask": true
+   },
+   {
+    "t": 161525.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 83,
+    "ask": true
+   },
+   {
+    "t": 178359.2999999998,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 84,
+    "ask": true
+   },
+   {
+    "t": 194085,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 85,
+    "ask": true
+   },
+   {
+    "t": 210691.60000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 86,
+    "ask": true
+   },
+   {
+    "t": 226474.90000000037,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 87,
+    "ask": true
+   },
+   {
+    "t": 242892.10000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 88,
+    "ask": true
+   },
+   {
+    "t": 259645.10000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 89,
+    "ask": true
+   },
+   {
+    "t": 275485.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 90,
+    "ask": true
+   },
+   {
+    "t": 292143.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 91,
+    "ask": true
+   },
+   {
+    "t": 307860.2000000002,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 92,
+    "ask": true
+   },
+   {
+    "t": 324547.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 93,
+    "ask": true
+   },
+   {
+    "t": 340334.60000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 94,
+    "ask": true
+   },
+   {
+    "t": 356960.10000000056,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 95,
+    "ask": true
+   },
+   {
+    "t": 372784.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 96,
+    "ask": true
+   },
+   {
+    "t": 389514.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 97,
+    "ask": true
+   },
+   {
+    "t": 405271.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 98,
+    "ask": true
+   },
+   {
+    "t": 422029.9000000004,
+    "on": true,
+    "text": "Prüfen und Video fertig machen",
+    "p": 99,
+    "ask": true
+   },
+   {
+    "t": 431076.7999999998,
+    "on": false,
+    "title": "Dein Video ist fertig",
+    "text": "Tippen zum Ansehen und Sichern."
+   }
+  ],
+  "bildschirmAn": [
+   {
+    "t": 4419.200000000186,
+    "on": true
+   },
+   {
+    "t": 50479.200000000186,
+    "on": false
+   },
+   {
+    "t": 52269.700000000186,
+    "on": true
+   },
+   {
+    "t": 429030.2000000002,
+    "on": false
+   }
+  ],
+  "hg": {
+   "an": false,
+   "raf": 2,
+   "timer": 1115
+  }
+ },
+ "pruefungen": [
+  {
+   "ok": true,
+   "what": "Laden sichtbar: zwei Minuten Video mit Ton gelesen und ausgewertet",
+   "info": "0.4 s"
+  },
+  {
+   "ok": true,
+   "what": "L1 Laden liest höchstens das Doppelte des Tons aus der Datei",
+   "info": "5.0 MB gelesen, Ton 2.9 MB, Datei 93 MB, 128 Stücke"
+  },
+  {
+   "ok": true,
+   "what": "L2 Laden bei verdeckter Seite höchstens 50 % länger (oder 2 s)",
+   "info": "0.5 s verdeckt, 0.4 s sichtbar, Grenze 2.4 s"
+  },
+  {
+   "ok": true,
+   "what": "L4 vier Decoder nebeneinander liefern denselben Ton wie einer nach dem anderen",
+   "info": "größte Abweichung 0.0e+0, Abstand -333 dB, 0 Löcher, 5626 Tonstücke; einer 0.31 s, vier 0.15 s"
+  },
+  {
+   "ok": true,
+   "what": "Laden ohne Fehler der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "K3 Motiv im Schatten vor heller Wand wird aufgehellt (Mitten), ein richtig helles Motiv nicht",
+   "info": "Schatten: Mitten 0.433, Belichtung 0.258; hell: Mitten 0, Belichtung 0.258"
+  },
+  {
+   "ok": true,
+   "what": "K5 eindeutige Erkennungsfehler werden berichtigt, alles andere bleibt",
+   "info": "nigerianischen Nigerianer, Nigeria Kater"
+  },
+  {
+   "ok": true,
+   "what": "K6 kein Titel, der nur den ersten Satz wiederholt; eine Begrüßung ist kein Titel; ein gekürzter oder kurzer Titel bleibt",
+   "info": "[\"\",\"Drei Fehler, die fast jeder macht\",\"Das ist mein Kater\",\"Drei Tricks für bessere Videos\",\"\"]"
+  },
+  {
+   "ok": true,
+   "what": "F1 ein neuer Bildschirm blendet ein (vor und zurück), höchstens 200 ms; bei „Bewegung reduzieren“ nicht",
+   "info": "{\"start\":true,\"vor\":\"ef-rein\",\"zur\":\"ef-rein-z zurück\",\"dauer\":0.2,\"tipps\":[\"tipp\"],\"ruhig\":\"none\"}"
+  },
+  {
+   "ok": true,
+   "what": "F3 Tastimpuls zu einer Auswahl, nicht zu jedem Knopf",
+   "info": "[\"tipp\"]"
+  },
+  {
+   "ok": true,
+   "what": "N5 gemerkte Schreibweise: ganzes Wort ohne Satzzeichen, Groß und Klein gleich; die Gegenrichtung hebt eine alte Regel auf",
+   "info": "„Gizmo!“ Gismurs · Gizmo>Gismo,Gismur>Gizmo · Gismo>Gizmo,Gismur>Gizmo"
+  },
+  {
+   "ok": true,
+   "what": "N6 eine Berichtigung übersteht den Stilwechsel (die Automatik schneidet neu, schreibt aber nicht neu mit)",
+   "info": "„Jede Pause fliegt mit“ → steht nach dem zweiten Lauf noch berichtigt da"
+  },
+  {
+   "ok": true,
+   "what": "L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt",
+   "info": "zurück: „Dein Video wird geladen, 0 %“, gelesen 2 → 3 Stücke, am Ende „Dein Video, 2:00“"
+  },
+  {
+   "ok": true,
+   "what": "L6 am Start steht das ladende Video und führt zurück zum Stil",
+   "info": "„WeitermachenDein Video wird geladen, 0 %“"
+  },
+  {
+   "ok": true,
+   "what": "L7 ein weiteres Video während des Ladens ist ein neues Projekt mit einem Video",
+   "info": "Videos im Projekt: 1"
+  },
+  {
+   "ok": true,
+   "what": "L8 die Benachrichtigung zeigt das Lesen in Prozent und meldet am Ende „Dein Video ist geladen“",
+   "info": "13 Meldungen, zuletzt „Video wird gelesen · 80 %“, dann „Dein Video ist geladen“"
+  },
+  {
+   "ok": true,
+   "what": "A1 harte Schnitte mit anderem Licht werden auf ein Bild genau gefunden",
+   "info": "4.200 und 7.912 s (soll 4,200 und 7,900) · 18 Bilder geholt, 340 ms, 10 Vorschaubilder"
+  },
+  {
+   "ok": true,
+   "what": "A2 jede Szene bekommt ihre eigene Korrektur: die dunkle wird stärker aufgehellt als die helle",
+   "info": "Belichtung 1.20 · 0.00 · 0.47"
+  },
+  {
+   "ok": true,
+   "what": "A3 beim Zeichnen gilt je Stelle die Korrektur ihrer Szene; ohne Stelle die fürs ganze Video",
+   "info": "Belichtung bei 2, 5 und 10 s: 1.2 · 0 · 0.466"
+  },
+  {
+   "ok": true,
+   "what": "A3 nah am Schnitt entscheidet das Bild selbst, zu welcher Szene es gehört (kein Bild mit der falschen Korrektur)",
+   "info": "Zeit 4,19 mit neuem Bild → 0; Zeit 4,21 mit altem Bild → 1.2"
+  },
+  {
+   "ok": true,
+   "what": "A3 gezeichnet: Ein Bild direkt am Schnitt sieht aus wie mitten in seiner Szene (kein Aufblitzen der Nachbar-Korrektur)",
+   "info": "mittlere Helligkeit neues Bild am Schnitt 103.7, in seiner Szene 103.79, mit der falschen Korrektur wäre es 137.85"
+  },
+  {
+   "ok": true,
+   "what": "A6 ein wieder geöffnetes Projekt behält seine Szenen; verbogene oder fremde Angaben fallen heraus",
+   "info": "{\"gleich\":true,\"krumm\":true,\"fremd\":true}"
+  },
+  {
+   "ok": true,
+   "what": "A3 im fertigen Video: die Bilder direkt vor und nach jedem Schnitt sind so hell wie ihre Szene (kein Bild mit der Korrektur der Nachbarszene)",
+   "info": "erster Schnitt: … 85.4 85.5 | 107.4 107.7 … (Szenen 85.5 und 108.7) · zweiter: … 110.8 110.8 | 89.6 89.6 … (Szenen 110.5 und 89.4) · 12 s, 12.5 MB"
+  },
+  {
+   "ok": true,
+   "what": "A6 die Automatik misst jede Szene, legt sie zur Korrektur des Videos und meldet ihre Zahl",
+   "info": "2 Schnitte im Projekt, gemeldet: 3 Szenen"
+  },
+  {
+   "ok": true,
+   "what": "A4 kein Schnitt, wo keiner ist: langsamer Wechsel, Sprung im selben Licht, Blitz",
+   "info": "langsam heller: 1 Szene (42 Bilder, 700 ms) · Sprung im selben Licht: 1 Szene (0 Bilder, 13 ms) · drei helle Bilder (Blitz): 1 Szene (0 Bilder, 14 ms)"
+  },
+  {
+   "ok": true,
+   "what": "A8 bleibt jeder vierte Sprung aus (das Element zeigt noch das alte Bild), entsteht trotzdem kein falscher Schnitt",
+   "info": "langsam heller: 1 Szene, 12 Sprünge ausgeblieben, 2 verworfen · drei Szenen: Schnitte bei 4.200 und 7.912 s (erlaubt nur 4,200 und 7,900), 0 verworfen"
+  },
+  {
+   "ok": true,
+   "what": "A5 lässt sich kein Bild holen, bleibt es bei der einen Messung wie bisher",
+   "info": "nach 2 ms: kein Bild"
+  },
+  {
+   "ok": true,
+   "what": "V5 zwei Ansagen verstanden: das nächste Video eingeblendet, Video zwei eingefügt",
+   "info": "Video 1 eingeblendet, deine Stimme läuft weiter (2,9 Sekunden) · Video 2 hier eingefügt, mit eigenem Ton (5 Sekunden)"
+  },
+  {
+   "ok": true,
+   "what": "V5 einblenden: höchstens 4 s Bild aus dem roten Video und nie über das eingefügte Video hinweg, die Zeitleiste bleibt; reinschneiden: das blaue Video steht zwischen zwei Stücken des Hauptvideos; kein Zusatzvideo läuft doppelt",
+   "info": "Reihe: haupt 0.0–10.5 | blau 0.0–5.0 | haupt 10.5–14.0 · Einblendung 2.93–5.87 s · 14.33 s"
+  },
+  {
+   "ok": true,
+   "what": "V5 die Ansagen sind herausgeschnitten, alles andere ist zu hören",
+   "info": "Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Und jetzt geht es normal weiter."
+  },
+  {
+   "ok": true,
+   "what": "V5 gezeichnet: während der Einblendung das rote Video, direkt davor und danach das Hauptvideo; das eingefügte Stück ist blau",
+   "info": "{\"vor\":\"bunt\",\"drin1\":\"rot\",\"drin2\":\"rot\",\"nach\":\"blau\",\"eingefuegt\":\"blau\",\"danach\":\"bunt\"}"
+  },
+  {
+   "ok": true,
+   "what": "V6 im fertigen Video: die Einblendung beginnt und endet auf zwei Bilder genau, das eingefügte Video steht an seiner Stelle, die Länge stimmt",
+   "info": "{\"ok\":true,\"dauer\":14.33,\"soll\":14.33,\"vor\":\"bunt\",\"erstes\":\"rot\",\"letztes\":\"rot\",\"nach\":\"blau\",\"eingefuegt\":\"blau\",\"danach\":\"bunt\"}"
+  },
+  {
+   "ok": true,
+   "what": "V7 ein zweiter Lauf der Automatik ändert nichts (nichts doppelt, nichts geteilt)",
+   "info": "Reihe: haupt 0.0–10.5 | blau 0.0–5.0 | haupt 10.5–14.0"
+  },
+  {
+   "ok": true,
+   "what": "V7 Ansagen ausgeschaltet: das Hauptvideo ist wieder ein Stück, beide Zusatzvideos stehen wie vorher in der Reihe (rot, dann blau)",
+   "info": "Reihe: haupt 0.0–14.0 | rot 0.0–6.0 | blau 0.0–5.0"
+  },
+  {
+   "ok": true,
+   "what": "V5 „zurück“ beendet die Einblendung an dieser Stelle; „die letzten zwei Sekunden raus“ nimmt den Satz davor heraus",
+   "info": "Einblendung 2.43–5.17 s · Video 1 eingeblendet, deine Stimme läuft weiter (bis „zurück“, 2,7 Sekunden) · Einblendung endet hier · Die 2 Sekunden davor herausgeschnitten · zu hören: Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Und Schluss."
+  },
+  {
+   "ok": true,
+   "what": "V8 drei Ansagen: Video eingeblendet; der Satz ohne „Regie“ holt das Foto, das „Kater“ heißt; Schnitt nach der Uhr",
+   "info": "Video 1 eingeblendet, deine Stimme läuft weiter (4 Sekunden) · Bild 2 („Kater“) eingeblendet (3,7 Sekunden) · Die 2 Sekunden davor herausgeschnitten"
+  },
+  {
+   "ok": true,
+   "what": "V8 das Foto steht am ersten Wort nach dem Satz; ohne „Bilder einsetzen“ kommt nur das angesagte Foto",
+   "info": "[{\"name\":\"kater.png\",\"s\":10,\"dur\":4,\"t0\":5.38,\"t1\":9.07}] {\"ein\":1,\"rein\":0,\"fotos\":1,\"zusatz\":3}"
+  },
+  {
+   "ok": true,
+   "what": "V9 „die letzten zwei Sekunden raus“ nimmt auch eine stille Stelle heraus (dort wurde nichts gesprochen); die Sätze davor und danach bleiben",
+   "info": "Stücke in der stillen Stelle: 0 · zu hören: Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. So sieht er aus. Und Schluss damit."
+  },
+  {
+   "ok": true,
+   "what": "V10 Vorschau: das Zusatzvideo steht an der richtigen Stelle, läuft beim Abspielen im Takt mit und ist davor wieder weg",
+   "info": "{\"steht\":{\"stand\":[{\"id\":\"ein-a0kf0mbp\",\"t\":0.3,\"bereit\":4}],\"rot\":true},\"laeuft\":{\"stand\":[{\"id\":\"ein-a0kf0mbp\",\"t\":1.73,\"bereit\":4}],\"rot\":true,\"t\":3.04,\"spielt\":true,\"neben\":[0.06,0.03,0.02,0.02,0.01,0.01],\"mitte\":0.02},\"davor\":{\"stand\":[],\"rot\":false}}"
+  },
+  {
+   "ok": true,
+   "what": "V8 mit „Bilder einsetzen“: das angesagte Foto bleibt an seiner Stelle, das zweite liegt weder auf der Einblendung noch auf dem ersten; ein zweiter Lauf verdoppelt nichts",
+   "info": "[{\"name\":\"kater.png\",\"s\":10,\"dur\":4,\"t0\":5.38,\"t1\":9.07},{\"name\":\"garten.png\",\"s\":0.6,\"dur\":1.65,\"t0\":0.6,\"t1\":2.25}] · Einblendung 2.4–6.4 s"
+  },
+  {
+   "ok": true,
+   "what": "V10 Werkzeuge für Profis: die Zeitleiste mit der Einblendung zeichnet ohne Fehler",
+   "info": "{\"profi\":true,\"felder\":1}"
+  },
+  {
+   "ok": true,
+   "what": "V11 Schnitte in der Einblendung und an ihrem Ende bleiben hart, alle anderen blenden über (sonst käme im Übergang das Hauptvideo durch)",
+   "info": "{\"ein\":[2.4,6.4],\"schnitte\":[{\"t\":2.4,\"art\":\"ueber\",\"drin\":false},{\"t\":5.27,\"art\":\"hart\",\"drin\":true},{\"t\":7.1,\"art\":\"ueber\",\"drin\":false}]}"
+  },
+  {
+   "ok": true,
+   "what": "V11 die Einblendung trägt den Look, der an dieser Stelle im Hauptvideo gilt",
+   "info": "{\"vorher\":\"rot\",\"mitSchwarzweiss\":\"grau\"}"
+  },
+  {
+   "ok": true,
+   "what": "Q2 an jedem Übergang steht der gewählte Ton, mit seinem Vorlauf und seiner Lautstärke; „Kein Ton“ lässt die übrigen Geräusche stehen",
+   "info": "2 Übergänge, 2 andere Geräusche · wisch 2, luft 2, klick 2, kamera 2, plopp 2, wumms 2"
+  },
+  {
+   "ok": true,
+   "what": "Q3 im fertigen Ton: Der Unterschied zu „Kein Ton“ liegt nur an den Schnitten, beginnt zur richtigen Zeit (auf 30 ms, ein Wisch schwillt erst an) und übersteuert nicht",
+   "info": "wisch: ab 2.245 s (soll 2.24), Spitze 0.27, daneben 0.00 % · luft: ab 2.121 s (soll 2.1), Spitze 0.266, daneben 0.00 % · klick: ab 2.398 s (soll 2.398), Spitze 0.475, daneben 0.00 % · kamera: ab 2.398 s (soll 2.398), Spitze 0.546, daneben 0.00 % · plopp: ab 2.4 s (soll 2.4), Spitze 0.267, daneben 0.00 % · wumms: ab 2.398 s (soll 2.398), Spitze 0.287, daneben 0.00 %"
+  },
+  {
+   "ok": true,
+   "what": "Q4 Speichern und Öffnen: Die Wahl bleibt; ein altes Projekt und ein unbekannter Wert bekommen den Wisch",
+   "info": "[\"kamera\",\"wisch\",\"wisch\"]"
+  },
+  {
+   "ok": true,
+   "what": "Q5 Werkzeuge für Profis: „Ton am Schnitt“ unter Ton → Effekte, sieben Möglichkeiten, die Wahl ist sofort zu hören",
+   "info": "{\"da\":true,\"wahl\":[\"Wisch\",\"Sanfter Wisch\",\"Klick\",\"Kamera\",\"Plopp\",\"Wumms\",\"Kein Ton\"],\"cut\":\"klick\",\"gespielt\":1,\"zuletzt\":\"klick\"}"
+  },
+  {
+   "ok": true,
+   "what": "Q4 Automatik: Der ausgesuchte Ton gilt auch im Stil ohne Geräusche; ohne Wahl entscheidet der Stil, der Ton des Projekts bleibt",
+   "info": "[{\"cut\":\"wumms\",\"sfx\":true},{\"cut\":\"wumms\",\"sfx\":false},{\"cut\":\"aus\",\"sfx\":false}]"
+  },
+  {
+   "ok": true,
+   "what": "V15 die Karte zeigt nur den Kern (Schneiden; Videos und Bilder), jedes Beispiel darauf wird verstanden, und sie sagt, wann Sätze ohne „Regie“ gelten",
+   "info": "{\"gruppen\":[\"Schneiden\",\"Videos und Bilder dazu\"],\"bsp\":[\"Regie: das eben raus\",\"Regie: die letzten 20 Sekunden raus\",\"Regie: ab hier raus\",\"Regie: ab hier wieder\",\"Regie: Bild zwei\",\"Regie: nächstes Bild\",\"Regie: Bild zwei zehn Sekunden\",\"Regie: nächstes Video einblenden\",\"Regie: zurück\",\"Regie: Video zwei reinschneiden\"],\"unverstanden\":[],\"alle\":6,\"hinweis\":\"Danach redest du einfach weiter. Ein „Danke“ brauchst du nicht. Sagst du in einem Video einmal „Regie“, versteht die App dort auch klare Sätze ohne das Wort. Zum Beispiel: „Jetzt wird mein Kater eingeblendet.“\"}"
+  },
+  {
+   "ok": true,
+   "what": "V14 Schritt 2 zeigt deine Bilder mit ihren Nummern, in der Reihenfolge der Aufnahme (nicht der Auswahl)",
+   "info": "[{\"text\":\"Bild 1\",\"farbe\":\"grün\"},{\"text\":\"Bild 2\",\"farbe\":\"gelb\"},{\"text\":\"Bild 3\",\"farbe\":\"blau\"}]"
+  },
+  {
+   "ok": true,
+   "what": "V14 vier Ansagen für Bilder und ein „zurück“: alle umgesetzt, jedes Bild ist das angesagte, die Ansagen sind heraus, was du dazwischen sagst, bleibt",
+   "info": "ok: Bild 1 eingeblendet (2,2 Sekunden) · ok: Bild 2 eingeblendet (7 Sekunden) · ok: Bild 3 („Strand“) bildfüllend eingeblendet (bis „zurück“, 4,6 Sekunden) · ok: Einblendung endet hier · ok: Bild 1 eingeblendet (4 Sekunden)"
+  },
+  {
+   "ok": true,
+   "what": "V14 das nächste angesagte Bild beendet das vorige (sonst stünde das erste vier Sekunden und das zweite fände keinen Platz)",
+   "info": "[{\"name\":\"garten.png\",\"dur\":2.21,\"layout\":\"karte\",\"t0\":2.61,\"t1\":4.82},{\"name\":\"kater.png\",\"dur\":7,\"layout\":\"karte\",\"t0\":5.22,\"t1\":12.22}]"
+  },
+  {
+   "ok": true,
+   "what": "V14 „Bild zwei sieben Sekunden“: Das zweite Bild steht sieben Sekunden (die Automatik selbst zeigt Bilder höchstens 4,5)",
+   "info": "7 s · Bild 2 eingeblendet (7 Sekunden)"
+  },
+  {
+   "ok": true,
+   "what": "V14 „jetzt Bild Strand groß“ … „Regie: zurück“: Das Bild mit diesem Namen füllt das Bild und endet am ersten Wort nach „zurück“",
+   "info": "{\"name\":\"strand.png\",\"dur\":4.55,\"layout\":\"voll\",\"t0\":16.82,\"t1\":21.37} · erstes Wort danach bei 21.39 s · Bild 3 („Strand“) bildfüllend eingeblendet (bis „zurück“, 4,6 Sekunden)"
+  },
+  {
+   "ok": true,
+   "what": "V14 „Regie: Bild eins“ am Ende: Dasselbe Bild kommt ein zweites Mal, am ersten Wort danach",
+   "info": "{\"name\":\"garten.png\",\"dur\":4,\"layout\":\"karte\",\"t0\":23.51,\"t1\":27.51} · Wort bei 23.63 s · Bild 1 eingeblendet (4 Sekunden)"
+  },
+  {
+   "ok": true,
+   "what": "V14 gezeichnet: Das große Bild reicht bis in die Ecke, das Bild ohne „groß“ liegt als Karte auf dem Video",
+   "info": "[[31,108,14],[44,94,15],[3,27,158],[47,109,15]]"
+  },
+  {
+   "ok": true,
+   "what": "M2 Das gemerkte „aus“ aus Fassung 2.0.78 gilt nicht: Die Regie ist an, solange sie niemand auf der Karte ausschaltet",
+   "info": "Regie an"
+  },
+  {
+   "ok": true,
+   "what": "M2 Regie per Ansage ist beim ersten Öffnen an; auf der Karte schaltet man sie mit „Auf Ansagen hören“ aus, und die Karte sagt, was „Aus“ heißt",
+   "info": "{\"zuerst\":\"Aus:false An:true\",\"merk\":\"an\",\"danach\":\"Aus:true An:false\",\"text\":\"Aus: Die App schneidet Pausen und Versprecher. Alles, was du sagst, bleibt im Video.\",\"aus\":\"aus\",\"gemerkt\":\"aus\"}"
+  },
+  {
+   "ok": true,
+   "what": "M1 Schritt 2 zeigt mehrere Videos als Liste 1, 2, 3 in der Reihenfolge der Aufnahme; das erste lässt sich nicht nach vorn, das letzte nicht nach hinten schieben",
+   "info": "{\"zeilen\":[\"1 folge-sprache\",\"2 folge-rot\",\"3 folge-blau\"],\"takes\":[\"folge-sprache\",\"folge-rot\",\"folge-blau\"],\"aus\":\"011111101\",\"bildnr\":false}"
+  },
+  {
+   "ok": true,
+   "what": "M1 „nach vorn“ stellt um: Liste und Projekt haben die neue Reihenfolge",
+   "info": "{\"zeilen\":[\"1 folge-blau\",\"2 folge-sprache\",\"3 folge-rot\"],\"takes\":[\"folge-blau\",\"folge-sprache\",\"folge-rot\"],\"aus\":\"011111101\",\"bildnr\":false}"
+  },
+  {
+   "ok": true,
+   "what": "M4 Das Kreuz nimmt ein Video aus der Liste und aus dem Projekt; eine Meldung bietet „Rückgängig“ an",
+   "info": "{\"zeilen\":[\"1 folge-blau\",\"2 folge-sprache\"],\"takes\":[\"folge-blau\",\"folge-sprache\"],\"meldung\":{\"text\":\"Video entfernt.\",\"knopf\":\"Rückgängig\"}}"
+  },
+  {
+   "ok": true,
+   "what": "M4 „Rückgängig“ holt das Video an seine Stelle zurück, mit Bild und Ton",
+   "info": "{\"zeilen\":[\"1 folge-blau\",\"2 folge-sprache\",\"3 folge-rot\"],\"da\":true}"
+  },
+  {
+   "ok": true,
+   "what": "M1/Z7 Namen vom Handy: In der Liste steht statt „VID_20…“, wann aufgenommen wurde, wie man es sagt („heute“, „gestern“, der Wochentag, „17. Dezember“), andere Namen bleiben",
+   "info": "{\"z\":[\"17. Dezember, 15:45:12\",\"17. Dezember, 15:45:30\",\"Mein Garten\"],\"nah\":[\"heute, 07:09\",\"gestern, 07:09\",\"Mittwoch, 07:09\"],\"tag\":\"Mittwoch\",\"zurueck\":[\"folge-blau\",\"folge-sprache\",\"folge-rot\"]}"
+  },
+  {
+   "ok": true,
+   "what": "M1 Das fertige Video hängt die Videos in der festgelegten Reihenfolge aneinander",
+   "info": "folge-blau, folge-sprache, folge-rot; 34.9 s"
+  },
+  {
+   "ok": true,
+   "what": "M2 Ausgeschaltet bleibt alles Gesagte im Video: die Ansage und der Satz davor stehen drin, es gibt keine Zeile „Deine Ansagen“",
+   "info": "Ansagen 0; … Pausen heraus damit es keine Längen gibt. Regie: das eben raus. Wort für Wort genau …"
+  },
+  {
+   "ok": true,
+   "what": "M3 Gegenprobe mit eingeschalteter Regie: dieselbe Ansage wird umgesetzt (der Satz davor und die Ansage sind heraus)",
+   "info": "ok; … Kurzvideo machst. Wort für Wort genau im Takt der Sprache Klingt einfach Ist …"
+  },
+  {
+   "ok": true,
+   "what": "L3 „Los geht’s“ ist sofort da, ohne die Meldung „ließ sich nicht öffnen“ dazwischen",
+   "info": "das Video war schon gelesen"
+  },
+  {
+   "ok": true,
+   "what": "Sichtbar: einfacher Weg läuft bis zum fertigen Video",
+   "info": "433 s"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: einfacher Weg läuft bis zum Ende, ohne dass die Seite sichtbar wird",
+   "info": "428 s, 2 Bildtakte und 1115 Zeitgeber wurden zurückgehalten"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: gleiches Ergebnis wie sichtbar (Schnitte, Wörter, Untertitel, Bilder und Länge des Videos)",
+   "info": "Schnitte [[[0.49,2.583],[5.33,30.12]]], 85 Wörter, 25 Karten, 807 Bilder"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: das Video besteht die Prüfung der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "K1 Untertitel stehen unter dem Gesicht: zwischen 60 % und 79 % der Höhe",
+   "info": "von 66 % bis 74 %"
+  },
+  {
+   "ok": true,
+   "what": "G2 verdeckt: höchstens 25 % langsamer als sichtbar (oder 20 s)",
+   "info": "428 s verdeckt, 433 s sichtbar, Grenze 542 s"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: die App erfährt Beginn und genau ein Ende",
+   "info": "35 Meldungen „arbeitet“, 1 „fertig“"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: der Fortschritt steigt bis ans Ende",
+   "info": "1 % … 99 %, 3 Schritte in Worten"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: am Ende „Dein Video ist fertig“",
+   "info": "Dein Video ist fertig"
+  },
+  {
+   "ok": true,
+   "what": "G3 sichtbar: der Bildschirm darf danach wieder ausgehen",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: die App erfährt Beginn und genau ein Ende",
+   "info": "34 Meldungen „arbeitet“, 1 „fertig“"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: der Fortschritt steigt bis ans Ende",
+   "info": "1 % … 99 %, 3 Schritte in Worten"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: am Ende „Dein Video ist fertig“",
+   "info": "Dein Video ist fertig"
+  },
+  {
+   "ok": true,
+   "what": "G3 verdeckt: der Bildschirm darf danach wieder ausgehen",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "G4 zurück im Vordergrund: Bildschirm „fertig“, das Video lässt sich abspielen",
+   "info": "1080×1920, 26.9 s"
+  },
+  {
+   "ok": true,
+   "what": "E10 verdeckt fertig geworden: Der Clip läuft nicht los, solange die Seite verdeckt ist, und beginnt von selbst, sobald sie wieder zu sehen ist",
+   "info": "verdeckt: still, zurück: läuft"
+  },
+  {
+   "ok": true,
+   "what": "Beide Läufe ohne Fehler der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "L3 „Los geht’s“ ist tippbar, während das Video noch gelesen wird; danach beginnt die Automatik von selbst",
+   "info": "Titel „Dein Video wird geladen, 0 %“, Schritt „Video wird gelesen“"
+  },
+  {
+   "ok": true,
+   "what": "G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten",
+   "info": "Bildschirm „stil“, Hinweis „Schnittplatz wartet auf dich“"
+  },
+  {
+   "ok": true,
+   "what": "P1 nach fünf Videos: Kopien nur für die letzten drei Projekte, alle Projekte bleiben in der Liste",
+   "info": "3 Kopien, 5 Projekte"
+  }
+ ]
+}

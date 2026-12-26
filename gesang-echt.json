@@ -1,0 +1,414 @@
+{
+ "rows": [
+  {
+   "ok": true,
+   "what": "I30 echter Gesang gilt als Gesang (die Automatik wählt Gesang ab 0,55): jede Aufnahme ganz mindestens 0,65, jeder Ausschnitt von 8 s und jede Variante (Rauschen, Telefonklang, Hall, langsamer) mindestens 0,55",
+   "info": "vocadito_1 1,00 (lange Stücke 0,84, ruhig 0,43, 45 Stellen, Ausschnitte ab 0,95, Varianten ab 1,00) · vocadito_10 0,76 (lange Stücke 0,85, ruhig 0,20, 9 Stellen, Varianten ab 0,74) · vocadito_14 0,84 (lange Stücke 0,82, ruhig 0,23, 11 Stellen, Ausschnitte ab 0,83, Varianten ab 0,65)"
+  },
+  {
+   "ok": true,
+   "what": "I31 Sprache bleibt Sprache (echte Stimmen und künstliche): jede Aufnahme ganz höchstens 0,2, jeder Ausschnitt von 8 s höchstens 0,3, mit Hall und langsamer abgespielt höchstens 0,4",
+   "info": "echt, Frau 0,04 (lange Stücke 0,16, ruhig 0,04; Varianten bis 0,04) · echt, Mann 0,00 (lange Stücke 0,50, ruhig 0,04; Varianten bis 0,00) · künstlich sprache 0,00 (lange Stücke 0,05, ruhig 0,05; Varianten bis 0,00) · künstlich sprache-b 0,00 (lange Stücke 0,23, ruhig 0,05; Varianten bis 0,00) · künstlich sprache-c 0,00 (lange Stücke 0,00, ruhig 0,01; Varianten bis 0,00) · künstlich sprache-w 0,00 (lange Stücke 0,10, ruhig 0,04; Varianten bis 0,00)"
+  },
+  {
+   "ok": true,
+   "what": "I32 Gegenprobe: Die Regel davor (gehaltene Töne ohne Wackeln) hält mindestens zwei der drei echten Sänger für Sprecher; dieser Test hätte das gezeigt",
+   "info": "vocadito_1: Gesang (0,78, gehalten 0,33) · vocadito_10: Sprache (0,23, gehalten 0,13) · vocadito_14: Sprache (0,27, gehalten 0,09)"
+  },
+  {
+   "ok": true,
+   "what": "I33 das Stimmen erfindet keine Tonschritte (Natürlich 40 % und Pop 75 %, drei echte Stimmen): Nirgends ändert sich die Korrektur schneller als die Stimme (50 Cent in 80 ms, wo die Stimme sich höchstens 30 bewegt); in keinem Ton, den ein Musiker als einen gehört hat, ändert sie sich um 40 Cent in 100 ms; danach liegen mindestens 80 % der Töne höchstens 25 Cent neben dem gehörten Ton (gesungen: höchstens 55 %), höchstens 6 weiter weg als gesungen",
+   "info": "40 %: schneller als die Stimme 0; A1: Schritt im Ton 0, auf dem Ton 27 → 48 von 59, weiter weg 5 · A2: Schritt im Ton 0, auf dem Ton 32 → 55 von 64, weiter weg 5 | 75 %: schneller als die Stimme 0; A1: Schritt im Ton 0, auf dem Ton 27 → 50 von 59, weiter weg 5 · A2: Schritt im Ton 0, auf dem Ton 32 → 56 von 64, weiter weg 5"
+  },
+  {
+   "ok": true,
+   "what": "I34 Gegenprobe: Ohne die drei Regeln für echte Stimmen (ein gesungener Ton, ein Ziel; im Zweifel bleibt der Abstand; Wandern nur, wo die Stimme hält) macht die Korrektur bei 75 % mindestens 4 Bewegungen, die niemand gesungen hat, und setzt in mindestens 5 Tönen einen Schritt; dieser Test hätte das gezeigt",
+   "info": "schneller als die Stimme 5; A1: Schritt im Ton 7 von 59 · A2: Schritt im Ton 7 von 64"
+  },
+  {
+   "ok": true,
+   "what": "I35 das Stimmen schadet echten Stimmen nicht (75, 90 und 100 %): Der Tonhöhenwandler trifft im Mittel auf 5 Cent, was er soll; keine Klicks; Pegel im Mittel ±0,3 dB (5 % bis 95 %: −2,5 bis +1,5 dB); die Perioden bleiben gleichmäßig (höchstens 0,01 schlechter); Klangfarbe im Mittel höchstens 3 dB anders; die Abweichung vom Ton sinkt auf höchstens 35 % (75 %), 20 % (90 %), 10 % (100 %)",
+   "info": "Wandler 1,6 bis 3,5 Cent, Klicks 0, Pegel im Mittel −0,1 bis −0,0 dB (äußerste −1,7 und 0,6), Perioden −0,003, Klangfarbe bis 2,3 dB; Abweichung bei 75 %: vocadito_1 21 → 4 Cent, vocadito_10 22 → 6 Cent, vocadito_14 31 → 6 Cent"
+  }
+ ],
+ "E": {
+  "I30": {
+   "vocadito_1": {
+    "sing": 1,
+    "lang": 0.8374591312470808,
+    "ruhig": 0.4269033162073797,
+    "stellen": 45,
+    "fenster": [
+     1,
+     0.9520053884667676,
+     0.9653333333333334,
+     1,
+     1,
+     1,
+     1
+    ],
+    "varianten": {
+     "Rauschen (15 dB unter der Stimme)": 1,
+     "Telefonklang (250 bis 3800 Hz)": 1,
+     "Hall (Zimmer)": 1,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 1
+    }
+   },
+   "vocadito_10": {
+    "sing": 0.7587574772896214,
+    "lang": 0.8494475138121547,
+    "ruhig": 0.20441988950276244,
+    "stellen": 9,
+    "fenster": [],
+    "varianten": {
+     "Rauschen (15 dB unter der Stimme)": 0.7507838552141731,
+     "Telefonklang (250 bis 3800 Hz)": 0.7385114315656937,
+     "Hall (Zimmer)": 0.8102631999580073,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0.7760658398584765
+    }
+   },
+   "vocadito_14": {
+    "sing": 0.8350264037250277,
+    "lang": 0.8208955223880597,
+    "ruhig": 0.22707889125799574,
+    "stellen": 11,
+    "fenster": [
+     0.8323576728028497,
+     0.8407734221385997
+    ],
+    "varianten": {
+     "Rauschen (15 dB unter der Stimme)": 0.6496133204347387,
+     "Telefonklang (250 bis 3800 Hz)": 0.82877814541574,
+     "Hall (Zimmer)": 0.8800869137086162,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0.9242404552245354
+    }
+   }
+  },
+  "I31": {
+   "echt, Frau": {
+    "sing": 0.03599999999999999,
+    "art": "sprache",
+    "lang": 0.16326530612244897,
+    "ruhig": 0.044897959183673466,
+    "stellen": 0,
+    "fenster": [],
+    "varianten": {
+     "Hall (Zimmer)": 0.04436363636363638,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0.019999999999999997
+    }
+   },
+   "echt, Mann": {
+    "sing": 0,
+    "art": "sprache",
+    "lang": 0.5016501650165016,
+    "ruhig": 0.036303630363036306,
+    "stellen": 1,
+    "fenster": [],
+    "varianten": {
+     "Hall (Zimmer)": 0.004800000000000005,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0.001777777777777767
+    }
+   },
+   "künstlich sprache": {
+    "sing": 0,
+    "art": "sprache",
+    "lang": 0.05009633911368015,
+    "ruhig": 0.04816955684007707,
+    "stellen": 3,
+    "fenster": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "varianten": {
+     "Hall (Zimmer)": 0,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0
+    }
+   },
+   "künstlich sprache-b": {
+    "sing": 0,
+    "art": "sprache",
+    "lang": 0.22570532915360503,
+    "ruhig": 0.0522466039707419,
+    "stellen": 5,
+    "fenster": [
+     0,
+     0,
+     0
+    ],
+    "varianten": {
+     "Hall (Zimmer)": 0,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0
+    }
+   },
+   "künstlich sprache-c": {
+    "sing": 0,
+    "art": "sprache",
+    "lang": 0,
+    "ruhig": 0.01028999064546305,
+    "stellen": 0,
+    "fenster": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "varianten": {
+     "Hall (Zimmer)": 0,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0
+    }
+   },
+   "künstlich sprache-w": {
+    "sing": 0,
+    "art": "sprache",
+    "lang": 0.10112359550561797,
+    "ruhig": 0.03881511746680286,
+    "stellen": 1,
+    "fenster": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "varianten": {
+     "Hall (Zimmer)": 0,
+     "langsamer (0,84-fach, drei Halbtöne tiefer)": 0
+    }
+   }
+  },
+  "I32": {
+   "gesang": {
+    "vocadito_1": {
+     "sing": 0.7788543285925408,
+     "held": 0.3325548808967772,
+     "art": "gesang",
+     "automatik": true
+    },
+    "vocadito_10": {
+     "sing": 0.23182504041295066,
+     "held": 0.1270718232044199,
+     "art": "sprache",
+     "automatik": false
+    },
+    "vocadito_14": {
+     "sing": 0.2692241835387425,
+     "held": 0.08926673751328375,
+     "art": "sprache",
+     "automatik": false
+    }
+   },
+   "spracheBleibt": 6
+  },
+  "I33": {
+   "40 %": {
+    "schneller": 0,
+    "orte": [],
+    "noten": {
+     "A1": {
+      "noten": 59,
+      "vorher": 27,
+      "nachher": 48,
+      "weiter": 5,
+      "schritt": 0
+     },
+     "A2": {
+      "noten": 64,
+      "vorher": 32,
+      "nachher": 55,
+      "weiter": 5,
+      "schritt": 0
+     }
+    }
+   },
+   "75 %": {
+    "schneller": 0,
+    "orte": [],
+    "noten": {
+     "A1": {
+      "noten": 59,
+      "vorher": 27,
+      "nachher": 50,
+      "weiter": 5,
+      "schritt": 0
+     },
+     "A2": {
+      "noten": 64,
+      "vorher": 32,
+      "nachher": 56,
+      "weiter": 5,
+      "schritt": 0
+     }
+    }
+   }
+  },
+  "I34": {
+   "schneller": 5,
+   "orte": [
+    "vocadito_1 24,22 s (Korrektur 52 Cent, Stimme 21)",
+    "vocadito_1 26,79 s (Korrektur 56 Cent, Stimme 15)",
+    "vocadito_1 29,86 s (Korrektur 57 Cent, Stimme 18)",
+    "vocadito_14 1,49 s (Korrektur 57 Cent, Stimme 8)",
+    "vocadito_14 8,43 s (Korrektur −53 Cent, Stimme −28)"
+   ],
+   "noten": {
+    "A1": {
+     "noten": 59,
+     "vorher": 27,
+     "nachher": 50,
+     "weiter": 6,
+     "schritt": 7
+    },
+    "A2": {
+     "noten": 64,
+     "vorher": 32,
+     "nachher": 57,
+     "weiter": 6,
+     "schritt": 7
+    }
+   }
+  },
+  "I35": {
+   "vocadito_1 75 %": {
+    "treffer": 1.6219221077760722,
+    "klicks": 0,
+    "pegel": [
+     -0.01456793960942025,
+     -0.6349538136002936,
+     0.5807429458048405
+    ],
+    "perioden": -0.0005095653223223806,
+    "farbe": 1.0261449915934329,
+    "dev": [
+     21.221803543548052,
+     4.305654296984952
+    ]
+   },
+   "vocadito_1 90 %": {
+    "treffer": 1.5883092360074897,
+    "klicks": 0,
+    "pegel": [
+     -0.021423630662699485,
+     -0.6500225568600433,
+     0.590110332747986
+    ],
+    "perioden": -0.0007897234105663786,
+    "farbe": 1.1075963813170544,
+    "dev": [
+     21.221803543548052,
+     1.6016503264749729
+    ]
+   },
+   "vocadito_1 100 %": {
+    "treffer": 1.6451707391884156,
+    "klicks": 0,
+    "pegel": [
+     -0.025241524563993367,
+     -0.7465100002355667,
+     0.5980271314772198
+    ],
+    "perioden": -0.001555856376405429,
+    "farbe": 1.1510302066310267,
+    "dev": [
+     21.23217068204584,
+     0.3678025752450203
+    ]
+   },
+   "vocadito_10 75 %": {
+    "treffer": 3.1565031080626795,
+    "klicks": 0,
+    "pegel": [
+     -0.03509138427682198,
+     -0.7108845444822305,
+     0.48967702909582456
+    ],
+    "perioden": -0.0019164863762208828,
+    "farbe": 1.2808023766804968,
+    "dev": [
+     22.035182678589763,
+     5.847264937372603
+    ]
+   },
+   "vocadito_10 90 %": {
+    "treffer": 3.1337740063970614,
+    "klicks": 0,
+    "pegel": [
+     -0.05081345343984852,
+     -1.101072417016255,
+     0.4207002028460848
+    ],
+    "perioden": 0.001185022380263523,
+    "farbe": 1.3043252179718972,
+    "dev": [
+     22.035182678589763,
+     2.1942333279446915
+    ]
+   },
+   "vocadito_10 100 %": {
+    "treffer": 3.518925580663108,
+    "klicks": 0,
+    "pegel": [
+     -0.10560885379134338,
+     -1.6848678818939749,
+     0.48178284410656774
+    ],
+    "perioden": -0.0028095244441337375,
+    "farbe": 1.503502665471507,
+    "dev": [
+     22.035182678589763,
+     0.5102370652475375
+    ]
+   },
+   "vocadito_14 75 %": {
+    "treffer": 1.9484169328861753,
+    "klicks": 0,
+    "pegel": [
+     -0.016825734047552415,
+     -0.39478327508996,
+     0.2838479432150976
+    ],
+    "perioden": -0.0018965309086462767,
+    "farbe": 1.6582161915588243,
+    "dev": [
+     30.724409271097848,
+     6.177171566715096
+    ]
+   },
+   "vocadito_14 90 %": {
+    "treffer": 1.9405988778186156,
+    "klicks": 0,
+    "pegel": [
+     -0.026684089446339463,
+     -0.4973807397659904,
+     0.27908875828046176
+    ],
+    "perioden": -0.00007472678735598315,
+    "farbe": 2.006342458169256,
+    "dev": [
+     30.724409271097848,
+     2.2602622891499715
+    ]
+   },
+   "vocadito_14 100 %": {
+    "treffer": 2.327925862300617,
+    "klicks": 0,
+    "pegel": [
+     -0.03944723818920844,
+     -0.6866336437628222,
+     0.26828292439115226
+    ],
+    "perioden": -0.0000364388823163031,
+    "farbe": 2.296753828345668,
+    "dev": [
+     31.03927899626076,
+     0.4580094294844103
+    ]
+   }
+  },
+  "sek": 29.946
+ }
+}

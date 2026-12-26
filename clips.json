@@ -1,0 +1,623 @@
+{
+ "rows": [
+  {
+   "ok": true,
+   "what": "V1 Ein langes Video (ab 3 Minuten) steht sofort da, ohne dass es geladen wird, und die App fragt, ob Clips daraus werden",
+   "info": "1176 ms"
+  },
+  {
+   "ok": true,
+   "what": "V2 Die drei ersten Vorschläge sind Stellen, die für sich stehen (Frage oder starke Aussage am Anfang), nicht das Gerede dazwischen",
+   "info": "3 von 3; 82.0–101.8 Strom, Kühlschrank (Beginnt mit einer Frage) | 182.9–201.4 Fahrrad (Beginnt mit einer Frage) | 132.2–152.0 Tomaten (Starker Anfang)"
+  },
+  {
+   "ok": true,
+   "what": "V3 Kein Vorschlag ist länger als gewählt (hier höchstens 30 s)",
+   "info": "20, 18, 20 s"
+  },
+  {
+   "ok": true,
+   "what": "V4 Durchhören läuft als Vorgang der App (Benachrichtigung, auch im Hintergrund)",
+   "info": "41 s für 231 s Video"
+  },
+  {
+   "ok": true,
+   "what": "V5 Ein Tipp spielt die Stelle ab; Anfang und Ende lassen sich um einen Satz verschieben",
+   "info": "spielt bei 83.4 s (Stelle ab 82.0), Ende 101.8 → 97.8"
+  },
+  {
+   "ok": true,
+   "what": "V5 Eine eigene Stelle lässt sich dazunehmen",
+   "info": "ab 58.7 s"
+  },
+  {
+   "ok": true,
+   "what": "V6 Aus einem Querformat werden in einem Rutsch zwei fertige Clips: hochkant 1080 × 1920, geschnitten, mit Untertiteln",
+   "info": "14.0 s, 31 Wörter; 16.1 s, 41 Wörter; 531 s gerechnet"
+  },
+  {
+   "ok": true,
+   "what": "V7 Beide liegen von selbst in der Galerie, jeder mit eigenem Namen",
+   "info": "lang-clip-1.mp4, lang-clip-2.mp4"
+  },
+  {
+   "ok": true,
+   "what": "V8 Jeder Clip lässt sich wieder öffnen, ändern und teilen, ohne ihn neu zu rechnen",
+   "info": "lang – Clip 2; geteilt: lang-clip-2.mp4"
+  },
+  {
+   "ok": true,
+   "what": "keine Fehler auf der Seite",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "V9 Zwei Personen im Querformat: Zu sehen ist die, die spricht",
+   "info": "12 von 12 Stellen"
+  },
+  {
+   "ok": true,
+   "what": "V10 Der Kopf bleibt in der Bildmitte, auch wenn jemand umhergeht",
+   "info": "0.5 0.5 0.5 0.5 0.44 0.42 0.42 0.45 0.51 0.49 0.52 0.52 0.54 0.59 0.59 0.58"
+  },
+  {
+   "ok": true,
+   "what": "V11 Ohne Gesicht (Folie) ist das ganze Bild zu sehen, gewechselt wird mit dem Schnitt der Aufnahme",
+   "info": "[[0.27,0.1518],[17.603,-1],[22.936,-1],[22.937,0.3033]]"
+  },
+  {
+   "ok": true,
+   "what": "keine Fehler auf der Seite (zwei Personen)",
+   "info": ""
+  }
+ ],
+ "W": {
+  "auf": 1176,
+  "laeuft": {
+   "p": 0.08655510675129835,
+   "text": "Langes Video wird durchgehört"
+  },
+  "suche": 41.203,
+  "C": [
+   {
+    "a": 81.98,
+    "b": 101.82000000000001,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Strom, Kühlschrank"
+   },
+   {
+    "a": 182.88,
+    "b": 201.36,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Fahrrad"
+   },
+   {
+    "a": 132.22,
+    "b": 152.02,
+    "an": true,
+    "grund": "Starker Anfang",
+    "thema": "Tomaten"
+   }
+  ],
+  "spielt": [
+   83.384176,
+   false
+  ],
+  "C2": [
+   {
+    "a": 81.98,
+    "b": 97.8,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Strom, Kühlschrank"
+   },
+   {
+    "a": 182.88,
+    "b": 201.36,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Fahrrad"
+   },
+   {
+    "a": 132.22,
+    "b": 152.02,
+    "an": true,
+    "grund": "Starker Anfang",
+    "thema": "Tomaten"
+   }
+  ],
+  "C3": [
+   {
+    "a": 81.98,
+    "b": 97.8,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Strom, Kühlschrank"
+   },
+   {
+    "a": 182.88,
+    "b": 201.36,
+    "an": true,
+    "grund": "Beginnt mit einer Frage",
+    "thema": "Fahrrad"
+   },
+   {
+    "a": 132.22,
+    "b": 152.02,
+    "an": true,
+    "grund": "Starker Anfang",
+    "thema": "Tomaten"
+   },
+   {
+    "a": 58.68,
+    "b": 79.48,
+    "an": true,
+    "grund": "Selbst gewählt",
+    "thema": ""
+   }
+  ],
+  "titel": "Clip 1 von 2 entsteht",
+  "rechnen": 531.093,
+  "S": [
+   {
+    "w": 1080,
+    "h": 1920,
+    "dur": 14.033333,
+    "name": "lang-clip-1.mp4",
+    "woerter": 31
+   },
+   {
+    "w": 1080,
+    "h": 1920,
+    "dur": 16.1,
+    "name": "lang-clip-2.mp4",
+    "woerter": 41
+   }
+  ],
+  "saves": [
+   {
+    "name": "lang-clip-1.mp4",
+    "mime": "video/mp4",
+    "bytes": 24602693,
+    "done": true
+   },
+   {
+    "name": "lang-clip-2.mp4",
+    "mime": "video/mp4",
+    "bytes": 28330381,
+    "done": true
+   }
+  ],
+  "auf2": {
+   "alt": false,
+   "name": "lang – Clip 2"
+  },
+  "geteilt": "lang-clip-2.mp4",
+  "zwei": {
+   "o": [
+    {
+     "wer": "l",
+     "s": 1.1,
+     "t": 0.85,
+     "l": [
+      211,
+      108,
+      87
+     ],
+     "r": [
+      211,
+      106,
+      85
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "l",
+     "s": 2.45,
+     "t": 2.2,
+     "l": [
+      211,
+      108,
+      87
+     ],
+     "r": [
+      211,
+      106,
+      85
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "l",
+     "s": 3.91,
+     "t": 3.66,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      80
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "l",
+     "s": 5.37,
+     "t": 5.12,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      80
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "r",
+     "s": 7.2,
+     "t": 6.46,
+     "l": [
+      65,
+      114,
+      216
+     ],
+     "r": [
+      65,
+      114,
+      216
+     ],
+     "haar": 0.44
+    },
+    {
+     "wer": "r",
+     "s": 8.35,
+     "t": 7.61,
+     "l": [
+      65,
+      114,
+      216
+     ],
+     "r": [
+      65,
+      114,
+      216
+     ],
+     "haar": 0.42
+    },
+    {
+     "wer": "r",
+     "s": 9.59,
+     "t": 8.86,
+     "l": [
+      65,
+      114,
+      216
+     ],
+     "r": [
+      65,
+      114,
+      216
+     ],
+     "haar": 0.42
+    },
+    {
+     "wer": "r",
+     "s": 10.84,
+     "t": 10.1,
+     "l": [
+      65,
+      114,
+      216
+     ],
+     "r": [
+      65,
+      114,
+      216
+     ],
+     "haar": 0.45
+    },
+    {
+     "wer": "l",
+     "s": 12.59,
+     "t": 11.38,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      80
+     ],
+     "haar": 0.51
+    },
+    {
+     "wer": "l",
+     "s": 13.82,
+     "t": 12.61,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      79
+     ],
+     "haar": 0.49
+    },
+    {
+     "wer": "l",
+     "s": 15.17,
+     "t": 13.96,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      79
+     ],
+     "haar": 0.52
+    },
+    {
+     "wer": "l",
+     "s": 16.51,
+     "t": 15.3,
+     "l": [
+      211,
+      102,
+      80
+     ],
+     "r": [
+      211,
+      102,
+      80
+     ],
+     "haar": 0.52
+    },
+    {
+     "wer": "folie",
+     "s": 18.27,
+     "t": 16.59,
+     "l": [
+      13,
+      76,
+      48
+     ],
+     "r": [
+      13,
+      76,
+      49
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "folie",
+     "s": 19.42,
+     "t": 17.73,
+     "l": [
+      13,
+      76,
+      48
+     ],
+     "r": [
+      13,
+      76,
+      49
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "folie",
+     "s": 20.66,
+     "t": 18.98,
+     "l": [
+      13,
+      76,
+      48
+     ],
+     "r": [
+      13,
+      76,
+      49
+     ],
+     "haar": 0.49
+    },
+    {
+     "wer": "folie",
+     "s": 21.91,
+     "t": 20.23,
+     "l": [
+      13,
+      76,
+      48
+     ],
+     "r": [
+      13,
+      76,
+      48
+     ],
+     "haar": 0.5
+    },
+    {
+     "wer": "allein",
+     "s": 23.61,
+     "t": 21.47,
+     "l": [
+      195,
+      169,
+      58
+     ],
+     "r": [
+      195,
+      169,
+      57
+     ],
+     "haar": 0.54
+    },
+    {
+     "wer": "allein",
+     "s": 24.76,
+     "t": 22.62,
+     "l": [
+      195,
+      170,
+      58
+     ],
+     "r": [
+      196,
+      170,
+      58
+     ],
+     "haar": 0.59
+    },
+    {
+     "wer": "allein",
+     "s": 26,
+     "t": 23.87,
+     "l": [
+      195,
+      170,
+      58
+     ],
+     "r": [
+      196,
+      170,
+      58
+     ],
+     "haar": 0.59
+    },
+    {
+     "wer": "allein",
+     "s": 27.25,
+     "t": 25.11,
+     "l": [
+      195,
+      169,
+      58
+     ],
+     "r": [
+      195,
+      169,
+      57
+     ],
+     "haar": 0.58
+    }
+   ],
+   "blick": [
+    [
+     0.27,
+     0.1518
+    ],
+    [
+     6.602,
+     0.1518
+    ],
+    [
+     6.603,
+     0.8627
+    ],
+    [
+     11.602,
+     0.8627
+    ],
+    [
+     11.603,
+     0.1512
+    ],
+    [
+     17.602,
+     0.1512
+    ],
+    [
+     17.603,
+     -1
+    ],
+    [
+     22.936,
+     -1
+    ],
+    [
+     22.937,
+     0.3033
+    ],
+    [
+     23.437,
+     0.3033
+    ],
+    [
+     23.937,
+     0.3127
+    ],
+    [
+     24.437,
+     0.3653
+    ],
+    [
+     24.937,
+     0.4213
+    ],
+    [
+     25.437,
+     0.4742
+    ],
+    [
+     25.937,
+     0.5258
+    ],
+    [
+     26.437,
+     0.5728
+    ],
+    [
+     26.937,
+     0.62
+    ],
+    [
+     27.437,
+     0.667
+    ],
+    [
+     27.936,
+     0.6953
+    ]
+   ],
+   "kept": [
+    [
+     0.27,
+     6.0135000000000005
+    ],
+    [
+     6.49,
+     11.3535
+    ],
+    [
+     11.83,
+     17.0835
+    ],
+    [
+     17.57,
+     22.4235
+    ],
+    [
+     22.89,
+     27.82
+    ]
+   ]
+  }
+ }
+}

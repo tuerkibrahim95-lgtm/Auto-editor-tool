@@ -1,0 +1,590 @@
+{
+ "taps": 4,
+ "rechnen": 441.152,
+ "bericht": {
+  "before": 30.733333333333334,
+  "after": 26.900000000000002,
+  "slips": 1,
+  "fill": 0,
+  "pauses": 2,
+  "runs": 1,
+  "mode": "sprache"
+ },
+ "geholt": {
+  "drin": true,
+  "text": "Heute zeige ich dir, wie du aus einem...",
+  "frisch": true
+ },
+ "rows": [
+  {
+   "ok": true,
+   "what": "Die App startet im einfachen Modus",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E2 start: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 start: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 start: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 start: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.81 : 1 (6 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E14 Beim ersten Öffnen stehen genau zwei Knöpfe da, „Video auswählen“ und „Jetzt filmen“, darunter klein „Beispiel ansehen“ und „Für Profis“; alles ist ohne Rollen zu sehen",
+   "info": "ef-waehlen, ef-filmen; darunter ef-beispiel, ef-profi; endet bei 893 von 915"
+  },
+  {
+   "ok": true,
+   "what": "E2 stil: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 stil: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 stil: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 stil: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.48 : 1 (10 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "Z3 Ein Tipp auf einen Stil wirkt sofort: Auswahl, Satz und Bild sind in höchstens 100 ms umgestellt",
+   "info": "13 ms"
+  },
+  {
+   "ok": true,
+   "what": "Z4 Das alte Bild wird entlang der Schnittkante weggezogen: schräg wie im Zeichen der App (6 zu 24), Linie und Bild im selben Takt, danach ist nichts übrig",
+   "info": "13 Bilder in 450 ms, Linie höchstens 0.00 px neben der Kante, Schräge 0.250"
+  },
+  {
+   "ok": true,
+   "what": "E9 Schritt 2 zeigt jeden Stil am eigenen Video: vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s, jedes ein Bild mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen",
+   "info": "bereit nach 7 ms; kleinster Unterschied zweier Stile 7.7 von 255, Hollywood gegen TikTok in der großen Vorschau 10.5; Wechsel nach 92 ms; „Wie im Kino: warme Farben, ruhige Bewegung.“ → „Schnell: kräftige Farben, große Wörter.“; „Los geht’s“ endet bei 889 von 915"
+  },
+  {
+   "ok": true,
+   "what": "E2 arbeit: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "0 gelb, 1 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 arbeit: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 arbeit: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 arbeit: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 6.95 : 1 (7 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E15 In Schritt 2 hört die App schon zu (keine Benachrichtigung, kein Schritt im Verlauf); „Los geht’s“ übernimmt dieses Zuhören, statt neu zu beginnen: Der Fortschritt beginnt weiter vorn",
+   "info": "Zuhören bei 32 % nach 2.0 s; nach „Los geht’s“ derselbe Lauf, Fortschritt 16 %"
+  },
+  {
+   "ok": true,
+   "what": "E11 beim Warten steht ein Tipp fürs nächste Video da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte",
+   "info": "„Sag im ersten Satz, worum es geht.“ → „Schau in die Kamera, nicht auf dich selbst.“"
+  },
+  {
+   "ok": true,
+   "what": "Z5 Beim Rechnen: links der Linie das fertige Bild, rechts das rohe, die Linie wandert mit dem Fortschritt; was die App hört, steht schon als Untertitel auf dem Bild",
+   "info": "fertig gegen roh im Mittel 6.4 von 255; Linie bei 13 % (Fortschritt 21 %), später 97 % (85 %); „„Hallo und herzlich willkommen zurück““"
+  },
+  {
+   "ok": true,
+   "what": "Automatik und Berechnen laufen bis „fertig“",
+   "info": "441 s"
+  },
+  {
+   "ok": true,
+   "what": "E2 fertig: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 fertig: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 fertig: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 fertig: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 9.84 : 1 (11 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "Z9 Der fertige Clip: mindestens 70 % der Höhe sind frei zu sehen; solange er läuft, liegt nichts darüber; ein Tipp auf das Bild hält ihn an und holt alles zurück",
+   "info": "85 % frei; läuft: true, dann angehalten: true"
+  },
+  {
+   "ok": true,
+   "what": "E10 der fertige Clip läuft von selbst los (in höchstens 6 s, der Knopf heißt „Anhalten“); nach „Video sichern“ ist es derselbe Spieler und er springt nicht zurück; der Knopf sagt „Gesichert“, keine Meldung verdeckt die Überschrift",
+   "info": "läuft nach 620 ms; vor dem Sichern bei 2.2 s, danach 2.4 s; Meldungen 0; Knopf „Gesichert“"
+  },
+  {
+   "ok": true,
+   "what": "Z9 „Gesichert“ schlägt einmal wie ein Puls, das Gelb wandert zu „Teilen“",
+   "info": "1 Puls"
+  },
+  {
+   "ok": true,
+   "what": "E1 vom ersten Öffnen bis zum gesicherten Video",
+   "info": "4 Taps, versprecher-clip.mp4 2818056 Bytes"
+  },
+  {
+   "ok": true,
+   "what": "E2 gesichert: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 gesichert: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 gesichert: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 gesichert: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 9.84 : 1 (10 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E14 Unter dem ersten fertigen Clip steht der Tipp, beim Filmen Regie zu führen; er öffnet die Karte, danach ist er weg und der Clip steht unverändert da",
+   "info": "„Tipp fürs nächste Video · Führ beim Filmen Regie.“ → „“"
+  },
+  {
+   "ok": true,
+   "what": "Teilen gibt das gesicherte Video an Android",
+   "info": "[{\"title\":\"Video teilen\",\"name\":\"versprecher-clip.mp4\"}]"
+  },
+  {
+   "ok": true,
+   "what": "E2 aendern: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 aendern: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 aendern: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 aendern: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.68 : 1 (25 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E12 „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört, in Alltagsworten („Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“), darunter klein das Werkzeug; zuletzt „Etwas anderes“ mit den Werkzeugen für Profis; kein Satz ist abgeschnitten; die Einstellungen stehen darunter",
+   "info": "woerter, raus, bild, schnittton, gesang, profi; „Da fehlt etwas · Eine Stelle ist raus. Hol sie zurück.“"
+  },
+  {
+   "ok": true,
+   "what": "E2 schnittton: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "0 gelb, 2 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 schnittton: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 schnittton: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 schnittton: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 8.02 : 1 (16 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "Q6 „Ton am Schnitt“ einen Tipp von „Was soll anders sein?“: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist",
+   "info": "Ton am Schnitt: Wisch. · Tipp einen an, dann hörst du ihn. Dieses Video hat gerade keinen Übergang, es bleibt also still."
+  },
+  {
+   "ok": true,
+   "what": "Q6 Antippen wählt den Ton und spielt ihn einmal vor; gemerkt wird erst mit „Übernehmen“",
+   "info": "kamera, 1-mal gespielt"
+  },
+  {
+   "ok": true,
+   "what": "Q6 „Kein Ton“ wählt die Stille und spielt nichts vor",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Q6 zurück in „Was soll anders sein?“ steht der gewählte Ton in der Zeile",
+   "info": "Ton am Schnitt: Wumms."
+  },
+  {
+   "ok": true,
+   "what": "Q6 „Zurück, nichts ändern“ verwirft auch den Ton",
+   "info": "wisch, Geräusche an"
+  },
+  {
+   "ok": true,
+   "what": "E2 bild: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 bild: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 bild: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 bild: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 11.21 : 1 (7 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "B17 „Bildbearbeitung“ ein Tipp von „Was soll anders sein?“: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung",
+   "info": "Bildbearbeitung: voll. · bei 0 und 100 % im Mittel 35.6 Stufen auseinander, 40 % höchstens 0.4 neben der Mischung"
+  },
+  {
+   "ok": true,
+   "what": "B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“",
+   "info": "Bildbearbeitung: 40 %."
+  },
+  {
+   "ok": true,
+   "what": "B17 „Zurück, nichts ändern“ verwirft auch die Stärke",
+   "info": "1, gemerkt 1"
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück verwirft die Änderungen",
+   "info": "normal, kino"
+  },
+  {
+   "ok": true,
+   "what": "E2 raus: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 raus: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 raus: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 raus: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 8.44 : 1 (6 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E2 woerter: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 woerter: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 woerter: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 woerter: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 11.21 : 1 (27 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "N1/N2 „Untertitel prüfen“ zeigt die Zeilen des Videos in seiner Reihenfolge",
+   "info": "27 Zeilen"
+  },
+  {
+   "ok": true,
+   "what": "Z8 Mit offener Tastatur bleibt das Textfeld zu sehen, der Knopf darunter auch",
+   "info": "Feld 179–227 im Bereich 94–472, Knopf bis 540 von 560"
+  },
+  {
+   "ok": true,
+   "what": "N3 Zeile antippen, ein Wort berichtigen: nur dieses Wort ändert sich, alle Zeiten bleiben",
+   "info": "„Hallo und herzlich“ → „Prüfwort und herzlich“, 1 Wort geändert"
+  },
+  {
+   "ok": true,
+   "what": "N4 der Titel folgt der Berichtigung",
+   "info": "„Hallo“ steht nicht im Titel „“"
+  },
+  {
+   "ok": true,
+   "what": "N5 Schreibweise merken: gilt für die übrigen Stellen und künftige Videos; „nicht mehr merken“ nimmt es zurück",
+   "info": "„„Hallo“ immer als „Prüfwort“ schreiben?“ · künftig: „Prüfwort, bleibt“ · noch 0-mal alt"
+  },
+  {
+   "ok": true,
+   "what": "N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt",
+   "info": "2 → 3 Wörter in 1.52 bis 2.44 s"
+  },
+  {
+   "ok": true,
+   "what": "N3 Abbrechen lässt die Zeile, wie sie war",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 einzelne Stelle zurückgeholt und neu berechnet",
+   "info": "„Heute zeige ich dir, wie du aus einem...“"
+  },
+  {
+   "ok": true,
+   "what": "B17 „Übernehmen“ rechnet das Video mit 40 % Bildbearbeitung neu und merkt sich die Stärke für künftige Videos",
+   "info": "0.4, gemerkt 0.4"
+  },
+  {
+   "ok": true,
+   "what": "Q6 „Übernehmen“ behält den Ton, rechnet das Video neu und merkt ihn sich für künftige Videos",
+   "info": "kamera, gemerkt: kamera"
+  },
+  {
+   "ok": true,
+   "what": "N4 „Übernehmen“ rechnet neu: Die Berichtigung steht im fertigen Video",
+   "info": "Video ist auf dem Stand des Projekts · Endkontrolle ohne Meldung"
+  },
+  {
+   "ok": true,
+   "what": "E7 Original bleibt unberührt",
+   "info": "versprecher.mp4 (SHA-256 vorher und nachher gleich)"
+  },
+  {
+   "ok": true,
+   "what": "E7 Nicht gesicherter Clip: Zurück-Taste und „Neues Video“ fragen erst, „Abbrechen“ bleibt beim Clip",
+   "info": "Noch nicht gesichert Dein Clip ist noch nicht in deiner Gale → fertig, fertig"
+  },
+  {
+   "ok": true,
+   "what": "E2 start-weiter: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 start-weiter: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 start-weiter: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 start-weiter: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.25 : 1 (8 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E2 sprache: höchstens 1 gelber Knopf und 8 Bedienelemente",
+   "info": "0 gelb, 2 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "E3 sprache: keine Fachwörter",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E6 sprache: Tippflächen mindestens 48 × 48",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 sprache: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.77 : 1 (11 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück-Taste des Handys: ein Bildschirm zurück",
+   "info": "{\"a\":true,\"s\":\"stil\"}"
+  },
+  {
+   "ok": true,
+   "what": "E4 jeder benennbare Bereich im Quelltext hat eine Erklärung (71 Titel)",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E4 jede Werkzeug-Seite und jeder benannte Bereich mit „?“",
+   "info": "0 ohne: "
+  },
+  {
+   "ok": true,
+   "what": "E4 Fachwörter in den Erklärungen erklärt",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E5 Erklärungen: höchstens 2 Sätze, Wiener Sachtextformel höchstens 7",
+   "info": "88 Erklärungen, Mittel 1.2, höchstens 6.2"
+  },
+  {
+   "ok": true,
+   "what": "E6 Profi-Werkzeuge: Tippflächen mindestens 44 × 44",
+   "info": "0"
+  },
+  {
+   "ok": true,
+   "what": "„?“ zeigt die Erklärung und verbirgt sie wieder",
+   "info": "Sendelautheit macht dein Video so laut wie andere im Netz. LUFS misst,"
+  },
+  {
+   "ok": true,
+   "what": "E7 aus den Profi-Werkzeugen mit einem Tipp zurück",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E7 Zurück-Taste in den Profi-Werkzeugen führt in den einfachen Modus",
+   "info": "{\"a\":true,\"an\":true}"
+  },
+  {
+   "ok": true,
+   "what": "Z4 Der erste Start zeigt einmal vorher und nachher: Die Schnittkante geht über das Bild, danach steht es still",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "Z8 Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter; Uhr und Akku sind über einem hellen Bild dunkel; in den Profi-Werkzeugen hält die App selbst Abstand",
+   "info": "Knöpfe von 38 bis 845 von 915 (Leisten 28 und 48)"
+  },
+  {
+   "ok": true,
+   "what": "Z3 Ein neuer Bildschirm steht in höchstens 400 ms",
+   "info": "17, 19, 29, 15 ms"
+  },
+  {
+   "ok": true,
+   "what": "E2/E3/E6 filmen: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 filmen: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 7.85 : 1 (11 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E2/E3/E6 karte: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48",
+   "info": "1 gelb, 3 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 karte: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 4.98 : 1 (18 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "Z2 Auch vor einem weißen, schwarzen oder grellbunten Bild bleibt jede Schrift lesbar (mindestens 4,5 : 1): Das Glas tönt sich selbst",
+   "info": "#fff 4.63, #000 8.21, #f00 5.42, #0f0 4.94, #00f 5.91, #ff0 4.7, #0ff 4.84, #f0f 5.37, Streifen 4.7"
+  },
+  {
+   "ok": true,
+   "what": "E13 „Jetzt filmen“ zeigt drei Filmtipps und den Weg zur Regie-Karte; „Kamera öffnen“ verlangt eine Aufnahme statt einer Datei, und die Aufnahme geht ohne weiteren Tipp in Schritt 2",
+   "info": "Licht von vorn: Schau beim Filmen zum Fenster. | Handy hochkant, auf Augenhöhe: Lehn es irgendwo an, dann wackelt nichts. | Versprochen? Macht nichts: Kurz warten und den Satz noch einmal sagen. Die App schneidet den ersten Anlauf heraus.; gefragt wird nach video/*, capture=user"
+  },
+  {
+   "ok": true,
+   "what": "Z4 Über das Bild wischen wechselt den Stil: Die Kante folgt dem Finger, ein kurzer Zug springt zurück, vor dem ersten Stil gibt das Bild höchstens 54 px nach",
+   "info": "kino → tiktok → (kurz) tiktok → kino; Gummiband 39 px"
+  },
+  {
+   "ok": true,
+   "what": "Z1 Schritt 2 passt auch auf kleine Bildschirme (360 × 640 und 412 × 805) ohne Rollen",
+   "info": ""
+  },
+  {
+   "ok": true,
+   "what": "E15 Das Vorhören folgt der Sprache (andere Sprache: neu zuhören) und endet, wenn man zum Anfang zurückgeht; ohne Meldung und ohne Benachrichtigung",
+   "info": "beendet nach 0.0 s"
+  },
+  {
+   "ok": true,
+   "what": "E2/E3/E6 aufnahme-wartet: höchstens 1 gelber Knopf und 8 Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "Z1/Z2/Z6 aufnahme-wartet: ein Bild, davor ein Blatt aus mattem Glas; Schrift gut lesbar; keine Verläufe, keine Linien, eine Kartenart",
+   "info": "Kontrast mindestens 6.86 : 1 (9 Texte)"
+  },
+  {
+   "ok": true,
+   "what": "E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter",
+   "info": "„Deine Aufnahme von 10:39“"
+  },
+  {
+   "ok": true,
+   "what": "D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz",
+   "info": "Helligkeit 158, 158, 158, 137, 130, 147, 147 von 255, 10.8 s (soll 10.8)"
+  },
+  {
+   "ok": true,
+   "what": "D9 Kommt dabei keine lesbare Datei heraus, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen",
+   "info": "Bildschirm „stil“, „Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.“"
+  },
+  {
+   "ok": true,
+   "what": "Keine Fehler in der Seite",
+   "info": ""
+  }
+ ],
+ "ohne": [],
+ "fachOffen": [],
+ "klein": [],
+ "schwer": [],
+ "errors": []
+}
