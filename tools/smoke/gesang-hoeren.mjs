@@ -307,7 +307,10 @@ check(BED.length === 5 && !schlecht29.length,
 /* I37: ein echtes gesungenes Video (eine Stimme aus vocadito, 9 s) geht den einfachen Weg */
 {
   const p5 = await seite();
-  await waehlen(p5, V('echt')); const ok5 = await los(p5), L5 = await lage(p5);
+  await waehlen(p5, V('echt'));
+  // M7: ein Bild in Schritt 2 dazu. In einem Lied wird es nicht eingeblendet, und der fertige Clip sagt es
+  { const B = path.join(DIR, 'm7-bild.png'); if (!fs.existsSync(B)) ff('-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', B); const c = p5.waitForEvent('filechooser'); await p5.locator('#ef-bilder').tap(); await (await c).setFiles(B); await kurz(300); await until(p5, () => !window.SP.importing(), 60000); await kurz(500); }
+  const ok5 = await los(p5), L5 = await lage(p5);
   if (L5.zeile) await p5.locator('#ef-gesang').tap(); let b5 = L5.zeile ? await bereit(p5) : false;
   if (b5) { await regler(p5, 75, true); b5 = await gestimmt(p5, 0.75); }      // die gemerkte Stärke kommt aus den Prüfungen davor
   await kurz(300);
@@ -319,6 +322,9 @@ check(BED.length === 5 && !schlecht29.length,
     && S5.dev && S5.dev[0] >= 10 && S5.dev[1] <= 0.5 * S5.dev[0] && /im Mittel \d+ Cent neben dem Ton, gestimmt \d+ Cent/.test(S5.zahl || '') && A5.spielt && A5.fassung === 0.75,
     'I37 ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg: als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“, die Vorschau geht und spielt, bei 75 % sinkt die Abweichung mindestens auf die Hälfte',
     `${L5.multi ? L5.multi.kind : 'kein Projekt'}${S5.sing !== null ? `, Gesang ${z(S5.sing, 2)}` : ''}; „${(L5.zeile || '').replace(/\n/g, ' · ')}“; „${S5.zahl || ''}“${S5.fehler ? ' · ' + S5.fehler : ''}`);
+  check(/Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein\./.test(L5.text) && !/Bilder bleiben draußen/.test(L0.text),
+    'M7 Ein Lied mit einem Bild aus Schritt 2: Unter dem fertigen Clip steht, dass Bilder in einem Lied nicht eingeblendet werden; ohne Bild steht es nicht da',
+    `mit Bild: „${(L5.text.match(/Als [^\n]*/) || [''])[0]}“; ohne: „${(L0.text.match(/Als [^\n]*/) || [''])[0]}“`);
   await p5.close();
 }
 

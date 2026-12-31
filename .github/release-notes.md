@@ -4,7 +4,7 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Neu: Musik und Bilder einzeln.** In Schritt 2 gibt es jetzt zwei Knöpfe, „Musik“ und „Bilder“. Bei „Bilder“ öffnet sich die Bildauswahl deines Handys; dort wählst du mehrere auf einmal. Lässt dein Handy nur eins zu, tipp den Knopf noch einmal an: Was schon geladen ist, bleibt. Vorher gab es einen Knopf für beides, und in der Dateiauswahl von Android liegen Musik und Bilder getrennt.
+**Neu: Musik und Bilder einzeln.** In Schritt 2 gibt es jetzt zwei Knöpfe, „Musik“ und „Bilder“. Bei „Bilder“ öffnet sich die Bildauswahl deines Handys; dort wählst du mehrere auf einmal. Lässt dein Handy nur eins zu, tipp den Knopf noch einmal an: Was schon geladen ist, bleibt. Vorher gab es einen Knopf für beides, und in der Dateiauswahl von Android liegen Musik und Bilder getrennt. Musik und Bilder gelten jetzt auch für jeden Clip, wenn du aus einem langen Video mehrere machst. In einem Lied blendet die App keine Bilder ein; das sagt sie jetzt unter dem fertigen Clip.
 
 **Fassung 3.0: Ändern ist jetzt leicht.** Unter dem fertigen Clip öffnet „Ändern“ dein Video mit fünf Bereichen: Schnitt, Text, Bild, Ton, Mehr. Oben siehst du dein Video, und was du änderst, ist sofort im Bild, nicht erst nach dem Rechnen.
 

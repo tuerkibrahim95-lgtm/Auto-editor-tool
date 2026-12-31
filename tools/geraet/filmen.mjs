@@ -213,7 +213,9 @@ if (!emulatorWeg) try {
   const frei = sel => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && e.contains(t); })()`);
   for (const [sel, name] of [['#ef-bilder', 'Bilder'], ['#ef-musik', 'Musik']]) {
     if (Date.now() > frist) throw new Error('dauert zu lange');
-    await schirm(); await zurApp();      // antwortet die Web-Ansicht, und ist die App vorn?
+    // Antwortet die Web-Ansicht, und ist die App vorn? Ist sie weg (ein Lauf, der vorher abbrach, etwa an der Kamera des Emulators),
+    // startet sie neu: Nachgesehen wird trotzdem
+    try { await schirm(); await zurApp(); } catch (e) { if (!(await starten())) throw new Error('die App ließ sich nicht neu starten (' + String((e && e.message) || e).slice(0, 80) + ')'); }
     if (!(await inStil())) {             // nach Schritt 2 wie oben: zum Start, dann das Beispiel
       const s = await schirm(); if (!s || s === 'arbeit') throw new Error(`Bildschirm „${s}“: Von dort legte „Zurück“ die App in den Hintergrund`);
       if (s !== 'start') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); await zurApp(); }

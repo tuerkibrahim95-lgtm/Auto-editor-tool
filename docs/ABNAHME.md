@@ -369,6 +369,8 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
 | M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
 | M5 | Musik und Bilder haben in Schritt 2 je einen eigenen Knopf (bis 3.0.123 ein gemeinsamer, „Musik, Bilder“). „Musik“ fragt nach einer Tondatei, „Bilder“ nur nach Bildern und nach mehreren auf einmal: Für Bilder allein öffnet Android seine Fotoauswahl oder die Galerie des Handys statt der allgemeinen Dateiliste | beide Knöpfe stehen mit der Sprache in einer Zeile, auch bei 360 Punkten Breite (mit „Deutsch“ und einer zweistelligen Zahl von Bildern; ein längerer Sprachname rückt wie bisher in die nächste Zeile); nach Musik und Bildern nacheinander ist beides im Projekt; der Knopf zeigt statt des Plus einen Haken und bei Bildern die Zahl | E, nach Ibos Meldung vom 31. Dezember 2026 |
+| M6 | Mehrere Clips aus einem langen Video: Musik und Bilder aus Schritt 2 gelten für jeden Clip. Jeder Clip ist ein eigenes Projekt und bekommt sie wieder mit; ein wieder geöffneter Clip hat sie auch | im Projekt jedes Clips stehen die Musik und die Bilder; nach „Ändern“ fehlt keine Datei | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
+| M7 | Ein Lied mit Bildern aus Schritt 2: In einem Lied blendet die App keine Bilder ein (die Aufnahmen liegen als Spuren übereinander, die Regie hört nicht zu) und sagt es unter dem fertigen Clip | „Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ steht da, wenn Bilder geladen sind, sonst nicht | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -1069,6 +1071,8 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
 | M4 | „folge-rot“ mit dem Kreuz entfernt: Liste und Projekt haben noch „1 folge-blau, 2 folge-sprache“, Meldung „Video entfernt.“ mit „Rückgängig“. Danach wieder drei in derselben Reihenfolge; das fertige Video enthält alle drei. Bei 412 Pixeln Breite: neun Knöpfe je 48 × 48, Seite 412 breit |
 | M5 | Schritt 2 zeigt „Musik“, „Bilder“ (beide mit Plus) und „Deutsch“ in einer Zeile. „Musik“ fragt nach „audio/*,.mp3,.wav,.m4a,.ogg,.aac“ (eine Datei), „Bilder“ nach „image/*“ (mehrere), beide ohne Kamera. Erst Musik geladen, dann zwei Bilder, dann noch eins: Musik „m5-musik.wav“ und 3 Bilder im Projekt, Knöpfe „Musik“ und „3 Bilder“ mit Haken, weiter eine Zeile, nichts rollt. Bei 360 Punkten Breite eine Zeile, 18,7 Punkte frei. 6 Bedienelemente, Tippflächen mindestens 48 × 48 (`bedienung.mjs`, 1. Januar 2027). Am Handy: H37 |
+| M6 | Reihe mit zwei Clips aus einem Video von 4 Minuten, in Schritt 2 Musik („m6-musik.wav“) und ein Bild dazu: Im Projekt beider Clips stehen die Musik und das Bild. Clip 2 wieder geöffnet („Ändern“): keine Datei fehlt, die Musik ist geladen, das Bild auch (`clips.mjs`, 1. Januar 2027). Dass sie vorher wegfielen, ist am Code nachvollzogen, nicht gemessen |
+| M7 | Ein echtes gesungenes Video (9 s) mit einem Bild aus Schritt 2: als Gesang erkannt; unter dem fertigen Clip steht „Als Gesang erkannt: gestimmt und abgemischt. Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ Ohne Bild endet der Satz nach „abgemischt.“ (`gesang-hoeren.mjs`, 1. Januar 2027). Am Bild: drei Zeilen, nichts rollt, bei 412 und bei 360 Punkten Breite |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -1478,13 +1482,13 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
 - **Musik und Bilder in Schritt 2: am Handy noch nicht gesehen** (H37, M5). Welche Auswahl sich öffnet, bestimmt das Handy. Verlangt
   eine App allein Bilder, übernimmt auf neueren Handys Androids Fotoauswahl die Anfrage (Android Developers Blog, 24. April 2023,
   „GET_CONTENT takeover“); andere Handys bieten ihre Galerie an. Für „Musik“ bleibt es bei der allgemeinen Dateiliste, auf
-  Tondateien eingegrenzt. Der Lauf am Emulator macht von beiden ein Bild (nur zum Nachsehen, keine Prüfung).
-- **Mehrere Clips aus einem langen Video nehmen Musik und Bilder aus Schritt 2 nicht mit.** Jeder Clip wird als eigenes Projekt neu
-  geladen, und was in Schritt 2 dazukam, fällt dabei weg. Das war schon vor M5 so (gefunden beim Gegenlesen am 31. Dezember 2026)
-  und wird als Nächstes behoben.
-- **In einem Lied blendet die App keine Bilder ein** und sagt es im einfachen Weg nicht: Bei Gesang legt die Automatik die
-  Aufnahmen als Spuren übereinander, Bilder haben dort keinen Platz. Ebenfalls beim Gegenlesen gefunden; der fertige Clip bekommt
-  dafür als Nächstes einen Satz.
+  Tondateien eingegrenzt. Der Lauf am Emulator macht von beiden ein Bild (nur zum Nachsehen, keine Prüfung). Nachgesehen am
+  1. Januar 2027 (Android 15, Lauf 19): „Bilder“ öffnet Androids Fotoauswahl (`PhotoPickerGetContentActivity`), „Musik“ die
+  allgemeine Dateiliste (`documentsui`, Ansicht „Zuletzt“). Ein Tipp auf „Zurück“ führt aus beiden in Schritt 2 zurück.
+- **In einem Lied blendet die App keine Bilder ein.** Bei Gesang legt die Automatik die Aufnahmen als Spuren übereinander, und
+  die Regie hört nicht zu; Bilder haben dort keinen Platz. Der fertige Clip sagt es (M7).
+- **Bei mehreren Clips wird die Musik für jeden Clip neu gelesen** (jeder Clip ist ein eigenes Projekt, M6). Bei einem langen Lied
+  und vielen Clips kostet das je Clip ein paar Sekunden. Die Musik beginnt in jedem Clip von vorn.
 
 ### Hintergrund: am Handy noch nicht gemessen (G1, H8)
 
@@ -1913,6 +1917,19 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Clips nahmen Musik und Bilder nicht mit; ein Lied verschwieg, dass Bilder draußen bleiben (1. Januar 2027)
+
+Beide Lücken hat das Gegenlesen von M5 gefunden (vier Prüfer parallel), beide sind älter als M5.
+
+**Mehrere Clips aus einem langen Video.** Schritt 2 bietet auch dort Musik und Bilder an. Nach „Los geht’s“ lädt die App
+jeden Clip als eigenes Projekt neu, auch den ersten, und was in Schritt 2 dazukam, fiel dabei weg: Kein Clip hatte die
+Musik, und „Regie: Bild zwei“ fand in den Clips kein Bild. Jetzt merkt sich die Reihe die Dateien beim ersten „Los geht’s“
+und gibt sie jedem Clip wieder mit; öffnet man einen fertigen Clip später unter „Ändern“, sind sie auch dort wieder da (M6).
+
+**Ein Lied mit Bildern.** In einem Lied blendet die App keine Bilder ein. Der Satz dafür stand nur in den Werkzeugen für
+Profis und kam auch dort nie (er fragte nach eingesetzten Bildern, nachdem die Automatik sie gerade geleert hatte). Jetzt
+steht unter dem fertigen Clip: „Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ (M7)
 
 ### Musik und Bilder ließen sich am Handy nicht in einem Griff laden (31. Dezember 2026, nach 3.0.123)
 

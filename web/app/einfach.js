@@ -786,9 +786,12 @@
     // Stärke (Bildschirm „Gesang stimmen“) und daran, ob es eine Stimme zum Stimmen gibt.
     if (r.mode && r.mode !== 'sprache') {
       const SP = SPx(), wie = S.art === r.mode ? 'bearbeitet' : 'erkannt', stimmt = gesangLage() === 'stimmbar' && gesangStaerke() >= 0.005;
-      if (r.mode === 'musikvideo') return `Als Musikvideo ${wie}: Bild auf deine Tonaufnahme gelegt${stimmt ? ', Gesang gestimmt' : ''}.`;
-      if (r.mode === 'acapella') return `Als A cappella ${wie}: Stimmen übereinandergelegt, ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt'}.`;
-      return `Als ${(SP.MODES || {})[r.mode] || 'Musik'} ${wie}: ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt, nicht gestimmt'}.`;
+      // Bilder aus Schritt 2 haben in einem Lied keinen Platz (die Aufnahmen liegen als Spuren übereinander, die Regie hört nicht zu).
+      // Das sagt die App, statt sie stillschweigend wegzulassen (M7)
+      const P = SP.P, ohne = Object.entries(P.assets).some(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)) ? ' Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.' : '';
+      if (r.mode === 'musikvideo') return `Als Musikvideo ${wie}: Bild auf deine Tonaufnahme gelegt${stimmt ? ', Gesang gestimmt' : ''}.${ohne}`;
+      if (r.mode === 'acapella') return `Als A cappella ${wie}: Stimmen übereinandergelegt, ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt'}.${ohne}`;
+      return `Als ${(SP.MODES || {})[r.mode] || 'Musik'} ${wie}: ${stimmt ? 'gestimmt und abgemischt' : 'abgemischt, nicht gestimmt'}.${ohne}`;
     }
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
     // ohne eigene Funde der Automatik: „Es musste nichts raus“, aber nicht, wenn deine Ansagen etwas herausgeschnitten haben
@@ -1539,13 +1542,17 @@
     const L = S.lang; langAus(); const W = L.C.filter(c => c.an).sort((x, y) => x.a - y.a); if (!W.length) return; S.serie = { L: W.map(c => ({ a: c.a, b: c.b, grund: c.grund })), i: 0, fertig: 0 };
     try { await clipLaden(S.serie, 0, { stapel: ['start', 'lang', 'stellen'] }); } catch (e) { console.error(e); S.serie = null; SPx().toast(e.message, { kind: 'fehler' }); go('stellen', { replace: true }); }
   }
+  // Musik und Bilder aus Schritt 2 gelten für jeden Clip der Reihe (docs/ABNAHME.md, M6). Jeder Clip wird als eigenes Projekt neu
+  // geladen; ohne dies fielen sie dabei weg. Gemerkt sind die Dateien selbst, einmal, beim ersten „Los geht’s“
+  const dabeiDateien = SP => { const P = SP.P; return Object.keys(P.assets).filter(id => (P.assets[id].kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)) || (P.music && P.music.asset === id)).map(id => (SP.A.get(id) || {}).file).filter(Boolean); };
   // Ein Clip nach dem anderen: rechnen, in die Galerie, der nächste
   async function serieLos() {
     const R = S.serie, SP = SPx(); if (R.laeuft) return; R.laeuft = true; R.stop = false;
+    if (!R.dabei) { for (let q = 0; q < 400 && SP.importing && SP.importing(); q++) await SP.sleep(150); R.dabei = dabeiDateien(SP); }      // was gerade noch lädt, gehört dazu
     try {
       for (let i = 0; i < R.L.length && !R.stop; i++) {
         const c = R.L[i]; if (c.res) continue; R.i = i;
-        if (i !== R.offen) { try { await clipLaden(R, i, { still: true }); } catch (e) { c.fehler = true; continue; } } R.offen = i;
+        if (i !== R.offen) { try { await clipLaden(R, i, { still: true }); if (R.dabei.length) await SP.addFiles(R.dabei); } catch (e) { c.fehler = true; continue; } } R.offen = i;
         await rechnen({ auto: true }); const E = SP.exportState; if (R.stop) break; if (!E.res || veraltet()) { c.fehler = true; continue; }
         await sichern(); c.res = E.res; c.name = E.name; c.stand = E.stand; c.projekt = JSON.stringify(SP.P); c.bericht = S.bericht; c.poster = S.poster; c.gespeichert = S.gespeichert; c.url = URL.createObjectURL(E.res.blob); c.dur = SP.tl.dur; R.fertig++; R.offen = -1;
       }
@@ -1566,7 +1573,11 @@
   // Einen fertigen Clip der Reihe wieder öffnen: sein Projekt, sein Material und das fertige Video dazu
   async function clipOeffnen(i) {
     const R = S.serie, c = R.L[i], SP = SPx(), E = SP.exportState; if (serieV) serieV.pause(); R.i = i;
-    if (SP.P.id !== JSON.parse(c.projekt).id || !E.res) { SP.startFresh(); SP.setProject(JSON.parse(c.projekt)); const still = SP.toast; SP.toast = () => {}; try { await SP.importFiles([c.datei.file]); } finally { SP.toast = still; } E.res = c.res; E.name = c.name; E.stand = c.stand; E.url = URL.createObjectURL(c.res.blob); }
+    if (SP.P.id !== JSON.parse(c.projekt).id || !E.res) {
+      // Musik und Bilder der Reihe wieder verknüpfen (M6), aber nur, was im Projekt dieses Clips noch steht: Was man dort unter „Ändern“
+      // entfernt hat, käme sonst als neues Material zurück
+      const Q = JSON.parse(c.projekt), dazu = (R.dabei || []).filter(f => Object.values(Q.assets || {}).some(a => a.name === f.name && Math.abs((a.size || 0) - f.size) < 4));
+      SP.startFresh(); SP.setProject(Q); const still = SP.toast; SP.toast = () => {}; try { await SP.importFiles([c.datei.file, ...dazu]); } finally { SP.toast = still; } E.res = c.res; E.name = c.name; E.stand = c.stand; E.url = URL.createObjectURL(c.res.blob); }
     S.demo = false; S.bericht = c.bericht; S.poster = c.poster; S.gespeichert = c.gespeichert; S.projekt = SP.P.id; handLeer(); S.stand = E.stand; R.offen = i; go('fertig'); S.stack = ['start', 'serie'];
   }
   // Aus „Ändern“ zurück in die Reihe: Der Clip dort ist der geänderte
@@ -1889,7 +1900,7 @@
       zurueck() { if (root.hidden) { if (!S.vonEinfach) return false; zuEinfach(); return true; } if (S.screen === 'arbeit') return false; return back(); },
       // Läuft im einfachen Modus gerade ein Vorgang („Los geht’s“ bis fertig)? Fortschritt 0 bis 1 und Schritt in Worten
       // Für die Messung (tools/smoke/clips.mjs)
-      stellen: () => (S.lang && S.lang.C ? S.lang.C.map(c => ({ a: c.a, b: c.b, an: !!c.an, grund: c.grund, thema: c.thema || '' })) : null), serie: () => (S.serie ? S.serie.L.filter(c => c.res).map(c => ({ name: c.name, blob: c.res.blob, dur: c.dur, woerter: Object.values(JSON.parse(c.projekt).words || {}).reduce((n, w) => n + w.length, 0) })) : null),
+      stellen: () => (S.lang && S.lang.C ? S.lang.C.map(c => ({ a: c.a, b: c.b, an: !!c.an, grund: c.grund, thema: c.thema || '' })) : null), serie: () => (S.serie ? S.serie.L.filter(c => c.res).map(c => { const Q = JSON.parse(c.projekt); return { name: c.name, blob: c.res.blob, dur: c.dur, woerter: Object.values(Q.words || {}).reduce((n, w) => n + w.length, 0), musik: Q.music && Q.assets[Q.music.asset] ? Q.assets[Q.music.asset].name : '', bilder: Object.values(Q.assets).filter(a => a.kind === 'image').map(a => a.name) }; }) : null),
       arbeit: () => { if (S.lang && S.lang.halt) return { p: S.lang.p || 0, text: 'Langes Video wird durchgehört' }; const f = fortschritt(); return f ? { p: f.p, text: f.schritt } : null; },
       an: () => !root.hidden, zeigen: zuEinfach, profi: zuProfi,
       // Eine Aufnahme von „Jetzt filmen“ wartet (app/bridge.js): Der Startbildschirm bietet sie an
