@@ -763,15 +763,18 @@
       : el('p', { class: 'ef-zeiten' }, el('span', { class: 'vorher' }, zeit(r.before)), el('span', { role: 'img', 'aria-label': 'wird zu' }, icon('pfeil', 18)), zaehlen(el('span', null, zeit(nach)), neu ? r.before : 0, nach));
     // Drei Taten in einer Reihe: Dann verdeckt das Blatt kaum etwas vom Clip
     const share = teilenGeht(), saved = !!S.gespeichert && !alt, hoch = (label, zeichen, fn, o = {}) => btn(label, fn, { ...o, icon: zeichen, cls: 'hoch' + (o.cls ? ' ' + o.cls : '') });
+    // Hat die Regie Fragen, sind sie das Nächste: Ihre Karte trägt das Gelb, „Video sichern“ und „Teilen“ gehen weiter, in Grau.
+    // Je Bildschirm ein gelber Knopf (E2): Muss erst neu gerechnet werden, bleibt das Gelb dort
+    const frage = !alt && fragenOffen().length > 0;
     const main = alt ? btn('Neu berechnen', () => rechnen({ auto: false }), { cls: 'primary', id: 'ef-neu' })
-      : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, cls: 'gesichert', id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: 'primary', icon: 'sichern', id: 'ef-sichern' });
+      : saved ? btn('Gesichert', null, { icon: 'haken', disabled: true, cls: 'gesichert', id: 'ef-sichern' }) : btn('Video sichern', sichern, { cls: frage ? '' : 'primary', icon: 'sichern', id: 'ef-sichern' });
     const hint = alt ? 'Seitdem hat sich etwas geändert.' : saved ? `Liegt in deiner Galerie${S.gespeichert.wo ? ' (' + S.gespeichert.wo + ')' : ''}.` : 'Landet in deiner Galerie im Ordner Schnittplatz.';
     return schirm({ cls: 'ef-b-fertig' + (neu ? ' ef-frisch' : '') + (laeuft ? ' ef-laeuft' : ''), buehne: buehne(spieler),
       oben: S.serie ? oben({ titel: S.serie.L.length > 1 ? 'Clip ' + (S.serie.i + 1) : null, label: 'Zurück zu deinen Clips' }) : oben({ zurueck: false, end: glas('button', { type: 'button', class: 'ef-schild ef-knopf', onclick: neuesVideo, id: 'ef-neues' }, 'Neues Video') }),
       inhalt: [el('div', { class: 'ef-fertig-t' }, el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Dein Clip ist fertig'), zeiten),
         el('p', { class: 'ef-summe' }, zusammenfassung(r)),
-        fragenZeile() || ansagenZeile(), gesangZeile(), regieTipp(r, alt)],
-      fuss: [el('div', { class: 'ef-taten' }, main, share ? hoch('Teilen', 'teilen', teilen, { cls: saved ? 'primary' : '', disabled: alt, id: 'ef-teilen' }) : null, hoch('Ändern', 'regler', aendern, { id: 'ef-aendern' })),
+        fragenZeile(frage) || ansagenZeile(), gesangZeile(), regieTipp(r, alt)],
+      fuss: [el('div', { class: 'ef-taten' }, main, share ? hoch('Teilen', 'teilen', teilen, { cls: saved && !frage ? 'primary' : '', disabled: alt, id: 'ef-teilen' }) : null, hoch('Ändern', 'regler', aendern, { id: 'ef-aendern' })),
         el('p', { class: 'ef-hinweis' }, hint)] });
   };
   function zusammenfassung(r) {
@@ -1096,8 +1099,9 @@
   };
   let fr = null;
   const fragenOffen = () => { const SP = SPx(), R = RG(); if (!R || !R.fragen || !SP || !SP.P || S.regie !== 'an' || SP.P.multi) return []; handHolen(); return R.fragen(SP.P, S.gesehen.concat((S.entwurf && S.entwurf.gesehen) || [])); };
-  const fragenKarte = (F, innen) => zeile('ef-fragen', 'regie', F.length === 1 ? 'Die Regie hat eine Frage' : `Die Regie hat ${WORT[F.length - 2] || F.length} Fragen`, 'Nicht alles verstanden. Kurz bestätigen.', () => fragenStart({ innen }), { cls: 'frage' });
-  const fragenZeile = () => { const F = fragenOffen(); return F.length ? fragenKarte(F, false) : null; };
+  const fragenKarte = (F, innen, voll) => zeile('ef-fragen', 'regie', F.length === 1 ? 'Die Regie hat eine Frage' : `Die Regie hat ${WORT[F.length - 2] || F.length} Fragen`, 'Nicht alles verstanden. Kurz bestätigen.', () => fragenStart({ innen }), { cls: 'frage' + (voll ? ' voll' : '') });
+  // Unter dem fertigen Clip ist die Karte der gelbe Knopf (voll), solange Fragen offen sind: Dort soll der Daumen zuerst hin (RF1)
+  const fragenZeile = voll => { const F = fragenOffen(); return F.length ? fragenKarte(F, false, voll) : null; };
   function fragenStart(o = {}) {
     const F = fragenOffen(); if (!F.length) return;
     if (!o.innen || !S.entwurf) aendernAnfang();
@@ -2093,6 +2097,7 @@
 .ef-schnitt.spielt .ef-st:not(.an) { opacity: .5; }
 /* Die Regie fragt nach */
 #einfach .ef-mehr.frage { box-shadow: inset 0 0 0 2px var(--gelb); } .ef-mehr.frage > .ef-i:first-child { color: var(--gelb); }
+#einfach .ef-mehr.frage.voll { background: var(--gelb); color: #151617; box-shadow: none; } #einfach .ef-mehr.frage.voll > .ef-i { color: #151617; } #einfach .ef-mehr.frage.voll .ef-zeile-t > span + span { color: rgba(21,22,23,.84); }
 .ef-zitat { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--k1); font: 500 17px/24px var(--f); overflow-wrap: anywhere; } .ef-zitat q { quotes: "„" "“"; }
 .ef-zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #einfach .ef-eingabe.ruhig { box-shadow: none; background: rgba(0,0,0,.26); } #einfach .ef-eingabe.ruhig:focus { box-shadow: inset 0 0 0 2px var(--gelb); } #einfach .ef-eingabe.ruhig::placeholder { color: var(--t3); }

@@ -299,10 +299,13 @@ await page.locator('#ef-ansagen').tap();
 await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');
 await page.locator('#einfach .ef-ansagen li button', { hasText: 'Ausschalten' }).first().tap();
 const umgelegt = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
-await page.locator('#einfach .ef-kopf .ef-ib').first().tap();
+await page.locator('#einfach .ef-kopf .ef-ib').first().tap(); await page.waitForTimeout(400);
+// Seit 3.0 fragt die App erst, wenn etwas geändert ist (AE13): „Änderungen verwerfen?“
+const fragtErst = await page.evaluate(() => { const d = document.querySelector('.ask .ask-box'); return d ? d.getAttribute('aria-label') : ''; });
+if (fragtErst) await page.locator('.ask .btn.primary').tap();
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu Fertig');
 const standNachher = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
-check(umgelegt !== standVorher && standNachher === standVorher && (await screen()) === 'fertig', 'R6 Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“', '');
+check(umgelegt !== standVorher && standNachher === standVorher && (await screen()) === 'fertig' && /verwerfen/i.test(fragtErst), 'R6/AE13 Zurück aus „Deine Ansagen“ fragt erst („Änderungen verwerfen?“), verwirft dann die Schalter und führt zu „Fertig“', fragtErst ? `„${fragtErst}“` : 'keine Rückfrage');
 
 await page.locator('#ef-ansagen').tap();
 await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');

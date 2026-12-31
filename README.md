@@ -29,7 +29,7 @@ Die Bedienung liegt als mattes Glas vor deinem Bild. Das Glas nimmt die Farben d
 
 Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** („Jetzt filmen“ → „Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
 
-**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht unter dem fertigen Clip gelb umrandet „Die Regie hat eine Frage“. Jede Frage zeigt, was die App gehört hat, spielt die Stelle vor und lässt dich entscheiden: drin lassen oder rausschneiden. Bis dahin gilt das Sichere: Ein Satz, der eine Ansage sein könnte, bleibt im Video. Was beantwortet ist, fragt sie nicht noch einmal (RF1 bis RF7 in `docs/ABNAHME.md`).
+**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht unter dem fertigen Clip als gelber Knopf „Die Regie hat eine Frage“. Jede Frage zeigt, was die App gehört hat, spielt die Stelle vor und lässt dich entscheiden: drin lassen oder rausschneiden. Bis dahin gilt das Sichere: Ein Satz, der eine Ansage sein könnte, bleibt im Video. Was beantwortet ist, fragt sie nicht noch einmal (RF1 bis RF7 in `docs/ABNAHME.md`).
 
 Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.
 

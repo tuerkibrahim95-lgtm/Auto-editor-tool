@@ -8,7 +8,7 @@
 
 **Schneiden wie in einem Text.** Im Bereich Schnitt steht dein Video als Text, Satz für Satz. Tipp auf einen Satz, und du hörst ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Schneiden musst du dafür nicht können.
 
-**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das jetzt groß und gelb unter dem fertigen Clip: „Die Regie hat eine Frage“. Jede Frage zeigt, was sie gehört hat, spielt dir die Stelle vor, und du entscheidest: drin lassen oder rausschneiden. Solange du nicht geantwortet hast, bleibt ein Satz, bei dem sie unsicher war, im Video. Was du beantwortet hast, fragt sie nicht noch einmal.
+**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das jetzt groß und gelb unter dem fertigen Clip: „Die Regie hat eine Frage“. Sichern kannst du trotzdem. Jede Frage zeigt, was sie gehört hat, spielt dir die Stelle vor, und du entscheidest: drin lassen oder rausschneiden. Solange du nicht geantwortet hast, bleibt ein Satz, bei dem sie unsicher war, im Video. Was du beantwortet hast, fragt sie nicht noch einmal.
 
 **Mehr zum Einstellen, in deinen Worten.** Untertitel: Größe und Platz (oben, Mitte, unten). Eine eigene Überschrift. Ausschnitt: näher ran. Rauschen entfernen. Format: Hochkant, Beitrag, Quadrat oder Quer. Was du gewählt hast, bleibt, auch wenn die App mit einem anderen Stil neu rechnet.
 

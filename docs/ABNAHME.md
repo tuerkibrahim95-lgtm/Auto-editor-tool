@@ -748,8 +748,8 @@ Logo auch dementsprechend anpassen. Und ich möchte von dir jetzt eine 3.0 Versi
   herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund (Pause, Versprecher, Füllwort, Ansage an die
   Regie, auf deine Ansage), und lässt sich genauso zurückholen. Mit einem Satz geht auch die Stille um ihn herum, sonst bliebe
   an der Stelle eine Pause aus zwei Pausen stehen.
-- **Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das unter dem fertigen Clip als Erstes und
-  gelb umrandet: „Die Regie hat eine Frage“. Jede Frage steht für sich: was die App gehört hat (wörtlich), was sie damit gemacht
+- **Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das unter dem fertigen Clip als Erstes, und
+  zwar als der gelbe Knopf: „Die Regie hat eine Frage“. „Video sichern“ ist solange grau (es geht trotzdem). Jede Frage steht für sich: was die App gehört hat (wörtlich), was sie damit gemacht
   hat, und die Stelle spielt vor. Dann entscheidet man: drin lassen oder rausschneiden. Bis zur Antwort gilt das Sichere. Ein
   Satz, der eine Ansage sein könnte, bleibt im Video; eine Ansage, die sie nicht verstanden hat, ist heraus, und sonst ist
   nichts geändert. Die Regie selbst kann nicht mehr als vorher (Entscheidung vom 13. Dezember 2026); neu ist nur, dass sie
@@ -788,7 +788,7 @@ Logo auch dementsprechend anpassen. Und ich möchte von dir jetzt eine 3.0 Versi
 
 | Nr. | Kriterium | Grenze | Quelle |
 | --- | --- | --- | --- |
-| RF1 | Die Frage ist nicht zu übersehen | gibt es eine Ansage, die die App nicht sicher verstanden hat (vielleicht eine Ansage, nicht verstanden, nur halb verstanden, kann sie noch nicht), steht unter dem fertigen Clip als Erstes „Die Regie hat eine Frage“ (oder „zwei Fragen“ …), gelb umrandet; dieselbe Karte steht im Bereich Schnitt. Bis zur Antwort gilt das Sichere | E, nach Ibos Vorgabe |
+| RF1 | Die Frage ist nicht zu übersehen | gibt es eine Ansage, die die App nicht sicher verstanden hat (vielleicht eine Ansage, nicht verstanden, nur halb verstanden, kann sie noch nicht), steht unter dem fertigen Clip als Erstes „Die Regie hat eine Frage“ (oder „zwei Fragen“ …). Die Karte ist dort der eine gelbe Knopf; „Video sichern“ und „Teilen“ gehen weiter, sind aber grau, bis alles beantwortet ist. Dieselbe Karte steht, gelb umrandet, im Bereich Schnitt. Bis zur Antwort gilt das Sichere | E, nach Ibos Vorgabe |
 | RF2 | Jede Frage für sich | der Bildschirm zeigt, was die App gehört hat (wörtlich), was sie damit gemacht hat, und „Frage 1 von 3“; die Stelle spielt einmal von selbst (0,6 s davor, 0,5 s danach) und auf einen Tipp noch einmal; läuft sie, liegt kein Knopf über dem Gesicht | E |
 | RF3 | „War das eine Ansage?“ | „Rausschneiden“: Der Satz gilt als Ansage und wird ausgeführt. „Drin lassen“: Er bleibt im Video | E, nach Ibos Vorgabe |
 | RF4 | „Nicht verstanden“, „Nur halb verstanden“ | „Raus lassen“ oder „Zurück ins Video“; „Passt so“ oder „Nicht umsetzen“; dazu „Selbst schneiden“: Der Schnitt als Text geht an dieser Stelle auf | E |
@@ -805,7 +805,7 @@ schlägt fehl, wenn die Regel verletzt ist. „am Bild“ heißt: an Bildschirmf
 | GS1 | Schrift links | Text steht linksbündig; mittig nur Knöpfe und die fünf Reiter | gemessen (Z6) |
 | GS2 | Ein Satz Zeichen | alle Zeichen im selben Raster, Strich 1,8 Punkte, runde Enden; „Helligkeit“ ist jetzt ein Umriss wie die anderen | gemessen (Z6) |
 | GS3 | Echte Namen und Bilder | überall das eigene Video und die eigenen Sätze: als Bild hinter dem Glas, als Vorschau, im Schnitt als Text; kein Platzhalter | gemessen (AE2, AE3) |
-| GS4 | Farbe kommt zuletzt | Weiß in drei Stärken auf Glas; Gelb nur für den einen Hauptknopf, den Fortschritt und die Rückfrage der Regie | gemessen (E2: höchstens ein gelber Knopf) |
+| GS4 | Farbe kommt zuletzt | Weiß in drei Stärken auf Glas; Gelb nur für den Fortschritt und den einen Knopf, der als Nächstes dran ist (hat die Regie Fragen, ist das ihre Karte) | gemessen (E2: höchstens ein gelber Knopf) |
 | GS5 | Titel in einer Zeile | jeder Titel passt in eine Zeile | gemessen (Z6) |
 | GS6 | Kurze Beschriftungen | ein Knopf trägt höchstens 18 Zeichen, ein Reiter ein Wort | gemessen (`aendern.mjs`) |
 | GS7 | Gleiche Abstände | im Blatt nur 8, 16 und 24 Punkte (ein Hinweis steht 2 unter seiner Überschrift); Rand des Blatts 16 | gemessen (`aendern.mjs`) |
@@ -914,12 +914,12 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern 7 (8 mit Musik; „Deine Ansagen“ steht nur unter „Fertig“, sonst wären es dort mit Musik 9), Herausgeschnitten 3, Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1); Bildbearbeitung 3 (B17; in „Ändern“ ist sie ein Eintrag der Liste, dort bleibt es bei 7) | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern bis 2.0: 7 (8 mit Musik), Herausgeschnitten 3; seit 3.0 in fünf Bereichen: Schnitt 4, Text 7, Bild 6, Ton 6 (7 mit „Hier wird gesungen“), Mehr 6; Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1); Bildbearbeitung 3 (B17; in „Ändern“ ist sie ein Eintrag der Liste, dort bleibt es bei 7) | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
 | E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
 | E6 | einfacher Modus: alles mindestens 48 × 48; Profi-Werkzeuge: alles mindestens 44 × 44 | 262 Tippflächen unter 44 |
-| E7 | alle sechs bestanden: Zurück verwirft (Projekt und Wahl wie vorher), der Versprecher einzeln zurückgeholt und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück; nach dem Neuberechnen fragen Zurück-Taste und „Neues Video“, „Abbrechen“ bleibt beim Clip (17. Dezember 2026) | |
+| E7 | alle sechs bestanden: Zurück verwirft (Projekt und Wahl wie vorher; seit 3.0 fragt die App erst, wenn etwas geändert ist, AE13), der Versprecher einzeln zurückgeholt (seit 3.0 im Schnitt als Text, AE6) und neu gerechnet, Aufnahme unverändert (SHA-256), „Einfach“ oben links, Zurück-Taste einen Bildschirm zurück; nach dem Neuberechnen fragen Zurück-Taste und „Neues Video“, „Abbrechen“ bleibt beim Clip (17. Dezember 2026) | |
 | E8 | Smoke-Test, Export des Beispiels, Messlauf samt Übergängen und Gegenprobe, Untertitel und Schnitt an A, B und C: wie vorher | |
 
 Leichter Einstieg und mattes Glas, gemessen auf GitHub in Lauf 112 (25. Dezember 2026, Chrome 159, ohne Grafikkarte; 754 Prüfungen
@@ -1360,6 +1360,39 @@ Korrektur schneller ändert als die Stimme, bei drei Schwellen (50 Cent, wo die 
 und 15): Hauptversion 6, 9 und 16; jetzt 0, 1 und 1. Die Tonhöhe der App selbst stimmt an allen sieben mit einem
 unabhängigen Messer überein (99 bis 100 % der Bilder auf 50 Cent, im Mittel 1 bis 5 Cent Unterschied, keine Oktavfehler).
 
+### Ändern und Rückfragen der Regie (`tools/smoke/aendern.mjs`, Chrome mit Handy-Maßen)
+
+Gemessen am 31. Dezember 2026 hier (Chrome 158 ohne Grafikkarte, 412 × 915), alle 48 Prüfungen bestanden. Das Video macht der Lauf selbst: Eine künstliche
+Stimme (espeak-ng) spricht elf Sätze mit 0,7 s Pause dazwischen, als Bild ein Testbild; 29,1 s. In der Mitschrift stehen
+fünf Ansagen: „Regie: mach das irgendwie lila.“ (nicht verstanden), „Das war nichts.“ und „Das kommt wieder raus.“
+(vielleicht eine Ansage), „Regie: Zeitlupe.“ (kann die App noch nicht), „Regie: das eben raus.“ (verstanden).
+
+| Nr. | Ergebnis |
+| --- | --- |
+| RF1 | Unter dem fertigen Clip steht als Erstes „Die Regie hat vier Fragen“; die Karte ist gelb, „Video sichern“ grau. Bis zur Antwort sind „Das war nichts.“ und „Das kommt wieder raus.“ im Video, die nicht verstandene und die verstandene Ansage heraus |
+| RF2 | „Frage 1 von 4“, „Nicht verstanden“, das Gehörte wörtlich. Die Ansage steht von 2,96 bis 5,05 s in der Aufnahme, gespielt wird von 2,36 bis 5,55 s, dann hält es an. Der Knopf im Bild spielt noch einmal; solange es läuft, ist er ausgeblendet |
+| RF3 | „Rausschneiden“ bei „Das war nichts.“: Nach dem neuen Rechnen fehlen die Ansage und der Satz davor. „Drin lassen“ bei „Das kommt wieder raus.“: Der Satz bleibt |
+| RF4 | „Nicht verstanden“ bietet „Zurück ins Video“, „Raus lassen“ und „Selbst schneiden“ |
+| RF5 | „Raus lassen“, dann Zurück: keine Rückfrage, das fertige Video gilt weiter, die Karte nennt noch drei Fragen. Neu gerechnet wird erst nach „Rausschneiden“ |
+| RF6 | Nach dem neuen Rechnen 0 Fragen, unter dem Clip steht „Deine 5 Ansagen: 2 umgesetzt und 3 nicht“, „Video sichern“ ist wieder gelb; drei Antworten sind für dieses Video gemerkt |
+| RF7 | Fertig mit Karte: 1 gelber Knopf, 6 Bedienelemente; die Frage: 1 gelber Knopf, 5 Bedienelemente; keine Fachwörter, alles mindestens 48 × 48 |
+| AE1, AE2 | Schnitt, Text, Bild, Ton, Mehr; der Schnitt ist offen. Das Bild ist 163 × 290 Punkte und endet bei 360, das Blatt beginnt bei 374 |
+| AE3 | 11 Zeilen für 11 Sätze, in der Reihenfolge der Aufnahme: fünf mit Zeit und „Raus“, sechs durchgestrichen („Ansage an die Regie“ viermal, „Auf deine Ansage“ zweimal) |
+| AE4 | Satz von 10,54 bis 12,87 s; gespielt von 10,46 bis 13,00 s; der zweite Tipp hält bei 10,79 s an |
+| AE5 | „Raus“ beim letzten Satz: nach 315 ms durchgestrichen, 11,47 → 9,23 s (der Satz allein dauert 1,87 s), das Video endet 0,16 s nach dem letzten Wort. „Zurück“: wieder 11,47 s. Mitten im Video bleibt zwischen den Nachbarn 0,25 s; größte Lücke im ganzen Video 0,3 s. Der letzte Satz bleibt: „Ein Satz muss im Video bleiben.“ |
+| AE6 | Der auf die Ansage hin geschnittene Satz kommt mit „Zurück“ wieder; ein selbst herausgenommener steht als „Von dir rausgenommen“ da |
+| AE7 | Platz „Oben“ nach 167 bis 196 ms im Bild (0,739 → 0,2), „Groß“ nach 190 bis 194 ms (68 → 82); zwei Läufe |
+| AE8 | „Mein Garten“ steht sofort im Projekt, unter den Untertiteln bei 0,4 |
+| AE9 | „Ganz nah“: 1,34-fach, Höhe 0,42, nach 162 bis 217 ms im Bild |
+| AE10 | Beitrag 1080 × 1350 (Bild 277 × 346), Quadrat 1080 × 1080 (346 × 346), Quer 1920 × 1080 (380 × 214), Hochkant 1080 × 1920 (195 × 347); das Bild bleibt über dem Blatt |
+| AE11 | „Rauschen entfernen: Stark“ setzt die Stärke 0,85 |
+| AE12 | Neuer Stil (TikTok), die Automatik rechnet neu: Der zurückgeholte Satz ist drin, der herausgenommene heraus, die Antworten an die Regie gelten; Untertitel bei 0,2, Ausschnitt 1,34, Überschrift „Mein Garten“, Rauschen 0,85; das Video ist 1080 × 1920 und 10,57 s lang wie die Zeitleiste |
+| AE13 | Ohne Änderung geht Zurück ohne Frage. Mit Änderung: „Änderungen verwerfen?“ mit „Weiter ändern“ (bleibt) und „Verwerfen“ (Projekt wie vorher) |
+| AE14 | Bedienelemente: Schnitt 4, Text 7, Bild 6, Ton 7, Mehr 6; je 1 gelber Knopf. Mit offener Tastatur (Höhe 560) steht das Feld bei 377 bis 425 im sichtbaren Bereich 326 bis 476, der Knopf endet bei 538 |
+| GS6, GS7 | Kein Knopf über 18 Zeichen; Abstände in den Bereichen 0, 2, 8 und 16 |
+| GS17 | Finger auf einem Reiter: nach 150 ms heller (1,12-fach) und kleiner (0,94-fach); ohne Finger wieder wie vorher |
+| GS22 | 96 Punkte am Anfang der Liste gezogen, der Inhalt gibt 18 nach und federt zurück |
+
 ### Ungewöhnliche Videos (`tools/smoke/eingaben.mjs`, Chrome)
 
 Gemessen am 19. Dezember 2026, alle J1 bis J8 bestanden. Gelesen wie gefilmt: gedreht 720 × 1280 (Drehung 270°), quer
@@ -1433,7 +1466,7 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
   „Mehr“. Eine stille Strecke über 1,5 s nimmt „Raus“ nicht mit (dort wird meist etwas gezeigt).
 - **Der letzte Satz eines Videos bleibt.** Wer ein ganzes von mehreren Videos loswerden will, entfernt es in Schritt 2 (M4).
 - **Ein Lied hat keinen Schnitt als Text** und keine Rückfragen der Regie (bei Gesang hört die Regie nicht zu).
-- **Solange Fragen offen sind, steht unter dem fertigen Clip die Karte mit den Fragen statt „Deine Ansagen“.** Die Liste mit
+- **Solange Fragen offen sind, steht unter dem fertigen Clip die gelbe Karte mit den Fragen statt „Deine Ansagen“.** Die Liste mit
   allen Schaltern kommt wieder, sobald jede Frage beantwortet ist (ein Tipp je Frage, ohne Wartezeit, wenn sich nichts ändert).
 - **Sieben Regeln der Gestaltung sind am Bild geprüft, nicht gemessen** (GS9, GS12, GS20, GS21, GS24 ganz; GS19 und GS23 zum
   Teil). Eine Messung dafür wäre mehr Aufwand, als die Regel wert ist.
@@ -1867,6 +1900,27 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Beim Bau der Fassung 3.0 (31. Dezember 2026)
+
+Gefunden beim Messen und an Bildschirmfotos, bevor jemand es sehen konnte:
+
+- **Der Inhalt des Blatts stand zehn Punkte neben seinem Glas.** Eine Fläche, die nur abschneidet (`overflow: hidden`), lässt
+  sich vom Browser trotzdem verschieben: wenn ein Feld den Fokus bekommt oder etwas in den Blick gerollt wird. Dann rückte der
+  ganze Inhalt nach links oben, und rechts und unten blieb ein leerer Rand aus Glas. Den Fehler gab es schon in 2.0 (bei offener
+  Tastatur konnte er auftreten); jetzt schneiden Blatt, Bühne und Glas mit `overflow: clip` ab, das sich nicht rollen lässt
+  (AE14 prüft es in jedem Bereich).
+- **„Raus“ ließ die Pausen stehen.** Mit dem Satz gingen nur seine Wörter; die Stille davor und danach blieb, und am Anfang des
+  Videos standen über eine Sekunde ohne Ton. Jetzt schließt sich die Lücke bis auf eine Atempause (AE5: 0,25 s).
+- **Der Druckzustand kam bei einer Berührung nicht sicher.** `:active` setzt der Browser im Test bei einem Finger gar nicht.
+  Die App setzt den Zustand jetzt selbst, sobald der Finger aufliegt, und nimmt ihn weg, wenn daraus ein Wisch wird (GS17).
+- **Der Knopf zum Anhören lag mitten im Gesicht,** solange die Stelle einer Rückfrage lief. Jetzt geht er aus dem Bild (RF2).
+- **„Drin lassen“ rechnete das Video neu,** obwohl sich nichts ändert. Die Antwort ist jetzt sofort gemerkt (RF5).
+- **Die Automatik brachte ihre eigene Überschrift zurück,** wenn man das Feld geleert hatte. Die eigene Wahl bleibt (AE8).
+- **Zwei Sätze, die man nacheinander herausnahm, wurden eine Zeile** und ließen sich nur gemeinsam zurückholen. Jeder
+  herausgenommene Satz bleibt jetzt seine eigene Zeile.
+- **Die Vorschau war ohne Grafikkarte zu langsam** (bis 320 ms je Änderung). Dauert ein Bild länger als 110 ms, rechnet sie
+  kleiner (640 statt 960 Punkte) und folgt dem Finger wieder (AE7, AE9: 162 bis 190 ms).
 
 ### Beim Umbau auf mattes Glas (24. und 25. Dezember 2026)
 

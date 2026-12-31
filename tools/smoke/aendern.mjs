@@ -119,10 +119,10 @@ try {
   await kurz(600); await tap('#ef-los'); await warte('fertig', 1500000);
 
   // ---------- RF1: Unter dem fertigen Clip steht groß, dass die Regie Fragen hat ----------
-  const F0 = await page.evaluate(() => { const b = document.getElementById('ef-fragen'), SP = window.SP; return { liste: window.SP_REGIE.liste(SP.P).map(e => e.status), fragen: SP.einfach.fragen(), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '', ring: b ? getComputedStyle(b).boxShadow : '', erstes: b ? [...document.querySelectorAll('#einfach .ef-rolle button')].indexOf(b) : -1, ansagen: !!document.getElementById('ef-ansagen'), wortImVideo: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') }; });
+  const F0 = await page.evaluate(() => { const b = document.getElementById('ef-fragen'), SP = window.SP; return { liste: window.SP_REGIE.liste(SP.P).map(e => e.status), fragen: SP.einfach.fragen(), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '', farbe: b ? getComputedStyle(b).backgroundColor : '', sichern: getComputedStyle(document.getElementById('ef-sichern')).backgroundColor, erstes: b ? [...document.querySelectorAll('#einfach .ef-rolle button')].indexOf(b) : -1, ansagen: !!document.getElementById('ef-ansagen'), wortImVideo: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') }; });
   W.fragen = F0;
-  check(F0.fragen.map(f => f.status).join() === 'unklar,vielleicht,vielleicht,nochnicht' && /^Die Regie hat vier Fragen Nicht alles verstanden/.test(F0.text) && /242, 189, 59/.test(F0.ring) && F0.erstes === 0 && !F0.ansagen,
-    'RF1 Hat die App Ansagen nicht sicher verstanden, steht unter dem fertigen Clip als Erstes „Die Regie hat vier Fragen“, gelb umrandet', `„${F0.text}“; offen: ${F0.fragen.map(f => f.status).join(', ')}; alle Ansagen: ${F0.liste.join(', ')}`);
+  check(F0.fragen.map(f => f.status).join() === 'unklar,vielleicht,vielleicht,nochnicht' && /^Die Regie hat vier Fragen Nicht alles verstanden/.test(F0.text) && F0.farbe === 'rgb(242, 189, 59)' && F0.sichern !== 'rgb(242, 189, 59)' && F0.erstes === 0 && !F0.ansagen,
+    'RF1 Hat die App Ansagen nicht sicher verstanden, steht unter dem fertigen Clip als Erstes „Die Regie hat vier Fragen“: Die Karte ist der gelbe Knopf, „Video sichern“ ist solange grau', `„${F0.text}“; offen: ${F0.fragen.map(f => f.status).join(', ')}; alle Ansagen: ${F0.liste.join(', ')}`);
   await bedienung('fertig', 'RF7 Fertig mit Rückfragen');
   check(/Das war nichts\./.test(F0.wortImVideo) && /Das kommt wieder raus\./.test(F0.wortImVideo) && !/lila|Zeitlupe|misslungen/.test(F0.wortImVideo), 'RF1 Bis zur Antwort gilt das Sichere: Sätze, die eine Ansage sein könnten, sind noch im Video; die unverständliche Ansage und die verstandene sind heraus', `„${F0.wortImVideo}“`);
 
@@ -170,12 +170,12 @@ try {
   await tap('#ef-frage-ja'); await kurz(700);
   // ---------- RF5, RF6: Danach rechnet die App neu; Beantwortetes fragt sie nicht noch einmal ----------
   const rechnet = await wo(); await warte('fertig', 1500000);
-  const F1 = await page.evaluate(() => { const SP = window.SP, h = JSON.parse(localStorage.getItem('sp-einfach-hand') || '{}')[SP.P.id] || {}; return { liste: window.SP_REGIE.liste(SP.P).map(e => e.status), fragen: SP.einfach.fragen().length, karte: !!document.getElementById('ef-fragen'), ansagen: (document.getElementById('ef-ansagen') || {}).innerText || '', text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' '), gemerkt: (h.gesehen || []).length, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; });
+  const F1 = await page.evaluate(() => { const SP = window.SP, h = JSON.parse(localStorage.getItem('sp-einfach-hand') || '{}')[SP.P.id] || {}; return { liste: window.SP_REGIE.liste(SP.P).map(e => e.status), fragen: SP.einfach.fragen().length, karte: !!document.getElementById('ef-fragen'), ansagen: (document.getElementById('ef-ansagen') || {}).innerText || '', sichern: getComputedStyle(document.getElementById('ef-sichern')).backgroundColor, text: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' '), gemerkt: (h.gesehen || []).length, frisch: SP.exportState.stand === JSON.stringify(SP.P) }; });
   W.nachFragen = F1;
   check(rechnet === 'arbeit' && F1.frisch && !/Das war nichts|Kater/.test(F1.text) && /erster Satz/.test(F1.text) && /Garten/.test(F1.text) && /Das kommt wieder raus\./.test(F1.text),
     'RF3/RF5 Nach der letzten Antwort rechnet die App das Video neu: „Das war nichts.“ ist jetzt eine Ansage, sie ist heraus und der Satz davor auch; „Das kommt wieder raus.“ bleibt im Video', `„${F1.text}“`);
-  check(F1.fragen === 0 && !F1.karte && /Deine \w+ Ansagen/.test(F1.ansagen) && F1.gemerkt === 3,
-    'RF6 Beantwortetes fragt die App nicht noch einmal, auch nach dem neuen Rechnen; unter dem Clip steht wieder „Deine Ansagen“; gemerkt ist es für dieses Video', `${F1.liste.join(', ')}; „${F1.ansagen.replace(/\s+/g, ' ').trim()}“; ${F1.gemerkt} gesehen gemerkt`);
+  check(F1.fragen === 0 && !F1.karte && /Deine \w+ Ansagen/.test(F1.ansagen) && F1.gemerkt === 3 && F1.sichern === 'rgb(242, 189, 59)',
+    'RF6 Beantwortetes fragt die App nicht noch einmal, auch nach dem neuen Rechnen; unter dem Clip steht wieder „Deine Ansagen“, und „Video sichern“ ist wieder der gelbe Knopf; gemerkt ist es für dieses Video', `${F1.liste.join(', ')}; „${F1.ansagen.replace(/\s+/g, ' ').trim()}“; ${F1.gemerkt} gesehen gemerkt`);
 
   // ---------- AE1, AE2: Ändern ----------
   await tap('#ef-aendern'); await warte('aendern', 5000); await bis(() => document.getElementById('ef-vs').classList.contains('da'), 30000);
