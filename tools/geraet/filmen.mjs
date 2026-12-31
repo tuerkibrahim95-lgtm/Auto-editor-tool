@@ -119,7 +119,8 @@ try {
   /* K1: aufnehmen */
   const vorher = galerie().length;
   await zurTipps(); await kurz(500); foto('filmen'); await tipp('#ef-kamera');
-  const A1 = await aufnehmen(4); werte.kamera = A1 && A1.ausloeser.app;
+  // Acht Sekunden statt vier: Die Kamera des Emulators beginnt oft erst Sekunden nach dem Tipp aufzunehmen (Läufe 13 und 14: 1,6 und 0,8 s)
+  const A1 = await aufnehmen(8); werte.kamera = A1 && A1.ausloeser.app;
   if (A1) tippen(A1.haken.x, A1.haken.y);
   const da1 = await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2');
   // E9 auf dem Gerät: Schritt 2 zeigt das eigene Video in jedem Stil (der Emulator rechnet ohne Grafikkarte, deshalb großzügig)

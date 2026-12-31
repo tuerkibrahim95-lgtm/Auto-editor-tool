@@ -1287,17 +1287,19 @@ PATCHES = [
      "else if (wide <= 1.15 && wide >= 0.87) k.frame = { ...k.frame, y: sub ? +SP.clamp(sub.y, 0.28, 0.5).toFixed(3) : 0.4 }; const bl = BL.get(k.id); if (bl) { k.frame = { mode: 'fill', zoom: 1, x: Math.max(0, bl.blick[0][1]), y: 0.42, blick: bl.blick }; res.reframe = true; } }", 1),
     # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
     # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
+    # Seit 3.0 auch: Liefert das Videoelement die ganze Zeit kein Bild (so auf dem Android-Emulator, Lauf 14: der Clip war
+    # schwarz und galt als fertig), ist das kein fertiges Video. Gezählt wird, in wie vielen Bildern ein Bild der Aufnahme stand.
     ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
      "rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;",
-     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
+     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false, mitBild = 0, alleBilder = 0; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
     ('Ersatzweg: gezeichnet wird das zuletzt gelesene Bild',
      "SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });",
-     "merk(); SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
+     "merk(); alleBilder++; if (hat) mitBild++; SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
     ('Ersatzweg: Eine Datei, die sich nicht öffnen lässt, ist kein fertiges Video',
      "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n",
      "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n"
      "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); }); pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
-     "    if (!heil) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
+     "    if (!heil || (alleBilder > 10 && mitBild < alleBilder * 0.8)) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
     # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
     # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
     # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein

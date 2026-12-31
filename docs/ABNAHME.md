@@ -73,7 +73,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
-| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen oder stand in weniger als 80 % ihrer Bilder ein Bild der Aufnahme, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen | E |
 
 ### Ton
 
@@ -1900,6 +1900,13 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Nach 3.0: ein schwarzer Clip galt als fertig (31. Dezember 2026)
+
+Gefunden auf dem Android-Emulator (Lauf 14): Ohne H.264-Kodierer nimmt die App das Video in Echtzeit auf. Liefert das
+Videoelement dabei die ganze Zeit kein Bild, war der Clip schwarz, ließ sich aber öffnen und galt als fertig. Jetzt zählt die
+App, in wie vielen Bildern ein Bild der Aufnahme stand; unter 80 % sagt sie „Dieses Handy kann das Video nicht schreiben“ und
+bleibt in Schritt 2 (D9). Handys mit H.264-Kodierer gehen diesen Weg nicht.
 
 ### Beim Bau der Fassung 3.0 (31. Dezember 2026)
 
