@@ -162,6 +162,17 @@ await until(async () => (await screen()) === 'stil', 10000, 'Stil');
 // „Los geht’s“ ist seit L3 sofort tippbar: geladen ist das Video, wenn es im Projekt liegt und nichts mehr gelesen wird
 await until(() => page.evaluate(() => window.SP.P.takes.length > 0 && !window.SP.importing()), 120000, 'Video geladen');
 await simple('stil');
+// M5: Musik und Bilder haben in Schritt 2 je einen eigenen Knopf mit eigener Auswahl. Ein gemeinsamer Knopf öffnete am Handy die
+// Dateiauswahl für beides, und die zeigt immer nur eine Sorte. Hier nur, wonach gefragt wird; geladen wird nichts
+{
+  const fragt = async sel => { const c = page.waitForEvent('filechooser'); await tap(sel, { extra: true }); const f = await c, k = await page.evaluate(() => window.__t.auswahl.slice(-1)[0]); await f.setFiles([]); await page.waitForTimeout(150); return k; };
+  const M5 = await page.evaluate(() => ({ alt: !!document.getElementById('ef-extras'), k: ['ef-musik', 'ef-bilder', 'ef-sprache'].map(id => { const b = document.getElementById(id); if (!b) return null; const r = b.getBoundingClientRect(); return { text: b.textContent.trim(), label: b.getAttribute('aria-label') || '', oben: Math.round(r.top), zeichen: (b.querySelector('svg') || {}).innerHTML || '' }; }) }));
+  const da = M5.k.every(Boolean), kM = da ? await fragt('#ef-musik') : null, kB = da ? await fragt('#ef-bilder') : null, striche = z => (z.match(/M/g) || []).length;      // Plus: zwei Striche, Haken: einer
+  check(da && !M5.alt && M5.k[0].text === 'Musik' && M5.k[1].text === 'Bilder' && M5.k[0].label === 'Musik hinzufügen' && M5.k[1].label === 'Bilder hinzufügen' && striche(M5.k[0].zeichen) === 2 && M5.k[1].zeichen === M5.k[0].zeichen && new Set(M5.k.map(x => x.oben)).size === 1
+    && !!kM && /^audio\//.test(kM.accept) && !/image|video/.test(kM.accept) && !kM.mehrere && !kM.capture && !!kB && kB.accept === 'image/*' && kB.mehrere && !kB.capture && (await screen()) === 'stil',
+    'M5 Schritt 2 hat für Musik und für Bilder je einen Knopf mit einem Plus, in einer Zeile mit der Sprache; „Musik“ fragt nach einer Tondatei, „Bilder“ nur nach Bildern und nach mehreren auf einmal (beide ohne Kamera)',
+    da ? `${M5.k.map(x => x.text).join(' | ')}; Musik fragt nach „${kM && kM.accept}“, Bilder nach „${kB && kB.accept}“${kB && kB.mehrere ? ', mehrere' : ''}` : 'ein Knopf fehlt');
+}
 // E9: Schritt 2 zeigt jeden Stil am eigenen Video (ein Bild daraus in den Farben des Stils, mit seinen Untertiteln)
 {
   const t8 = Date.now(), da = await until(() => page.evaluate(() => { const b = document.getElementById('ef-vor'); return !!b && b.classList.contains('da') && document.querySelectorAll('#einfach .ef-stil canvas.da').length === 4; }), 20000, 'Vorschau der Stile'), ms8 = Date.now() - t8;
@@ -652,6 +663,28 @@ if (!SCHNELL) {
   const W2 = await q.evaluate(() => ({ weg: !document.getElementById('ef-aufnahme'), gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(x => x.id).join() }));
   check(/^Deine Aufnahme von (gestern, )?\d\d:\d\d$/.test(W1.text) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
     'E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter', `„${W1.text}“`);
+  // M5: erst Musik laden, dann Bilder, dann noch ein Bild. Alles bleibt dabei, und jeder Knopf zeigt, was er geladen hat
+  {
+    const MUSIK = path.join(OUT, 'm5-musik.wav'), BILDER = [1, 2, 3].map(n => path.join(OUT, `m5-bild${n}.png`));
+    if (!fs.existsSync(MUSIK)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=330:duration=12', '-c:a', 'pcm_s16le', '-ar', '44100', MUSIK]);
+    BILDER.forEach((b, n) => { if (!fs.existsSync(b)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', ['testsrc2=s=720x900', 'smptebars=s=1280x720', 'rgbtestsrc=s=800x800'][n], '-frames:v', '1', b]); });
+    const w3 = q.waitForEvent('filechooser'); await taste('#ef-waehlen'); await (await w3).setFiles(VIDEO); await until(async () => (await wo()) === 'stil', 10000, 'Schritt 2'); await geladen();
+    const dazu = async (sel, dateien) => { const c = q.waitForEvent('filechooser'); await taste(sel); await (await c).setFiles(dateien); await q.waitForTimeout(300); await until(() => q.evaluate(() => !window.SP.importing()), 60000, 'geladen'); await q.waitForTimeout(900);
+      return q.evaluate(() => { const P = window.SP.P, k = id => document.getElementById(id), ro = document.querySelector('#einfach .ef-rolle'); return { musik: P.music && P.assets[P.music.asset] ? P.assets[P.music.asset].name : '', bilder: Object.values(P.assets).filter(a => a.kind === 'image').length, m: k('ef-musik').textContent.trim(), ml: k('ef-musik').getAttribute('aria-label'), b: k('ef-bilder').textContent.trim(), nr: document.querySelectorAll('#ef-bildnr .ef-bildnr-e').length, zeile: new Set(['ef-musik', 'ef-bilder', 'ef-sprache'].map(id => Math.round(k(id).getBoundingClientRect().top))).size, rollt: ro.scrollHeight - ro.clientHeight, schirm: window.SP.einfach.bildschirm(), wahl: window.__t.auswahl.slice(-1)[0] || {}, mz: k('ef-musik').querySelector('svg').innerHTML, bz: k('ef-bilder').querySelector('svg').innerHTML }; }); };
+    const striche = z => (z.match(/M/g) || []).length;      // Plus: zwei Striche, Haken: einer
+    const A1 = await dazu('#ef-musik', [MUSIK]), A2 = await dazu('#ef-bilder', BILDER.slice(0, 2)), A3 = await dazu('#ef-bilder', BILDER.slice(2));
+    // Dasselbe auf einem schmalen Handy (360 Punkte breit): weiter eine Zeile, und es bleibt Luft für eine zweistellige Zahl
+    await q.setViewportSize({ width: 360, height: 640 }); await q.waitForTimeout(400);
+    const A4 = await q.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(), w = document.querySelector('#einfach .ef-wahlen').getBoundingClientRect(); return { zeile: new Set(['ef-musik', 'ef-bilder', 'ef-sprache'].map(id => Math.round(r(id).top))).size, luft: Math.round((w.right - r('ef-sprache').right) * 10) / 10, hoch: Math.round(Math.min(...['ef-musik', 'ef-bilder', 'ef-sprache'].map(id => r(id).height))), breit: Math.round(Math.min(...['ef-musik', 'ef-bilder', 'ef-sprache'].map(id => r(id).width))) }; });
+    await q.setViewportSize({ width: 412, height: 915 }); await q.waitForTimeout(400);
+    check(A1.musik === 'm5-musik.wav' && A1.bilder === 0 && /^Musik ist dabei: m5-musik\.wav/.test(A1.ml) && A1.b === 'Bilder' && A2.musik === 'm5-musik.wav' && A2.bilder === 2 && A2.b === '2 Bilder' && A2.nr === 2 && A3.musik === 'm5-musik.wav' && A3.bilder === 3 && A3.b === '3 Bilder' && A3.m === 'Musik' && A3.zeile === 1 && A3.rollt <= 1 && A3.schirm === 'stil'
+      && /^audio\//.test(A1.wahl.accept || '') && !A1.wahl.mehrere && !A1.wahl.capture && A2.wahl.accept === 'image/*' && A2.wahl.mehrere && !A2.wahl.capture && A3.wahl.accept === 'image/*' && !A3.wahl.capture
+      && A4.zeile === 1 && A4.luft >= 12 && A4.hoch >= 48 && A4.breit >= 48
+      && striche(A1.mz) === 1 && striche(A1.bz) === 2 && A2.bz === A1.mz && A3.bz === A1.mz && A3.mz === A1.mz,      // Haken, sobald etwas dabei ist; vorher das Plus
+      'M5 Erst Musik laden, dann zwei Bilder, dann noch eins: Die Musik bleibt, die Bilder kommen dazu, jeder Knopf zeigt mit Haken (und Zahl), was er geladen hat, und alles passt weiter in eine Zeile, auch auf einem schmalen Handy (360 Punkte breit)',
+      `Musik „${A3.musik}“, ${A3.bilder} Bilder; Knöpfe „${A3.m}“ und „${A3.b}“; „${A1.ml}“; bei 360 Punkten Breite ${A4.zeile === 1 ? 'eine Zeile' : A4.zeile + ' Zeilen'}, ${A4.luft} frei`);
+    await einfach2('stil-musik-bilder');
+  }
   await ctx2.close();
 }
 

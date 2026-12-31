@@ -4,6 +4,8 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
+**Neu: Musik und Bilder einzeln.** In Schritt 2 gibt es jetzt zwei Knöpfe, „Musik“ und „Bilder“. Bei „Bilder“ öffnet sich die Bildauswahl deines Handys; dort wählst du mehrere auf einmal. Lässt dein Handy nur eins zu, tipp den Knopf noch einmal an: Was schon geladen ist, bleibt. Vorher gab es einen Knopf für beides, und in der Dateiauswahl von Android liegen Musik und Bilder getrennt.
+
 **Fassung 3.0: Ändern ist jetzt leicht.** Unter dem fertigen Clip öffnet „Ändern“ dein Video mit fünf Bereichen: Schnitt, Text, Bild, Ton, Mehr. Oben siehst du dein Video, und was du änderst, ist sofort im Bild, nicht erst nach dem Rechnen.
 
 **Schneiden wie in einem Text.** Im Bereich Schnitt steht dein Video als Text, Satz für Satz. Tipp auf einen Satz, und du hörst ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Schneiden musst du dafür nicht können.
@@ -60,7 +62,7 @@
 
 **Regie versteht auch, was die Spracherkennung falsch schreibt.** Ein Hörtest mit einer Stimme, die wie ein Mensch klingt, hat gezeigt: Das Wort „Regie“ wird beim Mitschreiben fast immer falsch geschrieben, meist als „Reggie“, manchmal als „Regis“ oder „Regdie“. Deshalb achtet die App jetzt auf die Stelle statt auf die Schreibweise: Ein einzelnes Wort mit „Re…“ am Anfang gilt als „Regie“, wenn dahinter eine klare Ansage zum Schneiden oder Einblenden steht. Und „ab hier wieder“ erkennt sie besonders großzügig, damit nach „ab hier raus“ nicht der Rest des Videos fehlt.
 
-**Neu: Bilder per Ansage.** Lade deine Bilder im zweiten Schritt unter „Musik oder Bilder dazu“. Dort stehen sie mit ihren Nummern. Sag beim Filmen „Regie: Bild zwei“, und genau dieses Bild kommt an dieser Stelle ins Video: etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis „Regie: zurück“. „Regie: nächstes Bild“ nimmt das nächste.
+**Neu: Bilder per Ansage.** Lade deine Bilder im zweiten Schritt mit dem Knopf „Bilder“. Dort stehen sie mit ihren Nummern. Sag beim Filmen „Regie: Bild zwei“, und genau dieses Bild kommt an dieser Stelle ins Video: etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis „Regie: zurück“. „Regie: nächstes Bild“ nimmt das nächste.
 
 **Regie: der Kern, gehärtet.** Die Regie-Karte zeigt nur noch Schneiden und Einblenden. Die App versteht diese Sätze jetzt auch, wenn die Spracherkennung sie anders schreibt („rein schneiden“, „dass eben raus“, „Regie“ ohne Doppelpunkt) oder wenn du ohne Pause weiterredest. Sätze ohne „Regie“ gelten nur noch in Videos, in denen du auch Regie führst.
 

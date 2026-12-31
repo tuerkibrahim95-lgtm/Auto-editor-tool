@@ -9,6 +9,7 @@
 //   K4  aufgenommen, dann Zurück statt des Hakens: ebenso
 //   K5  die App hat dabei kein Kamera-Recht (und fragt nach keinem)
 //   Z5, Z8, Z9  das matte Glas auf dem Gerät: bis zum Rand, beim Rechnen entsteht das Bild, der fertige Clip läuft
+//   M5  nur zum Nachsehen, keine Prüfung: welche Auswahl Android in Schritt 2 für „Bilder“ und für „Musik“ öffnet (ganz am Ende)
 //
 // Aufruf: node tools/geraet/filmen.mjs <app.apk>   (ein Gerät oder Emulator hängt an adb; die App muss eine Debug-Fassung
 // sein, nur dann lässt sich in ihre Web-Ansicht schauen)
@@ -199,6 +200,38 @@ try {
 }
 const emulatorWeg = fails.length > 0 && !String(spawnSync('sh', ['-c', 'pgrep -f [q]emu-system'], { encoding: 'utf8' }).stdout || '').trim() && /emulator|sdk_/.test(zeilen[0] || '');
 if (fails.length) { const r = spawnSync('sh', ['-c', 'pgrep -af qemu-system | cut -c1-120; adb devices; free -m | head -2; dmesg 2>/dev/null | tail -5'], { encoding: 'utf8' }); sag('     Rechner: ' + String(r.stdout || '').replace(/\n/g, ' | ').slice(0, 700)); }
+/* ---------- Zum Nachsehen, keine Prüfung (docs/ABNAHME.md, M5): Was öffnet Android in Schritt 2 für „Bilder“ und für „Musik“? ----------
+   Steht hinter allen Prüfungen und hinter der Frage, ob der Emulator noch lebt: An ihrem Ergebnis und am Ende des Laufs ändert es
+   nichts. Was hier nicht klappt, steht als eingerückte Zeile im Ergebnis. Aus einer Auswahl heraus gibt es „Zurück“ nur, solange
+   eine fremde App vorn ist: In Schnittplatz selbst ginge es damit einen Schritt zurück und am Start aus der App hinaus. */
+if (!emulatorWeg) try {
+  const frist = Date.now() + 120000, wer = V => `${V.app}/${V.bild}`;
+  const fremd = () => { const V = vorn(); return V.app && V.app !== PKG ? V : null; };
+  const zurApp = async () => { let n = 0; for (; n < 4 && fremd(); n++) { sh('input keyevent 4'); await until(() => vorn().app === PKG, 4000, 'zurück in der App'); } const V = vorn(); if (V.app !== PKG) throw new Error('vorn ist nicht Schnittplatz, sondern ' + wer(V)); return n; };
+  const inStil = () => js(`!!(window.SP && window.SP.ready && window.SP.einfach.bildschirm() === 'stil' && window.SP.P.takes.length)`);
+  // Der Knopf ist da und nichts liegt darüber (etwa eine Meldung): Erst dann trifft der Finger ihn
+  const frei = sel => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && e.contains(t); })()`);
+  for (const [sel, name] of [['#ef-bilder', 'Bilder'], ['#ef-musik', 'Musik']]) {
+    if (Date.now() > frist) throw new Error('dauert zu lange');
+    await schirm(); await zurApp();      // antwortet die Web-Ansicht, und ist die App vorn?
+    if (!(await inStil())) {             // nach Schritt 2 wie oben: zum Start, dann das Beispiel
+      const s = await schirm(); if (!s || s === 'arbeit') throw new Error(`Bildschirm „${s}“: Von dort legte „Zurück“ die App in den Hintergrund`);
+      if (s !== 'start') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); await zurApp(); }
+      await tipp('#ef-beispiel'); if (!(await until(inStil, 30000, 'Beispiel in Schritt 2'))) throw new Error('Schritt 2 mit dem Beispiel kam nicht');
+      await until(() => js(`document.getElementById('ef-vor').classList.contains('da')`), 30000, 'Bilder der Stile');
+    }
+    let info = 'nicht getippt';
+    try {
+      if (!(await until(() => frei(sel), 10000, `Knopf „${name}“ frei`))) throw new Error('der Knopf fehlt oder ist verdeckt');
+      await tipp(sel); const t0 = Date.now(), V = await until(fremd, 8000, `Auswahl für ${name}`), sek = ((Date.now() - t0) / 1000).toFixed(1);
+      await kurz(3000); const W = fremd();      // erst zeichnen lassen; manche Auswahl reicht gleich an eine andere weiter
+      info = W ? `vorn ist ${wer(W)}` + (V ? ` nach ${sek} s` : ' erst nach über acht Sekunden') + (V && wer(V) !== wer(W) ? `, zuerst ${wer(V)}` : '') : V ? `${wer(V)} war nach ${sek} s vorn und ist wieder weg` : 'keine andere App kam nach vorn';
+      foto('auswahl-' + name.toLowerCase());
+      const n = await zurApp(); info += `; ${n} × Zurück, danach Schnittplatz vorn, Bildschirm „${await schirm()}“`;
+    } catch (e) { info += '; abgebrochen: ' + String((e && e.message) || e).slice(0, 160); }
+    sag(`     Auswahl „${name}“: ${info}`);
+  }
+} catch (e) { sag('     (Auswahl nicht weiter nachgesehen: ' + String((e && e.message) || e).slice(0, 200) + ')'); }
 try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), sh('logcat -d -v time', false).split('\n').filter(z => /Schnittplatz|chromium|AndroidRuntime|ActivityTaskManager|MediaProvider|CAM_|camera2/i.test(z)).slice(-1500).join('\n')); } catch { /* ohne */ }
 if (ws) ws.close();
 sag(fails.length ? `\n${fails.length} Prüfungen nicht bestanden.` : '\nAlle Prüfungen bestanden.');

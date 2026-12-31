@@ -368,6 +368,7 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | M2 | Regie per Ansage ist im einfachen Weg an (Ibos Entscheidung vom 15. Dezember 2026). Auf der Regie-Karte („Jetzt filmen“ → „Beim Filmen Regie führen“) schaltet man sie aus („Auf Ansagen hören“). Ausgeschaltet bleibt alles Gesagte im Video, auch ein Satz mit „Regie“; es gibt keine Zeile „Deine Ansagen“ und keine Bildnummern in Schritt 2 | beim ersten Öffnen „An“; das in Fassung 2.0.78 ungefragt gemerkte „aus“ zählt nicht; ausgeschaltet bleibt eine Ansage in der Mitschrift samt dem Satz davor im Video | E: Ibos Testvideo vom 14. Dezember 2026 und seine Entscheidung vom 15. Dezember |
 | M3 | Eingeschaltet arbeitet die Regie wie bisher (V1 bis V18, R1 bis R10, O1 bis O4 messen mit eingeschalteter Regie) | Gegenprobe zu M2: dieselbe Ansage wird umgesetzt | E |
 | M4 | Ein falsch ausgewähltes Video nimmt man in der Liste mit dem Kreuz wieder heraus (die Datei am Handy bleibt). Eine Meldung bietet „Rückgängig“ an | danach fehlt es in Liste und Projekt; „Rückgängig“ holt es an seine Stelle zurück, mit Bild und Ton; Tippflächen 48 × 48, nichts ragt über den Bildschirm | E: Ibos Wunsch vom 15. Dezember 2026 |
+| M5 | Musik und Bilder haben in Schritt 2 je einen eigenen Knopf (bis 3.0.123 ein gemeinsamer, „Musik, Bilder“). „Musik“ fragt nach einer Tondatei, „Bilder“ nur nach Bildern und nach mehreren auf einmal: Für Bilder allein öffnet Android seine Fotoauswahl oder die Galerie des Handys statt der allgemeinen Dateiliste | beide Knöpfe stehen mit der Sprache in einer Zeile, auch bei 360 Punkten Breite (mit „Deutsch“ und einer zweistelligen Zahl von Bildern; ein längerer Sprachname rückt wie bisher in die nächste Zeile); nach Musik und Bildern nacheinander ist beides im Projekt; der Knopf zeigt statt des Plus einen Haken und bei Bildern die Zahl | E, nach Ibos Meldung vom 31. Dezember 2026 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -872,7 +873,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H15 | Schneiden per Ansage am Handy: beim Filmen etwas sagen, das nicht ins Video soll, dann „Regie: die letzten zehn Sekunden raus“; später „Regie: ab hier raus“, etwas reden, „Regie: ab hier wieder“ | beide Stücke fehlen im fertigen Video, „Deine Ansagen“ nennt beide | E |
 | H16 | Videos per Ansage am Handy: ein Video, in dem du sprichst, und zwei ohne Sprechen wählen. Im ersten sagen: „Jetzt wird mein Kater eingeblendet.“ und später „Regie: Video zwei reinschneiden“ | das erste Zusatzvideo liegt etwa 4 Sekunden über deiner Stimme, das zweite steht mit eigenem Ton an der Stelle der Ansage; die Vorschau zeigt beide flüssig | E |
 | H17 | Reihenfolge am Handy: drei Videos in beliebiger Reihenfolge antippen | sie stehen in der Reihenfolge, in der sie aufgenommen wurden | E |
-| H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Musik oder Bilder dazu“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
+| H19 | Bilder per Ansage am Handy: ein Video, in dem du sprichst, wählen und in Schritt 2 unter „Bilder“ drei Bilder. Beim Filmen sagen: „Regie: Bild zwei.“, später „Regie: nächstes Bild groß einblenden.“ und nach zwei Sätzen „Regie: zurück.“ | Schritt 2 zeigt die drei Bilder mit Nummern; im fertigen Video steht Bild 2 etwa 4 Sekunden an der ersten Stelle, das nächste Bild füllt an der zweiten Stelle das Bild bis „zurück“; „Deine Ansagen“ nennt alle drei | E |
 | H20 | Der Kern am Handy, zehn Sätze (Liste in „Regie: der Kern, was offen bleibt“). **Der eine Test, der nach dem Abschluss noch fehlt** | mindestens 8 von 10 umgesetzt; für jeden anderen steht unter „Deine Ansagen“, was die App gehört hat | E |
 | H21 | Ton mit einem Video ohne Sprache: ein Video, in dem du sprichst, und ein zweites ohne Sprache (nur Umgebung) wählen, fertig machen und mit Kopfhörern anhören | das Geräusch des zweiten Videos ist nicht lauter als beim Abspielen des Originals in der Galerie und liegt klar unter deiner Stimme; deine Stimme klingt wie in einem Video ohne das zweite | E |
 | H23 | Reihenfolge am Handy: drei Videos auswählen, in Schritt 2 das dritte nach vorn schieben, fertig machen | das fertige Video beginnt mit dem dritten; jedes Video ist für sich geschnitten; nichts fehlt mitten im Satz | E |
@@ -889,6 +890,7 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H34 | Ändern am Handy (3.0): nach „Dein Clip ist fertig“ auf „Ändern“; im Schnitt einen Satz antippen, dann „Raus“ und „Zurück“; unter Text den Platz der Untertitel auf „Oben“ stellen und eine Überschrift schreiben; unter Bild „Ganz nah“; „Übernehmen“ | der Satz ist zu hören, die Zeile wechselt sofort; jede Änderung ist gleich im Bild oben zu sehen, nichts ruckelt; die Tastatur verdeckt das Feld nicht; das neue Video zeigt alles wie gewählt | E |
 | H35 | Rückfragen am Handy (3.0): beim Filmen einen Satz sagen und danach „Das war nichts.“ (ohne „Regie“), später „Regie, mach das irgendwie schöner.“; fertig machen | unter dem fertigen Clip steht gelb umrandet „Die Regie hat zwei Fragen“; jede Frage spielt ihre Stelle mit Ton vor; nach „Rausschneiden“ fehlt der Satz davor im neuen Video; die Fragen kommen nicht wieder | E |
 | H36 | Das neue Zeichen (3.0): Startbildschirm, App-Übersicht, Benachrichtigung beim Rechnen, einfarbiges Symbol (ab Android 13, „Designsymbole“) | überall die zwei Filmstücke, nichts abgeschnitten; in der Benachrichtigung als weiße Form | E |
+| H37 | Musik und Bilder am Handy (nach 3.0.123): in Schritt 2 „Musik“ antippen und ein Lied wählen, dann „Bilder“ antippen und drei Bilder wählen | bei „Bilder“ öffnet sich die Bildauswahl des Handys (Androids Fotoauswahl oder die Galerie), mehrere lassen sich antippen; danach tragen beide Knöpfe einen Haken („Musik“, „3 Bilder“), und das Lied liegt im fertigen Video unter der Stimme | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -914,7 +916,7 @@ jedem Protokoll.
 | Nr. | Ergebnis | Vorher |
 | --- | --- | --- |
 | E1 | 4 Taps: Video auswählen, Auswahl im Dateidialog, Los geht's, Video sichern. Gerechnet (Mitschreiben, Automatik, Video) 372 s hier und 489 s auf GitHub, jeweils Chrome ohne Grafikkarte, an Vergleichsaufnahme A mit einem Versprecher (30,7 s, danach 26,9 s) | Automatik-Reiter mit 28 Bedienelementen vor dem ersten Schnitt |
-| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 5, Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern bis 2.0: 7 (8 mit Musik), Herausgeschnitten 3; seit 3.0 in fünf Bereichen: Schnitt 4, Text 7, Bild 6, Ton 6 (7 mit „Hier wird gesungen“), Mehr 6; Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 6 mit der Liste „Reihenfolge“ bei mehreren Videos (M1); Bildbearbeitung 3 (B17; in „Ändern“ ist sie ein Eintrag der Liste, dort bleibt es bei 7) | Automatik 28, Text 63 |
+| E2 | höchstens 1 gelber Knopf je Bildschirm; Bedienelemente: Start 5 (6 mit „Weiter mit …“; dazu kam „Beim Filmen Regie führen“), Stil 6 (bis 3.0.123: 5; seit M5 haben Musik und Bilder je einen Knopf), Arbeit 1, Fertig 6 (7 mit „Deine Ansagen“), Ändern bis 2.0: 7 (8 mit Musik), Herausgeschnitten 3; seit 3.0 in fünf Bereichen: Schnitt 4, Text 7, Bild 6, Ton 6 (7 mit „Hier wird gesungen“), Mehr 6; Sprache 2, Regie-Karte 2 (3 mit dem Schalter „Auf Ansagen hören“, seit M2), Deine Ansagen 3; Stil 7 mit der Liste „Reihenfolge“ bei mehreren Videos (M1); Bildbearbeitung 3 (B17; in „Ändern“ ist sie ein Eintrag der Liste, dort bleibt es bei 7) | Automatik 28, Text 63 |
 | E3 | 0 Fachwörter auf allen neun Ansichten | |
 | E4 | 13 Werkzeug-Seiten und jeder benannte Bereich mit „?“; alle 70 Bereiche, die die Seite benennen kann, haben eine Erklärung; jedes Fachwort in einem Bereich ist in dessen Erklärung oder der der Seite erklärt | keine Erklärungen |
 | E5 | 87 Erklärungen (neu: „Deine Ansagen“), alle höchstens 2 Sätze, Wiener Sachtextformel im Mittel 1,1, höchstens 6,2 | |
@@ -1017,7 +1019,7 @@ Gemessen am 13. Dezember 2026 an der Mitschrift (Text) und an der Seite (Chrome)
 | --- | --- |
 | V12 | 34 Kernsätze in 12 Schreibweisen: 408 von 408 verstanden und sauber herausgeschnitten (vor dieser Runde 168 von 192 der damaligen Liste; die echte Lücke war „rein schneiden“). „ab hier raus“ in 12 von 12 Schreibweisen. Ohne Pause weitergeredet: 10 Fälle, die Ansage endet am Tätigkeitswort oder an der Nummer, der Satz danach bleibt ganz. 3 Sätze über die Regie: kein Schnitt. 20 weitere normale Sätze mit „Regie“: 1 geschnitten („Regie: das nächste Kapitel handelt vom Einblenden …“, Doppelpunkt am Satzanfang), genauso wie in 2.0.61 |
 | V13 | 7 Sätze ohne „Regie“ in einem Video ohne Ansage: 0 Schnitte, 0 Vorschläge. Mit einer Ansage irgendwo im Video gilt der Satz; mit „War keine Ansage“ nicht mehr; ausgeschaltet oder nicht verstanden: gilt |
-| V14 | Text: 15 Ansagen mit Tätigkeitswort, 7 mit Namen (mit geladenem Bild dieses Namens), 9 Gegenproben („Bild Kater“ ohne ein Bild dieses Namens, „Bild schärfer“, „Bild für Bild geplant“, „Bild heller“ …): keine Einblendung. Seite: drei Bilder über „Musik oder Bilder dazu“, in falscher Reihenfolge ausgewählt; Schritt 2 zeigt Bild 1 (grün), 2 (gelb), 3 (blau) nach Aufnahmezeit. Vier Ansagen und ein „zurück“: Bild 1 steht 2,2 s (das nächste beendet es), Bild 2 genau 7 s, „Bild Strand groß“ füllt das Bild 4,6 s bis zum ersten Wort nach „zurück“ (0,02 s daneben), „Bild eins“ kommt am Ende ein zweites Mal. Gegenprobe: Ohne „das nächste Bild beendet das vorige“ stand Bild 1 vier Sekunden und Bild 2 fand keinen Platz |
+| V14 | Text: 15 Ansagen mit Tätigkeitswort, 7 mit Namen (mit geladenem Bild dieses Namens), 9 Gegenproben („Bild Kater“ ohne ein Bild dieses Namens, „Bild schärfer“, „Bild für Bild geplant“, „Bild heller“ …): keine Einblendung. Seite: drei Bilder über den Knopf „Bilder“ (bis 3.0.123: „Musik, Bilder“), in falscher Reihenfolge ausgewählt; Schritt 2 zeigt Bild 1 (grün), 2 (gelb), 3 (blau) nach Aufnahmezeit. Vier Ansagen und ein „zurück“: Bild 1 steht 2,2 s (das nächste beendet es), Bild 2 genau 7 s, „Bild Strand groß“ füllt das Bild 4,6 s bis zum ersten Wort nach „zurück“ (0,02 s daneben), „Bild eins“ kommt am Ende ein zweites Mal. Gegenprobe: Ohne „das nächste Bild beendet das vorige“ stand Bild 1 vier Sekunden und Bild 2 fand keinen Platz |
 | V15 | 2 Gruppen, 10 Beispiele, 0 unverstanden; die Karte sagt, wann Sätze ohne „Regie“ gelten |
 
 ### Studio-Look, Gegenprobe (`tools/smoke/hintergrund.mjs`)
@@ -1066,6 +1068,7 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M2 | Beim ersten Öffnen „An“, auch mit dem gemerkten „aus“ aus Fassung 2.0.78. Auf der Karte ausgeschaltet: Im fertigen Video steht „… damit es keine Längen gibt. Regie: das eben raus. Wort für Wort …“; keine Ansage gezählt, keine Zeile „Deine Ansagen“ |
 | M3 | Gegenprobe mit eingeschalteter Regie: eine Ansage umgesetzt, der Satz davor und die Ansage sind heraus („… Kurzvideo machst. Wort für Wort …“) |
 | M4 | „folge-rot“ mit dem Kreuz entfernt: Liste und Projekt haben noch „1 folge-blau, 2 folge-sprache“, Meldung „Video entfernt.“ mit „Rückgängig“. Danach wieder drei in derselben Reihenfolge; das fertige Video enthält alle drei. Bei 412 Pixeln Breite: neun Knöpfe je 48 × 48, Seite 412 breit |
+| M5 | Schritt 2 zeigt „Musik“, „Bilder“ (beide mit Plus) und „Deutsch“ in einer Zeile. „Musik“ fragt nach „audio/*,.mp3,.wav,.m4a,.ogg,.aac“ (eine Datei), „Bilder“ nach „image/*“ (mehrere), beide ohne Kamera. Erst Musik geladen, dann zwei Bilder, dann noch eins: Musik „m5-musik.wav“ und 3 Bilder im Projekt, Knöpfe „Musik“ und „3 Bilder“ mit Haken, weiter eine Zeile, nichts rollt. Bei 360 Punkten Breite eine Zeile, 18,7 Punkte frei. 6 Bedienelemente, Tippflächen mindestens 48 × 48 (`bedienung.mjs`, 1. Januar 2027). Am Handy: H37 |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -1472,6 +1475,16 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
   Teil). Eine Messung dafür wäre mehr Aufwand, als die Regel wert ist.
 - **Gemerkt wird am Gerät,** je Video, für die letzten zwölf Videos. Wer die Daten der App löscht, wird zu einem alten Video
   wieder gefragt.
+- **Musik und Bilder in Schritt 2: am Handy noch nicht gesehen** (H37, M5). Welche Auswahl sich öffnet, bestimmt das Handy. Verlangt
+  eine App allein Bilder, übernimmt auf neueren Handys Androids Fotoauswahl die Anfrage (Android Developers Blog, 24. April 2023,
+  „GET_CONTENT takeover“); andere Handys bieten ihre Galerie an. Für „Musik“ bleibt es bei der allgemeinen Dateiliste, auf
+  Tondateien eingegrenzt. Der Lauf am Emulator macht von beiden ein Bild (nur zum Nachsehen, keine Prüfung).
+- **Mehrere Clips aus einem langen Video nehmen Musik und Bilder aus Schritt 2 nicht mit.** Jeder Clip wird als eigenes Projekt neu
+  geladen, und was in Schritt 2 dazukam, fällt dabei weg. Das war schon vor M5 so (gefunden beim Gegenlesen am 31. Dezember 2026)
+  und wird als Nächstes behoben.
+- **In einem Lied blendet die App keine Bilder ein** und sagt es im einfachen Weg nicht: Bei Gesang legt die Automatik die
+  Aufnahmen als Spuren übereinander, Bilder haben dort keinen Platz. Ebenfalls beim Gegenlesen gefunden; der fertige Clip bekommt
+  dafür als Nächstes einen Satz.
 
 ### Hintergrund: am Handy noch nicht gemessen (G1, H8)
 
@@ -1735,7 +1748,7 @@ Gebaut wird nichts Neues mehr. Offen ist, was sich nur am Handy oder nur durch I
 ### Regie, dritte Runde: was noch nicht gemessen oder gebaut ist
 
 - **Echte Sprache.** Gemessen ist, was die App mit der Mitschrift macht. Ob Whisper „eingeblendet“ oder „rausschneiden“ an deiner Stimme richtig schreibt, zeigen erst H15 und H16.
-- **Fotos kommen im zweiten Schritt dazu.** „Video auswählen“ lädt Videos. Fotos lädst du danach unter „Musik oder Bilder dazu“ (oder in den Werkzeugen für Profis); für sie gelten die Ansagen für Fotos (V8). Berichtigt am 13. Dezember: Vorher stand hier, Fotos gingen nur über die Profi-Werkzeuge. Das war falsch.
+- **Fotos kommen im zweiten Schritt dazu.** „Video auswählen“ lädt Videos. Fotos lädst du danach unter „Bilder“ (bis 3.0.123: „Musik, Bilder“; oder in den Werkzeugen für Profis); für sie gelten die Ansagen für Fotos (V8). Berichtigt am 13. Dezember: Vorher stand hier, Fotos gingen nur über die Profi-Werkzeuge. Das war falsch.
 - **Einblendungen verschiebt man nicht von Hand.** Die Zeitleiste zeigt sie, anfassen lässt sich das Feld nicht. Ausschalten geht unter „Deine Ansagen“.
 - **Zusatzvideo heißt: darin wird (fast) nicht gesprochen** (weniger als 8 Wörter oder weniger als 12 % der Zeit). Ein zweites Video, in dem du sprichst, bleibt in der Reihe und lässt sich nicht per Ansage einblenden.
 - **Reihenfolge der Aufnahme** kommt aus der Zeit, die das Handy zur Datei liefert. Liefert es keine, gilt die Reihenfolge der Auswahl.
@@ -1900,6 +1913,23 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Musik und Bilder ließen sich am Handy nicht in einem Griff laden (31. Dezember 2026, nach 3.0.123)
+
+Ibo am Handy mit 3.0.123: „Scheint so als ob musik und bilder nicht gleichzeitig geladen werden können“. In Schritt 2 gab es
+einen Knopf für beides, „Musik, Bilder“. Er verlangte von Android Tondateien und Bilder zugleich (`ACTION_GET_CONTENT` mit
+`*/*` und beiden Sorten), und dafür öffnet Android die allgemeine Dateiauswahl. Dort liegen Musik und Bilder in getrennten
+Ansichten (Audio, Bilder); mehrere Dateien wählt man nur innerhalb einer Ansicht. Beides in einem Griff geht also nur, wenn
+es zufällig in derselben Ansicht liegt (zuletzt verwendet, Downloads). Nacheinander ging es (den Knopf ein zweites Mal
+antippen), aber das sah man dem Knopf mit dem Haken nicht an. In Chrome am Rechner fiel es nicht auf: Dort nimmt die Auswahl
+beides in einem Griff. Der Messlauf lud über den Knopf bisher nur Bilder (`hintergrund.mjs`), nie Musik und Bilder
+zusammen. Auf Ibos Handy nachgestellt ist das nicht (hier gibt es kein Gerät); die Erklärung folgt aus dem, was die App
+von Android verlangt.
+
+Jetzt gibt es zwei Knöpfe, „Musik“ und „Bilder“ (M5). „Bilder“ verlangt nur Bilder, mehrere auf einmal. Verlangt eine App
+allein Bilder, übernimmt auf neueren Handys Androids Fotoauswahl die Anfrage (Android Developers Blog, 24. April 2023,
+„GET_CONTENT takeover“); andere Handys bieten ihre Galerie an. Jeder Knopf zeigt für sich, was geladen ist („Musik“ mit
+Haken, „3 Bilder“). Am Handy prüft es H37.
 
 ### Fassung 3.0: ein schwarzer Clip galt als fertig (31. Dezember 2026)
 

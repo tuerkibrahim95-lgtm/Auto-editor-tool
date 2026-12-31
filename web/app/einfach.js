@@ -655,7 +655,9 @@
   SCREENS.stil = () => {
     const SP = SPx(), m = material(), wer = S.demo ? 'Beispielvideo' : m.n > 1 ? m.n + ' Videos' : 'Dein Video';
     const titel = S.serie && (m.laedt || m.n) ? mengeClips(S.serie.L.length) : m.laedt ? ladeTitel() : m.n ? `${wer}, ${zeit(m.dur)}` : 'Kein Video geladen';
-    const extras = SP && SP.P ? (() => { const P = SP.P, imgs = Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length, mu = P.music && P.assets[P.music.asset]; return [mu && 'Musik', imgs && (imgs === 1 ? 'ein Bild' : imgs + ' Bilder')].filter(Boolean); })() : [];
+    // Musik und Bilder: zwei Knöpfe, jeder mit seiner eigenen Auswahl (docs/ABNAHME.md, M5). Ein gemeinsamer Knopf öffnete auf dem
+    // Handy die Dateiauswahl für beides, und die zeigt immer nur eine Sorte: Musik und Bilder ließen sich nicht in einem Griff laden
+    const dabei = SP && SP.P ? (() => { const P = SP.P, mu = P.music && P.assets[P.music.asset]; return { musik: mu ? mu.name || 'Musik' : '', bilder: Object.entries(P.assets).filter(([id, a]) => a.kind === 'image' && id !== P.brand.logo && !(P.demoAssets || []).includes(id)).length }; })() : { musik: '', bilder: 0 };
     const L = SP && SP.asr ? SP.asr.LANG : null, lang = L && L[SP.asr.lang] ? L[SP.asr.lang][0] : 'Deutsch';
     // Deine Bilder mit den Nummern, die die Regie zählt („Regie: Bild zwei“): in der Reihenfolge der Aufnahme
     const nummern = S.regie === 'an' && SP && SP.P && RG() && RG().bildNummern ? RG().bildNummern(SP).filter(b => !(SP.P.demoAssets || []).includes(b.asset)) : [];
@@ -692,12 +694,13 @@
               pfeil('hoch', `Video ${i + 1} nach vorn`, () => schieben(k.id, -1), i === 0), pfeil('runter', `Video ${i + 1} nach hinten`, () => schieben(k.id, 1), i === folge.length - 1),
               el('button', { type: 'button', class: 'ef-ib ef-folge-weg', 'aria-label': `Video ${i + 1} entfernen`, title: `Video ${i + 1} entfernen`, onclick: () => entfernen(k.id) }, icon('weg', 22))); }))) : null,
         el('div', { class: 'ef-wahlen' },
-          el('button', { type: 'button', class: 'ef-klein', id: 'ef-extras', 'aria-label': extras.length ? 'Dabei: ' + und(extras) + '. Mehr hinzufügen' : 'Musik oder Bilder hinzufügen', onclick: extrasDazu }, icon(extras.length ? 'haken' : 'plus', 18), extras.length ? und(extras) : 'Musik, Bilder'),
+          el('button', { type: 'button', class: 'ef-klein', id: 'ef-musik', 'aria-label': dabei.musik ? `Musik ist dabei: ${dabei.musik}. Andere Musik wählen` : 'Musik hinzufügen', onclick: musikDazu }, icon(dabei.musik ? 'haken' : 'plus', 18), 'Musik'),
+          el('button', { type: 'button', class: 'ef-klein', id: 'ef-bilder', 'aria-label': dabei.bilder ? `${dabei.bilder === 1 ? 'Ein Bild ist' : dabei.bilder + ' Bilder sind'} dabei. Mehr Bilder hinzufügen` : 'Bilder hinzufügen', onclick: bilderDazu }, icon(dabei.bilder ? 'haken' : 'plus', 18), dabei.bilder ? (dabei.bilder === 1 ? 'Ein Bild' : dabei.bilder + ' Bilder') : 'Bilder'),
           el('button', { type: 'button', class: 'ef-klein', id: 'ef-sprache', 'aria-label': 'Gesprochen wird ' + lang + '. Ändern', onclick: () => go('sprache') }, icon('sprache', 18), lang)),
         nummern.length ? el('div', { class: 'ef-bildnr', id: 'ef-bildnr', role: 'group', 'aria-label': 'So zählen deine Bilder' },
           nummern.slice(0, 8).map(b => el('span', { class: 'ef-bildnr-e' }, daumen(b.bitmap, 36, 48, 'ef-bildnr-d'), el('span', null, 'Bild ' + b.nr))),
           nummern.length > 8 ? el('span', { class: 'ef-bildnr-e mehr' }, 'und ' + (nummern.length - 8) + ' mehr') : null) : null,
-        kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, nurTon ? 'Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach unter „Musik, Bilder“ darunter.' : 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null],
+        kaputt ? el('p', { class: 'ef-hinweis fehler', role: 'alert' }, nurTon ? 'Das ist eine Tondatei, kein Video. Nimm ein Video; Musik legst du danach mit „Musik“ darunter.' : 'Dieses Video ließ sich nicht öffnen. Nimm ein anderes.') : null],
       fuss: [kaputt ? btn('Anderes Video wählen', () => waehlen(), { cls: 'primary', icon: 'galerie' }) : btn('Los geht’s', () => (S.serie ? serieLos() : rechnen({ auto: true })), { cls: 'primary', disabled: !m.laedt && !m.n, id: 'ef-los' })] });   // geht sofort: Das Video wird hinter dem Fortschritt zu Ende gelesen (L3)
   };
 
@@ -1455,9 +1458,12 @@
     S.demo = true; S.bericht = null; S.gespeichert = null; handLeer(); S.poster = null; S.art = undefined; S.alle = false;
     go('stil', { reset: true }); S.stack = ['start'];
   }
-  async function extrasDazu() {
+  // Nur Bilder, mehrere auf einmal. Verlangt eine App allein Bilder, übernimmt auf neueren Handys Androids Fotoauswahl die Anfrage
+  // (Android Developers Blog, 24. April 2023, „GET_CONTENT takeover“); sonst bietet das Handy seine Galerie an. Für Musik und Bilder
+  // zusammen kam die allgemeine Dateiliste
+  async function bilderDazu() {
     const SP = await warte();
-    SP.pick('audio/*,image/*,.mp3,.wav,.m4a,.ogg,.aac', true, async files => { await SP.addFiles(files); render(); });
+    SP.pick('image/*', true, async files => { await SP.addFiles(files); render(); });
   }
   async function musikDazu() {
     const SP = await warte();
@@ -2005,7 +2011,9 @@
 .ef-stil-b canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .ef-stil-b canvas.da { opacity: 1; }
 .ef-stil-b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 0 var(--gelb); } .ef-stil[aria-checked="true"] .ef-stil-b::after { box-shadow: inset 0 0 0 3px var(--gelb); } .ef-stil[aria-checked="true"] b { color: #fff; font-weight: 600; }
 .ef-mini { position: absolute; left: 50%; top: 50%; display: block; width: 64px; height: 114px; margin: -46px 0 0 -32px; transform: scale(1.4); overflow: hidden; }
-.ef-wahlen { display: flex; flex-wrap: wrap; gap: 8px; } .ef-wahlen .ef-klein { min-width: 0; }
+.ef-wahlen { display: flex; flex-wrap: wrap; gap: 8px; } .ef-wahlen .ef-klein { min-width: 0; padding: 0 12px; gap: 6px; }
+/* Schmale Handys (360 Punkte): Musik, Bilder und Sprache bleiben in einer Zeile, auch mit „12 Bilder“ (M5) */
+@media (max-width: 374px) { .ef-wahlen .ef-klein { padding: 0 10px; gap: 4px; } }
 .ef-bildnr { display: flex; gap: 8px; overflow-x: auto; } .ef-bildnr-e { flex: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 17px; color: var(--t2); } .ef-bildnr-e.mehr { justify-content: center; }
 /* Reihenfolge mehrerer Videos */
 .ef-folge { padding: 14px 6px 6px 16px; } .ef-folge h2, .ef-abschnitt h2, .ef-gs-an h2, .ef-regie h2 { margin: 0; font: 600 16px/21px var(--f); } .ef-folge p { margin: 2px 10px 6px 0; font-size: 14px; line-height: 20px; color: var(--t2); }
