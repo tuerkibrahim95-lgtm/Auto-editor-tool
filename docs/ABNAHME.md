@@ -1362,7 +1362,7 @@ unabhängigen Messer überein (99 bis 100 % der Bilder auf 50 Cent, im Mittel 1 
 
 ### Ändern und Rückfragen der Regie (`tools/smoke/aendern.mjs`, Chrome mit Handy-Maßen)
 
-Gemessen am 31. Dezember 2026 hier (Chrome 158 ohne Grafikkarte, 412 × 915), alle 48 Prüfungen bestanden. Das Video macht der Lauf selbst: Eine künstliche
+Gemessen am 31. Dezember 2026 hier (Chrome 158 ohne Grafikkarte, 412 × 915), alle 48 Prüfungen bestanden; auf GitHub ebenso (Läufe 119 und 121; dort folgt das Bild nach 245 bis 288 ms, die Zeile bei „Raus“ nach 27 ms). Das Video macht der Lauf selbst: Eine künstliche
 Stimme (espeak-ng) spricht elf Sätze mit 0,7 s Pause dazwischen, als Bild ein Testbild; 29,1 s. In der Mitschrift stehen
 fünf Ansagen: „Regie: mach das irgendwie lila.“ (nicht verstanden), „Das war nichts.“ und „Das kommt wieder raus.“
 (vielleicht eine Ansage), „Regie: Zeitlupe.“ (kann die App noch nicht), „Regie: das eben raus.“ (verstanden).
@@ -1901,13 +1901,14 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 
 ## Behoben
 
-### Nach 3.0: ein schwarzer Clip galt als fertig (31. Dezember 2026)
+### Fassung 3.0: ein schwarzer Clip galt als fertig (31. Dezember 2026)
 
 Gefunden auf dem Android-Emulator (Läufe 14 und 15): Ohne H.264-Kodierer nimmt die App das Video in Echtzeit auf. Dort meldet
 das Videoelement ein Bild, gezeichnet kommt aber reines Schwarz. Der Clip war schwarz, ließ sich öffnen und galt als fertig.
 Jetzt sieht die App zweimal je Sekunde nach, ob im gelesenen Bild etwas zu sehen ist; ist das in weniger als 80 % der Proben
 so, sagt sie „Dieses Handy kann das Video nicht schreiben“ und bleibt in Schritt 2 (D9). Handys mit H.264-Kodierer gehen
-diesen Weg nicht.
+diesen Weg nicht. Die Prüfung auf dem Emulator nimmt bei K1 jetzt acht statt vier Sekunden auf, weil seine Kamera oft erst
+Sekunden nach dem Tipp beginnt. Lauf 16 mit beidem: alle zwölf Prüfungen auf dem Emulator bestanden.
 
 ### Beim Bau der Fassung 3.0 (31. Dezember 2026)
 
