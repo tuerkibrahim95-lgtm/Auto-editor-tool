@@ -21,13 +21,15 @@ Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten 
 
 Die Bedienung liegt als mattes Glas vor deinem Bild. Das Glas nimmt die Farben dahinter an und tönt sich selbst so, dass jede Schrift lesbar bleibt (`web/app/mattscheibe.js`, Kriterien Z1 bis Z9 in `docs/ABNAHME.md`).
 
-**Ändern** fragt in Alltagssprache und beginnt mit dem, was am häufigsten stört. „Da fehlt etwas“: Ein Tipp holt jede herausgeschnittene Stelle einzeln zurück. „Zu hell, zu dunkel, zu bunt“: ein Regler für die Bildbearbeitung. Darunter: wie viel rausgeschnitten wird, wie groß die Untertitel sind, Musik, Stil. Unter „Ein Wort ist falsch“ tippst du eine Zeile an und schreibst ein falsch erkanntes Wort richtig; mit „Ja, merken“ schreibt die App einen Namen künftig in jedem Video gleich richtig. **Für Profis** (am Start) öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
+**Ändern** zeigt oben dein Video und darunter fünf Bereiche: Schnitt, Text, Bild, Ton, Mehr. Was du änderst, siehst du sofort im Bild. Im **Schnitt** steht dein Video als Text, Satz für Satz: Ein Tipp spielt den Satz, „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Unter **Text**: Größe und Platz der Untertitel, eine eigene Überschrift, und „Ein Wort ist falsch“ (ein falsch erkanntes Wort richtig schreiben; mit „Ja, merken“ schreibt die App einen Namen künftig gleich richtig). Unter **Bild**: Stil, Ausschnitt (näher ran), Helligkeit und Farben. Unter **Ton**: Musik, Rauschen entfernen, das Geräusch am Schnitt. Unter **Mehr**: Format (Hochkant, Beitrag, Quadrat, Quer) und wie viel herausgeschnitten wird. Was du gewählt hast, bleibt, auch wenn die App neu rechnet. Kriterien AE1 bis AE14 in `docs/ABNAHME.md`. **Für Profis** (am Start) öffnet den vollen Schnittplatz: sechs Gruppen statt einzelner Reiter, jede Seite und jeder Bereich mit einem **?**, das in zwei Sätzen erklärt, was er tut. Oben links führt **Einfach** zurück, die Zurück-Taste des Handys auch.
 
 ### Regie per Ansage
 
 **Ausschalten:** Start → „Jetzt filmen“ → „Beim Filmen Regie führen“ → „Auf Ansagen hören: Aus“. Dann schneidet die App Pausen und Versprecher, und alles, was du sagst, bleibt im Video. Die App kann nur, was auf der Karte steht; freie Wünsche („Bild in meine Hand“, „Clips zusammenführen“) versteht sie nicht und lässt sie im Video stehen.
 
 Beim Filmen sagst du einfach, was du willst. Der Kern sind zwei Dinge: **schneiden** und **einblenden**. Die Automatik findet die Ansage, schneidet sie aus Bild, Ton und Untertiteln und setzt sie genau an der Stelle um. Was geht, zeigt die **Regie-Karte** („Jetzt filmen“ → „Beim Filmen Regie führen“). Unter „Fertig“ steht **Deine Ansagen**: jede mit Schalter, Unverstandenes wörtlich, nichts verschwindet still.
+
+**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht unter dem fertigen Clip als gelber Knopf „Die Regie hat eine Frage“. Jede Frage zeigt, was die App gehört hat, spielt die Stelle vor und lässt dich entscheiden: drin lassen oder rausschneiden. Bis dahin gilt das Sichere: Ein Satz, der eine Ansage sein könnte, bleibt im Video. Was beantwortet ist, fragt sie nicht noch einmal (RF1 bis RF7 in `docs/ABNAHME.md`).
 
 Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden raus“**, **„Regie: ab hier raus“** … **„Regie: ab hier wieder“**.
 
@@ -43,13 +45,13 @@ Weitere Ansagen gelten weiter, stehen aber nicht mehr auf der Karte und werden n
 
 ### Ton am Schnitt
 
-Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Ändern“ → **Das Geräusch beim Schnitt stört** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
+Welcher Ton an einem Übergang kommt, suchst du dir aus: Wisch, Sanfter Wisch, Klick, Kamera, Plopp, Wumms oder keiner. Unter „Fertig“ → „Ändern“ → Ton → **Geräusch am Schnitt** antippen, dann hörst du ihn. Die App merkt sich die Wahl für künftige Videos. In den Werkzeugen für Profis steht dasselbe unter Ton → Effekte.
 
 ### Gesang stimmen
 
 Singst du in deinem Video, erkennt die App das, stimmt die Töne (Autotune) und mischt die Stimme ab. Unter dem fertigen Video steht dann **„Gesang gestimmt: 75 % (Pop)“**. Ein Tipp darauf öffnet **Gesang stimmen**: Eine Stelle deines Lieds spielt in der Schleife, und du schaltest beim Hören zwischen **Original** und **Bearbeitet** um, beide gleich laut. Der Regler stellt ein, wie stark gestimmt wird: „Aus“ (0 %), „Natürlich“, „Pop“ (die Töne sitzen, Vibrato und Schleifer bleiben), „Deutlich“ (ab 80 %, das Vibrato wird ruhiger) bis „Effekt“ (100 %, hart auf den Ton). Der Ton folgt dem Regler schon beim Ziehen: Eine neue Stärke hörst du nach etwa einer Sekunde, eine, die du schon gehört hast, sofort, ohne dass das Video neu berechnet wird; ein Bild zeigt deine Tonhöhe, wie gesungen und wie gestimmt. Mit „Übernehmen“ rechnet die App das Video neu und merkt sich die Stärke für die nächsten Videos.
 
-Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Ändern“ → **Hier wird gesungen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
+Hält die App dein Lied für gesprochen, schaltest du das Stimmen selbst ein: „Ändern“ → Ton → **Hier wird gesungen** → „Als Gesang bearbeiten“. Umgekehrt führt dort „Hier wird gesprochen, nicht gesungen“ zurück zum Sprechvideo.
 
 ### Claude (freiwillig)
 
@@ -65,7 +67,8 @@ web/app/bridge.js          Brücke zur App: Sichern in Filme/Bilder/Downloads, C
                            Bildschirm an bei Export und Mitschreiben, Zurück-Taste, Platz beim Tippen, Zahnrad,
                            Kopien alter Videos aufräumen
 web/app/wortgrenzen.js     Wortgrenzen hören: Vosk legt den Text (von Whisper oder eingefügt) auf die Sprache
-web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern), Gruppen der Werkzeuge, „?“ an jedem Bereich
+web/app/einfach.js         Einfacher Modus (Video wählen, Stil, Sichern, Ändern mit Schnitt als Text, Rückfragen der Regie),
+                           Gruppen der Werkzeuge, „?“ an jedem Bereich
 web/app/mattscheibe.js     Mattes Glas über dem eigenen Bild (gerechnet, nicht gefiltert) und die schräge Schnittkante
 web/app/clips.js           Aus langen Videos kurze Clips: durchhören, Stellen vorschlagen, Ausschnitt ohne neu zu rechnen
 web/app/blick.js           Der Ausschnitt folgt dem, der spricht (Gesichter finden mit web/app/gesicht.onnx)
@@ -88,6 +91,8 @@ tools/smoke/gesang.mjs     Misst das Stimmen von Gesang an künstlichem Gesang (
 tools/smoke/gesang-echt.mjs  Misst Erkennen und Stimmen an echten Stimmen (tools/quality/referenz/gesang, ohne Browser)
 tools/smoke/eingaben.mjs   Misst ungewöhnliche Videos vom Handy: gedreht, quer, abgeschnitten, Tondatei, HEVC, Gesang
 tools/smoke/gesang-hoeren.mjs  Misst „Gesang stimmen“ im einfachen Weg: Regler, Vorschau, fertiges Video
+tools/smoke/aendern.mjs    Misst „Ändern“ und die Rückfragen der Regie: Schnitt als Text, Vorschau, was nach neuem Rechnen bleibt
+tools/logo.py              Das Zeichen der App aus einer Quelle: Symbol in allen Größen, Bilder für Google Play (--pruefen)
 tools/smoke/ladezeit.mjs   Misst von Hand, wie lange ein Video lädt und womit die Zeit vergeht (nicht im Bau)
 tools/ci/                  Für GitHub: ob ein Lauf misst (messplan.sh), gemessene Stände merken, Test-APKs im privaten Repo
 android/                   Android-Projekt: eine Activity mit WebView, Inhalte aus der App selbst (kein Server, kein Netz),
@@ -119,6 +124,8 @@ Die Grenzen mit Zahlen, ihre Herkunft und der letzte Stand stehen in [docs/ABNAH
 - **Gesang stimmen:** `node tools/smoke/gesang.mjs` lädt den Rechen-Arbeiter für Stimme und Musik aus der gebauten Seite und stimmt künstlichen Gesang mit bekannter Wahrheit wie die App (zehn Lieder: Pop, tiefe Männerstimme, Töne außerhalb der Tonart, schnelle Läufe, Zimmer mit Hall, Sopran, Bass, Liedtext mit Konsonanten und rauen Enden, gesprochene Sätze im Lied, Musik im Mikrofon; dazu drei Minuten am Stück). Gemessen werden die Töne nachher (Mitte, Vibrato, Schleifer), Klicks, Pegel und Klang, dazu eine erzeugte Zweitstimme. Gegenprobe im selben Lauf mit dem Arbeiter aus `web/schnittplatz.html` (I1 bis I18 in [docs/ABNAHME.md](docs/ABNAHME.md); dazu die stufenlose Stärke von 0 bis 100 % und der Ausschnitt, den die Vorschau stimmt).
 - **Gesang, echte Stimmen:** `node tools/smoke/gesang-echt.mjs` rechnet mit demselben Arbeiter an echten Aufnahmen: drei Stimmen aus der Sammlung vocadito (`tools/quality/referenz/gesang`, CC BY 4.0, Quelle und Namen in `QUELLEN.md` dort; zu einer gibt es die Noten, wie zwei Musiker sie gehört haben) und echte Sprache (`tools/quality/referenz/sprache-echt`, CC BY 4.0). Echter Gesang muss als Gesang gelten, auch mit Rauschen, Hall, Telefonklang und langsamer abgespielt; Sprache muss Sprache bleiben; das Stimmen darf keinen Tonschritt erfinden, den niemand gesungen hat, und die Töne müssen dort landen, wo die Musiker sie gehört haben. Zwei Gegenproben im selben Lauf (I30 bis I35). Die Aufnahmen stecken nicht in der App.
 - **Gesang hören:** `node tools/smoke/gesang-hoeren.mjs` geht mit einem gesungenen Video (dem Messgesang) und einem Sprechvideo den einfachen Weg in Chrome: die Zeile „Gesang gestimmt“ unter dem fertigen Video, der Bildschirm „Gesang stimmen“ mit Vorschau („Original“ und „Bearbeitet“, gleich laut), Regler und Bild der Tonhöhe, „Übernehmen“ und „Zurück“. Der Test holt die Tonstücke der Vorschau und den Ton des fertigen Videos aus der Seite und misst sie gegen die bekannte Wahrheit; das fertige Video muss an der Stelle klingen wie die Vorschau. Die Bildschirme, die nur ein gesungenes Video zeigt, misst er nach denselben Regeln der Bedienung wie `bedienung.mjs`. Dazu zieht er den Regler, ohne loszulassen (der Ton muss folgen), und schickt ein echtes gesungenes Video durch den einfachen Weg (I19 bis I29, I36, I37 in [docs/ABNAHME.md](docs/ABNAHME.md)).
+- **Ändern und Rückfragen:** `node tools/smoke/aendern.mjs` geht mit einem Sprechvideo und fester Mitschrift den einfachen Weg: die Rückfragen der Regie (jede mit ihrer Stelle zum Anhören, drin lassen oder rausschneiden, nicht zweimal fragen), der Schnitt als Text (anhören, „Raus“, „Zurück“, die Pause schließt sich), das Bild, das jeder Änderung in höchstens 400 ms folgt (Untertitel, Überschrift, Ausschnitt, Format), Verwerfen mit Rückfrage, und dass alles Gewählte nach neuem Rechnen mit anderem Stil weiter gilt. Dazu Regeln der Gestaltung: Druckzustand, Gummiband, kurze Beschriftungen, Abstände aus einem Raster.
+- **Zeichen der App:** `python3 tools/logo.py --pruefen` prüft, dass Symbol, Bilder für Google Play und das Zeichen in den Profi-Werkzeugen aus derselben Quelle stammen; `python3 tools/logo.py` schreibt sie neu.
 - **Gemeinsame Maße:** `tools/smoke/gesang-mass.mjs` (Tonhöhe, Vibrato, Klicks gegen die bekannte Wahrheit) und `tools/smoke/bedien-mass.mjs` (Bedienelemente, Fachwörter, Tippflächen) gehören zu den Tests, die sie laden.
 - **Ungewöhnliche Videos:** `node tools/smoke/eingaben.mjs` macht mit ffmpeg Videos, wie Handys und Messenger sie liefern (gedreht, quer, 60 Bilder/s, wechselnde Bildrate, Bildschirmaufnahme, 4K, kurz, ohne Ton, abgeschnitten, eine Tondatei, HEVC, Gesang), und geht mit jedem den einfachen Weg in Chrome bis zum fertigen Video (J1 bis J8 in [docs/ABNAHME.md](docs/ABNAHME.md)).
 

@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zeichen für die Benachrichtigung (weiß auf durchsichtig): die zwei Filmstücke aus dem App-Symbol -->
+<!-- Erzeugt von tools/logo.py. Nicht von Hand ändern. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="44"
     android:viewportHeight="44">
-    <group
-        android:translateX="2"
-        android:translateY="8">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M1,2h21l-6,24H1z M4,5h3v3H4z M4,12.5h3v3H4z M4,20h3v3H4z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M39,26H18l6,-24h15z M33,5h3v3h-3z M33,12.5h3v3h-3z M33,20h3v3h-3z" />
-    </group>
+    <!-- Zeichen für die Benachrichtigung: weiß auf durchsichtig -->
+    <path
+        android:pathData="M2.39,14.75Q2.39,11.64 5.5,11.64L18.45,11.64Q21.56,11.64 20.8,14.66L16.39,32.3Q15.64,35.32 12.53,35.32L5.5,35.32Q2.39,35.32 2.39,32.21ZM5.65,14.82h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74ZM5.65,22.22h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74ZM5.65,29.62h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74Z"
+        android:fillType="evenOdd"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M24.5,11.7Q25.26,8.68 28.36,8.68L38.5,8.68Q41.61,8.68 41.61,11.79L41.61,29.25Q41.61,32.36 38.5,32.36L22.44,32.36Q19.34,32.36 20.09,29.34ZM37.32,11.86h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74ZM37.32,19.26h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74ZM37.32,26.66h1.04q0.74,0 0.74,0.74v1.04q0,0.74 -0.74,0.74h-1.04q-0.74,0 -0.74,-0.74v-1.04q0,-0.74 0.74,-0.74Z"
+        android:fillType="evenOdd"
+        android:fillColor="#FFFFFFFF" />
 </vector>

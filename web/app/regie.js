@@ -1375,7 +1375,7 @@
       }
       for (const e of (Array.isArray(q.liste) ? q.liste : []).slice(0, 200)) {
         if (!e || typeof e.key !== 'string') continue;
-        out.liste.push({ key: e.key.slice(0, 120), said: String(e.said || '').slice(0, 400), status: ['ok', 'teil', 'unklar', 'vielleicht', 'nochnicht', 'aus', 'keine'].includes(e.status) ? e.status : 'unklar', stufe: e.stufe === 'vielleicht' ? 'vielleicht' : 'ja', t: num(e.t, 0, 86400, 0), was: (Array.isArray(e.was) ? e.was : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), offen: (Array.isArray(e.offen) ? e.offen : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), claude: !!e.claude });
+        out.liste.push({ key: e.key.slice(0, 120), said: String(e.said || '').slice(0, 400), status: ['ok', 'teil', 'unklar', 'vielleicht', 'nochnicht', 'aus', 'keine'].includes(e.status) ? e.status : 'unklar', stufe: e.stufe === 'vielleicht' ? 'vielleicht' : 'ja', t: num(e.t, 0, 86400, 0), was: (Array.isArray(e.was) ? e.was : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), offen: (Array.isArray(e.offen) ? e.offen : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), claude: !!e.claude, ...(typeof e.asset === 'string' && Rp.assets[e.asset] && typeof e.von === 'number' && typeof e.bis === 'number' ? { asset: e.asset, von: num(e.von, 0, 86400, 0), bis: num(e.bis, 0, 86400, 0) } : {}) });
       }
       return out;
     };
@@ -1617,7 +1617,9 @@
         e.t = g ? g.t0 + Math.max(0, e.pos.s - g.a) : e.t;
       }
       res.videos = { ein: clips.length, rein: einfuegen.length, fotos, zusatz: F.ziele.length };
-      const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude }));
+      // Wo die Ansage in der Aufnahme steht (Quellzeit): Die Rückfrage im einfachen Weg spielt genau diese Stelle vor (docs/ABNAHME.md, RF2)
+      const ort = e => { const x = W[e.a], y = W[e.b]; return x && y && typeof x.s === 'number' && typeof y.e === 'number' ? { asset: e.asset, von: +Math.max(0, x.s).toFixed(2), bis: +Math.max(x.s, y.e).toFixed(2) } : {}; };
+      const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude, ...ort(e) }));
       SP.live(Q => { Q.regie = Object.assign(R.von(Q), { liste: out }); });
       res.ansagenListe = out;
       res.ansagenOk = out.filter(e => e.status === 'ok' || e.status === 'teil').length;
@@ -1652,6 +1654,11 @@
     };
     R.liste = P => (R.von(P).liste || []);
     R.zahlen = P => { const L = R.liste(P); return { n: L.length, ok: L.filter(e => e.status === 'ok' || e.status === 'teil').length, offen: L.filter(e => ['unklar', 'vielleicht', 'nochnicht'].includes(e.status)).length }; };
+    // Rückfragen (docs/ABNAHME.md, RF1 bis RF7): was die App nicht sicher verstanden hat und noch niemand entschieden hat.
+    // vielleicht: steht noch im Video. unklar: ist herausgeschnitten, umgesetzt ist nichts. teil: ein Stück blieb unverstanden.
+    // nochnicht: verstanden, aber die App kann es nicht. gesehen: Schlüssel der Ansagen, die schon beantwortet sind
+    R.FRAGLICH = ['vielleicht', 'unklar', 'teil', 'nochnicht'];
+    R.fragen = (P, gesehen) => { const q = R.von(P), weg = new Set(gesehen || []); return R.liste(P).filter(e => R.FRAGLICH.includes(e.status) && !weg.has(e.key) && !q.aus.includes(e.key) && !q.keine.includes(e.key) && !q.ja.includes(e.key)); };
     R.geaendert = (P, stand) => JSON.stringify((({ aus, keine, ja }) => ({ aus, keine, ja }))(R.von(P))) !== stand;
     R.stand = P => JSON.stringify((({ aus, keine, ja }) => ({ aus, keine, ja }))(R.von(P)));
 

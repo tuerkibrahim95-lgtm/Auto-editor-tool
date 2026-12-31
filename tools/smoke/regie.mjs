@@ -159,7 +159,10 @@ const fertig = await bildschirm('fertig');
 // Die Zeile unter dem Video widerspricht sich nicht: Haben Ansagen etwas herausgeschnitten, steht dort nicht „Es musste nichts raus“
 { const summe = await page.evaluate(() => { const e = document.querySelector('#einfach .ef-summe'); return e ? e.textContent.trim() : ''; });
   check(/Ansagen? umgesetzt/.test(summe) && !/musste nichts raus/.test(summe), 'R5 die Zeile unter dem fertigen Video nennt die Ansagen und behauptet nicht „Es musste nichts raus“', summe); }
-check(/Ansagen/.test(fertig.text), 'R10 „Fertig“ zeigt „Deine Ansagen“', fertig.text.match(/Deine[^\n]*Ansagen[^\n]*\n?[^\n]*/) ? fertig.text.match(/Deine[^\n]*Ansagen[^\n]*\n?[^\n]*/)[0].replace(/\n/g, ' · ') : '');
+// Seit 3.0 fragt die Regie unter „Fertig“ zuerst nach (docs/ABNAHME.md, RF1): Hat sie etwas nicht sicher verstanden, steht dort
+// „Die Regie hat … Fragen“; „Deine Ansagen“ steht an derselben Stelle, sobald alles beantwortet ist
+{ const zeile = await page.evaluate(() => { const e = document.getElementById('ef-fragen') || document.getElementById('ef-ansagen'); return e ? { id: e.id, text: e.innerText.replace(/\s+/g, ' ').trim() } : null; });
+  check(!!zeile && (zeile.id === 'ef-fragen' ? /^Die Regie hat \S+ Fragen?/.test(zeile.text) : /^Deine/.test(zeile.text)), 'R10/RF1 „Fertig“ zeigt die Zeile der Regie: ihre Rückfragen, sonst „Deine Ansagen“', zeile ? zeile.text : 'fehlt'); }
 
 // Zustand nach dem ersten Lauf: Liste, Zonen, behaltene Wörter
 const stand = () => page.evaluate(([saetzeAlt, falle, raus]) => {
@@ -282,14 +285,27 @@ if (exp) {
 const kontrast = L1[ANSAGEN.findIndex(a => a.wirkung === 'kontrast')], lila = L1[ANSAGEN.findIndex(a => a.soll === 'unklar')];
 // Zurück verwirft: ein Schalter umgelegt, dann der Pfeil oben links → wieder „Fertig“, nichts geändert
 const standVorher = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
+// Erst die Rückfragen (RF1 bis RF6): Jede bekommt hier die Antwort, die am Video nichts ändert. Danach steht „Deine Ansagen“ da,
+// neu gerechnet wird dafür nicht, und an den Schaltern hat sich nichts geändert
+if (await page.evaluate(() => !!document.getElementById('ef-fragen'))) {
+  const offen = await page.evaluate(() => window.SP.einfach.fragen().length), vorP = await page.evaluate(() => JSON.stringify(window.SP.P));
+  await page.locator('#ef-fragen').tap(); await until(async () => (await screen()) === 'fragen', 5000, 'Rückfragen');
+  for (let i = 0; i < 30 && (await screen()) === 'fragen'; i++) { const h = await page.evaluate(() => document.querySelector('#einfach .ef-h1').textContent); await page.locator(h === 'War das eine Ansage?' ? '#ef-frage-nein' : '#ef-frage-ja').tap(); await page.waitForTimeout(700); }
+  await until(async () => (await screen()) === 'fertig', 10000, 'zurück zu Fertig');
+  const danach = await page.evaluate(v => ({ gleich: JSON.stringify(window.SP.P) === v, offen: window.SP.einfach.fragen().length, zeile: !!document.getElementById('ef-ansagen'), stand: window.SP_REGIE.stand(window.SP.P) }), vorP);
+  check(offen > 0 && danach.gleich && danach.offen === 0 && danach.zeile && danach.stand === standVorher && (await screen()) === 'fertig', 'RF5/RF6 Rückfragen beantwortet, ohne etwas zu ändern: nichts wird neu gerechnet, das Projekt bleibt, wie es ist, und „Deine Ansagen“ steht wieder da', `${offen} Fragen; danach ${danach.offen} offen`);
+}
 await page.locator('#ef-ansagen').tap();
 await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');
 await page.locator('#einfach .ef-ansagen li button', { hasText: 'Ausschalten' }).first().tap();
 const umgelegt = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
-await page.locator('#einfach .ef-kopf .ef-ib').first().tap();
+await page.locator('#einfach .ef-kopf .ef-ib').first().tap(); await page.waitForTimeout(400);
+// Seit 3.0 fragt die App erst, wenn etwas geändert ist (AE13): „Änderungen verwerfen?“
+const fragtErst = await page.evaluate(() => { const d = document.querySelector('.ask .ask-box'); return d ? d.getAttribute('aria-label') : ''; });
+if (fragtErst) await page.locator('.ask .btn.primary').tap();
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu Fertig');
 const standNachher = await page.evaluate(() => window.SP_REGIE.stand(window.SP.P));
-check(umgelegt !== standVorher && standNachher === standVorher && (await screen()) === 'fertig', 'R6 Zurück aus „Deine Ansagen“ verwirft die Schalter und führt zu „Fertig“', '');
+check(umgelegt !== standVorher && standNachher === standVorher && (await screen()) === 'fertig' && /verwerfen/i.test(fragtErst), 'R6/AE13 Zurück aus „Deine Ansagen“ fragt erst („Änderungen verwerfen?“), verwirft dann die Schalter und führt zu „Fertig“', fragtErst ? `„${fragtErst}“` : 'keine Rückfrage');
 
 await page.locator('#ef-ansagen').tap();
 await until(async () => (await screen()) === 'ansagen', 5000, 'Deine Ansagen');

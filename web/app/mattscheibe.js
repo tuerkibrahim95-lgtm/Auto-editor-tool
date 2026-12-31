@@ -37,12 +37,12 @@
     const f = Math.max(bw / q.width, bh / q.height); B.x.drawImage(q, (bw - q.width * f) / 2, (bh - q.height * f) / 2, q.width * f, q.height * f);
     if (lage) B.x.drawImage(q, RAND + lage.x * s, RAND + lage.y * s, lage.w * s, lage.h * s);
     const K = klein; K.c.width = tw; K.c.height = th;
-    if ('filter' in K.x) { K.x.filter = 'blur(2.9px)'; K.x.drawImage(B.c, -RAND, -RAND); K.x.filter = 'none'; }
+    if ('filter' in K.x) { K.x.filter = 'blur(3.6px)'; K.x.drawImage(B.c, -RAND, -RAND); K.x.filter = 'none'; }
     else { const m = flaeche(true); m.c.width = 9; m.c.height = Math.max(4, Math.round(9 * bh / bw)); m.x.imageSmoothingQuality = 'high'; m.x.drawImage(B.c, 0, 0, m.c.width, m.c.height); K.x.imageSmoothingQuality = 'high'; K.x.drawImage(m.c, -RAND, -RAND, bw, bh); }
     const d = K.x.getImageData(0, 0, tw, th), p = d.data, n = tw * th, L = new Float32Array(n);
     for (let i = 0; i < n; i++) L[i] = hell(p[i * 4], p[i * 4 + 1], p[i * 4 + 2]);
     const zeilen = Math.max(1, Math.round(28 * s)); let so = 0; for (let i = 0; i < zeilen * tw; i++) so += L[i]; oben = so / (zeilen * tw);
-    const v = Float32Array.from(L).sort()[Math.floor(n * 0.98)], k = Math.min(0.62, (HOCH - TIEF) / Math.max(48, v)), satt = 1.5 + (0.62 - k) * 2;
+    const v = Float32Array.from(L).sort()[Math.floor(n * 0.98)], k = Math.min(0.62, (HOCH - TIEF) / Math.max(48, v)), satt = 1.12 + (0.62 - k) * 0.9;
     for (let i = 0; i < n; i++) {
       const l = L[i], o = i * 4; let r = TIEF + (l + (p[o] - l) * satt) * k, g = TIEF + (l + (p[o + 1] - l) * satt) * k, b = TIEF + (l + (p[o + 2] - l) * satt) * k;
       for (let n = 0; n < 4; n++) { const y = leucht(r, g, b); if (y <= GRENZE) break; const z = Math.pow(GRENZE / y, 0.44) * 0.997; r *= z; g *= z; b *= z; }      // zu hell: dieselbe Farbe, dunkler

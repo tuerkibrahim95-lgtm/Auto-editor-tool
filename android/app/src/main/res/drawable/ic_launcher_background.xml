@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erzeugt von tools/logo.py. Nicht von Hand ändern. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M0,0h108v108h-108z"
+        android:fillColor="#141518" />
+    <path
+        android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="30"
+                android:centerY="22"
+                android:gradientRadius="74">
+                <item android:offset="0" android:color="#FF3C4049" />
+                <item android:offset="0.55" android:color="#661F2126" />
+                <item android:offset="1" android:color="#00141518" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial"
+                android:centerX="86"
+                android:centerY="90"
+                android:gradientRadius="50">
+                <item android:offset="0" android:color="#52F2BD3B" />
+                <item android:offset="0.6" android:color="#14F2BD3B" />
+                <item android:offset="1" android:color="#00F2BD3B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -94,7 +94,15 @@ const lage = page => page.evaluate(() => { const SP = window.SP, Z = SP.einfach.
 const bereit = (page, ms = 60000) => until(page, () => { const g = window.SP_GESANG.offen(); return !!g && (g.z.bereit || !!g.z.fehler || g.z.keine) && !g.z.rechnet; }, ms);
 const regler = (page, v, auchLos) => page.evaluate(([v, auchLos]) => { const r = document.getElementById('ef-gs-regler'); r.value = String(v); r.dispatchEvent(new Event('input', { bubbles: true })); if (auchLos) r.dispatchEvent(new Event('change', { bubbles: true })); }, [v, auchLos]);
 const gestimmt = (page, x, ms = 30000) => until(page, x => { const g = window.SP_GESANG.offen(); return !!g && Math.abs(g.z.tune - x) < 0.004 && !g.z.rechnet && g.z.bereit; }, ms, x);
-const zurueck = async page => { await page.locator('#einfach .ef-kopf button').first().tap(); await kurz(400); };
+// Zurück. Aus „Ändern“ (seit 3.0 mit Bereichen, der Pfeil steht oben über dem Bild) fragt die App erst, wenn etwas geändert ist (AE13)
+const zurueck = async page => {
+  const wo = await page.evaluate(() => window.SP.einfach.bildschirm()); await page.locator(wo === 'aendern' ? '#einfach .ef-oben .ef-ib' : '#einfach .ef-kopf button').first().tap(); await kurz(400);
+  if (await page.evaluate(() => !!document.querySelector('.ask'))) { await page.locator('.ask .btn.primary').tap(); await kurz(400); }
+};
+// „Ändern“ hat Bereiche: ihre Namen (der offene mit *), und der Text aller Bereiche zusammen
+const bereiche = pg => pg.evaluate(() => [...document.querySelectorAll('#einfach .ef-reiter button')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+const bereich = async (pg, k) => { await pg.locator('#ef-r-' + k).tap(); await kurz(450); };
+const alleBereiche = async pg => { const K = await pg.evaluate(() => [...document.querySelectorAll('#einfach .ef-reiter button')].map(b => ({ k: b.dataset.r, an: b.getAttribute('aria-pressed') === 'true' }))), T = []; for (const x of K) { if (!(await pg.evaluate(k => document.getElementById('ef-r-' + k).getAttribute('aria-pressed') === 'true', x.k))) await bereich(pg, x.k); T.push(await pg.evaluate(() => document.getElementById('ef-feld').innerText)); } const an = K.find(x => x.an); if (an) await bereich(pg, an.k).catch(() => {}); return T.join('\n'); };
 // Tonstücke aus der Seite: ein Kanal, auf die Länge des Lieds gebracht
 const N = LIED.x.length, f32 = b64 => { const b = Buffer.from(b64, 'base64'), i = new Int16Array(b.buffer, b.byteOffset, b.length >> 1), x = new Float32Array(N); for (let k = 0; k < Math.min(N, i.length); k++) x[k] = i[k] / 32768; return x; };
 // I29: Bedienung je Bildschirm, nach denselben Regeln wie tools/smoke/bedienung.mjs
@@ -240,22 +248,23 @@ check(C1.multi.tune === 0.4 && C2.screen === 'fertig' && C2.multi.tune === 0.9 &
   'I24 „Zurück“ verwirft: Die Stärke steht wieder wie vorher, das fertige Video gilt weiter (kein „Neu berechnen“), gemerkt bleibt die alte', `im Bildschirm ${C1.multi.tune}, nach Zurück ${C2.multi.tune}; ${C2.neu ? '„Neu berechnen“' : '„Video sichern“'}`);
 
 /* I25: „Etwas ändern“ bei Gesang */
-await page.locator('#ef-aendern').tap(); await kurz(300); await bedienung(page, 'Etwas ändern (Gesang)'); const D1 = await lage(page), z25 = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || '');
-const reihen = pg => pg.evaluate(() => [...document.querySelectorAll('#einfach .ef-mehrliste li > button')].map(b => b.id)), o25 = await reihen(page);
+await page.locator('#ef-aendern').tap(); await kurz(700); await bedienung(page, 'Ändern (Gesang)'); const D1 = await lage(page), z25 = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || '');
+// Seit 3.0: Bereiche statt einer Liste. Ein Lied hat keinen Schnitt als Text; offen ist der Ton, dort steht „Gesang stimmen“ als Erstes
+const o25 = await bereiche(page), erstes = await page.evaluate(() => { const f = document.getElementById('ef-feld'); return f && f.firstElementChild ? f.firstElementChild.id : ''; }), t25 = await alleBereiche(page);
 await page.locator('#ef-gesang').tap(); await bereit(page); await regler(page, 60, true); await gestimmt(page, 0.6); await zurueck(page);
 const D2 = await lage(page), z25b = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''); await zurueck(page); const D3 = await lage(page);
-E.I25 = { text: D1.text, zeile: z25, zeile2: z25b, nach: D3.multi, reihen: o25 };
-check(D1.screen === 'aendern' && o25[0] === 'ef-gesang' && !/Wie viel rausschneiden/.test(D1.text) && !/Musik hinzufügen/.test(D1.text) && !/Untertitel/.test(D1.text) && /Stil/.test(D1.text) && /Bildbearbeitung/.test(D1.text) && /^Der Gesang soll anders klingen\s+Gesang stimmen: 90 %, Deutlich\./.test(z25)
+E.I25 = { text: t25, zeile: z25, zeile2: z25b, nach: D3.multi, bereiche: o25 };
+check(D1.screen === 'aendern' && !o25.some(b => /^Schnitt/.test(b)) && o25.includes('Ton*') && erstes === 'ef-gesang' && !/Wie viel rausschneiden/.test(t25) && !/Musik hinzufügen/.test(t25) && !/Rauschen/.test(t25) && /Stil/.test(t25) && /Bildbearbeitung/.test(t25) && /^Gesang stimmen\s+90 %, Deutlich\./.test(z25)
   && D2.screen === 'aendern' && D2.multi.tune === 0.6 && /60 %, Pop\./.test(z25b) && D3.screen === 'fertig' && D3.multi.tune === 0.9 && D3.sichern && !D3.neu,
-  'I25 „Etwas ändern“ bei Gesang: nur was dort wirkt (kein „Wie viel rausschneiden?“, keine Untertitel, keine Musik); die Zeile „Gesang stimmen“ steht oben und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
-  `„${z25.replace(/\n/g, ' · ')}“ → „${z25b.replace(/\n/g, ' · ')}“ → nach „Zurück, nichts ändern“ ${D3.multi.tune}`);
+  'I25 „Ändern“ bei Gesang: nur was dort wirkt (kein Schnitt als Text, kein „Wie viel rausschneiden?“, keine Musik, kein Rauschen); offen ist der Ton, „Gesang stimmen“ steht dort als Erstes und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
+  `${o25.join(' ')}; „${z25.replace(/\n/g, ' · ')}“ → „${z25b.replace(/\n/g, ' · ')}“ → nach „Zurück, nichts ändern“ ${D3.multi.tune}`);
 await page.close();
 
 /* ---------- ein Sprechvideo ---------- */
 /* I26: von Hand einschalten, gemerkte Stärke, und zurück */
 const p2 = await seite();
 await waehlen(p2, V('sprache')); const okS = await los(p2), F0 = await lage(p2);
-await p2.locator('#ef-aendern').tap(); await kurz(300); const F1 = await p2.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''), o26 = await reihen(p2);
+await p2.locator('#ef-aendern').tap(); await kurz(700); await bereich(p2, 'ton'); const F1 = await p2.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''), o26 = await p2.evaluate(() => [...document.getElementById('ef-feld').children].filter(e => e.getBoundingClientRect().height > 0).map(e => e.id || e.querySelector('h2').textContent));
 await p2.locator('#ef-gesang').tap(); await kurz(300); const F2 = await lage(p2); await bedienung(p2, 'Gesang stimmen (Sprechvideo)');
 await p2.locator('#ef-gs-an').tap(); await until(p2, () => window.SP.einfach.bildschirm() === 'arbeit', 15000); await kurz(300); const s26 = await schritte(p2);
 const okG = await arbeit(p2), F3 = await lage(p2);
@@ -282,10 +291,10 @@ check(T19.plan === T19.neu && K0.art === 'sprache' && !K0.singt && /Gesang nicht
 if (K5.zeile) await p2.locator('#ef-gesang').tap(); await bereit(p2);
 if (F4.link) await p2.locator('#ef-gs-sprache').tap(); const okZ = await arbeit(p2), F5 = await lage(p2);
 E.I26 = { F0: { mode: F0.mode, zeile: F0.zeile }, F1, reihen: o26, schritte: s26, F2: F2.text, F3: { mode: F3.mode, multi: F3.multi, zeile: F3.zeile, art: F3.art }, F4, F5: { mode: F5.mode, multi: F5.multi, art: F5.art } };
-check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang stimmen: aus\./.test(F1) && o26.length > 2 && o26.at(-2) === 'ef-gesang' && o26.at(-1) === 'ef-profi' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
+check(okS && F0.mode === 'sprache' && !F0.zeile && /^Hier wird gesungen\s+Gesang stimmen: aus\./.test(F1) && o26.length > 2 && o26.at(-1) === 'ef-gesang' && F2.screen === 'gesang' && /Sprache gehört, keinen Gesang/.test(F2.text) && /Als Gesang bearbeiten/.test(F2.text)
   && s26[0] === 'Stimmen erkennen' && okG && F3.screen === 'fertig' && F3.mode === 'gesang' && F3.multi && F3.multi.alle && F3.multi.tune === 0.9 && F3.art === 'gesang' && /Gesang gestimmt: 90 %/.test(F3.zeile) && bG && F4.bereit && !F4.fehler && F4.regler === '90'
   && okZ && F5.screen === 'fertig' && F5.mode === 'sprache' && !F5.multi && F5.art === 'sprache',
-  'I26 Sprechvideo: Unter „Etwas ändern“ steht „Gesang stimmen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',
+  'I26 Sprechvideo: Unter „Ändern“ steht im Bereich Ton „Hier wird gesungen“ als letzte Zeile; der Bildschirm sagt, dass die App Sprache gehört hat; „Als Gesang bearbeiten“ rechnet neu als Gesang und stimmt mit der gemerkten Stärke (90 %), die Vorschau geht; „Hier wird gesprochen, nicht gesungen“ führt zurück zum Sprechvideo',
   `erst „${F0.mode}“, Zeile „${F1.replace(/\n/g, ' · ')}“ → „${F3.mode}“ mit ${F3.multi ? Math.round(F3.multi.tune * 100) + ' %' : '–'} → wieder „${F5.mode}“`);
 const meld = await p2.evaluate(() => window.__t.meldungen); await p2.close();
 
