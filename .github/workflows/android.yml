@@ -88,6 +88,11 @@ jobs:
       - name: Rechtstexte prüfen (Impressum, Datenschutz)
         run: python3 tools/ci/rechtstexte.py 2>&1 | tee -a ci.log
 
+      # Das Zeichen der App kommt aus einer Quelle (docs/ABNAHME.md, GS18): Symbol, einfarbige Fassung, Zeichen der Benachrichtigung
+      # und das Zeichen in den Profi-Werkzeugen müssen zu tools/logo.py passen
+      - name: Zeichen der App prüfen (eine Quelle für alle Größen)
+        run: python3 tools/logo.py --pruefen 2>&1 | tee -a ci.log
+
       # Früh übersetzen: Ein Fehler im App-Teil (Java) soll nach Minuten auffallen, nicht erst nach allen Messungen.
       # Gradle lädt hier seine Teile aus dem Netz. Antwortet das Netz nicht (Lauf 42), einmal neu versuchen.
       - name: App-Teil übersetzen (früher Test)
@@ -236,6 +241,14 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: node tools/smoke/bedienung.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
 
+      # Ändern und die Rückfragen der Regie (docs/ABNAHME.md, AE1 bis AE14, RF1 bis RF7, GS6, GS7, GS17, GS22, GS27): Ein Sprechvideo
+      # mit fester Mitschrift geht den einfachen Weg. Geprüft werden die Rückfragen (jede mit ihrer Stelle zum Anhören, nicht zweimal
+      # fragen), der Schnitt als Text (anhören, raus, zurück), das Bild, das jeder Änderung folgt, das Verwerfen und dass alles
+      # Gewählte nach neuem Rechnen mit anderem Stil weiter gilt. Das Video macht ffmpeg im Lauf.
+      - name: Ändern messen (Schnitt als Text, Rückfragen der Regie, Vorschau)
+        if: steps.plan.outputs.messen == 'true'
+        run: node tools/smoke/aendern.mjs 2>&1 | tee -a ci.log tools/smoke/out/messung.txt
+
       # Regie per Ansage (docs/ABNAHME.md, R1 bis R10): erst Finden und Verstehen am Text (Korpus mit Fallen und Kontrolle),
       # dann in der App: Ansagen in der Mitschrift, schneiden, Wirkung am Bild, Schalter, fertiges Video.
       # Schneiden nach der Uhr und in Bereichen, Sätze ohne „Regie“, Videos und Fotos per Ansage (V1 bis V4) am Text;
@@ -291,7 +304,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/mess
-          for f in clips.json belichtung.json belichtung.jpg gesang.json gesang-echt.json gesang-hoeren.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
+          for f in aendern.json clips.json belichtung.json belichtung.jpg gesang.json gesang-echt.json gesang-hoeren.json ganze-saetze.json hoertest.json sprache-erkannt.json sprache.srt untertitel-messung.json muster-export.mp4 uebergang-export.mp4 uebergang-messung.json messung.txt hintergrund.json werkbank-b.srt werkbank-c.srt werkbank-b-messung.json werkbank-c-messung.json bedienung.json eingaben.json regie-korpus.json regie.json regie-bild.json; do
             [ -f "tools/smoke/out/$f" ] && cp "tools/smoke/out/$f" /tmp/mess/
           done
           [ -n "$(ls -A /tmp/mess)" ] || { echo "Keine Messdateien."; exit 0; }
@@ -331,7 +344,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="2.0.${GITHUB_RUN_NUMBER}"
+          V="3.0.${GITHUB_RUN_NUMBER}"
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           mkdir -p out
           gh release download "$BUNDLETOOL" --repo google/bundletool --pattern "bundletool-all-$BUNDLETOOL.jar" --output bundletool.jar --clobber

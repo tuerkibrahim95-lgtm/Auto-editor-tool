@@ -640,7 +640,7 @@ Vorschläge gemacht. Ibo am 24. Dezember 2026: „Des soll schon alles mit einge
 | E9 | Schritt 2 zeigt jeden Stil am eigenen Video | vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s nach dem Laden, jedes mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen (412 × 915) | E |
 | E10 | Der fertige Clip läuft von selbst los | in höchstens 6 s, der Knopf heißt dann „Anhalten“; verdeckt bleibt er still und beginnt, sobald die Seite wieder zu sehen ist; nach „Video sichern“ derselbe Spieler, kein Rücksprung; keine Meldung über der Überschrift | E |
 | E11 | Beim Warten ein Tipp fürs nächste Video | steht da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte; keine Fachwörter (E3) | E |
-| E12 | „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört, in Alltagsworten | Reihenfolge der Zeilen: „Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“ (beim Sprechvideo danach „Hier wird gesungen“), zuletzt „Etwas anderes“ (Werkzeuge für Profis), darunter das Werkzeug und sein Stand; kein Satz in den Zeilen ist abgeschnitten; die Einstellungen stehen darunter; weiter höchstens 8 Bedienelemente (E2) | E |
+| E12 | „Ändern“ beginnt mit dem, was am häufigsten gebraucht wird, in Alltagsworten. Seit 3.0 (AE1): fünf Bereiche statt einer Liste | Reihenfolge der Bereiche: Schnitt, Text, Bild, Ton, Mehr; zuerst ist der Schnitt als Text offen; „Für Profis“ steht als Letztes unter „Mehr“; kein Satz ist abgeschnitten; je Bereich höchstens vier Dinge und höchstens 8 Bedienelemente (E2). Bis 2.0 war es eine Liste: „Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“, „Etwas anderes“ | E |
 | E13 | „Jetzt filmen“ | drei Filmtipps und der Weg zur Regie-Karte; „Kamera öffnen“ öffnet die Kamera-App; die Aufnahme steht ohne weiteren Tipp in Schritt 2 und genau einmal in der Galerie (DCIM/Camera, Name wie vom Handy); Kamera ohne Aufnahme geschlossen: zurück bei den Tipps, keine Meldung, kein leerer Eintrag; App beim Filmen beendet oder Zurück statt des Hakens: Der Start bietet die Aufnahme an; kein Recht auf Kamera, Mikrofon oder Speicher. Gemessen auf einem Android-Emulator mit dessen Kamera-App | E |
 | E14 | Der Start ist ruhig, die Regie steht vor dem Filmen | beim ersten Öffnen genau zwei Knöpfe und zwei kleine Wege darunter, alles ohne Rollen zu sehen (412 × 915); unter dem ersten fertigen Clip der Tipp zur Regie, er öffnet die Karte und ist danach weg, der Clip steht unverändert da | E |
 | E15 | Vorhören: Die App hört schon zu, während man den Stil aussucht | „Los geht’s“ übernimmt denselben Lauf, der Fortschritt beginnt weiter vorn; Wörter und Zeiten wie ohne Vorhören; andere Sprache: neu in dieser Sprache; zurück zum Anfang: Schluss in höchstens 30 s, nichts bleibt; keine Benachrichtigung, keine Meldung, kein Schritt im Verlauf | E |
@@ -732,6 +732,104 @@ schneiden können.“ Wer ein Video ab drei Minuten auswählt, wird gefragt, ob 
 | V10 | Jemand geht umher | der Kopf bleibt im mittleren Drittel | E |
 | V11 | Kein Gesicht, Schnitt in der Aufnahme | ganzes Bild, solange keins da ist; gewechselt wird höchstens 0,3 s neben dem Schnitt | E |
 
+### Fassung 3.0: Ändern, Rückfragen der Regie, Gestaltung, Zeichen (31. Dezember 2026)
+
+Ibo: „Wir brauchen im einfachen Bearbeitungsmodus, wenn das Video fertig bearbeitet ist, noch viel mehr Änderungsmöglichkeiten
+für Leute, die sich nicht mit Schnitt auskennen. Sprich, viel deutlicher machen, wenn die Regie etwas nicht verstanden hat und
+dann das bestätigen oder nicht bestätigen lassen, dass das dann gecuttet wird oder nicht. Zudem das ganze UI, ich habe dir ein
+paar Vorlagen gegeben, da hast du noch nicht die Qualität getroffen, die wir haben wollten. Zudem sollst du auch mal bitte das
+Logo auch dementsprechend anpassen. Und ich möchte von dir jetzt eine 3.0 Version.“ Daraus sind vier Dinge geworden:
+
+- **„Ändern“ zeigt das Video.** Oben steht das ganze Bild des Videos, darunter fünf Bereiche in Alltagsworten: Schnitt, Text,
+  Bild, Ton, Mehr. Jede Änderung ist sofort im Bild zu sehen, nicht erst nach „Übernehmen“. Vorher war „Ändern“ eine Liste mit
+  Unterseiten, und was man wählte, sah man erst im neu gerechneten Video.
+- **Schneiden wie in einem Text.** Der Bereich Schnitt zeigt das Video als Text, Satz für Satz, in der Reihenfolge der
+  Aufnahme. Ein Tipp auf einen Satz spielt ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App
+  herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund (Pause, Versprecher, Füllwort, Ansage an die
+  Regie, auf deine Ansage), und lässt sich genauso zurückholen. Mit einem Satz geht auch die Stille um ihn herum, sonst bliebe
+  an der Stelle eine Pause aus zwei Pausen stehen.
+- **Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das unter dem fertigen Clip als Erstes und
+  gelb umrandet: „Die Regie hat eine Frage“. Jede Frage steht für sich: was die App gehört hat (wörtlich), was sie damit gemacht
+  hat, und die Stelle spielt vor. Dann entscheidet man: drin lassen oder rausschneiden. Bis zur Antwort gilt das Sichere. Ein
+  Satz, der eine Ansage sein könnte, bleibt im Video; eine Ansage, die sie nicht verstanden hat, ist heraus, und sonst ist
+  nichts geändert. Die Regie selbst kann nicht mehr als vorher (Entscheidung vom 13. Dezember 2026); neu ist nur, dass sie
+  fragt (`R.fragen` in `web/app/regie.js`, jede Ansage trägt jetzt ihre Stelle in der Aufnahme).
+- **Was man wählt, bleibt.** Herausgenommene und zurückgeholte Sätze, Antworten an die Regie, Platz der Untertitel, Ausschnitt,
+  Überschrift und Rauschen gelten auch dann weiter, wenn die Automatik neu rechnet (anderer Stil, mehr oder weniger
+  rausschneiden). Gemerkt wird je Video, für die letzten zwölf.
+- **Gestaltung nach den beiden Vorlagen**, diesmal Regel für Regel (GS1 bis GS27, Tabelle unten). Was sich gegenüber 2.0
+  sichtbar ändert: Das Glas ist ruhiger und nimmt weniger Farbe aus dem Bild an (Sättigung 1,12 statt 1,5, weicher gezeichnet);
+  Ecken haben nur noch vier Maße (32 das Blatt, 16 Karten und Knöpfe, 12 kleine Flächen, rund), Abstände eins von 8, 16, 24;
+  jeder Knopf zeigt, dass er gedrückt ist, auch ohne Bewegung; jede Liste gibt an ihrem Ende dem Finger nach; ein neuer Bereich
+  deckt sich von oben auf, statt zu erscheinen.
+- **Das Zeichen der App** passt zum Glas (`tools/logo.py`, eine Quelle für alle Größen): zwei Stücke Film, an der Schräge des
+  Schnitts (6 zu 24) getrennt und gegeneinander versetzt, das linke aus mattem weißem Glas, das rechte gelb. Kein Buchstabe.
+
+**Ändern**
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| AE1 | Fünf Bereiche: Schnitt, Text, Bild, Ton, Mehr | zuerst ist der Schnitt offen; in jedem Bereich höchstens vier Dinge, jedes mit einer Überschrift in Alltagsworten; E2, E3 und E6 gelten in jedem Bereich | E |
+| AE2 | Das Bild zeigt jede Änderung | oben steht das ganze Bild des Videos, nichts davon hinter dem Blatt, mindestens 96 Punkte breit; eine Änderung ist nach höchstens 400 ms im Bild (GS27) | E |
+| AE3 | Schnitt als Text | jedes gesprochene Wort steht da, in der Reihenfolge der Aufnahme; was im Video ist, als Satz mit seiner Zeit im fertigen Video und „Raus“; was heraus ist, durchgestrichen mit dem Grund und „Zurück“ (eine Ansage an die Regie ohne Knopf: Sie steuert man unter „Deine Ansagen“) | E |
+| AE4 | Anhören | ein Tipp auf einen Satz spielt genau diese Stelle der Aufnahme (Beginn höchstens 0,25 s vor dem ersten Wort, Ende höchstens 0,45 s nach dem letzten) und markiert die Zeile; ein zweiter Tipp hält an | E |
+| AE5 | „Raus“ und „Zurück“ | die Zeile ist nach höchstens 400 ms durchgestrichen, das Video um den Satz kürzer, oben steht die neue Länge; zwischen dem Satz davor und dem danach bleibt eine Atempause von 0,2 bis 0,45 s, eine stille Strecke über 1,5 s bleibt unberührt; „Zurück“ stellt die Länge auf 0,02 s genau wieder her; der letzte Satz bleibt (im Video und in jedem einzelnen der Videos), die App sagt es | E |
+| AE6 | Zurückholen, was die App herausgeschnitten hat | jede Stelle einzeln; was man selbst herausnimmt, steht als „Von dir rausgenommen“ da | E |
+| AE7 | Untertitel | Größe (Aus, Normal, Groß) und Platz (Oben, Mitte, Unten) gelten sofort | E |
+| AE8 | Überschrift | ein Feld; der Text steht sofort im Bild; stehen die Untertitel oben, rückt die Überschrift darunter; die Automatik überschreibt sie nicht, auch ein geleertes Feld bleibt leer | E |
+| AE9 | Ausschnitt | Normal, Näher (1,16-fach), Ganz nah (1,34-fach), oben verankert (Höhe höchstens 0,42), damit der Kopf im Bild bleibt | E |
+| AE10 | Format | Hochkant 1080 × 1920, Beitrag 1080 × 1350, Quadrat 1080 × 1080, Quer 1920 × 1080; das Bild oben nimmt die Form an und bleibt ganz über dem Blatt | E |
+| AE11 | Ton | Musik dazu, leiser, lauter, weg; Rauschen entfernen (Aus, Normal, Stark); Geräusch am Schnitt (Q6); bei Gesang „Gesang stimmen“ | E |
+| AE12 | Was man wählt, bleibt | nach neuem Rechnen mit anderem Stil: herausgenommene und zurückgeholte Sätze, Antworten an die Regie, Platz der Untertitel, Ausschnitt, Überschrift und Rauschen wie gewählt; je Video gemerkt (auch nach dem Schließen der App) | E |
+| AE13 | Verwerfen | „Zurück“ stellt den Stand von vorher her; ist etwas geändert, fragt die App erst („Änderungen verwerfen?“), sonst nicht | E |
+| AE14 | Bedienung der neuen Bildschirme | E2, E3, E6, Z1, Z2 und Z6 in jedem der fünf Bereiche; mit offener Tastatur bleiben das Feld der Überschrift und der Knopf darunter zu sehen; der Inhalt des Blatts steht genau in seinem Glas | E |
+
+**Die Regie fragt nach**
+
+| Nr. | Kriterium | Grenze | Quelle |
+| --- | --- | --- | --- |
+| RF1 | Die Frage ist nicht zu übersehen | gibt es eine Ansage, die die App nicht sicher verstanden hat (vielleicht eine Ansage, nicht verstanden, nur halb verstanden, kann sie noch nicht), steht unter dem fertigen Clip als Erstes „Die Regie hat eine Frage“ (oder „zwei Fragen“ …), gelb umrandet; dieselbe Karte steht im Bereich Schnitt. Bis zur Antwort gilt das Sichere | E, nach Ibos Vorgabe |
+| RF2 | Jede Frage für sich | der Bildschirm zeigt, was die App gehört hat (wörtlich), was sie damit gemacht hat, und „Frage 1 von 3“; die Stelle spielt einmal von selbst (0,6 s davor, 0,5 s danach) und auf einen Tipp noch einmal; läuft sie, liegt kein Knopf über dem Gesicht | E |
+| RF3 | „War das eine Ansage?“ | „Rausschneiden“: Der Satz gilt als Ansage und wird ausgeführt. „Drin lassen“: Er bleibt im Video | E, nach Ibos Vorgabe |
+| RF4 | „Nicht verstanden“, „Nur halb verstanden“ | „Raus lassen“ oder „Zurück ins Video“; „Passt so“ oder „Nicht umsetzen“; dazu „Selbst schneiden“: Der Schnitt als Text geht an dieser Stelle auf | E |
+| RF5 | Neu gerechnet wird nur, wenn sich etwas ändert | nach der letzten Antwort einmal, wenn eine Antwort das Video ändert; „Drin lassen“, „Raus lassen“, „Passt so“ und „Verstanden“ ändern nichts und kosten keine Wartezeit | E |
+| RF6 | Nicht zweimal fragen | was beantwortet ist, fragt die App nicht noch einmal, auch nach neuem Rechnen und nach dem Schließen der App; unter „Deine Ansagen“ lässt sich jede Ansage weiter an- und ausschalten | E |
+| RF7 | Bedienung | E2, E3, E6, Z1, Z2 und Z6 auf der Karte und auf dem Bildschirm der Frage | E |
+
+**Gestaltung nach den Vorlagen.** Achtzehn Regeln aus der einen Vorlage („damit die App nicht nach KI aussieht“), neun aus der
+anderen („Design tips for better UI/UX“; der zehnte Punkt dort ist kein Tipp). „gemessen“ heißt: Eine Prüfung im Messlauf
+schlägt fehl, wenn die Regel verletzt ist. „am Bild“ heißt: an Bildschirmfotos geprüft, nicht gemessen.
+
+| Nr. | Regel der Vorlage | So ist sie umgesetzt | Geprüft |
+| --- | --- | --- | --- |
+| GS1 | Schrift links | Text steht linksbündig; mittig nur Knöpfe und die fünf Reiter | gemessen (Z6) |
+| GS2 | Ein Satz Zeichen | alle Zeichen im selben Raster, Strich 1,8 Punkte, runde Enden; „Helligkeit“ ist jetzt ein Umriss wie die anderen | gemessen (Z6) |
+| GS3 | Echte Namen und Bilder | überall das eigene Video und die eigenen Sätze: als Bild hinter dem Glas, als Vorschau, im Schnitt als Text; kein Platzhalter | gemessen (AE2, AE3) |
+| GS4 | Farbe kommt zuletzt | Weiß in drei Stärken auf Glas; Gelb nur für den einen Hauptknopf, den Fortschritt und die Rückfrage der Regie | gemessen (E2: höchstens ein gelber Knopf) |
+| GS5 | Titel in einer Zeile | jeder Titel passt in eine Zeile | gemessen (Z6) |
+| GS6 | Kurze Beschriftungen | ein Knopf trägt höchstens 18 Zeichen, ein Reiter ein Wort | gemessen (`aendern.mjs`) |
+| GS7 | Gleiche Abstände | im Blatt nur 8, 16 und 24 Punkte (ein Hinweis steht 2 unter seiner Überschrift); Rand des Blatts 16 | gemessen (`aendern.mjs`) |
+| GS8 | Weniger Linien | keine Trennlinien; getrennt wird durch Abstand und Fläche | gemessen (Z6) |
+| GS9 | Namen brechen um | lange Namen und Sätze stehen in bis zu vier Zeilen, statt abgeschnitten zu werden | am Bild |
+| GS10 | Keine Verläufe | keine Fläche mit Verlauf; das Glas ist ein gerechnetes Bild, kein Verlauf | gemessen (Z6) |
+| GS11 | Eine Kartenart | eine Ecke (16), eine Fläche | gemessen (Z6) |
+| GS12 | Derselbe Zuschnitt | kleine Bilder haben je Bildschirm einen Zuschnitt (Stile 4 : 3, Clips 9 : 16) | am Bild |
+| GS13 | Statusleiste | das Bild reicht bis hinter Uhr und Akku; über hellem Bild sind sie dunkel | gemessen (Z8) |
+| GS14 | Tastatur | mit offener Tastatur bleibt das Textfeld zu sehen | gemessen (Z8, AE14) |
+| GS15 | Einstellungen in Gruppen | fünf Bereiche, in jedem Gruppen mit Überschrift | gemessen (AE1) |
+| GS16 | Zeitangaben, wie man sie sagt | „heute“, „gestern“, der Wochentag, „17. Dezember“ | gemessen (Z7) |
+| GS17 | Druckzustand | jeder Knopf wird heller, solange der Finger darauf liegt (und ein wenig kleiner, wenn Bewegung erlaubt ist) | gemessen (`aendern.mjs`) |
+| GS18 | Echtes App-Zeichen | zwei Filmstücke am Schnitt, kein Buchstabe; alle Größen aus `tools/logo.py` | gemessen (`tools/logo.py --pruefen`) |
+| GS19 | Puls zum Bestätigen | „Gesichert“, eine beantwortete Frage, „Raus“ und „Zurück“ schlagen einmal | gemessen für „Gesichert“ (Z9), sonst am Bild |
+| GS20 | Dasselbe Element wächst | das Blatt wird höher oder niedriger, wenn der Bereich wechselt; es erscheint nicht neu | am Bild |
+| GS21 | Zeichen gehen ineinander über | Abspielen und Anhalten, unscharf überblendet | am Bild |
+| GS22 | Gummiband am Ende | jede Liste gibt am Anfang und am Ende dem Finger nach, höchstens 64 Punkte, und federt zurück; beim Wischen über das Bild wie bisher (Z4) | gemessen (`aendern.mjs`, Z4) |
+| GS23 | Enthüllen mit Maske | die Schnittkante (Z4, Z5); ein neuer Bereich deckt sich von oben auf | gemessen für die Kante (Z4), sonst am Bild |
+| GS24 | Die Bühne gehört einem | beim Ändern oben das Video, alles andere im Blatt; spielt ein Satz, treten die anderen zurück | am Bild |
+| GS25 | Große Ziele am Daumen (Fitts) | der Hauptknopf steht unten, über die ganze Breite, 56 Punkte hoch; jede Tippfläche mindestens 48 × 48 | gemessen (E6, Z1) |
+| GS26 | Wenige Möglichkeiten (Hick) | höchstens acht Bedienelemente je Bildschirm, höchstens vier Dinge je Bereich | gemessen (E2, AE1) |
+| GS27 | Antwort unter 400 ms (Doherty) | Auswahl, Bild und Zeile folgen dem Tipp nach höchstens 400 ms; auf einem langsamen Handy rechnet die Vorschau dafür kleiner | gemessen (Z3, AE2, AE5) |
+
 ### Ungewöhnliche Videos vom Handy (19. Dezember 2026)
 
 Teil der Härtungsrunde: Videos, wie Handys und Messenger sie liefern, durch den einfachen Weg. Eine abgeschnittene Datei
@@ -788,6 +886,9 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | H31 | Erster Clip, am Handy: ein Video wählen; in Schritt 2 die vier Stile antippen; „Los geht’s“; warten; den fertigen Clip ansehen | Schritt 2 zeigt nach wenigen Sekunden dein eigenes Bild in jedem Stil, und man sieht den Unterschied; die Stile lassen sich flüssig antippen, obwohl die App schon zuhört (E15); beim Warten steht ein Tipp da; der fertige Clip läuft von selbst los, mit Ton; nichts ruckelt | E |
 | H32 | „Jetzt filmen“, am Handy: Kamera öffnen, einen Satz sagen, Haken. Danach noch einmal: aufnehmen und in der Kamera Zurück tippen | die Kamera deines Handys geht auf, am besten gleich die vordere; nach dem Haken steht das Video in Schritt 2, mit Ton und aufrecht; es liegt auch in der Galerie; nach Zurück bietet der Start die Aufnahme an | E |
 | H33 | Mattes Glas, am Handy: vom Start bis zum fertigen Clip durchgehen, in Schritt 2 über das Bild wischen, beim Rechnen zusehen, den fertigen Clip laufen lassen und antippen | das Bild reicht bis hinter die Uhr; das Glas nimmt die Farben dahinter an, jede Schrift ist gut zu lesen; Wischen, Wechseln und das Blatt laufen flüssig, auch während die App rechnet; solange der Clip läuft, liegt nichts darüber | E |
+| H34 | Ändern am Handy (3.0): nach „Dein Clip ist fertig“ auf „Ändern“; im Schnitt einen Satz antippen, dann „Raus“ und „Zurück“; unter Text den Platz der Untertitel auf „Oben“ stellen und eine Überschrift schreiben; unter Bild „Ganz nah“; „Übernehmen“ | der Satz ist zu hören, die Zeile wechselt sofort; jede Änderung ist gleich im Bild oben zu sehen, nichts ruckelt; die Tastatur verdeckt das Feld nicht; das neue Video zeigt alles wie gewählt | E |
+| H35 | Rückfragen am Handy (3.0): beim Filmen einen Satz sagen und danach „Das war nichts.“ (ohne „Regie“), später „Regie, mach das irgendwie schöner.“; fertig machen | unter dem fertigen Clip steht gelb umrandet „Die Regie hat zwei Fragen“; jede Frage spielt ihre Stelle mit Ton vor; nach „Rausschneiden“ fehlt der Satz davor im neuen Video; die Fragen kommen nicht wieder | E |
+| H36 | Das neue Zeichen (3.0): Startbildschirm, App-Übersicht, Benachrichtigung beim Rechnen, einfarbiges Symbol (ab Android 13, „Designsymbole“) | überall die zwei Filmstücke, nichts abgeschnitten; in der Benachrichtigung als weiße Form | E |
 | H18 | Ton am Schnitt am Handy: jeden der sechs Töne antippen, dann ein Video mit Übergängen fertig machen | jeder Ton ist am Lautsprecher zu hören, keiner knackt, keiner ist lauter als deine Stimme; im fertigen Video sitzt er am Übergang | E |
 
 ## Stand
@@ -1318,6 +1419,26 @@ Grenzen: Das Modell kann nur Deutsch. Andere Sprachen behalten die Schätzung, b
 Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungemessen, dafür gibt es keine Vergleichsaufnahme.
 
 ## Bekannte Abweichungen
+
+### Fassung 3.0: was offen bleibt
+
+- **Am Handy noch nicht gesehen** (H34 bis H36). Gemessen ist in Chrome am Rechner, ohne Grafikkarte. Wie schnell das Bild beim
+  Ändern auf einem echten Handy folgt und wie sich „Raus“ und „Zurück“ anfühlen, kann nur jemand mit Handy sagen. Das Zeichen
+  ist als Bild geprüft und im Bau der App übersetzt, auf einem Startbildschirm hat es noch niemand gesehen.
+- **Die Stimme im Test ist künstlich** (espeak-ng), und die Mitschrift ist vorgegeben. Geprüft wird, was die App mit der
+  Mitschrift macht. Ob die Spracherkennung am Handy einen Satz wie „Das war nichts.“ so hört, misst H35.
+- **Das Bild beim Ändern ist ein Standbild** aus dem Video, kein laufender Film. Den ganzen Clip sieht man nach „Übernehmen“.
+  Einen neuen Stil zeigt das Bild erst nach „Übernehmen“ (die Automatik rechnet dafür neu); das steht dort.
+- **Im Schnitt als Text stehen Sätze, keine Pausen.** Wie viel Stille bleibt, regelt weiter „Wie viel rausschneiden?“ unter
+  „Mehr“. Eine stille Strecke über 1,5 s nimmt „Raus“ nicht mit (dort wird meist etwas gezeigt).
+- **Der letzte Satz eines Videos bleibt.** Wer ein ganzes von mehreren Videos loswerden will, entfernt es in Schritt 2 (M4).
+- **Ein Lied hat keinen Schnitt als Text** und keine Rückfragen der Regie (bei Gesang hört die Regie nicht zu).
+- **Solange Fragen offen sind, steht unter dem fertigen Clip die Karte mit den Fragen statt „Deine Ansagen“.** Die Liste mit
+  allen Schaltern kommt wieder, sobald jede Frage beantwortet ist (ein Tipp je Frage, ohne Wartezeit, wenn sich nichts ändert).
+- **Sieben Regeln der Gestaltung sind am Bild geprüft, nicht gemessen** (GS9, GS12, GS20, GS21, GS24 ganz; GS19 und GS23 zum
+  Teil). Eine Messung dafür wäre mehr Aufwand, als die Regel wert ist.
+- **Gemerkt wird am Gerät,** je Video, für die letzten zwölf Videos. Wer die Daten der App löscht, wird zu einem alten Video
+  wieder gefragt.
 
 ### Hintergrund: am Handy noch nicht gemessen (G1, H8)
 

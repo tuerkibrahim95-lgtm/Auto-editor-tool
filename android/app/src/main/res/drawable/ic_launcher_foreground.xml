@@ -1,23 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zeichen des Schnittplatzes (zwei Filmstreifen-Hälften), 40 × 28 skaliert in die sichere Zone des Symbols -->
+<!-- Erzeugt von tools/logo.py. Nicht von Hand ändern. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="1.5"
-        android:scaleY="1.5"
-        android:translateX="24"
-        android:translateY="33">
-        <path
-            android:fillColor="#6F8C99"
-            android:pathData="M1,2h21l-6,24H1z" />
-        <path
-            android:fillColor="#F2BD3B"
-            android:pathData="M39,26H18l6,-24h15z" />
-        <path
-            android:fillColor="#151617"
-            android:pathData="M4,5h3v3H4zM4,12.5h3v3H4zM4,20h3v3H4zM33,5h3v3h-3zM33,12.5h3v3h-3zM33,20h3v3h-3z" />
-    </group>
+    <path
+        android:pathData="M27.5,47.4Q27.5,42.6 32.3,42.6L48.6,42.6Q53.4,42.6 52.24,47.26L46.56,69.94Q45.4,74.6 40.6,74.6L32.3,74.6Q27.5,74.6 27.5,69.8Z"
+        android:fillColor="#2E000000" />
+    <path
+        android:pathData="M27.5,45.6Q27.5,41.2 31.9,41.2L49,41.2Q53.4,41.2 52.33,45.47L46.47,68.93Q45.4,73.2 41,73.2L31.9,73.2Q27.5,73.2 27.5,68.8Z"
+        android:fillColor="#3D000000" />
+    <path
+        android:pathData="M57.24,43.26Q58.4,38.6 63.2,38.6L75.7,38.6Q80.5,38.6 80.5,43.4L80.5,65.8Q80.5,70.6 75.7,70.6L55.2,70.6Q50.4,70.6 51.56,65.94Z"
+        android:fillColor="#2E000000" />
+    <path
+        android:pathData="M57.33,41.47Q58.4,37.2 62.8,37.2L76.1,37.2Q80.5,37.2 80.5,41.6L80.5,64.8Q80.5,69.2 76.1,69.2L54.8,69.2Q50.4,69.2 51.47,64.93Z"
+        android:fillColor="#3D000000" />
+    <path
+        android:pathData="M27.5,44.2Q27.5,40 31.7,40L49.2,40Q53.4,40 52.38,44.07L46.42,67.93Q45.4,72 41.2,72L31.7,72Q27.5,72 27.5,67.8ZM31.9,44.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1ZM31.9,54.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1ZM31.9,64.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1Z"
+        android:fillType="evenOdd">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="27.5"
+                android:startY="40"
+                android:endX="45"
+                android:endY="72">
+                <item android:offset="0" android:color="#F0FFFFFF" />
+                <item android:offset="1" android:color="#99FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M31.28,40.55L49.62,40.55"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M57.38,40.07Q58.4,36 62.6,36L76.3,36Q80.5,36 80.5,40.2L80.5,63.8Q80.5,68 76.3,68L54.6,68Q50.4,68 51.42,63.93ZM74.7,40.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1ZM74.7,50.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1ZM74.7,60.3h1.4q1,0 1,1v1.4q0,1 -1,1h-1.4q-1,0 -1,-1v-1.4q0,-1 1,-1Z"
+        android:fillType="evenOdd">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="58"
+                android:startY="36"
+                android:endX="74"
+                android:endY="68">
+                <item android:offset="0" android:color="#FFFFD766" />
+                <item android:offset="1" android:color="#FFEDAE22" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M62.18,36.55L76.72,36.55"
+        android:strokeColor="#CCFFF4CC"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round" />
 </vector>

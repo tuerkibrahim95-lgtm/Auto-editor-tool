@@ -1,8 +1,20 @@
 **Installieren am Handy**
 
-1. Die Datei `Schnittplatz-….apk` unten unter „Assets“ am Handy herunterladen (rund 340 MB, am besten im WLAN).
+1. Die Datei `Schnittplatz-….apk` unten unter „Assets“ am Handy herunterladen (rund 370 MB, am besten im WLAN).
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
+
+**Fassung 3.0: Ändern ist jetzt leicht.** Unter dem fertigen Clip öffnet „Ändern“ dein Video mit fünf Bereichen: Schnitt, Text, Bild, Ton, Mehr. Oben siehst du dein Video, und was du änderst, ist sofort im Bild, nicht erst nach dem Rechnen.
+
+**Schneiden wie in einem Text.** Im Bereich Schnitt steht dein Video als Text, Satz für Satz. Tipp auf einen Satz, und du hörst ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Schneiden musst du dafür nicht können.
+
+**Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das jetzt groß und gelb unter dem fertigen Clip: „Die Regie hat eine Frage“. Jede Frage zeigt, was sie gehört hat, spielt dir die Stelle vor, und du entscheidest: drin lassen oder rausschneiden. Solange du nicht geantwortet hast, bleibt ein Satz, bei dem sie unsicher war, im Video. Was du beantwortet hast, fragt sie nicht noch einmal.
+
+**Mehr zum Einstellen, in deinen Worten.** Untertitel: Größe und Platz (oben, Mitte, unten). Eine eigene Überschrift. Ausschnitt: näher ran. Rauschen entfernen. Format: Hochkant, Beitrag, Quadrat oder Quer. Was du gewählt hast, bleibt, auch wenn die App mit einem anderen Stil neu rechnet.
+
+**Feinschliff am Aussehen.** Das Glas ist ruhiger, Ecken und Abstände sind überall gleich, jeder Knopf zeigt, dass du ihn drückst, und Listen geben am Ende nach, statt hart stehen zu bleiben.
+
+**Neues Zeichen.** Zwei Stücke Film, an einem Schnitt gegeneinander versetzt: eins aus mattem Glas, eins in Gelb. Du findest die App danach unter dem neuen Symbol.
 
 **Aus langen Videos kurze Clips.** Wähl ein Video ab drei Minuten aus, auch eins von einer Stunde: Die App hört es durch, schlägt dir die besten Stellen vor, und du tippst an, welche Clips werden sollen. Anfang und Ende kannst du satzweise verschieben oder eine eigene Stelle nehmen. Danach entstehen alle in einem Rutsch, hochkant und mit Untertiteln, und liegen in deiner Galerie.
 

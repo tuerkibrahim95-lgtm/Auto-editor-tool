@@ -8,7 +8,7 @@
 //   E6  Tippflächen: einfacher Modus mindestens 48 × 48 px, sonst mindestens 44 × 44 px
 //   E7  Rückwege: Zurück verwirft, einzelne Stelle zurückholen, Original unberührt, aus den Profi-Werkzeugen zurück,
 //       Zurück-Taste des Handys
-//   E9 bis E12  Leichter Einstieg: Stil am eigenen Video, der Clip läuft von selbst, Tipps beim Warten, „Etwas ändern“
+//   E9 bis E12  Leichter Einstieg: Stil am eigenen Video, der Clip läuft von selbst, Tipps beim Warten, „Ändern“ (seit 3.0 in fünf Bereichen, AE1; mehr dazu misst aendern.mjs)
 //   E13 „Jetzt filmen“ (die Kamera selbst prüft tools/geraet auf einem echten Android), E14 ruhiger Start, E15 Vorhören
 //   Z1 bis Z9  Mattes Glas über dem eigenen Bild: auf jedem Bildschirm Aufbau, Kontrast und die Regeln (bedien-mass.mjs, glasIn),
 //       dazu Tempo, Schnittkante, Wischen, das Bild beim Rechnen, Ränder und Tastatur, der fertige Clip
@@ -112,6 +112,15 @@ const shot = n => page.screenshot({ path: path.join(SHOTS, n + '.png') });
 
 // Im Browser: Bedienelemente, gelbe Knöpfe, Fachwörter, Tippflächen eines Bereichs (tools/smoke/bedien-mass.mjs)
 const scanIn = (sel, min) => scan(page, sel, min);
+// Ändern (AE1): einen der fünf Bereiche antippen
+const bereich = async k => { await tap('#ef-r-' + k, { extra: true }); await page.waitForTimeout(450); };
+// „Zurück, nichts ändern“ aus „Ändern“ (AE13): Ist etwas geändert, fragt die App erst; „Verwerfen“ bestätigt
+const nichtsAendern = async () => {
+  await tap('#einfach .ef-oben .ef-ib', { extra: true }); await page.waitForTimeout(250);
+  const fragt = await page.evaluate(() => { const d = document.querySelector('.ask .ask-box'); return d ? d.getAttribute('aria-label') : ''; });
+  if (fragt) await page.locator('.ask .btn.primary').tap();
+  return fragt;
+};
 const simple = async (label) => {
   await page.waitForTimeout(250);
   const s = await scanIn('#einfach', 48); await shot('einfach-' + label);
@@ -274,13 +283,17 @@ check(shares.length === 1 && /\.mp4$/.test(shares[0].name || ''), 'Teilen gibt d
 await tap('#ef-aendern', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
 await simple('aendern');
-// E12: zuerst, was nach dem ersten Ansehen am häufigsten stört (ein falsches Wort, ein fehlender Satz), dann Bild und Geräusch
+// E12, AE1, AE2: „Ändern“ zeigt oben das ganze Bild und darunter fünf Bereiche; zuerst ist der Schnitt als Text offen
 {
-  const R12 = await page.evaluate(() => { const L = [...document.querySelectorAll('#einfach .ef-mehrliste li > button')].map(b => b.id), ul = document.querySelector('#einfach .ef-mehrliste'), h = document.querySelector('#einfach .ef-abschnitt h2'); const ganz = [...document.querySelectorAll('#einfach .ef-mehrliste .ef-zeile-t span + span')].every(s => s.scrollWidth <= s.clientWidth + 1); return { L, ganz, davor: !!(ul && h && ul.getBoundingClientRect().top < h.getBoundingClientRect().top), raus: (document.getElementById('ef-raus') || {}).innerText || '', ton: (document.getElementById('ef-schnittton') || {}).innerText || '', wort: (document.getElementById('ef-woerter') || {}).innerText || '', bild: (document.getElementById('ef-bild') || {}).innerText || '' }; });
-  const soll = ['ef-woerter', 'ef-raus', 'ef-bild', 'ef-schnittton', 'ef-gesang', 'ef-profi'].filter(id => R12.L.includes(id));
-  check(R12.davor && soll.length >= 5 && R12.L.at(-1) === 'ef-profi' && R12.L.join() === soll.join() && /^Da fehlt etwas\s+(Eine Stelle ist|\d+ Stellen sind) raus\./.test(R12.raus) && /^Das Geräusch beim Schnitt stört\s+Ton am Schnitt: /.test(R12.ton) && /^Ein Wort ist falsch\s/.test(R12.wort) && /^Zu hell, zu dunkel, zu bunt\s+Bildbearbeitung: voll\./.test(R12.bild) && R12.ganz,
-    'E12 „Was soll anders sein?“ beginnt mit dem, was am häufigsten stört, in Alltagsworten („Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“), darunter klein das Werkzeug; zuletzt „Etwas anderes“ mit den Werkzeugen für Profis; kein Satz ist abgeschnitten; die Einstellungen stehen darunter',
-    `${R12.L.map(s => s.replace('ef-', '')).join(', ')}; „${R12.raus.replace(/\n/g, ' · ')}“`);
+  const lage = () => page.evaluate(() => { const T = [...document.querySelectorAll('#einfach .ef-reiter button')].map(b => ({ text: b.textContent.trim(), an: b.getAttribute('aria-pressed') === 'true' })), c = document.getElementById('ef-vs').getBoundingClientRect(), b = document.querySelector('#einfach .ef-blatt').getBoundingClientRect(), f = document.getElementById('ef-feld');
+    return { T, bild: [Math.round(c.top), Math.round(c.bottom), Math.round(c.width)], blatt: Math.round(b.top), dinge: [...f.children].filter(e => e.getBoundingClientRect().height > 0 && !e.classList.contains('ef-hinweis')).length, saetze: document.querySelectorAll('#ef-schnitt > li').length, da: document.getElementById('ef-vs').classList.contains('da') }; });
+  await until(async () => (await lage()).da, 30000, 'Vorschau beim Ändern');
+  const R12 = await lage(), je = { schnitt: R12.dinge };
+  for (const k of ['text', 'bild', 'ton', 'mehr']) { await bereich(k); await simple('aendern-' + k); je[k] = (await lage()).dinge; }
+  const R12b = await lage(); await bereich('schnitt');
+  check(R12.T.map(t => t.text).join() === 'Schnitt,Text,Bild,Ton,Mehr' && R12.T[0].an && R12.saetze > 0 && Object.values(je).every(n => n >= 1 && n <= 4) && R12.bild[1] <= R12.blatt && R12b.bild[1] <= R12b.blatt && R12.bild[2] >= 96,
+    'E12/AE1/AE2 „Ändern“ zeigt oben das ganze Bild des Videos (nichts davon hinter dem Blatt) und darunter fünf Bereiche in Alltagsworten: Schnitt, Text, Bild, Ton, Mehr; zuerst ist der Schnitt als Text offen; in jedem Bereich höchstens vier Dinge',
+    `${R12.T.map(t => t.text).join(', ')}; Dinge je Bereich ${Object.entries(je).map(([k, n]) => k + ' ' + n).join(', ')}; Bild ${R12.bild[2]} breit, endet bei ${R12.bild[1]}, das Blatt beginnt bei ${R12.blatt}; ${R12.saetze} Zeilen im Schnitt`);
 }
 // Q6: Ton am Schnitt aussuchen (docs/ABNAHME.md). Antippen wählt und spielt vor, „Zurück, nichts ändern“ verwirft auch das.
 const tonLage = () => page.evaluate(() => {
@@ -288,13 +301,14 @@ const tonLage = () => page.evaluate(() => {
   return { cut: SP.P.audio.cut, sfx: SP.P.audio.sfx, gespielt: T.stand.gespielt, zuletzt: T.stand.zuletzt, zeile: z ? z.textContent : '', merk: JSON.parse(localStorage.getItem('sp-einfach') || '{}').schnittton || '',
     wahl: [...document.querySelectorAll('#einfach .ef-toene button')].map(b => ({ k: b.dataset.ton, an: b.getAttribute('aria-checked') === 'true', text: b.textContent })), lead: (document.querySelector('#einfach .ef-lead') || {}).textContent || '', stellen: T.stellen(SP) };
 });
+await bereich('ton');
 const q0 = await tonLage();
 await tap('#ef-schnittton', { extra: true });
 await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
 await simple('schnittton');
 const q1 = await tonLage(), qSoll = q0.sfx ? q0.cut : 'aus';
 check(/\S/.test(q0.zeile) && q1.wahl.length === 7 && q1.wahl.filter(w => w.an).length === 1 && q1.wahl.find(w => w.an).k === qSoll && /Tipp einen an/.test(q1.lead) && (q1.stellen === 0 ? /keinen Übergang/.test(q1.lead) : /an (einer Stelle|\d+ Stellen)/.test(q1.lead)),
-  'Q6 „Ton am Schnitt“ einen Tipp von „Was soll anders sein?“: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist', `${q0.zeile} · ${q1.lead}`);
+  'Q6 „Geräusch am Schnitt“ steht unter „Ändern“ im Bereich Ton: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist', `${q0.zeile} · ${q1.lead}`);
 await page.locator('#einfach .ef-toene button[data-ton="kamera"]').tap(); await page.waitForTimeout(300);
 const q2 = await tonLage();
 check(q2.cut === 'kamera' && q2.sfx === true && q2.gespielt === q1.gespielt + 1 && q2.zuletzt === 'kamera' && q2.wahl.find(w => w.k === 'kamera').an && q2.wahl.filter(w => w.an).length === 1 && q2.merk === q0.merk,
@@ -306,12 +320,12 @@ await page.locator('#einfach .ef-toene button[data-ton="wumms"]').tap(); await p
 await tap('#einfach .ef-kopf .ef-ib', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
 const q4 = await tonLage();
-check(/^Ton am Schnitt: Wumms\./.test(q4.zeile) && q4.cut === 'wumms', 'Q6 zurück in „Was soll anders sein?“ steht der gewählte Ton in der Zeile', q4.zeile);
-await tap('#einfach .ef-kopf .ef-ib', { extra: true });                                  // Zurück, nichts ändern
+check(/^Wumms\./.test(q4.zeile) && q4.cut === 'wumms', 'Q6 zurück unter „Ändern“ steht der gewählte Ton in der Zeile', q4.zeile);
+const fragt1 = await nichtsAendern();                                  // Zurück, nichts ändern: Die App fragt erst (AE13)
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const q5 = await tonLage();
-check(q5.cut === q0.cut && q5.sfx === q0.sfx && q5.merk === q0.merk, 'Q6 „Zurück, nichts ändern“ verwirft auch den Ton', `${q5.cut}, Geräusche ${q5.sfx ? 'an' : 'aus'}`);
-// B17: Bildbearbeitung mit einem Regler (docs/ABNAHME.md). Ein Tipp von „Was soll anders sein?“; die Vorschau zeigt ein Bild
+check(q5.cut === q0.cut && q5.sfx === q0.sfx && q5.merk === q0.merk && /verwerfen/i.test(fragt1), 'Q6/AE13 „Zurück, nichts ändern“ fragt erst („Änderungen verwerfen?“) und verwirft dann auch den Ton', `„${fragt1}“; ${q5.cut}, Geräusche ${q5.sfx ? 'an' : 'aus'}`);
+// B17: Bildbearbeitung mit einem Regler (docs/ABNAHME.md). Ein Tipp aus „Ändern“, Bereich Bild; die Vorschau zeigt ein Bild
 // aus dem Video, der Regler mischt Original und volle Bearbeitung; „Zurück, nichts ändern“ verwirft auch die Stärke.
 const bLage = () => page.evaluate(() => {
   const SP = window.SP, z = document.querySelector('#ef-bild .ef-zeile-t span + span'), c = document.getElementById('ef-bild-vorschau'), r = document.getElementById('ef-bild-regler');
@@ -325,6 +339,7 @@ const bRegler = (v, fest) => page.evaluate(([v, fest]) => {
 }, [v, fest]);
 await tap('#ef-aendern', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
+await bereich('bild');
 const b0 = await bLage();
 await tap('#ef-bild', { extra: true });
 await until(async () => (await screen()) === 'bild', 5000, 'Bildbearbeitung');
@@ -334,13 +349,13 @@ const p0 = await bRegler(0), p100 = await bRegler(100), p40 = await bRegler(40, 
 let bNeben = 0, bAbst = 0; for (let i = 0; i < p0.length; i++) { bNeben = Math.max(bNeben, Math.abs(p40[i] - (p0[i] * 0.6 + p100[i] * 0.4))); bAbst += Math.abs(p100[i] - p0[i]) / p0.length; }
 const b1 = await bLage();
 check(/^Bildbearbeitung: voll\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
-  'B17 „Bildbearbeitung“ ein Tipp von „Was soll anders sein?“: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung',
+  'B17 „Helligkeit und Farben“ steht unter „Ändern“ im Bereich Bild: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung',
   `${b0.zeile} · bei 0 und 100 % im Mittel ${bAbst.toFixed(1)} Stufen auseinander, 40 % höchstens ${bNeben.toFixed(1)} neben der Mischung`);
 await tap('#einfach .ef-kopf .ef-ib', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
 const b2 = await bLage();
-check(/^Bildbearbeitung: 40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück in „Was soll anders sein?“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
-await tap('#einfach .ef-kopf .ef-ib', { extra: true });                                  // Zurück, nichts ändern
+check(/^Bildbearbeitung: 40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück unter „Ändern“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
+await nichtsAendern();                                  // Zurück, nichts ändern
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const b3 = await bLage();
 check(b3.st === b0.st && b3.S === b0.S && b3.merk === b0.merk, 'B17 „Zurück, nichts ändern“ verwirft auch die Stärke', `${b3.st}, gemerkt ${b3.merk === undefined ? 'nichts' : b3.merk}`);
@@ -348,25 +363,29 @@ await tap('#ef-aendern', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
 // E7: Zurück verwirft (Wahl und Projekt wie vorher)
 const vorher = await page.evaluate(() => ({ p: JSON.stringify(window.SP.P), z: window.SP.einfach.zustand() }));
-await page.locator('#einfach .ef-seg button', { hasText: 'Mehr' }).first().tap();
-await page.locator('#einfach .ef-chips button', { hasText: 'TikTok' }).first().tap();
-await tap('#einfach .ef-kopf .ef-ib', { extra: true });
+const fragt0 = await nichtsAendern();                                  // nichts geändert: zurück ohne Rückfrage
+await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
+await tap('#ef-aendern', { extra: true });
+await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
+await bereich('mehr'); await page.locator('#einfach [aria-label="Wie viel rausschneiden?"] button', { hasText: 'Mehr' }).first().tap();
+await bereich('bild'); await page.locator('#einfach .ef-chips button', { hasText: 'TikTok' }).first().tap();
+const fragt2 = await nichtsAendern();
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const nachZurueck = await page.evaluate(() => ({ p: JSON.stringify(window.SP.P), z: window.SP.einfach.zustand() }));
-check(nachZurueck.p === vorher.p && nachZurueck.z.menge === vorher.z.menge && nachZurueck.z.stil === vorher.z.stil && (await screen()) === 'fertig', 'E7 Zurück verwirft die Änderungen', `${nachZurueck.z.menge}, ${nachZurueck.z.stil}`);
+check(nachZurueck.p === vorher.p && nachZurueck.z.menge === vorher.z.menge && nachZurueck.z.stil === vorher.z.stil && (await screen()) === 'fertig' && !fragt0 && /verwerfen/i.test(fragt2), 'E7/AE13 Zurück verwirft die Änderungen; ist etwas geändert, fragt die App erst, sonst nicht', `${nachZurueck.z.menge}, ${nachZurueck.z.stil}; ohne Änderung ${fragt0 ? 'gefragt' : 'nicht gefragt'}, mit Änderung „${fragt2}“`);
 // E7: einzelne Stelle zurückholen und ins fertige Video übernehmen
 let geholt = null;
 if (bericht && bericht.runs) {
   await tap('#ef-aendern', { extra: true });
   await until(async () => (await screen()) === 'aendern', 5000, 'Ändern');
-  await tap('#ef-raus', { extra: true });
-  await until(async () => (await screen()) === 'raus', 5000, 'Herausgeschnitten');
-  await simple('raus');
-  const ziel = await page.evaluate(() => { const r = window.SP.auto.res.runs.find(x => x.kind !== 'fuell') || window.SP.auto.res.runs[0]; return { text: r.text, k: r.k, ids: r.ids }; });
-  const i = await page.evaluate(t => [...document.querySelectorAll('#einfach .ef-liste li q')].findIndex(q => q.textContent.startsWith(t.slice(0, 20))), ziel.text);
-  await page.locator('#einfach .ef-liste li').nth(Math.max(0, i)).locator('button').tap();
-  await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
-  await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
+  // AE3, AE6: Die Stelle steht im Schnitt als Text an ihrem Platz, durchgestrichen und mit dem Grund; „Zurück“ holt sie wieder
+  const ziel = await page.evaluate(() => { const r = window.SP.auto.res.runs.find(x => x.kind !== 'fuell' && x.kind !== 'ansage') || window.SP.auto.res.runs[0]; return { text: r.text, k: r.k, ids: r.ids }; });
+  const zeileVon = () => page.evaluate(z => { const L = window.SP.einfach.stuecke(), i = L.findIndex(x => !x.drin && z.text.startsWith(x.text.slice(0, 12))), li = document.querySelectorAll('#ef-schnitt > li')[i]; return { i, n: L.length, raus: !!li && li.classList.contains('raus'), grund: li ? li.querySelector('.ef-klein-t').textContent : '', knopf: li && li.querySelector('.ef-st-k') ? li.querySelector('.ef-st-k').textContent : '', dauer: window.SP.tl.dur }; }, ziel);
+  const z0 = await zeileVon();
+  await page.locator('#ef-schnitt > li').nth(Math.max(0, z0.i)).locator('.ef-st-k').tap(); await page.waitForTimeout(400);
+  const z1 = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = SP.wordsOf(k).filter(w => z.ids.includes(w.i)); return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), dauer: SP.tl.dur, z: SP.einfach.zustand() }; }, ziel);
+  check(z0.i >= 0 && z0.raus && /\S/.test(z0.grund) && z0.knopf === 'Zurück' && z1.drin && z1.dauer > z0.dauer + 0.2 && z1.z.zurueck === 1,
+    'AE3/AE6 Im Schnitt als Text steht die herausgeschnittene Stelle an ihrem Platz, durchgestrichen und mit dem Grund; „Zurück“ holt sie wieder ins Video', `Zeile ${z0.i + 1} von ${z0.n}: „${z0.grund}“; ${z0.dauer.toFixed(1)} → ${z1.dauer.toFixed(1)} s`);
   // N1 bis N5: Untertitel prüfen, im selben Durchgang (ein neues Berechnen für beides)
   const wLage = () => page.evaluate(() => {
     const SP = window.SP, T = window.SP_SCHREIBWEISEN;
@@ -375,6 +394,7 @@ if (bericht && bericht.runs) {
       worte: JSON.parse(JSON.stringify(SP.P.words)), frage: (document.querySelector('#einfach .ef-merkfrage p') || {}).textContent || '', gemerkt: T.liste(), titel: (SP.P.title && SP.P.title.text) || '', offen: !!document.getElementById('ef-zi') };
   });
   const wKern = t => /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u.exec(t).slice(1), wFlach = W => Object.values(W).flat();
+  await bereich('text');
   const w1da = await page.evaluate(() => !!document.getElementById('ef-woerter'));
   await tap('#ef-woerter', { extra: true });
   await until(async () => (await screen()) === 'woerter', 5000, 'Untertitel prüfen');
@@ -424,12 +444,14 @@ if (bericht && bericht.runs) {
   await tap('#einfach .ef-btn.primary', { extra: true });            // Fertig
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   // B17: Bildbearbeitung im selben Durchgang auf 40 %
+  await bereich('bild');
   await tap('#ef-bild', { extra: true });
   await until(async () => (await screen()) === 'bild', 5000, 'Bildbearbeitung');
   await bRegler(40, true);
   await tap('#einfach .ef-kopf .ef-ib', { extra: true });
   await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
   // Q6: Ton am Schnitt im selben Durchgang wählen
+  await bereich('ton');
   await tap('#ef-schnittton', { extra: true });
   await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
   await page.locator('#einfach .ef-toene button[data-ton="kamera"]').tap(); await page.waitForTimeout(200);
