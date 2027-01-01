@@ -82,7 +82,7 @@
     if (jetzt - wartet < 1200) return;
     an = false; wartet = 0;
     // Wer nach dem Auswählen die App verlässt, erfährt, dass das Video bereitliegt (L8)
-    melden(video ? { on: false, title: 'Dein Video ist fertig', text: 'Tippen zum Ansehen und Sichern.' }
+    melden(video ? { on: false, title: 'Dein Clip ist fertig', text: SP.einfach && SP.einfach.gesichert && SP.einfach.gesichert() ? 'Er liegt schon in deiner Galerie. Tippen zum Ansehen.' : 'Tippen zum Ansehen und Sichern.' }
       : geladen && !mehr ? { on: false, title: 'Dein Video ist geladen', text: 'Tippen, Stil wählen und loslegen.' }
         : { on: false, title: 'Schnittplatz wartet auf dich', text: 'Tippen zum Weitermachen.' });
   };

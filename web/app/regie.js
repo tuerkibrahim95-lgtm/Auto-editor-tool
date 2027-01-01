@@ -1284,6 +1284,8 @@
       for (const c of (SP.P.regie && SP.P.regie.clips) || []) {
         const A = SP.A.get(c.asset); if (!A || A.kind !== 'video' || !(A.dur > 0.3)) continue;
         const p0 = SP.tlAt(c.take, c.s); if (!p0 || !p0.seg) continue;
+        // Ist der Satz an dieser Stelle herausgenommen, entfällt die Einblendung mit ihm (wie ein Bild, SP.itemTime): Sonst läge sie über dem nächsten
+        if (!p0.in && p0.seg.a - c.s > 0.6) continue;
         let t1 = p0.t + (c.dur || 4);
         if (typeof c.s1 === 'number') { const p1 = SP.tlAt(c.take, c.s1); if (p1 && p1.seg) t1 = p1.t; }       // bis „zurück“
         // Sie endet spätestens, wo diese Aufnahme auf der Zeitleiste endet: nie über ein eingefügtes Video oder die nächste Aufnahme hinweg
@@ -1641,7 +1643,7 @@
       P.regie = q;
     });
     // Schalter: was gerade eingestellt ist (gilt ab dem nächsten Lauf) und welcher Knopf dazu passt
-    R.STATUS = { ok: 'Umgesetzt', teil: 'Teilweise umgesetzt', unklar: 'Nicht verstanden', vielleicht: 'Vielleicht eine Ansage?', nochnicht: 'Kann ich noch nicht', aus: 'Ausgeschaltet', keine: 'War keine Ansage' };
+    R.STATUS = { ok: 'Umgesetzt', teil: 'Teilweise umgesetzt', unklar: 'Nicht verstanden', vielleicht: 'Vielleicht eine Ansage?', nochnicht: 'Geht noch nicht', aus: 'Ausgeschaltet', keine: 'War keine Ansage' };
     R.wahl = (P, e) => {
       const q = R.von(P), jetzt = q.aus.includes(e.key) ? 'aus' : q.keine.includes(e.key) ? 'keine' : q.ja.includes(e.key) ? 'ja' : null;
       const vielleicht = e.stufe === 'vielleicht';
