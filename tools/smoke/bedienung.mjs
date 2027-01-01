@@ -723,8 +723,10 @@ if (!SCHNELL) {
   // Vorschaubilder desselben Videos hell sind. Bis 3.0.126 ging das als Bild durch, und der Clip ohne Bild galt als fertig
   const neuesBeispiel = async () => { await until(async () => (await wo()) === 'start', 5000, 'Start'); await taste('#ef-beispiel'); await until(async () => (await wo()) === 'stil', 30000, 'Schritt 2');
     let n = -1; await until(async () => { const m = await r.evaluate(() => { const SP = window.SP, k = SP.P.takes[0], A = k && SP.A.get(k.asset); return A && A.thumbs && !SP.importing() ? A.thumbs.length : 0; }); const fest = m >= 3 && m === n; n = m; return fest; }, 60000, 'Vorschaubilder'); };
+  // Nur das Video selbst (über 12 s), nicht der fertige Clip (10,8 s), in den die App am Ende hineinsieht. Bis Lauf 132 malte der Test auch ihn an:
+  // Lag ein eingeblendetes Bild unter drei Blicken, sah die Datei dort schwarz aus, und die App lehnte zu Recht ab (16 von 49 Durchläufen)
   const schwarzAn = () => r.evaluate(() => { const P = CanvasRenderingContext2D.prototype; if (!window.__zeichne) window.__zeichne = P.drawImage;
-    P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement)) return window.__zeichne.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
+    P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement) || q.duration < 12) return window.__zeichne.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
   const schwarzAus = () => r.evaluate(() => { if (window.__zeichne) CanvasRenderingContext2D.prototype.drawImage = window.__zeichne; window.__meldungen.length = 0; });
   await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await schwarzAn();
   const s3 = await los(), m3 = await r.evaluate(() => window.__meldungen.join(' · ')), P3 = await r.evaluate(() => window.SP.probeEchtzeit || null);
@@ -737,7 +739,7 @@ if (!SCHNELL) {
   const s4 = await los(), m4 = await r.evaluate(() => window.__meldungen.join(' · ')), P4 = await r.evaluate(() => ((window.SP.exportState.res || {}).report || {}).probe || null);
   check(s4 === 'fertig' && !/kann das Video nicht schreiben/.test(m4) && !!P4 && P4.n > 4 && P4.leer === 0 && P4.soll >= 0 && P4.soll < 60,
     'D9 Gegenprobe: Ein wirklich dunkles Video (auch seine Vorschaubilder sind dunkel) gilt nicht als Fehler des Handys; der Clip wird fertig',
-    `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}` : 'keine'}`);
+    `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}` : 'keine; zuletzt gesehen: ' + JSON.stringify(await r.evaluate(() => window.SP.probeEchtzeit || null))}`);
   await schwarzAus();
   // Ein langsames Gerät: Die Schleife kommt nur alle 4,5 Sekunden dran (am Emulator drei Blicke in elf Sekunden). Verzögert wird nur, wer
   // mit einem Versprechen auf den Bildtakt wartet; die Oberfläche läuft weiter

@@ -161,7 +161,6 @@ jobs:
         if: steps.plan.outputs.messen == 'true'
         run: |
           npm ci --prefix tools/smoke --no-audit --no-fund
-          MINUTEN=22 node tools/smoke/d9nur.mjs 2>&1 | tee -a ci.log; exit 1      # Diagnose, wird zurückgenommen
           node tools/smoke/smoke.mjs 2>&1 | tee -a ci.log
 
       # Unabhängig nachmessen, was die Seite exportiert hat (Grenzen und Stand: docs/ABNAHME.md).
