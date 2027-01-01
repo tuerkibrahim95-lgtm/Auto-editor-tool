@@ -364,14 +364,24 @@ try {
 
   // ---------- AE19: Abbrechen nach „Übernehmen“: Die Wahl bleibt, „Neu berechnen“ holt alles nach ----------
   await tap('#ef-aendern'); await warte('aendern', 5000); await bereich('bild'); await page.locator('#einfach .ef-chips button', { hasText: 'Doku' }).first().tap(); await wahl('Wie nah?', 'Normal'); await kurz(200);
-  await tap('#ef-uebernehmen'); await warte('arbeit', 10000); await kurz(600); await tap('#ef-abbrechen'); await warte('fertig', 60000); await kurz(500);
-  const z19 = await page.evaluate(() => ({ ...window.SP.einfach.zustand(), knopf: (document.getElementById('ef-neu') || {}).textContent || '' }));
+  // Getippt wird in der Seite selbst, im richtigen Augenblick: Auf einem schnellen Rechner ist die Automatik in einer halben Sekunde durch.
+  // dabei: 'auto', solange die Automatik läuft, 'datei', sobald das Video geschrieben wird
+  const abbrich = (knopf, dabei) => page.evaluate(async ([knopf, dabei]) => {
+    const SP = window.SP, t = performance.now(), r = { auto: false, datei: false }; document.getElementById(knopf).click();
+    while (performance.now() - t < 120000) { if (SP.auto && SP.auto.run) r.auto = true; if (SP.exportState.run) r.datei = true; if (r[dabei]) break; await new Promise(ok => setTimeout(ok, 4)); }
+    if (dabei === 'datei') await new Promise(ok => setTimeout(ok, 300)); document.getElementById('ef-abbrechen').click(); return r;
+  }, [knopf, dabei]);
+  const z19 = () => page.evaluate(() => ({ ...window.SP.einfach.zustand(), knopf: (document.getElementById('ef-neu') || {}).textContent || '', look: window.SP.P.captions.style }));
+  const B1 = await abbrich('ef-uebernehmen', 'auto'); await warte('fertig', 60000); await kurz(500); const N1 = await z19();
   await tap('#ef-aendern'); await warte('aendern', 5000); await bereich('bild');
   const w19 = await page.evaluate(() => [...document.querySelectorAll('#ef-feld [aria-pressed="true"], #ef-feld [aria-checked="true"]')].map(b => b.textContent.trim()));
   await tap('#einfach .ef-oben .ef-ib'); await kurz(300); await ruhe(); await warte('fertig', 5000);
-  await tap('#ef-neu'); await warte('arbeit', 10000); await kurz(500); const auto19 = await page.evaluate(() => !!(window.SP.auto && window.SP.auto.run)); await tap('#ef-abbrechen'); await warte('fertig', 60000);
-  check(z19.stil === 'doku' && z19.offen === 'auto' && z19.nah === 'aus' && /Neu berechnen/.test(z19.knopf) && w19.includes('Doku') && w19.includes('Normal') && auto19,
-    'AE19 Beim Rechnen abgebrochen: Der neue Stil und der Ausschnitt bleiben gewählt, und „Neu berechnen“ lässt die Automatik mit dem neuen Stil laufen', `Stil ${z19.stil}, offen: ${z19.offen}; gewählt: ${w19.join(', ')}; Automatik läuft: ${auto19}`);
+  check(B1.auto && !B1.datei && N1.stil === 'doku' && N1.offen === 'auto' && N1.nah === 'aus' && /Neu berechnen/.test(N1.knopf) && w19.includes('Doku') && w19.includes('Normal'),
+    'AE19 Abgebrochen, während die Automatik läuft: Der neue Stil und der Ausschnitt bleiben gewählt, und „Neu berechnen“ steht da', `Stil ${N1.stil}, offen: ${N1.offen}; gewählt: ${w19.join(', ')}`);
+  const B2 = await abbrich('ef-neu', 'datei'); await warte('fertig', 60000); await kurz(500); const N2 = await z19();
+  const B3 = await abbrich('ef-neu', 'datei'); await warte('fertig', 60000); await kurz(300); const N3 = await z19();
+  check(B2.auto && B2.datei && N2.offen === 'nur' && N2.stil === 'doku' && N2.look !== N1.look && !B3.auto && B3.datei && N3.look === N2.look && /Neu berechnen/.test(N3.knopf),
+    'AE19 „Neu berechnen“ lässt die Automatik mit dem neuen Stil laufen; abgebrochen, während das Video geschrieben wird, schreibt das nächste „Neu berechnen“ nur noch die Datei', `erst Automatik und Datei, dann ${B3.auto ? 'wieder die Automatik' : 'nur die Datei'}; Untertitel ${N1.look} → ${N2.look}`);
 } catch (e) { check(false, 'Ändern: Der Lauf ging bis zum Ende', String(e && e.stack || e).slice(0, 500)); await page.screenshot({ path: path.join(OUT, 'aendern-fehler.png') }).catch(() => {}); }
 check(!errors.length, 'keine Fehler auf der Seite', errors.join(' | ').slice(0, 600));
 fs.writeFileSync(path.join(OUT, 'aendern.json'), JSON.stringify({ rows, W }, null, 1)); await ctx.close(); await browser.close(); server.close();
