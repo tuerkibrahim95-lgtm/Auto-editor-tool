@@ -401,7 +401,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files="out/Schnittplatz-$SP_VERSION.apk"
+          # Dieselbe Datei auch ohne Nummer im Namen: So zeigt ein einziger Link immer auf die neueste Fassung, zum Weitergeben
+          # (releases/latest/download/Schnittplatz.apk)
+          cp "out/Schnittplatz-$SP_VERSION.apk" out/Schnittplatz.apk
+          files="out/Schnittplatz-$SP_VERSION.apk out/Schnittplatz.apk"
           # Die Fassung für Google Play nur mit vollständigem Impressum und vollständiger Datenschutzerklärung
           if [ "${PLAY_SIGNED:-}" = "1" ]; then
             if python3 tools/ci/rechtstexte.py --play 2>&1 | tee -a ci.log; then

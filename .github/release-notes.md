@@ -1,6 +1,6 @@
 **Installieren am Handy**
 
-1. Die Datei `Schnittplatz-….apk` unten unter „Assets“ am Handy herunterladen (rund 370 MB, am besten im WLAN).
+1. [Schnittplatz.apk](https://github.com/tuerkibrahim95-lgtm/Auto-editor-tool/releases/latest/download/Schnittplatz.apk) am Handy herunterladen (rund 370 MB, am besten im WLAN). Der Link lädt immer die neueste Fassung, du kannst ihn weitergeben.
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 

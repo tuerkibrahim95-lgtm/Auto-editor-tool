@@ -4,7 +4,7 @@ Kleines Instagram-Studio fürs Handy: Rohvideo rein, fertiges Hochkant-Video rau
 
 ## Am Handy installieren
 
-1. Unter [Releases](../../releases/latest) die neueste `Schnittplatz-1.0.….apk` am Handy herunterladen (rund 340 MB, am besten im WLAN).
+1. [Schnittplatz.apk](../../releases/latest/download/Schnittplatz.apk) am Handy herunterladen (rund 370 MB, am besten im WLAN). Der Link lädt immer die neueste Fassung; ältere stehen unter [Releases](../../releases).
 2. Öffnen und installieren. Android fragt beim ersten Mal, ob der Browser oder die Dateien-App Apps installieren darf: erlauben.
 3. Neue Fassungen installieren sich über die alte. Projekte bleiben erhalten, weil jede Test-APK mit demselben Test-Schlüssel signiert ist.
 
