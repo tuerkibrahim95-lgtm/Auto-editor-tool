@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 import { scanIn, fachIn, glasIn, glasFehler } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -64,7 +65,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true, 
 console.log(`Chrome ${browser.version()}`);
 const kurz = ms => new Promise(r => setTimeout(r, ms));
 const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-const page = await ctx.newPage(), errors = [];
+const page = inRuhe(await ctx.newPage()), errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text().slice(0, 300)); });
 await page.addInitScript(() => {

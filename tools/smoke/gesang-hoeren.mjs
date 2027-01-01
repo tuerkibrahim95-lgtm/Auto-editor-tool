@@ -26,6 +26,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 import { singe, LIEDER, SR } from './gesang-synth.mjs';
 import { messen } from './gesang-mass.mjs';
 import { fachIn, glasFehler, glasIn, scanIn } from './bedien-mass.mjs';
@@ -71,7 +72,7 @@ const kurz = ms => new Promise(r => setTimeout(r, ms));
 const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), errors = [];
 // Eine Seite der App; alle Seiten teilen sich, was der einfache Weg sich merkt (wie die App zwischen zwei Videos)
 const seite = async () => {
-  const page = await ctx.newPage();
+  const page = inRuhe(await ctx.newPage());
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text().slice(0, 300)); });
   await page.addInitScript(() => {

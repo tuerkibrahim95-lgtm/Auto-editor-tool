@@ -952,6 +952,7 @@ bestanden, keine nicht):
 | E13 | drei Tipps, Aufnahme ohne weiteren Tipp in Schritt 2, nach dem Beenden angeboten; auf dem Android-Emulator die Aufnahme genau einmal in der Galerie |
 | E14 | zwei Knöpfe, zwei kleine Wege darunter, endet bei 893 von 915 |
 | E15 | beim Tipp auf „Los geht’s“ war das Zuhören bei 32 %, derselbe Lauf ging weiter; andere Sprache: neu; zurück zum Anfang: beendet |
+| E16 | Doppeltipp auf „Übernehmen“ mit 0,12 s Abstand: Es wird weiter gerechnet (1. Januar 2027; in der Handprobe davor brachen sechs von sechs Doppeltipps ab) |
 | Z1 | auf 15 Bildschirmen; Schritt 2 auch bei 360 × 640 und 412 × 805 ohne Rollen |
 | Z2 | kleinster Kontrast in der App 4,98 : 1; vor Weiß 4,63, Schwarz 8,21, Rot 5,42, Grün 4,94, Blau 5,91, Gelb 4,7, Türkis 4,84, Pink 5,37, Streifen 4,7 |
 | Z3 | Tipp auf einen Stil 15 ms, neue Bildschirme 15 bis 17 ms |
@@ -1087,6 +1088,7 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M5 | Schritt 2 zeigt „Musik“, „Bilder“ (beide mit Plus) und „Deutsch“ in einer Zeile. „Musik“ fragt nach „audio/*,.mp3,.wav,.m4a,.ogg,.aac“ (eine Datei), „Bilder“ nach „image/*“ (mehrere), beide ohne Kamera. Erst Musik geladen, dann zwei Bilder, dann noch eins: Musik „m5-musik.wav“ und 3 Bilder im Projekt, Knöpfe „Musik“ und „3 Bilder“ mit Haken, weiter eine Zeile, nichts rollt. Bei 360 Punkten Breite eine Zeile, 18,7 Punkte frei. 6 Bedienelemente, Tippflächen mindestens 48 × 48 (`bedienung.mjs`, 1. Januar 2027). Am Handy: H37 |
 | M6 | Reihe mit zwei Clips aus einem Video von 4 Minuten, in Schritt 2 Musik („m6-musik.wav“) und ein Bild dazu: Im Projekt beider Clips stehen die Musik und das Bild. Clip 2 wieder geöffnet („Ändern“): keine Datei fehlt, die Musik ist geladen, das Bild auch (`clips.mjs`, 1. Januar 2027). Dass sie vorher wegfielen, ist am Code nachvollzogen, nicht gemessen |
 | M7 | Ein echtes gesungenes Video (9 s) mit einem Bild aus Schritt 2: als Gesang erkannt; unter dem fertigen Clip steht „Als Gesang erkannt: gestimmt und abgemischt. Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ Ohne Bild endet der Satz nach „abgemischt.“ (`gesang-hoeren.mjs`, 1. Januar 2027). Am Bild: drei Zeilen, nichts rollt, bei 412 und bei 360 Punkten Breite |
+| M8 | am Emulator (Android 15, Läufe 24 und 25, 1. Januar 2027): ein HEIC-Foto über Androids Fotoauswahl, danach als JPG mit 1200 × 1600 Punkten im Projekt |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -1116,6 +1118,7 @@ L1 2,9 MB für 2,9 MB Ton; L2 0,4 s verdeckt und sichtbar; L4 Abweichung 0, eine
 | G3 | sichtbar 35, verdeckt 37 Meldungen „arbeitet“, je genau ein Ende; Fortschritt 0 % bis 99 %, nie zurück, vier Schritte in Worten; am Ende „Dein Video ist fertig“; der Bildschirm darf danach wieder ausgehen |
 | G4 | Bildschirm „Fertig“, das Video lässt sich abspielen (1080 × 1920, 26,9 s) |
 | G5 | nach „Abbrechen“ endet die Meldung mit „Schnittplatz wartet auf dich“, nicht mit „fertig“ |
+| G7 | gesperrt fertig geworden: 1 Datei in der Galerie, Mitteilung „Dein Clip ist fertig: Er liegt schon in deiner Galerie. Tippen zum Ansehen.“, der Clip bleibt still und läuft los, sobald die App vorn ist; im Vordergrund vor dem Tipp 0 Dateien, nach zwei schnellen Tipps 1 (1. Januar 2027) |
 | L1 | 2,9 MB gelesen für 2,9 MB Ton, in 126 Stücken (Datei 94 MB). Erste Messung: 31,2 MB. Liegt der Ton nach jedem Bild, wird weiter fast alles gelesen (368 MB von 389 MB), aber in 204 statt 1284 Zugriffen: Viele kleine Zugriffe waren dort langsamer als wenige große |
 | L2 | 0,8 s verdeckt, 0,9 s sichtbar (Grenze 2,9 s). Erste Messung: 79,4 s verdeckt |
 | L3 | tippbar, während gelesen wird (Lesen künstlich gebremst); Schritt „Video wird gelesen“, danach beginnt die Automatik von selbst; keine Meldung „ließ sich nicht öffnen“ |
@@ -1409,7 +1412,12 @@ fünf Ansagen: „Regie: mach das irgendwie lila.“ (nicht verstanden), „Das 
 | AE11 | „Rauschen entfernen: Stark“ setzt die Stärke 0,85 |
 | AE12 | Neuer Stil (TikTok), die Automatik rechnet neu: Der zurückgeholte Satz ist drin, der herausgenommene heraus, die Antworten an die Regie gelten; Untertitel bei 0,2, Ausschnitt 1,34, Überschrift „Mein Garten“, Rauschen 0,85; das Video ist 1080 × 1920 und 10,57 s lang wie die Zeitleiste |
 | AE13 | Ohne Änderung geht Zurück ohne Frage. Mit Änderung: „Änderungen verwerfen?“ mit „Weiter ändern“ (bleibt) und „Verwerfen“ (Projekt wie vorher) |
-| AE14 | Bedienelemente: Schnitt 4, Text 7, Bild 6, Ton 7, Mehr 6; je 1 gelber Knopf. Mit offener Tastatur (Höhe 560) steht das Feld bei 377 bis 425 im sichtbaren Bereich 326 bis 476, der Knopf endet bei 538 |
+| AE14 | Bedienelemente: Schnitt 4, Text 7, Bild 6, Ton 7, Mehr 6; je 1 gelber Knopf. Mit offener Tastatur (Höhe 560) steht das Feld bei 377 bis 425 im sichtbaren Bereich 326 bis 476, der Knopf endet bei 538. Handy quer (915 × 412): Bild 185 × 329 links, Blatt daneben ab 403, „Übernehmen“ endet bei 390 |
+| AE15 | „Das ist mein“ → „Probewort ist mein“, mit „Fertig“ statt Haken: gilt |
+| AE16 | zwei Wörter mehr in einer Zeile über einem Schnitt: alle im Video, das herausgeschnittene „ist“ bleibt zurückholbar |
+| AE17 | 10,57 → 8,00 → 10,57 s mit einem Tipp; unter dem Clip „0:08“ bei einer Datei von 8,00 s und „Zwei Sätze hast du rausgenommen.“ |
+| AE18 | zurückgeholt und wieder heraus: 10,57 → 10,57 s, der Satz daneben bleibt |
+| AE19 | abgebrochen: Stil Doku und „Normal“ bleiben gewählt, „Neu berechnen“ startet die Automatik damit |
 | GS6, GS7 | Kein Knopf über 18 Zeichen; Abstände in den Bereichen 0, 2, 8 und 16 |
 | GS17 | Finger auf einem Reiter: nach 150 ms heller (1,12-fach) und kleiner (0,94-fach); ohne Finger wieder wie vorher |
 | GS22 | 96 Punkte am Anfang der Liste gezogen, der Inhalt gibt 18 nach und federt zurück |
@@ -1421,7 +1429,7 @@ Gemessen am 19. Dezember 2026, alle J1 bis J8 bestanden. Gelesen wie gefilmt: ge
 0,8 s kurz und ohne Ton, jeweils Länge und Ton höchstens 0,1 s daneben (J1). Gedreht steht das fertige Video richtig herum
 (J2), quer wird es 1080 × 1920 (J3), ohne Ton „Es musste nichts raus.“ (J4). Abgeschnittene Datei: Der Kopf verspricht 10 s,
 lesbar sind 3,10 s, die App nimmt 3,09 s, der Ton reicht bis 3,2 s, und die Meldung sagt „ist nur bis 0:03 vollständig“
-(J5; vorher ein Video von 1,1 s). Ohne Index nach 1 s „Dieses Video ließ sich nicht öffnen. Nimm ein anderes.“ Tondatei: „Das ist eine Tondatei, kein Video.“, das nächste Video beginnt ohne Musik (J6).
+(J5; vorher ein Video von 1,1 s). Ohne Index nach 1 s ein eigener Bildschirm (seit dem 1. Januar 2027: „Das Video geht nicht auf“; „Weitermachen“ am Start öffnet das Video von vorher, und was ohne Video liegen blieb, liegt auch nach einem Neustart nicht unter dem nächsten). Tondatei: „Das ist eine Tondatei, kein Video.“, das nächste Video beginnt ohne Musik (J6).
 HEVC: nach 1 s „Das Bild in „hevc.mp4“ kann dieses Gerät nicht lesen. MP4 (H.264) geht immer.“ (J7). Gesang über den
 einfachen Weg: „Als Gesang geschnitten, Ton abgemischt.“ (J8; seit dem 23. Dezember 2026 heißt der Satz „Als Gesang
 erkannt: gestimmt und abgemischt.“).

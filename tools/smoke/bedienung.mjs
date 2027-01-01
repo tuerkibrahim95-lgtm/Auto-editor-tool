@@ -26,6 +26,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 import { fachIn, glasFehler, glasIn, scanIn as scan } from './bedien-mass.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -81,7 +82,7 @@ const check = (ok, what, info = '') => { console.log(`${ok ? 'OK  ' : 'FEHL'} ${
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 console.log(`Chrome ${browser.version()}`);
 const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-const page = await ctx.newPage();
+const page = inRuhe(await ctx.newPage());
 const errors = [];
 page.on('pageerror', e => errors.push(String(e && e.message || e)));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });

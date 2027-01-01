@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -30,7 +31,7 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true, 
 const out = [];
 for (const file of files) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage();
+  const page = inRuhe(await ctx.newPage());
   page.on('pageerror', e => console.log('Fehler der Seite:', String(e && e.message || e)));
   await page.addInitScript(() => {
     window.SPAppNative = { info: () => JSON.stringify({ version: 'test', build: 0, model: 'x', webview: 'chrome' }), hasKey: () => false, keepScreenOn() {}, immersive() {}, openSettings() {}, saveBegin: () => 's', saveChunk: () => true, saveEnd: () => '', shareLast: () => false, claude() {}, claudeCancel() {}, askKey() {} };

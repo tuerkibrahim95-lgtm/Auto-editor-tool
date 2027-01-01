@@ -25,6 +25,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -76,7 +77,7 @@ console.log(`Chrome ${browser.version()}`);
 // merk: was der einfache Weg sich gemerkt haben soll (zum Beispiel { regie: 'an' }); ohne Angabe wie beim ersten Öffnen
 const seite = async (merk = null) => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage(), errors = [];
+  const page = inRuhe(await ctx.newPage()), errors = [];
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
   await page.addInitScript(() => {

@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 import { singe, LIEDER, SR } from './gesang-synth.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -81,7 +82,7 @@ const kurz = ms => new Promise(r => setTimeout(r, ms));
 const until = async (page, fn, ms) => { const t = Date.now(); for (;;) { if (await page.evaluate(fn)) return true; if (Date.now() - t > ms) return false; await kurz(300); } };
 const seite = async () => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage(), errors = [];
+  const page = inRuhe(await ctx.newPage()), errors = [];
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text().slice(0, 300)); });
   await page.addInitScript(() => {
