@@ -1505,7 +1505,8 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
   und vielen Clips kostet das je Clip ein paar Sekunden. Die Musik beginnt in jedem Clip von vorn.
 - **Ein Satz, zweimal aufgenommen mit einem anderen Haupt- oder Zahlwort**, bleibt zweimal im Video („Die meisten Leute …“, „Die meisten
   Menschen …“): Er sieht aus wie eine gewollte Gegenüberstellung. Ein Tipp auf „Raus“ nimmt einen davon weg.
-- **HEIC ist auf einem echten Handy noch nicht gesehen** (M8). Der Lauf am Emulator wählt eins aus und schreibt das Ergebnis auf.
+- **HEIC ist auf einem echten Handy noch nicht gesehen** (M8). Am Emulator (Android 15, Lauf 24, 1. Januar 2027) ging ein HEIC-Foto durch
+  Androids Fotoauswahl und stand danach als JPG mit 1200 × 1600 Punkten im Projekt; solange stand oben „Wird hinzugefügt …“.
 - **Ein Videoschreiber, der stehen bleibt** (G6), ist am Rechner nachgestellt, nicht an einem Handy erlebt.
 
 ### Hintergrund: am Handy noch nicht gemessen (G1, H8)

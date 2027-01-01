@@ -255,7 +255,7 @@ const o25 = await bereiche(page), erstes = await page.evaluate(() => { const f =
 await page.locator('#ef-gesang').tap(); await bereit(page); await regler(page, 60, true); await gestimmt(page, 0.6); await zurueck(page);
 const D2 = await lage(page), z25b = await page.evaluate(() => (document.getElementById('ef-gesang') || {}).innerText || ''); await zurueck(page); const D3 = await lage(page);
 E.I25 = { text: t25, zeile: z25, zeile2: z25b, nach: D3.multi, bereiche: o25 };
-check(D1.screen === 'aendern' && !o25.some(b => /^Schnitt/.test(b)) && o25.includes('Ton*') && erstes === 'ef-gesang' && !/Wie viel rausschneiden/.test(t25) && !/Musik hinzufügen/.test(t25) && !/Rauschen/.test(t25) && /Stil/.test(t25) && /Bildbearbeitung/.test(t25) && /^Gesang stimmen\s+90 %, Deutlich\./.test(z25)
+check(D1.screen === 'aendern' && !o25.some(b => /^Schnitt/.test(b)) && o25.includes('Ton*') && erstes === 'ef-gesang' && !/Wie viel rausschneiden/.test(t25) && !/Musik hinzufügen/.test(t25) && !/Rauschen/.test(t25) && /Stil/.test(t25) && /Helligkeit und Farben/.test(t25) && /^Gesang stimmen\s+90 %, Deutlich\./.test(z25)
   && D2.screen === 'aendern' && D2.multi.tune === 0.6 && /60 %, Pop\./.test(z25b) && D3.screen === 'fertig' && D3.multi.tune === 0.9 && D3.sichern && !D3.neu,
   'I25 „Ändern“ bei Gesang: nur was dort wirkt (kein Schnitt als Text, kein „Wie viel rausschneiden?“, keine Musik, kein Rauschen); offen ist der Ton, „Gesang stimmen“ steht dort als Erstes und nennt die Stärke; eine neue Stärke bleibt bis „Zurück, nichts ändern“',
   `${o25.join(' ')}; „${z25.replace(/\n/g, ' · ')}“ → „${z25b.replace(/\n/g, ' · ')}“ → nach „Zurück, nichts ändern“ ${D3.multi.tune}`);
@@ -337,7 +337,7 @@ check(BED.length === 5 && !schlecht29.length,
   await waehlen(p6, V('echt')); await dazu('#ef-musik', M[0]); const h6 = await p6.evaluate(() => document.getElementById('ef-musik').getAttribute('aria-label'));
   const ok6 = await los(p6), A6 = await spuren(), T6 = await p6.evaluate(() => (document.querySelector('#einfach .ef-s') || {}).innerText || '');
   // Zurück zu Schritt 2: Die Musik steht noch da, eine andere ersetzt sie
-  await zurueck(p6); await kurz(600); const s6 = await p6.evaluate(() => ({ screen: window.SP.einfach.bildschirm(), musik: (document.getElementById('ef-musik') || { getAttribute: () => '' }).getAttribute('aria-label') }));
+  await zurueck(p6); await kurz(600); if (await p6.evaluate(() => window.SP.einfach.bildschirm()) === 'start') { await p6.locator('#ef-weiter').tap(); await kurz(700); } const s6 = await p6.evaluate(() => ({ screen: window.SP.einfach.bildschirm(), musik: (document.getElementById('ef-musik') || { getAttribute: () => '' }).getAttribute('aria-label') }));
   let B6 = null, ok7 = false; if (s6.screen === 'stil') { await dazu('#ef-musik', M[1]); ok7 = await los(p6); B6 = await spuren(); }
   E.I38 = { h6, A6, T6, s6, B6 };
   check(ok6 && A6.lied && A6.ton.length === 1 && /m1/.test(A6.ton[0]) && Math.abs(A6.dur - 9.1) < 0.7, 'I38 Musik unter einem gesungenen Video: eine Tonspur, und der Clip hört mit dem Video auf (die Musik läuft nicht ohne Bild weiter)', `${A6.ton.join(', ')}; ${z(A6.dur)} s (Video 9,1 s, Musik 40 s)`);

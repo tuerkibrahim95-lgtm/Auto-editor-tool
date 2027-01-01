@@ -834,7 +834,7 @@
     const l = [r.slips && zahl(r.slips, 'Versprecher', 'Versprecher'), r.fill && zahl(r.fill, 'Ähm', 'Ähms'), r.pauses && zahl(r.pauses, 'Pause', 'Pausen')].filter(Boolean);
     // ohne eigene Funde der Automatik: „Es musste nichts raus“, aber nicht, wenn deine Ansagen etwas herausgeschnitten haben
     const hand = S.raus.length, s = l.length ? und(l) + ' raus' : r.ansagenOk || hand ? '' : 'Es musste nichts raus';
-    const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + r.ansagenOk + ' Ansagen umgesetzt.') : '';
+    const a = r.ansagenOk ? (r.ansagenOk === 1 ? ' Eine Ansage umgesetzt.' : ' ' + String(WORT[r.ansagenOk - 2] || r.ansagenOk).replace(/^./, c => c.toUpperCase()) + ' Ansagen umgesetzt.') : '';
     // Studio-Look (app/studio.js): mehrere Szenen mit verschiedenem Licht, jede für sich gemessen
     const z = r.szenen > 1 ? ' Licht in ' + (WORT[r.szenen - 2] || r.szenen) + ' Szenen angepasst.' : '';
     // Videos und Fotos per Ansage (app/regie.js)
