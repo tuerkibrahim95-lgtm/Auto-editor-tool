@@ -205,6 +205,18 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
   await ctx.close();
 }
 
+{ // J6: ein Bild statt eines Videos. Und: Was ohne Video liegen blieb, liegt nach einem Neustart nicht unter dem nächsten
+  const { ctx, page, errors } = await seite(), BILD = path.join(DIR, 'j6.png'); ff('-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', BILD);
+  await waehlen(page, BILD); await gelesen(page); const a = await page.evaluate(() => ({ h: (document.querySelector('#einfach .ef-h1') || {}).textContent || '', los: !!document.getElementById('ef-los') }));
+  await waehlen(page, V('kurz')); await until(page, () => !window.SP.importing() && window.SP.P.takes.length > 0, 120000); await kurz(500); const b = await lage(page);
+  check(a.h === 'Das ist ein Bild' && !a.los && b.takes === 1 && !b.assets.includes('image') && !errors.length, 'J6 Bild statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne dieses Bild', `„${a.h}“; danach ${b.assets.join(', ')}`);
+  await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000); await waehlen(page, V('ton')); await gelesen(page); await kurz(1500);
+  await page.evaluate(() => window.SP.store.flush()); await page.reload(); await page.waitForFunction(() => window.SP && window.SP.ready === true && window.SP.einfach, null, { timeout: 120000 }); await kurz(500);
+  const alt = await page.evaluate(() => ({ assets: Object.values(window.SP.P.assets).map(x => x.kind), s: window.SP.einfach.bildschirm() })); await waehlen(page, V('kurz')); await until(page, () => !window.SP.importing() && window.SP.P.takes.length > 0, 120000); await kurz(500); const c = await lage(page);
+  check(c.takes === 1 && !c.musik && !c.assets.includes('audio'), 'J6 Tondatei gewählt, App neu gestartet, dann ein Video: Die Tondatei liegt nicht als Musik darunter', `nach dem Neustart offen: ${alt.assets.join(', ') || 'nichts'}; danach ${c.assets.join(', ')}`);
+  await ctx.close();
+}
+
 /* ---------- J7: ein Video, das dieses Gerät nicht lesen kann ---------- */
 {
   const { ctx, page, errors } = await seite(), t = Date.now();

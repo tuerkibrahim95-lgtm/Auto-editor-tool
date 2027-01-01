@@ -318,7 +318,7 @@ await tap('#ef-schnittton', { extra: true });
 await until(async () => (await screen()) === 'schnittton', 5000, 'Ton am Schnitt');
 await simple('schnittton');
 const q1 = await tonLage(), qSoll = q0.sfx ? q0.cut : 'aus';
-check(/\S/.test(q0.zeile) && q1.wahl.length === 7 && q1.wahl.filter(w => w.an).length === 1 && q1.wahl.find(w => w.an).k === qSoll && /Tipp einen an/.test(q1.lead) && (q1.stellen === 0 ? /keinen Übergang/.test(q1.lead) : /an (einer Stelle|\d+ Stellen)/.test(q1.lead)),
+check(/\S/.test(q0.zeile) && q1.wahl.length === 7 && q1.wahl.filter(w => w.an).length === 1 && q1.wahl.find(w => w.an).k === qSoll && /^Tippe auf ein Geräusch, um es zu hören\./.test(q1.lead) && (q1.stellen === 0 ? /keinen Übergang/.test(q1.lead) : /an (einer Stelle|\d+ Stellen)/.test(q1.lead)),
   'Q6 „Geräusch am Schnitt“ steht unter „Ändern“ im Bereich Ton: sieben Möglichkeiten, die geltende ist markiert, der Text sagt, wie oft er zu hören ist', `${q0.zeile} · ${q1.lead}`);
 await page.locator('#einfach .ef-toene button[data-ton="kamera"]').tap(); await page.waitForTimeout(300);
 const q2 = await tonLage();
@@ -443,7 +443,7 @@ if (bericht && bericht.runs) {
   const alt2 = W3.karten[i2], set2 = new Set(alt2.ids), w2alt = W3.worte[alt2.asset].filter(w => set2.has(w.i));
   await tap('#' + W3.Z[i2].id, { extra: true });
   await page.locator('#ef-zi').fill(alt2.text + ' wirklich'); await tap('#einfach .ef-uzl li.offen .ef-ja', { extra: true }); await page.waitForTimeout(300);
-  const W4 = await wLage(), rest0 = W3.worte[alt2.asset].filter(w => !set2.has(w.i)), ids0 = new Set(W3.worte[alt2.asset].map(w => w.i)), neu2 = W4.worte[alt2.asset].filter(w => !ids0.has(w.i)), rest1 = W4.worte[alt2.asset].filter(w => ids0.has(w.i));
+  const W4 = await wLage(), rest0 = W3.worte[alt2.asset].filter(w => !set2.has(w.i)), ids0 = new Set(rest0.map(w => w.i)), neu2 = W4.worte[alt2.asset].filter(w => !ids0.has(w.i)), rest1 = W4.worte[alt2.asset].filter(w => ids0.has(w.i));      // neu2: die ganze Zeile; was vorn gleich blieb, behält Kennung und Zeit
   const s0 = w2alt[0].s, e0 = w2alt[w2alt.length - 1].e;
   check(neu2.length === w2alt.length + 1 && neu2.every(w => w.s >= s0 - 0.001 && w.e <= e0 + 0.001) && neu2.map(w => w.t).join(' ') === alt2.text + ' wirklich' && JSON.stringify(rest0) === JSON.stringify(rest1),
     'N3 ein Wort mehr: Die Zeiten werden nur in dieser Zeile neu verteilt, alles andere bleibt', `${w2alt.length} → ${neu2.length} Wörter in ${s0.toFixed(2)} bis ${e0.toFixed(2)} s`);
@@ -689,6 +689,13 @@ if (!SCHNELL) {
     const A5 = await dazu('#ef-musik', [MUSIK2]); await q.evaluate(() => window.SP.undo()); await q.waitForTimeout(700);
     const A6 = await q.evaluate(() => ({ ml: document.getElementById('ef-musik').getAttribute('aria-label'), b: document.getElementById('ef-bilder').textContent.trim() }));
     check(/^Musik ist dabei: m5-andere\.wav/.test(A5.ml) && /^Musik ist dabei: m5-musik\.wav/.test(A6.ml) && A6.b === '3 Bilder', 'M5 Musik ersetzt und mit „Rückgängig“ zurückgeholt: Der Knopf nennt wieder die vorige, die Bilder bleiben', `„${A5.ml}“ → „${A6.ml}“`);
+    // M9: Falsch gewählt? Ein Tipp nimmt ein Bild oder die Musik wieder heraus, „Rückgängig“ holt es zurück
+    const dabei9 = () => q.evaluate(() => ({ l: [...document.querySelectorAll('#ef-bildnr button')].map(b => b.textContent.trim() + ' ' + Math.round(Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))), b: document.getElementById('ef-bilder').textContent.trim(), m: !!window.SP.P.music, n: Object.values(window.SP.P.assets).filter(a => a.kind === 'image').map(a => a.name).sort().join() }));
+    const D0 = await dabei9(); await q.locator('#ef-bildnr .ef-bildnr-e').nth(1).tap(); await q.waitForTimeout(500); const D1 = await dabei9();
+    await q.locator('#toasts button', { hasText: 'Rückgängig' }).last().tap(); await q.waitForTimeout(600); const D2 = await dabei9();
+    await q.locator('#ef-bildnr .ef-bildnr-m').tap(); await q.waitForTimeout(500); const D3 = await dabei9(); await q.locator('#toasts button', { hasText: 'Rückgängig' }).last().tap(); await q.waitForTimeout(600); const D4 = await dabei9();
+    check(D0.l.length === 4 && D0.l.every(x => +x.split(' ').pop() >= 48) && D1.b === '2 Bilder' && D1.l.length === 3 && D1.m && D2.b === '3 Bilder' && D2.n === D0.n && !D3.m && D3.b === '3 Bilder' && D4.m && D4.n === D0.n,
+      'M9 Ein falsches Bild oder die Musik nimmt ein Tipp in Schritt 2 wieder heraus, und „Rückgängig“ holt es zurück', `${D0.l.join(', ')} → ${D1.b}, zurück ${D2.b}; Musik ${D3.m ? 'noch da' : 'heraus'}, zurück ${D4.m ? 'da' : 'weg'}`);
   }
   await ctx2.close();
 }

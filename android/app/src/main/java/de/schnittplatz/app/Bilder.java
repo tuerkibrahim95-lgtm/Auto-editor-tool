@@ -18,7 +18,7 @@ import java.io.InputStream;
 /**
  * Bilder, die die Web-Ansicht nicht lesen kann, für sie umwandeln (docs/ABNAHME.md, M8): HEIC und HEIF (so sichern viele
  * Handys ihre Fotos) und sehr große Fotos, die ganz ausgepackt nicht in den Speicher passen. Android selbst kann beides. Das
- * Ergebnis liegt als JPG im Zwischenspeicher der App; das Foto in der Galerie bleibt unberührt. Ein Recht braucht das nicht:
+ * Ergebnis liegt als JPG (mit durchsichtigen Stellen als PNG) bei der App, bis sie neu startet; das Foto in der Galerie bleibt unberührt. Ein Recht braucht das nicht:
  * Gelesen wird nur, was gerade ausgewählt wurde.
  */
 final class Bilder {
@@ -30,7 +30,7 @@ final class Bilder {
 
     /** Beim Start: was vom letzten Mal übrig ist. Die Seite hat ihre eigene Kopie im Projekt. */
     static void aufraeumen(Context c) {
-        File[] alt = new File(c.getCacheDir(), "bilder").listFiles();
+        File[] alt = new File(c.getNoBackupFilesDir(), "bilder").listFiles();
         if (alt == null) return;
         for (File d : alt) {
             File[] in = d.listFiles();
@@ -77,11 +77,12 @@ final class Bilder {
                 dec.setTargetSize(Math.max(1, Math.round(s.getWidth() * k)), Math.max(1, Math.round(s.getHeight() * k)));
                 dec.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
             });
-            File ordner = new File(c.getCacheDir(), "bilder/" + Long.toString(System.nanoTime(), 36));
+            File ordner = new File(c.getNoBackupFilesDir(), "bilder/" + Long.toString(System.nanoTime(), 36));
             if (!ordner.mkdirs()) return u;
-            File f = new File(ordner, name + ".jpg");
+            boolean klar = b.hasAlpha();
+            File f = new File(ordner, name + (klar ? ".png" : ".jpg"));
             try (FileOutputStream o = new FileOutputStream(f)) {
-                if (!b.compress(Bitmap.CompressFormat.JPEG, 94, o)) return u;
+                if (!b.compress(klar ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 94, o)) return u;
             } finally {
                 b.recycle();
             }

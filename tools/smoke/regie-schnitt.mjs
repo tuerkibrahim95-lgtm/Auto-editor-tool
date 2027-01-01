@@ -539,13 +539,17 @@ for (const [sag] of [['Untertitel größer'], ['Bild heller'], ['ganz nah'], ['g
 {
   const lauf = sag => { const W = woerter('Hallo Leute. Hier ist mein Kater. / ' + sag + ' / Und hier ist mein Hund.'), F = R.finden(W, {}); return { F, e: F.liste }; };
   // „ausblenden“, „weg“, „doch nicht“ und eine Berichtigung blenden nichts ein
-  for (const sag of ['Regie, Bild zwei ausblenden.', 'Regie, Bild zwei wieder weg.', 'Regie, Bild zwei doch nicht.', 'Regie, Bild zwei nicht einblenden.', 'Regie, Bild zwei, nein, Bild drei.', 'Regie, Bild 1 und 2.']) {
+  for (const sag of ['Regie, Bild zwei ausblenden.', 'Regie, Bild zwei wieder weg.', 'Regie, Bild zwei doch nicht.', 'Regie, Bild zwei nicht einblenden.', 'Regie, Bild zwei, nein, Bild drei.', 'Regie, Bild 1 und 2.', 'Regie, Bild elf ausblenden.', 'Regie, Bild zwei lieber nicht.', 'Regie, Bild zwei ausblenden, jetzt wird gekocht.', 'Regie, Bild eins, zwei und drei.']) {
     const { e } = lauf(sag), ein = e.some(x => x.status === 'ok' && x.aktionen.some(a => a.typ === 'video' && !a.ende && a.nr)), frage = e.length > 0 && e.every(x => x.status !== 'ok' || x.aktionen.every(a => !a.nr));
     check(!ein && e.length > 0 && frage, `V21 „${sag}“ blendet nichts ein: beendet die Einblendung oder fragt nach`, e.map(x => x.status + ' ' + JSON.stringify(x.aktionen)).join(' | '));
   }
   // Ansagen aus dem Kern nach „Regie,“: umgesetzt oder gefragt, nie ohne ein Wort übergangen
   for (const sag of ['Regie, Bild zwei und Bild drei.', 'Regie, Bild eins, dann Bild zwei.', 'Regie, Video eins und Bild zwei.', 'Regie, das kannst du rausschneiden.', 'Regie, hier schneiden.', 'Regie, Schnitt.', 'Regie, Bild 25.']) {
     const { e } = lauf(sag); check(e.length > 0, `V21 „${sag}“ wird umgesetzt oder gefragt, nie stumm übergangen`, e.map(x => x.status).join(', ') || 'kein Eintrag');
+  }
+  // Wer nach der Ansage weiterredet, wurde verstanden: Sie wird umgesetzt, nicht gefragt und nicht übergangen
+  for (const [sag, typ] of [['Regie, das eben raus, das Bild war schlecht.', 'raus'], ['Regie, die letzten zehn Sekunden raus, Bild war unscharf.', 'raus'], ['Regie, das eben raus, Video war dunkel.', 'raus'], ['Regie, Bild zwei, das ist mein Bild.', 'video'], ['Regie, Bild zwei, ein schönes Foto.', 'video'], ['Regie, Bild zwei, das Foto mag ich.', 'video']]) {
+    const { e } = lauf(sag); check(e.length === 1 && e[0].status === 'ok' && e[0].aktionen.some(a => a.typ === typ && (typ !== 'video' || a.nr === 2)), `V21 „${sag}“ wird umgesetzt`, e.map(x => x.status + ' ' + JSON.stringify(x.aktionen)).join(' | ') || 'kein Eintrag');
   }
   // … und gewöhnliche Sätze bleiben gewöhnliche Sätze
   for (const satz of ['Die Regie, das war früher meine Schwester.', 'Die Regie hat entschieden, dass wir das Brot schneiden.', 'Regie, das ist ein schöner Beruf.']) {

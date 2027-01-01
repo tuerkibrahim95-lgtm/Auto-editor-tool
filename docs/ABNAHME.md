@@ -73,7 +73,8 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
-| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in keinem Blick (ab zwei) oder in weniger als 80 % der Blicke (ab vier; gesehen wird zweimal je Sekunde des Clips) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos kurz davor und danach hell sind (ohne Vorschaubilder: kein Punkt heller als 2); ein dunkles Video und eine dunkle Strecke darin zählen nicht | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in keinem Blick (ab zwei) oder in weniger als 80 % der Blicke (ab vier; gesehen wird zweimal je Sekunde des Clips) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos kurz davor und danach hell sind (ohne Vorschaubilder: kein Punkt heller als 2); ein dunkles Video und eine dunkle Strecke darin zählen nicht; sind in allen Blicken (ab vier) auch die gelesenen Bilder schwarz, gilt der Clip als schwarz, selbst wenn die Vorschaubilder es sind | E |
+| D10 | Die fertige Datei wird nachgesehen: Länge, Bilder und Ton. Fehlt davon etwas oder geht sie nicht auf, sagt es der Bildschirm | „Mit dieser Datei stimmt etwas nicht. Sieh sie dir ganz an oder rechne sie noch einmal.“ mit „Noch einmal rechnen“; der Clip bleibt da und lässt sich sichern. Kommt nur der Decoder beim Nachsehen nicht mit, ist das kein Mangel der Datei | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 
 ### Ton
 
@@ -120,7 +121,7 @@ Netflix, unabhängig vom Stil. Die **Karten im Bild** folgen dem gewählten Stil
 | W1 | Schnitt an der Wortgrenze: Ein Wort wird herausgeschnitten wie beim Löschen im Text. Die linke Kante muss zwischen dem Ende des Vorgängers und dem Beginn des Worts liegen, die rechte zwischen dem Ende des Worts und dem Beginn des Nachfolgers | 90 % der Schnitte höchstens 30 ms außerhalb, keiner über 80 ms | E: 30 ms ist etwa ein Plosiv. Mehr hört man als abgeschnittenen Anlaut oder als Rest des gelöschten Worts |
 | W2 | Mitschrift ohne Lücke: Bleibt die Spracherkennung bei Wiederholungen in einer Schleife hängen („bla bla bla, bla bla bla“), nimmt sie die Schleife zurück und schreibt weiter. Aufnahme W (`tools/quality/referenz/sprache-w.mp4`, gewollte Wiederholungen, kein Versprecher) | jeder Satz der Aufnahme steht in der Mitschrift (mindestens 60 % seiner Wörter); Gegenprobe mit dem alten Abbruch: Sätze fehlen | E: Ibos Testvideo vom 14. Dezember 2026 (ein gekürztes „bla bla bla“). Vorher brach die Mitschrift an der Schleife ab, und die Automatik schnitt alles danach im selben Abschnitt als Geräusch heraus |
 | W3 | Gewollte Wiederholungen bleiben: Nach der Automatik (wie im einfachen Weg, Stil Hollywood) ist jedes Wort der Aufnahme W noch ganz da | kein Wort unter 97 % im fertigen Video, die ersten 60 ms und die letzten 80 ms je mindestens 90 %; die Automatik hat Pausen geschnitten; Gegenprobe mit dem alten Abbruch: mindestens 5 Wörter fehlen | E |
-| W4 | Versprecher-Suche am Text (`tools/smoke/versprecher-korpus.json`): gewollte Wiederholungen („komm, komm, komm“, „wirklich, wirklich“, „Hallo hallo“, „und so weiter, und so weiter“, „bla bla, bla bla“) bleiben; echte Versprecher (gestottert, neu angesetzt, abgebrochenes Wort, „äh“) fliegen raus, genau die gemeinten Wörter | 58 von 58 Sätzen ohne Schnitt; 12 von 12 Versprechern genau geschnitten | E: Ibos Klage vom 15. Dezember 2026 („Schnitt mitten im Satz“) |
+| W4 | Versprecher-Suche am Text (`tools/smoke/versprecher-korpus.json`): gewollte Wiederholungen („komm, komm, komm“, „wirklich, wirklich“, „Hallo hallo“, „und so weiter, und so weiter“, „bla bla, bla bla“) bleiben; echte Versprecher (gestottert, neu angesetzt, abgebrochenes Wort, „äh“) fliegen raus, genau die gemeinten Wörter | Seit dem 1. Januar 2027 mit 329 Sätzen (mit „um“, „falsch“, „nochmal“, „Schnitt“, Gegenüberstellungen, zweiter Aufnahme, Nachlauf): alle. Davor: 58 von 58 Sätzen ohne Schnitt; 12 von 12 Versprechern genau geschnitten | E: Ibos Klage vom 15. Dezember 2026 („Schnitt mitten im Satz“) |
 | W5 | Leise gesprochen: Aufnahme C mit Satzenden 20 und 26 dB leiser und mit Satzanfängen 20 dB leiser, dazu gleichmäßiges Raumrauschen (−62 dBFS). Pausen beginnen erst nach dem gehörten Ende eines Worts (Vosk) und enden vor seinem gehörten Beginn | wie W3: jedes Wort ganz da; Gegenprobe ohne gehörte Grenzen: mindestens ein leises Ende angeschnitten | E: Ibos Klage vom 15. Dezember 2026 („Satzenden fehlen“) |
 
 ### Übergänge
@@ -232,9 +233,11 @@ verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
 | --- | --- | --- | --- |
 | G1 | App-Teil: Solange die Seite arbeitet, laufen Dienst und Benachrichtigung, der Prozessor bleibt wach, die Ansicht bleibt für die Seite sichtbar. Danach endet alles | im Bau: App übersetzt, Dienst und Rechte stehen in der Paketbeschreibung. Wirkung: H8 | N: Android, Dienste im Vordergrund (Art „mediaProcessing“ ab Android 15, davor „dataSync“; ab Android 15 höchstens 6 Stunden am Tag) |
 | G2 | Seite verdeckt nach „Los geht’s“: Der einfache Weg läuft bis zum fertigen Video. Gleiche Schnitte, Wörter, Untertitel, Zahl der Bilder und Länge wie sichtbar; das Video besteht die Prüfung der Seite | höchstens 25 % langsamer als sichtbar (oder 20 s) | E |
-| G3 | Die App erfährt Beginn, Fortschritt und Ende: eine Meldung „arbeitet“ zu Beginn, der Fortschritt läuft nie zurück und erreicht mindestens 90 %, genau ein Ende; nach einem fertigen Video heißt der Hinweis „Dein Video ist fertig“ | alle geprüft, sichtbar und verdeckt | E |
+| G3 | Die App erfährt Beginn, Fortschritt und Ende: eine Meldung „arbeitet“ zu Beginn, der Fortschritt läuft nie zurück und erreicht mindestens 90 %, genau ein Ende; nach einem fertigen Video heißt der Hinweis „Dein Clip ist fertig“ | alle geprüft, sichtbar und verdeckt | E |
 | G4 | Zurück im Vordergrund: Bildschirm „Fertig“, das Video lässt sich abspielen, nichts wird neu geladen | bestanden | E |
 | G5 | Abbrechen beendet die Meldung an die App, ohne „fertig“ zu behaupten | bestanden | E |
+| G6 | Der Videoschreiber des Handys bleibt stehen (20 s ohne ein Lebenszeichen) | die App fängt einmal von selbst neu an; hilft das nicht, sagt sie es auf Deutsch, statt für immer bei derselben Prozentzahl zu stehen. War nur die ganze App eingefroren, zählt die Lücke nicht | E, gefunden beim Gegenlesen am 1. Januar 2027; am Rechner mit Attrappen geprüft |
+| G7 | Fertig geworden, während die App nicht vorn ist (auch bei gesperrtem Handy, wo die Seite sich für sichtbar hält) | der Clip liegt genau einmal in der Galerie, die Benachrichtigung sagt es nur, wenn es stimmt; er läuft erst los, wenn die App wieder vorn ist. Im Vordergrund fertig geworden: Gesichert wird erst mit „Clip sichern“, und zwei schnelle Tipps legen ihn einmal ab. Abgebrochen: nichts wird gesichert | E |
 | L1 | Laden liest nur den Ton: gelesene Menge im Verhältnis zum Ton der Datei (zwei Minuten, Bild und Ton im Sekundentakt abwechselnd wie in einer Handy-Aufnahme) | höchstens das Doppelte | E |
 | L2 | Laden bei verdeckter Seite | höchstens 50 % länger als sichtbar (oder 2 s) | E |
 | L3 | „Los geht’s“ ist tippbar, während das Video noch gelesen wird; das Lesen läuft hinter dem Fortschritt zu Ende, dann beginnt die Automatik von selbst. Zwischen Auswahl und Lesen steht nie „ließ sich nicht öffnen“ | bestanden | E |
@@ -243,6 +246,7 @@ verdeckte Seiten (`tools/smoke/hintergrund.mjs`).
 | L6 | Am Startbildschirm steht das ladende Video („Weiter mit deinem Video (wird geladen, 42 %)“) und führt zurück zum Stil | der Anteil läuft mit, höchstens alle 120 ms; ein Tippen geht dabei nie verloren | E |
 | L7 | Ein weiteres Video während des Ladens ist ein neues Projekt | am Ende ein Video im Projekt (vorher: zwei Videos hintereinander in einem Clip) | E |
 | L8 | Wer nur auswählt und die App verlässt: Die Benachrichtigung zeigt „Video wird gelesen · 42 %“ und meldet am Ende „Dein Video ist geladen“ | der Balken der Benachrichtigung bleibt dem Vorgang danach vorbehalten (G3: er läuft nie zurück) | E |
+| L9 | Die Auswahl öffnet sich sofort, auch wenn die App beim Start noch ihr letztes Projekt liest | die gewählten Videos landen im neuen Projekt; zweimal gewählt: nur das zuletzt Gewählte; „Weitermachen“ und gleich etwas Neues gewählt: das Neue bleibt | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 | P1 | Platz: Die App behält die Kopie des Videos nur für die drei zuletzt bearbeiteten Projekte (und das offene). Ältere Projekte bleiben in der Liste; ihr Video wählt man beim Öffnen noch einmal aus | nach fünf Videos höchstens 3 Kopien, 5 Projekte | E |
 
 ### Korrekturen nach dem ersten Testclip vom Handy
@@ -284,7 +288,7 @@ Der sichtbarste Fehler, der noch durchrutschte: ein falsch erkanntes Wort im Unt
 |---|---|---|---|
 | N1 | „Etwas ändern“ führt zu „Untertitel prüfen“, wenn Untertitel an sind und das Video Wörter hat | „Etwas ändern“ bleibt bei höchstens 8 Bedienelementen (E2) | E |
 | N2 | Der Bildschirm zeigt die Zeilen, wie sie im Video stehen: nur was nach dem Schneiden zu hören ist, in der Reihenfolge des Videos, mit Zeit | Zeile für Zeile gleich den Karten des Videos; ab 200 Zeilen „Weitere Zeilen zeigen“ | E |
-| N3 | Zeile antippen, Text berichtigen, bestätigen (Haken oder „Fertig“ der Tastatur). Gleich viele Wörter behalten ihre Zeiten; bei mehr oder weniger Wörtern wird nur in dieser Zeile neu verteilt; „Abbrechen“ lässt die Zeile; ein leeres Feld nimmt sie heraus | Textfeld mindestens 16 px Schrift und 48 px hoch (kein Zoomen, treffbar); außerhalb der Zeile ändert sich kein Wort und keine Zeit | E |
+| N3 | Zeile antippen, Text berichtigen, bestätigen (Haken oder „Fertig“ der Tastatur). Getipptes gilt auch ohne den Haken, wenn man „Fertig“, den Pfeil oder die nächste Zeile antippt; ein leeres Feld nur mit dem Haken. Gleich viele Wörter behalten ihre Zeiten; bei mehr oder weniger Wörtern wird nur in dieser Zeile neu verteilt: Was vorn und hinten gleich ist, behält seine Zeit, und herausgeschnittene Wörter dazwischen bleiben unangetastet; „Abbrechen“ lässt die Zeile; ein leeres Feld nimmt sie heraus | Textfeld mindestens 16 px Schrift und 48 px hoch (kein Zoomen, treffbar); außerhalb der Zeile ändert sich kein Wort und keine Zeit | E |
 | N4 | „Übernehmen“ rechnet das Video neu, ohne neu zu schneiden; die Berichtigung steht im fertigen Video und im Titel, wenn er dasselbe Wort enthält. „Zurück, nichts ändern“ verwirft alles | das Video ist danach auf dem Stand des Projekts | E |
 | N5 | Wurde genau ein Wort anders geschrieben (nicht nur groß oder klein): Angebot „immer so schreiben“. Gemerkt gilt für die übrigen Stellen dieses Videos und für jedes künftige Video; „nicht mehr merken“ nimmt es zurück | verglichen wird das ganze Wort ohne Satzzeichen; die Liste liegt nur auf diesem Handy, höchstens 300 Einträge | E |
 | N6 | Eine Berichtigung übersteht den Stilwechsel | die Automatik schneidet neu, schreibt aber nur mit, wo noch keine Wörter sind | E |
@@ -348,6 +352,7 @@ Bis hierher prüfte alles nur, was die App mit einer sauber geschriebenen Mitsch
 | V18 | Der Auslöser nach der Stelle statt nach der Schreibweise (Messlauf 69: schnell gesprochen schrieb Whisper „Red“, „Redie“, „Preghi“, in jedem Lauf etwas anderes). Ein einzelnes Wort mit „Re…“ oder „Pre…“ (3 bis 7 Buchstaben, kein gängiges Wort wie „rechts“, „Rest“, „Regel“) gilt als Auslöser, wenn es am Anfang einer Äußerung steht, abgesetzt ist und eine ganz verstandene Ansage zum Schneiden oder mit Tätigkeitswort folgt. Vor der kurzen Form „Bild zwei“ gilt weiter nur, was wie „Regie“ klingt (V16, V17). „Ab hier wieder“ ohne Pause weiter wird immer als Ansage herausgenommen | alle Beispiele verstanden; 16 Gegenbeispiele („Red, Bild 2.“, „Rechts, nächstes Video einblenden.“, „Rest, ab hier raus.“, „Renate, komm mal bitte her.“, „Frei, das eben raus.“ …) ohne Schnitt | E |
 | V19 | **Das Ende einer Ansage ohne „Danke“** (Ibo, 17. Dezember 2026: „Ich wusste bloß nicht, dass ich am Ende Danke sagen muss.“). Bis 2.0.81 endete eine Ansage nur an einem Punkt oder an einer Pause ab 0,7 s; ein „Danke.“ brachte den Punkt mit. Jetzt endet eine Ansage aus dem Kern an ihrem Befehl: am Tätigkeitswort („das eben raus“, „… einblenden“) oder an der kurzen Form („Bild zwei“, „nächstes Bild“). Danach gehört nur noch dazu, was die Ansage ergänzt: eine Dauer in Sekunden („zehn Sekunden lang“, „für fünf Sekunden“), „groß“, „als Vollbild“, das Tätigkeitswort, „bitte“, „danke“. Ein großgeschriebenes Wort ohne Satzzeichen davor, ein Verb dahinter („Groß ist …“, „Zehn Minuten später …“), „bitte abonniert“ und „danke an alle“ gehören zum nächsten Satz. Ein kurzer Satz direkt nach der Ansage, der sie nur ergänzt („Regie, Bild 2. 10 Sekunden.“), gehört dazu. **„Regie“ mitten im Satz** (ohne Satzzeichen und ohne Pause davor) gilt, wenn danach eine ganz verstandene Ansage aus dem Kern ohne freien Namen steht und danach ein deutlicher Schluss kommt; nicht nach „die“, „unsere“, „mit“ und ähnlichen Wörtern, nicht nach einem Verb und nicht, wenn jemand über das Wort spricht („Sag einfach Regie, …“) | 14 Ansagen des Kerns × 6 Enden (Punkt, Komma, nichts, „, danke.“, „. Danke.“, „danke“) × 3 Pausen danach (0,8 s, 0,3 s, keine) × still und lauter Raum (keine Pause hörbar) × 3 Zeichen vor „Regie“ × 3 Schreibweisen × 22 Sätze danach: alle 99.792 richtig (ohne und mit „Danke“ gleich). Gegenprobe mit 28 anderen Sätzen und 12 anderen Formen: alle 6.720 richtig. 41 Fallen mit „Regie“ im gewöhnlichen Satz: keine geschnitten. Korpus unverändert (R1 244 von 244, R2 0 von 100) | E: Ibo, 17. Dezember 2026 |
 | V20 | **Natürliche Formen der Ansagen aus dem Kern** (Politur nach V19, 17. Dezember 2026). Ohne „Danke“ endet eine Ansage an ihrem Befehl; was danach noch dazugehört, muss die App kennen, sonst bleibt es im Video. Verstanden und ganz herausgenommen: das kleine Wort am Ende („Bild zwei rein“, „… dazu“, „… zeigen“), Verben davor („zeig mal Bild zwei“, „nimm Bild zwei rein“), getrennte Verben („blende Bild zwei ein“ war bis 2.0.81 ein Übergang, „schneid Video zwei rein“, „spiel Video zwei ab“, „leg Bild zwei drüber“), „ganz groß“, „im Vollbild“, „in groß“, **„klein“, „in der Ecke“, „oben rechts“ (das Bild steht dann klein oben rechts), „in der Mitte“ (als Karte)**, **„mit Ton“ (wie reinschneiden), „ohne Ton“, „stumm“ (wie einblenden)**, Laute wie „äh“ und „ähm“ in der Ansage, „Bild Nr. 2“, „das 2. Bild“, „Regie, Bild, 2“ (das „Bild“ ist dann kein Ziel wie in „Regie, Bild: heller“), „das kommt raus“, „das muss raus“, „das war nix“, „Bild weg“ während einer Einblendung, „ab hier wieder weiter“, „Wild 2“ und „will 2“ als erstes Wort einer Ansage (so schreibt Whisper „Bild 2“ mit der natürlichen Stimme; „Regie will zwei Takes“ bleibt ein Satz), „Reti“ und „Rettie“ als Auslöser, **„weiter“ allein, solange ein „ab hier raus“ offen ist** (sonst fiel der ganze Rest der Aufnahme weg), ein „Danke.“ bis 2,5 s nach der Ansage. Ein Ort gehört nur dazu, wenn der Satzteil danach deutlich zu Ende ist („Regie, Bild zwei, links der Kater, rechts die Katze“ beschreibt das Bild). „… und so weiter“ oder „… und weiter gehts“ nach einer Ansage bleibt im Video, wenn nichts offen ist (vorher wurde es als zweite Ansage gelesen und die ganze Ansage blieb stehen) | 33 Formen × 12 Sätze danach (auch solche, die wie eine Ergänzung anfangen: „Links seht ihr …“, „Mit Ton ist …“, „Dazu gibt es …“, „Rein in die Küche …“) × 4 Enden × still und laut: alle 3.168 richtig. Elf Abläufe im Zusammenhang (darunter die Schreibweisen aus Messlauf 82), „Regie, Bild, 2“ gegen „Regie, Bild: …“ und sechs Fallen wie verlangt. V19 und der Korpus unverändert | E: Ibo, 17. Dezember 2026 (Politur) |
+| V21 | Nie das Gegenteil, nie stumm: „Bild zwei ausblenden“, „doch nicht“, „lieber nicht“, „Bild eins, zwei und drei“ | nichts wird eingeblendet, was weg sollte; was die App nicht sicher umsetzen kann, wird zur Rückfrage. Wer nach einer Ansage einfach weiterredet („das eben raus, das Bild war schlecht“), wurde verstanden. Geht von einer Ansage nichts („Bild 12“, das es nicht gibt), fragt die Regie nach; „zurück“, wenn nichts mehr läuft, ist erfüllt | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 | V16 | Was die Spracherkennung wirklich schreibt: Ein Wort, das nur wie „Regie“ klingt („Egi“, „Engie“, „Beggy“, „Reggie“, „Reschi“), gilt als Auslöser, wenn es deutlich abgesetzt ist und dahinter eine ganz verstandene Ansage aus dem Kern mit mindestens zwei Wörtern steht, die bis zur Pause oder zum Satzende reicht („zurück“ allein nur, solange eine Einblendung läuft). „aus“ gilt als „raus“, wenn die Ansage sonst nichts enthält („das eben aus“, „ab hier aus“, „die letzten 10 Sekunden aus“) | alle Beispiele verstanden; 14 Gegenbeispiele („Egi, mehr Kontrast.“, „Peggy, komm mal bitte her.“, „Regen, Bild zwei.“ …) ohne Schnitt; „Untertitel aus“ bleibt, was es ist | E |
 
 Kein Schaden heißt: Jeder Satz, der bleiben soll, ist zu mindestens 80 % im Video; kein gewöhnlicher Satz steht als Ansage in der Liste.
@@ -371,6 +376,8 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | M5 | Musik und Bilder haben in Schritt 2 je einen eigenen Knopf (bis 3.0.123 ein gemeinsamer, „Musik, Bilder“). „Musik“ fragt nach einer Tondatei, „Bilder“ nur nach Bildern und nach mehreren auf einmal: Für Bilder allein öffnet Android seine Fotoauswahl oder die Galerie des Handys statt der allgemeinen Dateiliste | beide Knöpfe stehen mit der Sprache in einer Zeile, auch bei 360 Punkten Breite (mit „Deutsch“ und einer zweistelligen Zahl von Bildern; ein längerer Sprachname rückt wie bisher in die nächste Zeile); nach Musik und Bildern nacheinander ist beides im Projekt; der Knopf zeigt statt des Plus einen Haken und bei Bildern die Zahl | E, nach Ibos Meldung vom 31. Dezember 2026 |
 | M6 | Mehrere Clips aus einem langen Video: Musik und Bilder aus Schritt 2 gelten für jeden Clip. Jeder Clip ist ein eigenes Projekt und bekommt sie wieder mit; ein wieder geöffneter Clip hat sie auch | im Projekt jedes Clips stehen die Musik und die Bilder; nach „Ändern“ fehlt keine Datei | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
 | M7 | Ein Lied mit Bildern aus Schritt 2: In einem Lied blendet die App keine Bilder ein (die Aufnahmen liegen als Spuren übereinander, die Regie hört nicht zu) und sagt es unter dem fertigen Clip | „Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ steht da, wenn Bilder geladen sind, sonst nicht | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
+| M8 | Fotos im Format von iPhone und Galaxy (HEIC) und sehr große Fotos (über 60 Millionen Punkte): Die Web-Ansicht kann sie nicht lesen oder nicht auspacken | die App (Android) macht daraus ein JPG oder PNG mit höchstens 2400 Punkten; „Los geht’s“ wartet darauf; klappt es nicht, sagt sie es | N: Android liest HEIC ab Version 9. E |
+| M9 | Falsch gewähltes Bild, falsche Musik in Schritt 2 | ein Tipp auf das Kreuz nimmt es heraus, „Rückgängig“ holt es zurück; jede Fläche mindestens 48 × 48 | E, nach Ibos Wort vom 15. Dezember 2026 zu den Videos (M4); gefunden in der Handprobe am 1. Januar 2027 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -593,6 +600,7 @@ Was sich gezeigt hat, und was jetzt anders ist:
 | I35 | Das Stimmen schadet echten Stimmen nicht (75, 90, 100 %) | der Tonhöhenwandler trifft im Mittel auf 5 Cent, was er soll; 0 Klicks (Energie über 9 kHz mindestens 12 dB über jedem Block des Eingangs im Umkreis von 7,5 ms; eine tiefe echte Stimme hat je Periode einen Stoß in den Höhen, den der Wandler verschiebt); Pegel im Mittel ±0,3 dB (5 bis 95 %: −2,5 bis +1,5 dB); Perioden höchstens 0,01 ungleichmäßiger; Klangfarbe im Mittel höchstens 3 dB anders; die angezeigte Abweichung sinkt auf höchstens 35 %, 20 %, 10 % | E |
 | I36 | Der Ton folgt dem Regler schon beim Ziehen | eine neue Stärke ist nach höchstens 8 s zu hören, ohne loszulassen (im Raster von 5 %); eine, die schon dran war, und ihre Nachbarn nach höchstens 0,3 s; quer über den Regler gewinnt der letzte Wert; es läuft weiter; das Projekt bleibt, wie es ist; höchstens 9 Fassungen im Vorrat | E |
 | I37 | Ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg | als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“; die Vorschau geht und spielt; bei 75 % sinkt die Abweichung mindestens auf die Hälfte | E |
+| I38 | Musik unter einem gesungenen Video | eine Tonspur, mit 0,6 s Ausklang am Ende des Videos (kein schwarzes Bild, unter dem die Musik weiterläuft); in Schritt 2 steht sie weiter mit Haken da, und eine andere ersetzt sie | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 
 ### Leichter Einstieg: für das erste Video (24. Dezember 2026)
 
@@ -641,12 +649,13 @@ Vorschläge gemacht. Ibo am 24. Dezember 2026: „Des soll schon alles mit einge
 | Nr. | Kriterium | Grenze | Quelle |
 | --- | --- | --- | --- |
 | E9 | Schritt 2 zeigt jeden Stil am eigenen Video | vier Bilder aus dem Video (keine gezeichnete Figur mehr) in höchstens 10 s nach dem Laden, jedes mit Inhalt, je zwei verschieden; die große Vorschau zeigt den gewählten Stil und folgt einem Tipp in höchstens 1 s, der Satz darunter wechselt mit; „Los geht’s“ bleibt ohne Rollen zu sehen (412 × 915) | E |
-| E10 | Der fertige Clip läuft von selbst los | in höchstens 6 s, der Knopf heißt dann „Anhalten“; verdeckt bleibt er still und beginnt, sobald die Seite wieder zu sehen ist; nach „Video sichern“ derselbe Spieler, kein Rücksprung; keine Meldung über der Überschrift | E |
+| E10 | Der fertige Clip läuft von selbst los | in höchstens 6 s, der Knopf heißt dann „Anhalten“; verdeckt bleibt er still und beginnt, sobald die Seite wieder zu sehen ist; nach „Clip sichern“ derselbe Spieler, kein Rücksprung; keine Meldung über der Überschrift | E |
 | E11 | Beim Warten ein Tipp fürs nächste Video | steht da und wechselt nach rund neun Sekunden; die Zeile „Gerade“ nennt weder „Sprachmodell“ noch Megabyte; keine Fachwörter (E3) | E |
 | E12 | „Ändern“ beginnt mit dem, was am häufigsten gebraucht wird, in Alltagsworten. Seit 3.0 (AE1): fünf Bereiche statt einer Liste | Reihenfolge der Bereiche: Schnitt, Text, Bild, Ton, Mehr; zuerst ist der Schnitt als Text offen; „Für Profis“ steht als Letztes unter „Mehr“; kein Satz ist abgeschnitten; je Bereich höchstens vier Dinge und höchstens 8 Bedienelemente (E2). Bis 2.0 war es eine Liste: „Ein Wort ist falsch“, „Da fehlt etwas“, „Zu hell, zu dunkel, zu bunt“, „Das Geräusch beim Schnitt stört“, „Etwas anderes“ | E |
 | E13 | „Jetzt filmen“ | drei Filmtipps und der Weg zur Regie-Karte; „Kamera öffnen“ öffnet die Kamera-App; die Aufnahme steht ohne weiteren Tipp in Schritt 2 und genau einmal in der Galerie (DCIM/Camera, Name wie vom Handy); Kamera ohne Aufnahme geschlossen: zurück bei den Tipps, keine Meldung, kein leerer Eintrag; App beim Filmen beendet oder Zurück statt des Hakens: Der Start bietet die Aufnahme an; kein Recht auf Kamera, Mikrofon oder Speicher. Gemessen auf einem Android-Emulator mit dessen Kamera-App | E |
 | E14 | Der Start ist ruhig, die Regie steht vor dem Filmen | beim ersten Öffnen genau zwei Knöpfe und zwei kleine Wege darunter, alles ohne Rollen zu sehen (412 × 915); unter dem ersten fertigen Clip der Tipp zur Regie, er öffnet die Karte und ist danach weg, der Clip steht unverändert da | E |
 | E15 | Vorhören: Die App hört schon zu, während man den Stil aussucht | „Los geht’s“ übernimmt denselben Lauf, der Fortschritt beginnt weiter vorn; Wörter und Zeiten wie ohne Vorhören; andere Sprache: neu in dieser Sprache; zurück zum Anfang: Schluss in höchstens 30 s, nichts bleibt; keine Benachrichtigung, keine Meldung, kein Schritt im Verlauf | E |
+| E16 | Ein schneller Doppeltipp gilt einmal | wechselt der erste Tipp den Bildschirm, zählt ein zweiter an derselben Stelle in den nächsten 0,45 s nicht: „Los geht’s“ trifft nicht „Abbrechen“, „Beispiel ansehen“ nicht „Los geht’s“ | E, gefunden in der Handprobe am 1. Januar 2027 (sechs von sechs Doppeltipps) |
 
 ### Mattes Glas über dem eigenen Bild (24. Dezember 2026, abends)
 
@@ -747,12 +756,12 @@ Logo auch dementsprechend anpassen. Und ich möchte von dir jetzt eine 3.0 Versi
   Bild, Ton, Mehr. Jede Änderung ist sofort im Bild zu sehen, nicht erst nach „Übernehmen“. Vorher war „Ändern“ eine Liste mit
   Unterseiten, und was man wählte, sah man erst im neu gerechneten Video.
 - **Schneiden wie in einem Text.** Der Bereich Schnitt zeigt das Video als Text, Satz für Satz, in der Reihenfolge der
-  Aufnahme. Ein Tipp auf einen Satz spielt ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App
+  Aufnahme. Ein Tipp auf einen Satz spielt ihn. „Raus“ nimmt ihn aus dem Video, „Rein“ holt ihn wieder. Was die App
   herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund (Pause, Versprecher, Füllwort, Ansage an die
   Regie, auf deine Ansage), und lässt sich genauso zurückholen. Mit einem Satz geht auch die Stille um ihn herum, sonst bliebe
   an der Stelle eine Pause aus zwei Pausen stehen.
 - **Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das unter dem fertigen Clip als Erstes, und
-  zwar als der gelbe Knopf: „Die Regie hat eine Frage“. „Video sichern“ ist solange grau (es geht trotzdem). Jede Frage steht für sich: was die App gehört hat (wörtlich), was sie damit gemacht
+  zwar als der gelbe Knopf: „Die Regie hat eine Frage“. „Clip sichern“ ist solange grau (es geht trotzdem). Jede Frage steht für sich: was die App gehört hat (wörtlich), was sie damit gemacht
   hat, und die Stelle spielt vor. Dann entscheidet man: drin lassen oder rausschneiden. Bis zur Antwort gilt das Sichere. Ein
   Satz, der eine Ansage sein könnte, bleibt im Video; eine Ansage, die sie nicht verstanden hat, ist heraus, und sonst ist
   nichts geändert. Die Regie selbst kann nicht mehr als vorher (Entscheidung vom 13. Dezember 2026); neu ist nur, dass sie
@@ -774,24 +783,29 @@ Logo auch dementsprechend anpassen. Und ich möchte von dir jetzt eine 3.0 Versi
 | --- | --- | --- | --- |
 | AE1 | Fünf Bereiche: Schnitt, Text, Bild, Ton, Mehr | zuerst ist der Schnitt offen; in jedem Bereich höchstens vier Dinge, jedes mit einer Überschrift in Alltagsworten; E2, E3 und E6 gelten in jedem Bereich | E |
 | AE2 | Das Bild zeigt jede Änderung | oben steht das ganze Bild des Videos, nichts davon hinter dem Blatt, mindestens 96 Punkte breit; eine Änderung ist nach höchstens 400 ms im Bild (GS27) | E |
-| AE3 | Schnitt als Text | jedes gesprochene Wort steht da, in der Reihenfolge der Aufnahme; was im Video ist, als Satz mit seiner Zeit im fertigen Video und „Raus“; was heraus ist, durchgestrichen mit dem Grund und „Zurück“ (eine Ansage an die Regie ohne Knopf: Sie steuert man unter „Deine Ansagen“) | E |
+| AE3 | Schnitt als Text | jedes gesprochene Wort steht da, in der Reihenfolge der Aufnahme; was im Video ist, als Satz mit seiner Zeit im fertigen Video und „Raus“; was heraus ist, durchgestrichen mit dem Grund und „Rein“ (eine Ansage an die Regie ohne Knopf: Sie steuert man unter „Deine Ansagen“) | E |
 | AE4 | Anhören | ein Tipp auf einen Satz spielt genau diese Stelle der Aufnahme (Beginn höchstens 0,25 s vor dem ersten Wort, Ende höchstens 0,45 s nach dem letzten) und markiert die Zeile; ein zweiter Tipp hält an | E |
-| AE5 | „Raus“ und „Zurück“ | die Zeile ist nach höchstens 400 ms durchgestrichen, das Video um den Satz kürzer, oben steht die neue Länge; zwischen dem Satz davor und dem danach bleibt eine Atempause von 0,2 bis 0,45 s, eine stille Strecke über 1,5 s bleibt unberührt; „Zurück“ stellt die Länge auf 0,02 s genau wieder her; der letzte Satz bleibt (im Video und in jedem einzelnen der Videos), die App sagt es | E |
+| AE5 | „Raus“ und „Rein“ | die Zeile ist nach höchstens 400 ms durchgestrichen, das Video um den Satz kürzer, oben steht die neue Länge; zwischen dem Satz davor und dem danach bleibt eine Atempause von 0,2 bis 0,45 s, eine stille Strecke über 1,5 s bleibt unberührt; „Rein“ stellt die Länge auf 0,02 s genau wieder her; der letzte Satz bleibt (im Video und in jedem einzelnen der Videos), die App sagt es | E |
 | AE6 | Zurückholen, was die App herausgeschnitten hat | jede Stelle einzeln; was man selbst herausnimmt, steht als „Von dir rausgenommen“ da | E |
 | AE7 | Untertitel | Größe (Aus, Normal, Groß) und Platz (Oben, Mitte, Unten) gelten sofort | E |
-| AE8 | Überschrift | ein Feld; der Text steht sofort im Bild; stehen die Untertitel oben, rückt die Überschrift darunter; die Automatik überschreibt sie nicht, auch ein geleertes Feld bleibt leer | E |
+| AE8 | Überschrift | ein Feld; der Text steht sofort im Bild; stehen die Untertitel oben, rückt die Überschrift darunter; die Automatik überschreibt sie nicht, auch ein geleertes Feld bleibt leer; die Überschrift der Automatik geht mit dem Satz, aus dem sie stammt, und kommt mit ihm zurück | E |
 | AE9 | Ausschnitt | Normal, Näher (1,16-fach), Ganz nah (1,34-fach), oben verankert (Höhe höchstens 0,42), damit der Kopf im Bild bleibt | E |
 | AE10 | Format | Hochkant 1080 × 1920, Beitrag 1080 × 1350, Quadrat 1080 × 1080, Quer 1920 × 1080; das Bild oben nimmt die Form an und bleibt ganz über dem Blatt | E |
 | AE11 | Ton | Musik dazu, leiser, lauter, weg; Rauschen entfernen (Aus, Normal, Stark); Geräusch am Schnitt (Q6); bei Gesang „Gesang stimmen“ | E |
 | AE12 | Was man wählt, bleibt | nach neuem Rechnen mit anderem Stil: herausgenommene und zurückgeholte Sätze, Antworten an die Regie, Platz der Untertitel, Ausschnitt, Überschrift und Rauschen wie gewählt; je Video gemerkt (auch nach dem Schließen der App) | E |
 | AE13 | Verwerfen | „Zurück“ stellt den Stand von vorher her; ist etwas geändert, fragt die App erst („Änderungen verwerfen?“), sonst nicht | E |
-| AE14 | Bedienung der neuen Bildschirme | E2, E3, E6, Z1, Z2 und Z6 in jedem der fünf Bereiche; mit offener Tastatur bleiben das Feld der Überschrift und der Knopf darunter zu sehen; der Inhalt des Blatts steht genau in seinem Glas | E |
+| AE14 | Bedienung der neuen Bildschirme | E2, E3, E6, Z1, Z2 und Z6 in jedem der fünf Bereiche; mit offener Tastatur bleiben das Feld der Überschrift und der Knopf darunter zu sehen; der Inhalt des Blatts steht genau in seinem Glas; Handy quer: links das Bild, rechts daneben die Werkzeuge | E |
+| AE15 | Getippt ist getippt | eine berichtigte Zeile gilt auch ohne den Haken (N3) | E |
+| AE16 | Mehr Wörter in einer Zeile, durch die ein Schnitt geht | alle stehen im Video, das Herausgeschnittene dazwischen bleibt erhalten | E |
+| AE17 | „Raus“, „Übernehmen“, später „Rein“ | ein Tipp, und das Video ist auf 0,03 s so lang wie vorher; unter dem Clip steht die Länge der fertigen Datei und was man selbst herausgenommen hat, nie „Es musste nichts raus“ | E |
+| AE18 | Was die App herausgeschnitten hat und man zurückholt | bleibt eine eigene Zeile; „Raus“ nimmt nur sie wieder weg | E |
+| AE19 | Beim neuen Rechnen abgebrochen | ist schon etwas am Video geändert, bleibt die ganze Wahl, und „Neu berechnen“ holt alles nach; war nur ein anderer Stil gewählt, gilt der alte Clip mit der alten Wahl weiter. War die Automatik schon fertig, schreibt „Neu berechnen“ nur noch die Datei. Was man in den Werkzeugen für Profis von Hand ändert, fasst der einfache Weg nicht mehr an | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 
 **Die Regie fragt nach**
 
 | Nr. | Kriterium | Grenze | Quelle |
 | --- | --- | --- | --- |
-| RF1 | Die Frage ist nicht zu übersehen | gibt es eine Ansage, die die App nicht sicher verstanden hat (vielleicht eine Ansage, nicht verstanden, nur halb verstanden, kann sie noch nicht), steht unter dem fertigen Clip als Erstes „Die Regie hat eine Frage“ (oder „zwei Fragen“ …). Die Karte ist dort der eine gelbe Knopf; „Video sichern“ und „Teilen“ gehen weiter, sind aber grau, bis alles beantwortet ist. Dieselbe Karte steht, gelb umrandet, im Bereich Schnitt. Bis zur Antwort gilt das Sichere | E, nach Ibos Vorgabe |
+| RF1 | Die Frage ist nicht zu übersehen | gibt es eine Ansage, die die App nicht sicher verstanden hat (vielleicht eine Ansage, nicht verstanden, nur halb verstanden, kann sie noch nicht), steht unter dem fertigen Clip als Erstes „Die Regie hat eine Frage“ (oder „zwei Fragen“ …). Die Karte ist dort der eine gelbe Knopf; „Clip sichern“ und „Teilen“ gehen weiter, sind aber grau, bis alles beantwortet ist. Dieselbe Karte steht, gelb umrandet, im Bereich Schnitt. Bis zur Antwort gilt das Sichere | E, nach Ibos Vorgabe |
 | RF2 | Jede Frage für sich | der Bildschirm zeigt, was die App gehört hat (wörtlich), was sie damit gemacht hat, und „Frage 1 von 3“; die Stelle spielt einmal von selbst (0,6 s davor, 0,5 s danach) und auf einen Tipp noch einmal; läuft sie, liegt kein Knopf über dem Gesicht | E |
 | RF3 | „War das eine Ansage?“ | „Rausschneiden“: Der Satz gilt als Ansage und wird ausgeführt. „Drin lassen“: Er bleibt im Video | E, nach Ibos Vorgabe |
 | RF4 | „Nicht verstanden“, „Nur halb verstanden“ | „Raus lassen“ oder „Zurück ins Video“; „Passt so“ oder „Nicht umsetzen“; dazu „Selbst schneiden“: Der Schnitt als Text geht an dieser Stelle auf | E |
@@ -823,13 +837,13 @@ schlägt fehl, wenn die Regel verletzt ist. „am Bild“ heißt: an Bildschirmf
 | GS16 | Zeitangaben, wie man sie sagt | „heute“, „gestern“, der Wochentag, „17. Dezember“ | gemessen (Z7) |
 | GS17 | Druckzustand | jeder Knopf wird heller, solange der Finger darauf liegt (und ein wenig kleiner, wenn Bewegung erlaubt ist) | gemessen (`aendern.mjs`) |
 | GS18 | Echtes App-Zeichen | zwei Filmstücke am Schnitt, kein Buchstabe; alle Größen aus `tools/logo.py` | gemessen (`tools/logo.py --pruefen`) |
-| GS19 | Puls zum Bestätigen | „Gesichert“, eine beantwortete Frage, „Raus“ und „Zurück“ schlagen einmal | gemessen für „Gesichert“ (Z9), sonst am Bild |
+| GS19 | Puls zum Bestätigen | „Gesichert“, eine beantwortete Frage, „Raus“ und „Rein“ schlagen einmal | gemessen für „Gesichert“ (Z9), sonst am Bild |
 | GS20 | Dasselbe Element wächst | das Blatt wird höher oder niedriger, wenn der Bereich wechselt; es erscheint nicht neu | am Bild |
 | GS21 | Zeichen gehen ineinander über | Abspielen und Anhalten, unscharf überblendet | am Bild |
 | GS22 | Gummiband am Ende | jede Liste gibt am Anfang und am Ende dem Finger nach, höchstens 64 Punkte, und federt zurück; beim Wischen über das Bild wie bisher (Z4) | gemessen (`aendern.mjs`, Z4) |
 | GS23 | Enthüllen mit Maske | die Schnittkante (Z4, Z5); ein neuer Bereich deckt sich von oben auf | gemessen für die Kante (Z4), sonst am Bild |
 | GS24 | Die Bühne gehört einem | beim Ändern oben das Video, alles andere im Blatt; spielt ein Satz, treten die anderen zurück | am Bild |
-| GS25 | Große Ziele am Daumen (Fitts) | der Hauptknopf steht unten, über die ganze Breite, 56 Punkte hoch; jede Tippfläche mindestens 48 × 48 | gemessen (E6, Z1) |
+| GS25 | Große Ziele am Daumen (Fitts) | der Hauptknopf steht unten, über die ganze Breite, 56 Punkte hoch; nach dem Sichern wird „Teilen“ der große Knopf; jede Tippfläche mindestens 48 × 48 | gemessen (E6, Z1) |
 | GS26 | Wenige Möglichkeiten (Hick) | höchstens acht Bedienelemente je Bildschirm, höchstens vier Dinge je Bereich | gemessen (E2, AE1) |
 | GS27 | Antwort unter 400 ms (Doherty) | Auswahl, Bild und Zeile folgen dem Tipp nach höchstens 400 ms; auf einem langsamen Handy rechnet die Vorschau dafür kleiner | gemessen (Z3, AE2, AE5) |
 
@@ -849,8 +863,8 @@ jetzt mit glatter Verkleinerung (9 bis 10).
 | J2 | Gedreht: Das fertige Video steht richtig herum | der rote Streifen oben im Bild ist oben, Endkontrolle ohne Fehler | E |
 | J3 | Quer: fertig im Hochformat | 1080 × 1920, Endkontrolle ohne Fehler | E |
 | J4 | Ohne Ton: fertig | „Es musste nichts raus.“, keine Meldung über fehlenden Ton | E |
-| J5 | Abgeschnittene Datei: der lesbare Teil zählt (Index vorn, wie Messenger Videos weitergeben); abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): nichts lesbar | Länge höchstens 0,25 s neben dem lesbaren Teil, Ton bis ans Ende, eine Meldung sagt es; ohne Index eine klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
-| J6 | Tondatei statt Video | der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik | E |
+| J5 | Abgeschnittene Datei: der lesbare Teil zählt (Index vorn, wie Messenger Videos weitergeben); abgebrochen vor dem Index (Index am Ende, wie Kameras schreiben): nichts lesbar | Länge höchstens 0,25 s neben dem lesbaren Teil, Ton bis ans Ende, eine Meldung sagt es; ohne Index eine klare Meldung mit „Anderes Video wählen“, kein Hänger; eigener Bildschirm „Das Video geht nicht auf“ ohne „Los geht’s“, und „Weitermachen“ am Start führt zum Video von vorher | E |
+| J6 | Tondatei oder Bild statt Video | der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie, auch nach einem Neustart der App | E |
 | J7 | Ein Video, das dieses Gerät nicht lesen kann (hier HEVC, in der App am Handy meist lesbar) | klare Meldung mit „Anderes Video wählen“, kein Hänger | E |
 | J8 | Gesang über den einfachen Weg | als Gesang erkannt, gestimmt, fertig ohne Fehler | E |
 
@@ -1489,6 +1503,10 @@ Türkisch 35 MB). Liedtexte („Liedtext mitschreiben“) auch: Gesang ist ungem
   die Regie hört nicht zu; Bilder haben dort keinen Platz. Der fertige Clip sagt es (M7).
 - **Bei mehreren Clips wird die Musik für jeden Clip neu gelesen** (jeder Clip ist ein eigenes Projekt, M6). Bei einem langen Lied
   und vielen Clips kostet das je Clip ein paar Sekunden. Die Musik beginnt in jedem Clip von vorn.
+- **Ein Satz, zweimal aufgenommen mit einem anderen Haupt- oder Zahlwort**, bleibt zweimal im Video („Die meisten Leute …“, „Die meisten
+  Menschen …“): Er sieht aus wie eine gewollte Gegenüberstellung. Ein Tipp auf „Raus“ nimmt einen davon weg.
+- **HEIC ist auf einem echten Handy noch nicht gesehen** (M8). Der Lauf am Emulator wählt eins aus und schreibt das Ergebnis auf.
+- **Ein Videoschreiber, der stehen bleibt** (G6), ist am Rechner nachgestellt, nicht an einem Handy erlebt.
 
 ### Hintergrund: am Handy noch nicht gemessen (G1, H8)
 
@@ -1917,6 +1935,31 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Der Schwarm: zwölf Prüfer und eine Handprobe über die ganze App (1. Januar 2027)
+
+Ibo: „Habub fucking SWAAAAARM ITTTTTT“ und „again swarm the fuck out of it“. Sieben Prüfer lasen je einen Teil der App, einer bediente sie
+in Chrome wie jemand, der noch nie ein Video geschnitten hat, und fünf weitere lasen danach nur, was dabei geändert wurde. Was jemand
+am Video oder an seiner Arbeit gemerkt hätte:
+
+- **Worte, die bleiben müssen.** „Rührt die Butter um, bis sie weich ist“ verlor das „um“, „Falsch!“ als Stilmittel nahm den Satz davor
+  mit, zwei Gegenüberstellungen hintereinander galten als zweite Aufnahme. Die Regeln kennen jetzt den Unterschied (W4), und die
+  Sammlung ist von 90 auf 329 Sätze gewachsen.
+- **Nie das Gegenteil.** „Regie, Bild zwei ausblenden“ blendete Bild zwei ein. Jetzt endet die Einblendung, oder die Regie fragt (V21).
+- **Arbeit, die weg war.** Eine getippte Berichtigung ohne Haken, die Wahl nach „Abbrechen“, ein Schnitt von Hand in den Werkzeugen für
+  Profis, ein zurückgeholtes Füllwort, das beim nächsten „Raus“ den ganzen Satz mitnahm (N3, AE15 bis AE19).
+- **Der Clip aus der Tasche.** Bei gesperrtem Handy fertig geworden, lag der Clip nur im Arbeitsspeicher, und er fing bei dunklem
+  Bildschirm an zu spielen. Er liegt jetzt in der Galerie und wartet (G7).
+- **Stehen geblieben.** Hing der Videoschreiber des Handys, stand die Prozentzahl für immer. Jetzt fängt die App einmal neu an (G6).
+- **Ein Lied mit Musik** lief nach dem Video schwarz weiter, bis die Musik zu Ende war, und eine zweite Musik legte sich dazu (I38).
+- **Fotos vom iPhone und Galaxy** (HEIC) nahm die App nicht (M8).
+- **Aus der Handprobe:** falsche Länge unter dem Clip nach „Ändern“ (0:05 bei 2,6 s), Doppeltipps trafen „Abbrechen“ (E16), ein falsches
+  Bild ließ sich in Schritt 2 nicht herausnehmen (M9), quer war „Ändern“ nicht zu bedienen (AE14), die Überschrift überlebte ihren Satz
+  (AE8), Untertitel „Oben“ und „Mitte“ lagen auf dem eingeblendeten Bild (das Bild weicht jetzt aus).
+- **Was die Änderungen selbst kaputt machten,** fand die dritte Gruppe, bevor es jemand bekam: gut zwei Dutzend Stellen, darunter ein Hinweis „liegt schon
+  in deiner Galerie“, obwohl das Sichern gescheitert war, ein Wächter, der nach dem Auftauen der App bei gesundem Kodierer anschlug,
+  und ein Projekt, das ein gerade gewähltes Video überschrieb.
+
 
 ### Der Ersatzweg ohne H.264 ließ einen Clip ohne Bild durchgehen (1. Januar 2027)
 

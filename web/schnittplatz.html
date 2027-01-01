@@ -1042,10 +1042,10 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
     async at(t) {
       if (!this.dec || t < this.pos - 0.001 || t > this.pos + 3) await this.seek(t);
       this.pos = Math.max(this.pos, t);
-      const E = 0.0005; let n1 = this.out, seit = performance.now();
+      const E = 0.0005; let n1 = this.out, seit = performance.now(), zuletzt = seit;
       for (;;) {
         // Zehn Sekunden ohne ein einziges Bild: Der Decoder steht. Der Aufrufer nimmt dann das Videoelement (G6)
-        if (this.out !== n1) { n1 = this.out; seit = performance.now(); } else if (performance.now() - seit > 10000) throw new Error('Der Decoder steht');
+        const j = performance.now(); if (this.out !== n1 || j - zuletzt > 3000) { n1 = this.out; seit = j; } zuletzt = j; if (j - seit > 10000) throw new Error('Der Decoder steht');
         if (this.err) { const e = this.err; if (!this._recover()) throw e; }
         const q = this.q;
         while (q.length > 1 && q[1].timestamp / 1e6 <= t + E) q.shift().close();
@@ -2085,10 +2085,10 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
     note('Ton auswerten', 0.8); await SP.analyse(A);
     return A;
   }
-  async function importAudio(file, id, note) {
+  async function importAudio(file, id, note, alt = false) {
     note('Ton lesen', 0.2);
     // Musik liegt ganz im Speicher (eine Stunde: 1,4 GB). Am Handy darum höchstens 20 Minuten: ein Lied, kein Mix
-    if (window.SPAppNative || /Android|iPhone|iPad/.test(navigator.userAgent)) {
+    if (!alt && (window.SPAppNative || /Android|iPhone|iPad/.test(navigator.userAgent))) {
       const lang = await new Promise(r => { const u = URL.createObjectURL(file), a = new Audio(), z = d => { clearTimeout(uhr); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); URL.revokeObjectURL(u); r(d); }, uhr = setTimeout(() => z(0), 8000); a.preload = 'metadata'; a.onloadedmetadata = () => z(a.duration); a.onerror = () => z(0); a.src = u; });
       if (isFinite(lang) && lang > 1200) throw new Error(`„${file.name}“ ist ${Math.round(lang / 60)} Minuten lang. Nimm ein einzelnes Lied, höchstens 20 Minuten.`);
     }
@@ -2121,10 +2121,10 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
     return { id, kind: 'image', file, url: URL.createObjectURL(file), name: file.name, dur: 0, w: bmp.width, h: bmp.height, bitmap: bmp, alpha };
   }
 
-  SP.loadAsset = async (file, id, note = () => {}) => {
+  SP.loadAsset = async (file, id, note = () => {}, alt = false) => {
     const k = SP.kindOf(file);
     if (k === 'video') return importVideo(file, id, note);
-    if (k === 'audio') return importAudio(file, id, note);
+    if (k === 'audio') return importAudio(file, id, note, alt);
     if (k === 'image') return importImage(file, id, note);
     if (k === 'lut') { if (file.size > 30e6) throw new Error('Diese LUT ist zu groß.'); return { id, kind: 'lut', file, url: '', name: file.name, dur: 0, ...SP.parseCube(await file.text()) }; }
     throw new Error(`„${file.name}“ ist weder Video, Bild noch Musik.`);
@@ -2143,7 +2143,7 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
       const note = (step, p) => SP.emit('import', { id, name: file.name, step, p });
       note('Datei lesen', 0); const had = !!SP.P.music;
       try {
-        const A = await SP.loadAsset(file, id, note);
+        const A = await SP.loadAsset(file, id, note, !!miss);
         while (SP.locked()) await SP.sleep(200);
         if (SP.P.id !== pid) { if (A.url) URL.revokeObjectURL(A.url); if (A.bitmap) A.bitmap.close(); SP.toast(`„${file.name}“ wurde nicht aufgenommen, weil du das Projekt gewechselt hast.`); SP.emit('import', { id, done: true }); return added; }
         SP.A.set(id, A); if (A.kind === 'video' && !A.audio && A.dm && A.dm.audio) SP.toast(`Der Ton in „${file.name}“ ließ sich nicht lesen.`, { kind: 'fehler' });
@@ -2768,9 +2768,10 @@ void main(){
     };
     ctx.save();
     if (o.layout === 'karte' || o.layout === 'ecke') {
-      const corner = o.layout === 'ecke', max = corner ? { w: 0.42 * W, h: 0.3 * H } : { w: 0.86 * W, h: 0.37 * H };
+      const corner = o.layout === 'ecke', C = SP.P.captions, cy0 = C && C.on && C.y < 0.6 ? C.y : 0, tief = cy0 > 0 && cy0 <= 0.34;      // Untertitel oben oder in der Mitte: Das Bild weicht ihnen aus
+      const max = corner ? { w: 0.42 * W, h: (cy0 > 0.34 ? 0.24 : 0.3) * H } : { w: 0.86 * W, h: (cy0 > 0.34 ? SP.clamp(cy0 - 0.22, 0.14, 0.37) : 0.37) * H };
       const s = Math.min(max.w / S.w, max.h / S.h), w = S.w * s, h = S.h * s;
-      const cx = corner ? W - w / 2 - 0.06 * W : W / 2, cy = corner ? 0.17 * H + h / 2 : 0.15 * H + Math.max(h / 2, 0.185 * H);
+      const cx = corner ? W - w / 2 - 0.06 * W : W / 2, cy = tief ? (cy0 + 0.11) * H + Math.max(h / 2, corner ? 0 : 0.185 * H) : corner ? 0.17 * H + h / 2 : cy0 ? 0.13 * H + max.h / 2 : 0.15 * H + Math.max(h / 2, 0.185 * H);
       if (!corner) { ctx.fillStyle = `rgba(8,11,10,${0.38 * Math.min(inn, out)})`; ctx.fillRect(0, 0, W, H); }
       const sc = 0.8 + 0.2 * SP.ease.back(inn);
       ctx.globalAlpha = Math.min(inn * 1.6, out, 1);
@@ -3136,8 +3137,8 @@ void main(){
   const oneTake = (P, kept) => { const m = P.multi, D = P.assets[m.base].dur, B = P.takes.filter(t => t.asset === m.base), t = B[0], K = SP.iv.clip(kept, 0, D); if (!t || !K.length) return; const T = new Set(B.map(q => q.id)); P.takes = P.takes.filter(q => q === t || q.asset !== m.base); for (const o of [...P.images, ...P.texts]) if (T.has(o.take)) o.take = t.id; t.a0 = 0; t.b0 = D; t.kept = K; };
   SP.multiTrim = P => { const m = P.multi; let a = Infinity, b = -Infinity; if (m.kind === 'musikvideo') { const C = m.tracks.filter(k => k.show !== false && (P.assets[k.asset] || {}).kind === 'video').map(SP.trackSpan).sort((x, y) => x[0] - y[0]), D = P.assets[m.base].dur, I = []; for (const c of C) { const x = Math.max(0, c[0]), y = Math.min(D, c[1]); if (y - x < 1) continue; const l = I[I.length - 1]; if (l && x - l[1] < 0.4) l[1] = Math.max(l[1], y); else I.push([x, y]); } const K = I.filter(r => r[1] - r[0] > 2), B = SP.multiBeats(), ph = m.bpm ? B.filter((_, i) => i % 4 === (B.findIndex(q => Math.abs(q - m.beat0) < 0.05) + 400) % 4) : [], snap = (t, dir) => { const L = ph.filter(q => (dir > 0 ? q >= t - 0.02 : q <= t + 0.02)); const q = dir > 0 ? L[0] : L[L.length - 1]; return q !== undefined && Math.abs(q - t) < 3 ? q : t; }; if (K.length) oneTake(P, K.map(([x, y], i) => [i ? snap(x, 1) : x, i + 1 < K.length ? snap(y, -1) : y]).filter(r => r[1] - r[0] > 0.5)); return; } for (const k of m.tracks) { const v = (SP.A.get(k.asset) || {}).va, r = k.rate || 1; if (k.role !== 'stimme' || !v || !v.seg.length) continue; const S = v.seg.filter(q => q[1] - q[0] > 0.3), L = S.length ? S : v.seg; const o = SP.trackOff(k); a = Math.min(a, (L[0][0] + o) / r); b = Math.max(b, (L[L.length - 1][1] + o) / r); } if (!isFinite(a)) return; let x = a - 0.55, y = b + 1.1;
     // Mit Musik ist das Lied länger als das Video: Anfang und Ende bleiben dort, wo es ein Bild gibt (I38)
-    const C = m.tracks.filter(k => k.show !== false && !k.harm && (P.assets[k.asset] || {}).kind === 'video').map(SP.trackSpan);
-    if (C.length) { const p = Math.max(x, Math.min(...C.map(c => c[0]))), q = Math.min(y, Math.max(...C.map(c => c[1])) - 0.02); if (q - p > 0.5) { x = p; y = q; } }
+    const C = m.tracks.filter(k => k.show !== false && (P.assets[k.asset] || {}).kind === 'video').map(SP.trackSpan);
+    if (C.length && m.tracks.some(k => k.role === 'ton')) { const p = Math.max(x, Math.min(...C.map(c => c[0]))), q = Math.min(y, Math.max(...C.map(c => c[1])) - 0.02); if (q - p > 0.5) { x = p; y = q; } }
     oneTake(P, [[x, y]]); };
 
   // Eine einzelne Stimme (und keine fertige Mischung)?
@@ -3737,11 +3738,14 @@ void main(){
   // Warten, bis der Kodierer Luft hat; über sein Ereignis, damit es auch im Hintergrund nicht gedrosselt wird
   // Steht er 20 Sekunden lang ganz still, ist er hängen geblieben: Dann geht es mit einem Fehler weiter statt nie (G6)
   const STEHT = 20000;
+  // Steht etwas wirklich, oder stand die ganze App? Friert Android sie eine Weile ein, läuft beim Auftauen zuerst diese Uhr, noch bevor der Kodierer
+  // etwas liefern konnte. Eine Lücke zwischen zwei Blicken zählt darum nicht
+  const wache = ms => { let seit = performance.now(), zuletzt = seit; return neu => { const j = performance.now(); if (neu || j - zuletzt > 3000) seit = j; zuletzt = j; return j - seit > ms; }; };
   const drain = async (enc, max, bad) => {
-    let z = enc.encodeQueueSize, seit = performance.now();
+    let z = enc.encodeQueueSize; const steht = wache(STEHT);
     while (enc.encodeQueueSize > max && !bad()) {
       await Promise.race([new Promise(r => (enc.addEventListener ? enc.addEventListener('dequeue', r, { once: true }) : setTimeout(r, 2))), SP.sleep(60)]);
-      const n = enc.encodeQueueSize, jetzt = performance.now(); if (n !== z) { z = n; seit = jetzt; } else if (jetzt - seit > STEHT) throw new Error('Der Kodierer steht');
+      const n = enc.encodeQueueSize, neu = n !== z; z = n; if (steht(neu)) throw new Error('Der Kodierer steht');
     }
   };
   SP.canExport = async () => typeof VideoEncoder === 'function' && typeof AudioEncoder === 'function' && typeof OffscreenCanvas === 'function' && !!(await pickVideo(1080, 1920, 30, 8e6)) && !!(await pickAudio());
@@ -3868,8 +3872,9 @@ void main(){
       try { return await r.at(q); } catch (e) { if (SP.noVideo || !(r instanceof DecoderReader)) { if (r.keep) return r.keep; throw new Error(`Ein Bild aus „${A.name}“ lässt sich nicht lesen.`); } r.close(); r = new ElementReader(A); tRead.set(k.id, r); return r.at(q); }
     };
     let wake = null; try { wake = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch {}
-    const tv = performance.now();
+    let tv = 0;
     const pass = async cfg => {
+      tv = performance.now();
       vChunks = []; vDesc = null; vColor = null; probes = []; err = null; prev = null; lastSeg = null; venc = makeEnc(); venc.configure(cfg);
       for (let i = 0; i < frames; i++) {
         if (err) throw err; stop();
@@ -3890,8 +3895,8 @@ void main(){
         }
       }
       // Zu Ende schreiben, mit demselben Wächter: „Abbrechen“ wirkt auch hier, und ein stehender Kodierer hält die App nicht für immer fest
-      let zu = false, n0 = -1, seit = performance.now(); const fl = venc.flush().then(() => { zu = true; }, e => { err = err || e; zu = true; });
-      while (!zu && !err) { await Promise.race([fl, SP.sleep(250)]); stop(); if (vChunks.length !== n0) { n0 = vChunks.length; seit = performance.now(); } else if (performance.now() - seit > STEHT) err = new Error('Der Kodierer steht'); }
+      let zu = false, n0 = -1; const ich = venc, steht = wache(STEHT), fl = ich.flush().then(() => { zu = true; }, e => { if (venc === ich) err = err || e; zu = true; });
+      while (!zu && !err) { await Promise.race([fl, SP.sleep(250)]); stop(); const neu = vChunks.length !== n0; n0 = vChunks.length; if (steht(neu) && !zu) err = err || new Error('Der Kodierer steht'); }
       if (err) throw err;
     };
     const luft = () => drain(venc, 3, () => err || signal.aborted).catch(e => { err = err || e; throw e; });
@@ -4112,23 +4117,25 @@ void main(){
   });
 
   // Ein gemerktes Projekt samt Material zurückholen
-  async function load(P) {
+  // pid: das Projekt, das gerade offen ist. Ist es nach dem Lesen ein anderes, hat man inzwischen etwas Neues gewählt: Dann bleibt es dabei
+  async function load(P, pid) {
     const files = [];
     for (const id of Object.keys(P.assets || {})) { const f = await S.getFile(id).catch(() => null); if (f) files.push([id, f]); }
     if (!files.length && !P.takes.length) return false;
     const got = new Map();
     for (const [id, f] of files) {
       SP.emit('import', { id, name: (P.assets[id] || {}).name || f.name || '', step: 'Projekt öffnen', p: 0.1 });
-      try { const A = await SP.loadAsset(f, id, (step, p) => SP.emit('import', { id, name: f.name, step, p })); got.set(id, A); } catch { /* Datei fehlt: wird im Material-Bereich angezeigt */ }
+      try { const A = await SP.loadAsset(f, id, (step, p) => SP.emit('import', { id, name: f.name, step, p }), true); got.set(id, A); } catch { /* Datei fehlt: wird im Material-Bereich angezeigt */ }
       SP.emit('import', { id, done: true });
     }
+    if (pid && SP.P.id !== pid) { for (const A of got.values()) { if (A.url) URL.revokeObjectURL(A.url); if (A.bitmap) A.bitmap.close(); } return false; }
     for (const [id, A] of got) SP.A.set(id, A);
     SP.setProject(P); await claim(P.id);
     for (const A of SP.A.values()) if (A.kind === 'video') SP.thumbs(A);
     return true;
   }
   S.restore = async () => { const P = rescue(await S.all())[0]; return P ? load(P) : false; };
-  S.openId = async id => { await S.flush(); const P = (await S.all()).find(p => p.id === id); if (!P) return false; SP.startFresh(P.name); const ok = await load(P); if (ok) { SP.player.seek(0); SP.timeline.fit(); } return ok; };
+  S.openId = async id => { await S.flush(); const P = (await S.all()).find(p => p.id === id); if (!P) return false; SP.startFresh(P.name); const ok = await load(P, SP.P.id); if (ok) { SP.player.seek(0); SP.timeline.fit(); } return ok; };
 })();
 
 /* Schnittplatz – Bausteine der Oberfläche: Regler, Schalter, Auswahl, Abschnitte, Menüs, Dialoge, Sichern */
@@ -5236,7 +5243,7 @@ void main(){
     out.push({ ok: !!a && Math.abs(a.end - rep.dur) < 0.15, hart: !a || Math.abs(a.end - rep.dur) > 1, text: a ? `Ton ${SP.num(a.end, 2)} s, Bild ${SP.num(rep.dur, 2)} s` : 'Keine Tonspur' });
     if (v && rep.probes && await SP.FrameReader.supported(v)) {
       const R = new SP.FrameReader(blob, v), c = document.createElement('canvas'); c.width = 24; c.height = 24; const x = c.getContext('2d', { willReadFrequently: true, alpha: false }); let worst = 0;
-      try { for (const p of rep.probes) { const f = await R.at(p.t + 0.5 / rep.fps); if (!f) { worst = 255; break; } x.drawImage(f, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i++) if (i % 4 !== 3) s += Math.abs(d[i] - p.d[i]); worst = Math.max(worst, s / (24 * 24 * 3)); } } finally { R.close(); }
+      try { for (const p of rep.probes) { const f = await R.at(p.t + 0.5 / rep.fps); if (!f) { worst = 255; break; } x.drawImage(f, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i++) if (i % 4 !== 3) s += Math.abs(d[i] - p.d[i]); worst = Math.max(worst, s / (24 * 24 * 3)); } } catch (e) { worst = 255; console.info('Bildprüfung:', e && e.message); /* der Decoder zum Nachsehen kam nicht mit: Das sagt nichts über die Datei */ } finally { R.close(); }
       out.push({ ok: worst < 14, text: worst < 14 ? 'Bild stimmt mit der Vorlage überein' : 'Bild weicht von der Vorlage ab' });
     }
     return out;
@@ -5722,13 +5729,13 @@ void main(){
       const w = W[i], nx = W[i + 1]; if (!w.t) { if (/[-–]$/.test(w.raw)) mark(i, i, 'stotter', 'abgebrochen'); continue; }
       if (FILL.has(w.t) || extra.has(w.t)) mark(i, i, 'fuell', 'Füllwort');
       else if (CTX.has(w.t) && (comma(w.raw) || (i && comma(W[i - 1].raw)) || w.gap > 0.2 || (nx && nx.gap > 0.2))) mark(i, i, 'fuell', 'Füllwort');
-      else if (CTX2.has(w.t) && comma(w.raw) && (!i || comma(W[i - 1].raw) || w.gap > 0.15)) mark(i, i, 'fuell', 'Füllwort');
+      else if (CTX2.has(w.t) && /,$/.test(w.raw) && (!i || comma(W[i - 1].raw))) mark(i, i, 'fuell', 'Füllwort');
       else if (/[-–]$/.test(w.raw) && nx && nx.k === w.k && (stub(w.t, nx.t) || nx.gap > 0.12 || nx.t[0] === w.t[0])) mark(i, i, 'stotter', 'abgebrochenes Wort');
     }
     /* Vorlauf und Nachlauf: kurze, abgesetzte Regieworte am Anfang und Ende */
     const blocks = () => { const o = []; for (let i = 0; i < n; i++) { if (!o.length || W[i].gap >= 0.6 || (W[i].k !== W[i - 1].k)) o.push([i, i]); else o[o.length - 1][1] = i; } return o; }, B = blocks();
     for (let b = 0; b < Math.min(3, B.length - 1); b++) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (y - x + 1 <= 6 && L.length && L.every(w => START.has(w.t))) mark(x, y, 'vorlauf', 'Vorlauf'); else if (L.length) break; }
-    for (let b = B.length - 1; b > Math.max(0, B.length - 3); b--) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (W[x].gap >= 0.6 && y - x + 1 <= 6 && L.length && L.every(w => END.has(w.t)) && (L.some(w => /^(cut|schnitt|stopp?|kamera)$/.test(w.t)) || /[.!…]["“”)]?$/.test(W[x - 1].raw))) mark(x, y, 'nachlauf', 'Nachlauf'); else if (L.length) break; }
+    for (let b = B.length - 1; b > Math.max(0, B.length - 3); b--) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (W[x].gap >= 0.6 && y - x + 1 <= 6 && L.length && L.every(w => END.has(w.t)) && (L.some(w => /^(cut|schnitt|stopp?|kamera|wars)$/.test(w.t)) || (() => { let p = x - 1; while (p > 0 && (dead[p] || (END.has(W[p].t) && !closed(W[p].raw)))) p--; return /[.!…]["“”)]?$/.test(W[p].raw); })())) mark(x, y, 'nachlauf', 'Nachlauf'); else if (L.length) break; }
 
     /* Regieworte wie „Moment, nochmal“: merken, sie sprechen für einen neuen Anlauf */
     const isMark = new Array(n).fill(0);
@@ -5749,7 +5756,7 @@ void main(){
           const dist = j - i, first = []; for (let q = i + L; q < j; q++) first.push(at(q)); let core = first.filter((w, q) => !isMark[I[i + L + q]]); const marked = core.length < first.length || I[j] - I[j - 1] > 1 && W.slice(I[j - 1] + 1, I[j]).some((_, q) => dead[I[j - 1] + 1 + q].kind === 'fuell');
           // Steht ein Satzende dazwischen, gehört der Rest schon zum nächsten Satz („… Nerven. Und das kostet …“)
           let ended = -1; core.forEach((w, q) => { if (closed(w.raw)) ended = q; }); if (ended >= 0) core = core.slice(0, ended + 1);
-          const nurInhalt = core.length < first.length && first.every((w, q) => !isMark[I[i + L + q]] || (INHALT.has(w.t) && isMark[I[i + L + q]] === 1)), fertig = closed(at(i + L - 1).raw) || (core.length > 0 && closed(core[core.length - 1].raw)) || first.some((w, q) => isMark[I[i + L + q]] && /^(falsch|quatsch)$/.test(w.t) && closed(w.raw));
+          const nurInhalt = core.length < first.length && first.every((w, q) => !isMark[I[i + L + q]] || (INHALT.has(w.t) && isMark[I[i + L + q]] === 1)) && !first.some((w, q) => { const g = I[i + L + q]; return isMark[g] && /^(nochmal|cut|schnitt)$/.test(w.t) && /\.$/.test(w.raw) && closed(W[g - 1].raw); }), fertig = closed(at(i + L - 1).raw) || (core.length > 0 && closed(core[core.length - 1].raw)) || first.some((w, q) => isMark[I[i + L + q]] && /^(falsch|quatsch)$/.test(w.t) && closed(w.raw));
           const last = core.length ? core[core.length - 1] : at(i + L - 1), gapJ = at(j).gap, start = i === 0 || at(i).gap >= 0.14 || comma(at(i - 1).raw) || isMark[I[i - 1]] || at(i).k !== at(i - 1).k, tm = at(j).k === at(i).k ? at(j).s - at(i).s : 10;
           if (tm > 30) continue;
           let r2 = 0; while (j + L + r2 < N && r2 < 12) { r2++; const q = at(j + L + r2 - 1); if (comma(q.raw) || (j + L + r2 < N && at(j + L + r2).gap >= 0.5)) break; }
@@ -5777,7 +5784,7 @@ void main(){
     /* Übrige Regieworte: weg, samt dem abgebrochenen Satz davor */
     for (let i = 0; i < n; i++) {
       if (!isMark[i] || dead[i]) continue; let z = i; while (z + 1 < n && isMark[z + 1] && !dead[z + 1]) z++;
-      if (isMark[i] <= 2 && W[i].k === (W[i - 1] || {}).k && INHALT.has(W[i].t) && (W[i].gap < 0.5 || closed(W[i - 1].raw) && /^(falsch|quatsch)$/.test(W[i].t))) { i = z; continue; }      // gehört zum Satz („… machen wir das Ganze nochmal.“)
+      if (isMark[i] <= 2 && W[i].k === (W[i - 1] || {}).k && INHALT.has(W[i].t) && !(/^(nochmal|noch|cut|schnitt)$/.test(W[i].t) && closed(W[i - 1].raw) && /\.$/.test(W[z].raw)) && !(W[i].t !== 'nochmal' && W.slice(i + 1, z + 1).some(w => w.t === 'nochmal')) && (W[i].gap < 0.5 || closed(W[i - 1].raw) && /^(falsch|quatsch)$/.test(W[i].t))) { i = z; continue; }      // gehört zum Satz („… machen wir das Ganze nochmal.“)
       const strong = z - i >= 1 || /^(nochmal|versprochen|cut|schnitt|stopp|stop)$/.test(W[i].t); mark(i, z, 'marke', 'Regiewort');
       if (strong) { let a = i - 1, c = 0; while (a >= 0 && W[a].k === W[i].k && !closed(W[a].raw) && W[a].gap < 1.2 && c < 14) { a--; c++; } if (c && c < 14 && i > 0 && !closed(W[i - 1].raw)) mark(a + 1, i - 1, 'abbruch', 'abgebrochener Satz'); }
       i = z;
@@ -5787,7 +5794,7 @@ void main(){
     { const I = live(), S = []; let cur = []; for (const i of I) { if (cur.length && (W[i].k !== W[cur[cur.length - 1]].k || W[i].gap >= 1.1)) { S.push(cur); cur = []; } cur.push(i); if (closed(W[i].raw)) { S.push(cur); cur = []; } } if (cur.length) S.push(cur);
       const lcs = (a, b) => { const p = new Array(b.length + 1).fill(0); for (const x of a) { let d = 0; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = same(x, b[j - 1]) ? d + 1 : Math.max(p[j], p[j - 1]); d = t; } } return p[b.length]; };
       // Zwei fertige Sätze, gleich gebaut, aber mit anderen Wörtern an denselben Stellen („Wenn du abnehmen willst … Wenn du zunehmen willst …“): eine Gegenüberstellung
-      const gegen = (A, C) => { if (A.length !== C.length || !closed(W[A[A.length - 1]].raw) || !closed(W[C[C.length - 1]].raw)) return false; let v = 0; for (let j = 0; j < A.length; j++) if (lev(W[A[j]].t, W[C[j]].t) > 2) v++; return v >= 1; };
+      const gegen = (A, C) => { if (A.length !== C.length || !closed(W[A[A.length - 1]].raw) || !closed(W[C[C.length - 1]].raw)) return false; const V = A.map((_, j) => j).filter(j => !same(W[A[j]].t, W[C[j]].t)); return V.length >= 2 || (V.length === 1 && V[0] > 0 && /^[\p{Lu}\d]/u.test(W[A[V[0]]].raw)); };
       for (let s = 0; s < S.length; s++) { const a = S[s].map(i => W[i].t); if (a.length < 4) continue; for (let q = s + 1; q <= Math.min(S.length - 1, s + 4); q++) { const c = S[q].map(i => W[i].t); if (c.length < 4) continue; const l = lcs(a, c), z = a[a.length - 1], whole = FUNC.has(z) || c.slice(-3).some(x => same(x, z) || stub(z, x)); const far = W[S[q][0]].gap >= 1; if (l / Math.max(a.length, c.length) < 0.95 && W[S[q][0]].gap < 0.9 && !FUNC.has(z) && !((stub(z, c[c.length - 1]) || stub(z, c[a.length - 1] || '')) && W[S[q][0]].gap >= 0.35) && !(S[q][0] - S[s][S[s].length - 1] > 1)) continue;      // ein Wort anders und keine deutliche Pause: Stilmittel
           if (!whole && l / Math.max(a.length, c.length) < (far && a.length >= 8 ? 0.7 : 0.92)) continue; if (far && a.length >= 8 && l / Math.max(a.length, c.length) >= 0.7 && !gegen(S[s], S[q])) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } if (!gegen(S[s], S[q])) if (l / Math.max(a.length, c.length) >= 0.76 || (l / a.length >= 0.86 && a.length >= 5 && c.length >= a.length)) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } } } }
     /* einzelne stehengebliebene Wörter zwischen zwei Schnitten gehören meist zum Abbruch */

@@ -486,14 +486,24 @@ public final class MainActivity extends Activity {
         // HEIC und sehr große Fotos wandelt Android um, bevor die Seite sie bekommt (Bilder.java). Das dauert, darum daneben
         final Uri[] wahl = out;
         new Thread(() -> {
+            boolean sagen = false;
             for (int k = 0; k < wahl.length; k++) {
                 try {
-                    if (Bilder.noetig(this, wahl[k])) wahl[k] = Bilder.lesbar(this, wahl[k]);
+                    if (!Bilder.noetig(this, wahl[k])) continue;
+                    // Die Seite weiß sonst nichts davon: „Los geht’s“ wartet, solange etwas geladen wird
+                    if (!sagen) runOnUiThread(() -> runJs("window.SP&&SP.emit('import',{id:'wandeln',name:'Bilder',step:'Bild lesen',p:0.2})"));
+                    sagen = true;
+                    wahl[k] = Bilder.lesbar(this, wahl[k]);
                 } catch (RuntimeException e) {
                     Log.w(TAG, "Auswahl", e);      // dann bekommt die Seite das Original
                 }
             }
-            runOnUiThread(() -> cb.onReceiveValue(wahl));
+            final boolean gesagt = sagen;
+            runOnUiThread(() -> {
+                cb.onReceiveValue(wahl);
+                // erst danach: Bis die Seite die Dateien selbst liest, vergeht ein Augenblick
+                if (gesagt && root != null) root.postDelayed(() -> runJs("window.SP&&SP.emit('import',{id:'wandeln',done:true})"), 600);
+            });
         }, "Auswahl").start();
     }
 

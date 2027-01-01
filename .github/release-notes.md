@@ -4,11 +4,20 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Neu: Musik und Bilder einzeln.** In Schritt 2 gibt es jetzt zwei Knöpfe, „Musik“ und „Bilder“. Bei „Bilder“ öffnet sich die Bildauswahl deines Handys; dort wählst du mehrere auf einmal. Lässt dein Handy nur eins zu, tipp den Knopf noch einmal an: Was schon geladen ist, bleibt. Vorher gab es einen Knopf für beides, und in der Dateiauswahl von Android liegen Musik und Bilder getrennt. Musik und Bilder gelten jetzt auch für jeden Clip, wenn du aus einem langen Video mehrere machst. In einem Lied blendet die App keine Bilder ein; das sagt sie jetzt unter dem fertigen Clip.
+**Neu: gründlich durchgesehen.** Zwölf Prüfer und eine Probe wie beim ersten Video haben rund hundert Stellen gefunden, an denen es hakte. Das Wichtigste davon:
+
+- **Schnitt:** Wörter wie „um“ und „falsch“ bleiben, wo sie hingehören. „Regie, Bild zwei ausblenden“ blendet es auch wirklich aus.
+- **Ändern:** Was du tippst, gilt auch ohne den Haken. Brichst du das Rechnen ab, bleibt deine Wahl. „Rein“ holt eine Stelle genau so zurück, wie sie war.
+- **Handy in der Tasche:** Ein Clip, der bei gesperrtem Handy fertig wird, liegt schon in deiner Galerie und läuft erst los, wenn du die App öffnest.
+- **Bilder und Musik:** Falsch gewählt? In Schritt 2 nimmst du beides mit einem Tipp wieder heraus. Fotos von iPhone und Galaxy (HEIC) gehen jetzt auch.
+- **Singen zu Musik:** Der Clip hört mit deinem Video auf, und eine andere Musik ersetzt die alte.
+- **Bedienung:** Ein schneller Doppeltipp bricht nichts mehr ab, „Ändern“ geht auch mit quer gehaltenem Handy, und nach dem Sichern steht „Teilen“ groß da.
+
+**Musik und Bilder einzeln.** In Schritt 2 gibt es jetzt zwei Knöpfe, „Musik“ und „Bilder“. Bei „Bilder“ öffnet sich die Bildauswahl deines Handys; dort wählst du mehrere auf einmal. Lässt dein Handy nur eins zu, tipp den Knopf noch einmal an: Was schon geladen ist, bleibt. Vorher gab es einen Knopf für beides, und in der Dateiauswahl von Android liegen Musik und Bilder getrennt. Musik und Bilder gelten jetzt auch für jeden Clip, wenn du aus einem langen Video mehrere machst. In einem Lied blendet die App keine Bilder ein; das sagt sie jetzt unter dem fertigen Clip.
 
 **Fassung 3.0: Ändern ist jetzt leicht.** Unter dem fertigen Clip öffnet „Ändern“ dein Video mit fünf Bereichen: Schnitt, Text, Bild, Ton, Mehr. Oben siehst du dein Video, und was du änderst, ist sofort im Bild, nicht erst nach dem Rechnen.
 
-**Schneiden wie in einem Text.** Im Bereich Schnitt steht dein Video als Text, Satz für Satz. Tipp auf einen Satz, und du hörst ihn. „Raus“ nimmt ihn aus dem Video, „Zurück“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Schneiden musst du dafür nicht können.
+**Schneiden wie in einem Text.** Im Bereich Schnitt steht dein Video als Text, Satz für Satz. Tipp auf einen Satz, und du hörst ihn. „Raus“ nimmt ihn aus dem Video, „Rein“ holt ihn wieder. Was die App herausgeschnitten hat, steht durchgestrichen an seinem Platz, mit dem Grund, und kommt genauso zurück. Schneiden musst du dafür nicht können.
 
 **Die Regie fragt nach.** Hat die App eine Ansage nicht sicher verstanden, steht das jetzt groß und gelb unter dem fertigen Clip: „Die Regie hat eine Frage“. Sichern kannst du trotzdem. Jede Frage zeigt, was sie gehört hat, spielt dir die Stelle vor, und du entscheidest: drin lassen oder rausschneiden. Solange du nicht geantwortet hast, bleibt ein Satz, bei dem sie unsicher war, im Video. Was du beantwortet hast, fragt sie nicht noch einmal.
 

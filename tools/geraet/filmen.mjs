@@ -220,7 +220,8 @@ if (!emulatorWeg) try {
     if (!(await inStil())) {             // nach Schritt 2 wie oben: zum Start, dann das Beispiel
       const s = await schirm(); if (!s || s === 'arbeit') throw new Error(`Bildschirm „${s}“: Von dort legte „Zurück“ die App in den Hintergrund`);
       if (s !== 'start') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); await zurApp(); }
-      await tipp('#ef-beispiel'); if (!(await until(inStil, 30000, 'Beispiel in Schritt 2'))) throw new Error('Schritt 2 mit dem Beispiel kam nicht');
+      await until(() => frei('#ef-beispiel'), 8000, '„Beispiel ansehen“ frei'); await tipp('#ef-beispiel');
+      if (!(await until(inStil, 20000, 'Beispiel in Schritt 2'))) { foto('beispiel-noch-nicht-da'); sag('     Bildschirm: ' + await schirm() + '; ' + await js(`document.getElementById('einfach').innerText.replace(/\\s+/g, ' ').slice(0, 300)`)); if ((await schirm()) === 'start') await tipp('#ef-beispiel'); if (!(await until(inStil, 40000, 'Beispiel in Schritt 2, zweiter Versuch'))) throw new Error('Schritt 2 mit dem Beispiel kam nicht'); }
       await until(() => js(`document.getElementById('ef-vor').classList.contains('da')`), 30000, 'Bilder der Stile');
     }
     let info = 'nicht getippt';

@@ -240,7 +240,12 @@ try {
   const msGross = await bildNach(() => wahl('Größe der Untertitel', 'Groß')), Lb = await lage();
   check(La.y === 0.2 && msOben !== null && msOben <= 400 && Lb.groesse > La.groesse * 1.15 && msGross !== null && msGross <= 400 && L0.y > 0.55,
     'AE2/AE7/GS27 Untertitel: „Oben“ und „Groß“ gelten sofort, und das Bild zeigt es nach höchstens 400 ms', `Platz ${L0.y} → ${La.y} nach ${msOben} ms; Größe ${La.groesse} → ${Lb.groesse} nach ${msGross} ms`);
-  // AE8: die Überschrift
+  // AE8: Die Überschrift, die die Automatik aus dem ersten Satz nimmt, geht mit ihm und kommt mit ihm zurück
+  { const erster = await page.evaluate(() => { const t = window.SP.einfach.stuecke().find(x => x.drin).text; window.SP.live(Q => { Q.title = { ...Q.title, on: true, text: t.replace(/[.,!?]/g, '') }; }); return t; });
+    const tt = () => page.evaluate(() => window.SP.P.title.on); await bereich('schnitt'); await page.locator('#ef-schnitt > li:not(.raus) .ef-st-k').first().tap(); await kurz(400); const t1 = await tt();
+    await page.locator('#ef-schnitt > li.raus', { hasText: erster }).locator('.ef-st-k').tap(); await kurz(400); const t2 = await tt();
+    check(t1 === false && t2 === true, 'AE8 Nimmt man den Satz heraus, aus dem die Überschrift der Automatik stammt, geht sie mit; kommt er zurück, steht sie wieder da', `„${erster}“: ${t1 ? 'steht noch' : 'weg'}, dann ${t2 ? 'wieder da' : 'weg'}`); await bereich('text'); }
+  // AE8: die eigene Überschrift
   await page.locator('#ef-titel').fill('Mein Garten'); await kurz(900);
   const Lc = await lage(), vsT = await page.evaluate(() => window.SP.einfach.zustand().stack.length >= 0 && document.getElementById('ef-titel').value);
   check(Lc.titel.on && Lc.titel.text === 'Mein Garten' && Lc.titel.y === 0.4 && vsT === 'Mein Garten', 'AE8 Die Überschrift steht sofort im Projekt; stehen die Untertitel oben, rückt sie darunter', `„${Lc.titel.text}“ bei ${Lc.titel.y}`);
@@ -261,6 +266,11 @@ try {
   await bereich('mehr'); await bedienung('mehr', 'AE14 Ändern, Bereich Mehr');
   const formen = {}; for (const [name, soll] of [['Beitrag', '1080x1350'], ['Quadrat', '1080x1080'], ['Quer', '1920x1080'], ['Hochkant', '1080x1920']]) { await wahl('Format', name); await kurz(450); const l = await lage(); formen[name] = { mass: l.mass.w + 'x' + l.mass.h, soll, bild: l.bild, cv: l.cw + 'x' + l.ch, passt: l.bild[1] + l.bild[3] <= l.blatt + 1, form: Math.abs(l.bild[2] / l.bild[3] - l.mass.w / l.mass.h) < 0.02 }; }
   check(Object.values(formen).every(f => f.mass === f.soll && f.passt && f.form), 'AE10 Format: Hochkant, Beitrag, Quadrat und Quer geben dem Video und dem Bild oben ihre Form; das Bild bleibt ganz über dem Blatt', Object.entries(formen).map(([k, f]) => `${k} ${f.mass}, Bild ${f.bild[2]} × ${f.bild[3]}`).join('; '));
+  // AE14: Handy quer. Das Bild steht links, die Werkzeuge rechts daneben, und beides ist zu bedienen
+  await page.setViewportSize({ width: 915, height: 412 }); await kurz(700); await bereich('text'); await kurz(300);
+  const Q14 = await page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }; return { bild: r('#ef-vsb'), blatt: r('#einfach .ef-blatt'), rolle: r('#einfach .ef-rolle'), knopf: r('#ef-uebernehmen') }; });
+  check(Q14.bild[2] <= Q14.blatt[0] && Q14.bild[3] <= 412 && Q14.bild[3] - Q14.bild[1] >= 220 && Q14.rolle[3] - Q14.rolle[1] >= 120 && Q14.knopf[3] <= 412, 'AE14 Handy quer: links das ganze Bild, rechts daneben die Werkzeuge, „Übernehmen“ ganz zu sehen', `Bild ${Q14.bild.join('/')}, Blatt ${Q14.blatt.join('/')}, Knopf bis ${Q14.knopf[3]} von 412`);
+  await page.setViewportSize({ width: 412, height: 915 }); await kurz(700);
   // GS17, GS22: Jeder Knopf zeigt, dass er gedrückt ist; die Liste gibt am Ende nach
   await bereich('schnitt');
   const cdp = await ctx.newCDPSession(page), mitte = async sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
@@ -332,7 +342,14 @@ try {
   await tap('#ef-aendern'); await warte('aendern', 5000); const d17 = (await lage()).dauer;
   const s17 = await page.evaluate(() => { const L = [...document.querySelectorAll('#ef-schnitt > li:not(.raus)')].slice(1, -1).map(li => li.querySelector('.ef-st-w').textContent.trim()); return L.sort((a, b) => b.length - a.length)[0]; });
   await page.locator('#ef-schnitt > li:not(.raus)', { hasText: s17 }).locator('.ef-st-k').tap(); await kurz(300); const d17b = (await lage()).dauer;
-  await tap('#ef-uebernehmen'); await warte('fertig', 1500000); await tap('#ef-aendern'); await warte('aendern', 5000);
+  // E16: ein Doppeltipp auf „Übernehmen“. Der zweite träfe „Abbrechen“, das dort eben erst erschienen ist
+  { const r = await page.evaluate(() => { const b = document.getElementById('ef-uebernehmen').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+    await page.touchscreen.tap(r.x, r.y); await kurz(120); await page.touchscreen.tap(r.x, r.y); await kurz(1200); const s = await wo(), a = await page.evaluate(() => !!window.SP.einfach.arbeit());
+    check(s === 'arbeit' && a, 'E16 Ein schneller Doppeltipp auf „Übernehmen“ gilt einmal: Er bricht das Rechnen nicht gleich wieder ab', `danach Bildschirm „${s}“`); }
+  await warte('fertig', 1500000); await kurz(900);
+  { const l = await page.evaluate(() => ({ zeit: (document.querySelector('#einfach .ef-zeiten') || {}).innerText || '', dur: window.SP.exportState.res.report.dur, summe: (document.querySelector('#einfach .ef-summe') || {}).innerText || '' })), zs = x => Math.floor(x / 60) + ':' + String(Math.round(x) % 60).padStart(2, '0'), letzte = (l.zeit.match(/\d+:\d\d/g) || []).pop();
+    check(letzte && Math.abs((+letzte.split(':')[0] * 60 + +letzte.split(':')[1]) - l.dur) <= 1 && /rausgenommen\./.test(l.summe) && !/Es musste nichts raus/.test(l.summe), 'AE17 Nach „Übernehmen“ steht unter dem Clip die Länge der fertigen Datei und was man selbst herausgenommen hat', `„${l.zeit.replace(/\n/g, ' ')}“, Datei ${zs(l.dur)} (${l.dur.toFixed(2)} s); „${l.summe}“`); }
+  await tap('#ef-aendern'); await warte('aendern', 5000);
   await page.locator('#ef-schnitt > li.raus', { hasText: s17 }).locator('.ef-st-k').first().tap(); await kurz(400); const d17c = (await lage()).dauer;
   check(d17b < d17 - 0.5 && Math.abs(d17c - d17) < 0.03, 'AE17 Ein Satz herausgenommen, übernommen und beim nächsten Ändern wieder hineingeholt: ein Tipp, und das Video ist genau so lang wie vorher', `${d17} → ${d17b} → ${d17c} s („${s17.slice(0, 40)}“)`);
   // AE18: Was die App herausgeschnitten hat und man zurückholt, bleibt eine eigene Zeile: „Raus“ nimmt nur sie wieder weg
