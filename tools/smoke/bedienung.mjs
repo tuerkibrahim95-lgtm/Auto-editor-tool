@@ -684,6 +684,11 @@ if (!SCHNELL) {
       'M5 Erst Musik laden, dann zwei Bilder, dann noch eins: Die Musik bleibt, die Bilder kommen dazu, jeder Knopf zeigt mit Haken (und Zahl), was er geladen hat, und alles passt weiter in eine Zeile, auch auf einem schmalen Handy (360 Punkte breit)',
       `Musik „${A3.musik}“, ${A3.bilder} Bilder; Knöpfe „${A3.m}“ und „${A3.b}“; „${A1.ml}“; bei 360 Punkten Breite ${A4.zeile === 1 ? 'eine Zeile' : A4.zeile + ' Zeilen'}, ${A4.luft} frei`);
     await einfach2('stil-musik-bilder');
+    // Andere Musik gewählt und zurückgenommen („Rückgängig“ in der Meldung): Der Knopf nennt wieder die vorige, die Bilder bleiben
+    const MUSIK2 = path.join(OUT, 'm5-andere.wav'); if (!fs.existsSync(MUSIK2)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=9', '-c:a', 'pcm_s16le', '-ar', '44100', MUSIK2]);
+    const A5 = await dazu('#ef-musik', [MUSIK2]); await q.evaluate(() => window.SP.undo()); await q.waitForTimeout(700);
+    const A6 = await q.evaluate(() => ({ ml: document.getElementById('ef-musik').getAttribute('aria-label'), b: document.getElementById('ef-bilder').textContent.trim() }));
+    check(/^Musik ist dabei: m5-andere\.wav/.test(A5.ml) && /^Musik ist dabei: m5-musik\.wav/.test(A6.ml) && A6.b === '3 Bilder', 'M5 Musik ersetzt und mit „Rückgängig“ zurückgeholt: Der Knopf nennt wieder die vorige, die Bilder bleiben', `„${A5.ml}“ → „${A6.ml}“`);
   }
   await ctx2.close();
 }
@@ -699,9 +704,33 @@ if (!SCHNELL) {
   const D9 = s1 === 'fertig' ? await r.evaluate(async () => {
     const SP = window.SP, c = document.createElement('canvas'), hell = []; c.width = 36; c.height = 64; const x = c.getContext('2d', { willReadFrequently: true }), v = document.createElement('video'); v.muted = true; v.src = SP.exportState.url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
     for (const t of [0.1, 0.5, 1, 2, 4, 7, 10]) { v.currentTime = t; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 4000); }); x.drawImage(v, 0, 0, 36, 64); const d = x.getImageData(0, 20, 36, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; hell.push(Math.round(s / (d.length / 4 * 3))); }
-    return { hell, echtzeit: !!SP.exportState.res.report.realtime, w: v.videoWidth, h: v.videoHeight, dur: v.duration, soll: SP.tl.dur };
+    return { hell, echtzeit: !!SP.exportState.res.report.realtime, w: v.videoWidth, h: v.videoHeight, dur: v.duration, soll: SP.tl.dur, probe: SP.exportState.res.report.probe || null };
   }) : null;
   check(D9 && D9.echtzeit && D9.w === 1080 && D9.h === 1920 && Math.abs(D9.dur - D9.soll) < 0.3 && D9.hell.every(h => h > 60), 'D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz', D9 ? `Helligkeit ${D9.hell.join(', ')} von 255, ${D9.dur.toFixed(1)} s (soll ${D9.soll.toFixed(1)})` : `Bildschirm „${s1}“`);
+  // Die Probe, die darüber wacht: zwei Blicke je Sekunde auf das gelesene Bild, dazu Stellen aus der fertigen Datei
+  const Pr = D9 && D9.probe;
+  check(!!Pr && Pr.n > 4 && Pr.leer === 0 && Pr.soll >= 60 && Pr.hell > 60 && Pr.datei.length >= 3 && Pr.datei.every(m => m > 6),
+    'D9 Die Probe des Ersatzwegs sieht das Bild: in jedem gelesenen Bild, und an mindestens drei Stellen der aufgenommenen Datei', Pr ? `${Pr.n} Blicke, ${Pr.leer} ohne Bild, gelesen bis ${Pr.hell} von 255 hell (Vorschaubilder bis ${Pr.soll}); Datei: ${Pr.datei.join(', ')}` : 'keine Probe im Ergebnis');
+  // Wie am Android-Emulator (Lauf 20): Das Videoelement meldet ein Bild, gezeichnet kommt fast Schwarz (3 von 255), während die
+  // Vorschaubilder desselben Videos hell sind. Bis 3.0.126 ging das als Bild durch, und der Clip ohne Bild galt als fertig
+  const neuesBeispiel = async () => { await until(async () => (await wo()) === 'start', 5000, 'Start'); await taste('#ef-beispiel'); await until(async () => (await wo()) === 'stil', 30000, 'Schritt 2');
+    let n = -1; await until(async () => { const m = await r.evaluate(() => { const SP = window.SP, k = SP.P.takes[0], A = k && SP.A.get(k.asset); return A && A.thumbs && !SP.importing() ? A.thumbs.length : 0; }); const fest = m >= 3 && m === n; n = m; return fest; }, 60000, 'Vorschaubilder'); };
+  const schwarzAn = () => r.evaluate(() => { const P = CanvasRenderingContext2D.prototype; if (!window.__zeichne) window.__zeichne = P.drawImage;
+    P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement)) return window.__zeichne.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
+  const schwarzAus = () => r.evaluate(() => { if (window.__zeichne) CanvasRenderingContext2D.prototype.drawImage = window.__zeichne; window.__meldungen.length = 0; });
+  await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await schwarzAn();
+  const s3 = await los(), m3 = await r.evaluate(() => window.__meldungen.join(' · ')), P3 = await r.evaluate(() => window.SP.probeEchtzeit || null);
+  check(s3 === 'stil' && /kann das Video nicht schreiben/.test(m3) && !!P3 && P3.n > 4 && P3.leer === P3.n && P3.hell <= 8 && P3.soll >= 60,
+    'D9 Liefert das Videoelement fast schwarze Bilder (3 von 255), obwohl die Vorschaubilder hell sind, sagt die App das und bleibt in Schritt 2, statt einen Clip ohne Bild zu zeigen',
+    `Bildschirm „${s3}“, „${m3}“; Probe: ${P3 ? `${P3.leer} von ${P3.n} Blicken ohne Bild, gelesen bis ${P3.hell} von 255 hell, Vorschaubilder bis ${P3.soll}` : 'keine'}`);
+  // Gegenprobe, ein wirklich dunkles Video: Die Vorschaubilder sind so dunkel wie das gelesene Bild. Das ist kein Fehler des Handys
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel();
+  await r.evaluate(() => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset); for (const x of A.thumbs) { const g = x.c.getContext('2d'); g.fillStyle = 'rgb(5,5,5)'; g.fillRect(0, 0, x.c.width, x.c.height); } window.__meldungen.length = 0; });
+  const s4 = await los(), m4 = await r.evaluate(() => window.__meldungen.join(' · ')), P4 = await r.evaluate(() => ((window.SP.exportState.res || {}).report || {}).probe || null);
+  check(s4 === 'fertig' && !/kann das Video nicht schreiben/.test(m4) && !!P4 && P4.n > 4 && P4.leer === 0 && P4.soll >= 0 && P4.soll < 60,
+    'D9 Gegenprobe: Ein wirklich dunkles Video (auch seine Vorschaubilder sind dunkel) gilt nicht als Fehler des Handys; der Clip wird fertig',
+    `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}` : 'keine'}`);
+  await schwarzAus();
   // Kommt gar nichts heraus, steht da eine klare Meldung und kein leerer Clip
   await r.evaluate(() => { const M = window.MediaRecorder; window.MediaRecorder = class extends M { set ondataavailable(f) { super.ondataavailable = () => f({ data: new Blob([]) }); } }; window.MediaRecorder.isTypeSupported = t => M.isTypeSupported(t); window.__meldungen.length = 0; });
   await r.evaluate(() => document.getElementById('ef-neues').click());

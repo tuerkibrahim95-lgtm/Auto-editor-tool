@@ -73,7 +73,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
-| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen oder war in weniger als 80 % der Proben (zwei je Sekunde) ein Bild der Aufnahme zu sehen, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in weniger als 80 % der Blicke (zwei je Sekunde des Clips, entschieden ab vier) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos hell sind; ein wirklich dunkles Video zählt nicht | E |
 
 ### Ton
 
@@ -931,7 +931,7 @@ bestanden, keine nicht):
 
 | Nr. | Ergebnis |
 | --- | --- |
-| D9 | in Echtzeit aufgenommen: an sieben Stellen Helligkeit 133 bis 158 von 255, nie Schwarz, 10,8 s (soll 10,8 s); ohne lesbare Datei eine klare Meldung, die App bleibt in Schritt 2 |
+| D9 | in Echtzeit aufgenommen: an sieben Stellen Helligkeit 133 bis 158 von 255, nie Schwarz, 10,8 s (soll 10,8 s); ohne lesbare Datei eine klare Meldung, die App bleibt in Schritt 2. Seit dem 1. Januar 2027 richtet sich die Probe nach der Zeit des Clips: 14 Blicke in 10,8 s, keiner ohne Bild, die Datei an vier Stellen hell (118 bis 152 von 255). Fast schwarze Bilder (3 von 255) bei hellen Vorschaubildern: 14 von 14 Blicken ohne Bild, Meldung, die App bleibt in Schritt 2. Ein wirklich dunkles Video: keine Meldung, der Clip wird fertig. Vorher, derselbe Ablauf: 2 Blicke in 10,8 s, entschieden wurde nie |
 | E9 | die vier Bilder sind nach 1 ms da (sie lagen schon bereit), kleinster Unterschied zweier Stile 7,7 von 255, Hollywood gegen TikTok in der großen Vorschau 10,5; Wechsel nach 88 ms; „Los geht’s“ endet bei 889 von 915 |
 | E10 | läuft nach 0,6 s von selbst; nach „Video sichern“ derselbe Spieler, kein Rücksprung; verdeckt still, zurück: läuft |
 | E11, E12 | bestanden |
@@ -1917,6 +1917,25 @@ Falls das Handy betroffen ist: Die Seite rechnet dekodierte Bilder dann selbst u
 es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Messung es verlangt.
 
 ## Behoben
+
+### Der Ersatzweg ohne H.264 ließ einen Clip ohne Bild durchgehen (1. Januar 2027)
+
+Gesehen am Android-Emulator (Lauf 20, erster Versuch): Das Beispiel kam schwarz heraus, nur die Untertitel waren zu sehen, und
+die App zeigte es als fertigen Clip. Die Probe aus 3.0 (D9) hätte das melden sollen. Zwei Gründe, warum sie schwieg:
+
+- Sie zählte jeden 15. Durchlauf ihrer Schleife und entschied erst ab fünf Blicken. Gedacht waren zwei Blicke je Sekunde. Auf
+  einem langsamen Gerät läuft die Schleife aber nur wenige Male je Sekunde: Im Messlauf ohne Grafikkarte kamen in 10,8 Sekunden
+  zwei Blicke zusammen, und entschieden wurde nie. Vorher fiel das nicht auf, weil das Bild im Messlauf immer da war.
+- Ein Bild galt als da, sobald irgendein Punkt heller als 2 von 255 war. Das Schwarz kam im fertigen Clip des Emulators mit 3 an.
+
+Jetzt richtet sich der Blick nach der Zeit des Clips (alle 0,5 Sekunden), entschieden wird ab vier Blicken, und „schwarz“ wird am
+Video selbst gemessen: kein Punkt heller als 8, obwohl die Vorschaubilder desselben Videos hell sind. Ein wirklich dunkles Video
+gilt damit nicht als Fehler des Handys (vorher hätte ein ganz schwarzes Video auf einem schnellen Gerät die Meldung ausgelöst).
+Dazu sieht die App in die aufgenommene Datei: Ist sie schwarz, wo das fertige Bild hell war, gilt sie nicht als Clip. Was die
+Probe gezählt hat, steht im Ergebnis und in der Zeile des Emulator-Laufs; der nächste schwarze Lauf dort sagt also, wo das Bild
+blieb.
+
+Ibos Handy betrifft das nicht: Es hat den H.264-Kodierer, der Ersatzweg kommt dort nicht zum Zug.
 
 ### Clips nahmen Musik und Bilder nicht mit; ein Lied verschwieg, dass Bilder draußen bleiben (1. Januar 2027)
 

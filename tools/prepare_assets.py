@@ -1288,19 +1288,39 @@ PATCHES = [
     # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
     # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
     # Seit 3.0 auch: Liefert das Videoelement die ganze Zeit kein Bild oder nur Schwarz (so auf dem Android-Emulator, Läufe 14
-    # und 15: Das Element meldet ein Bild, gezeichnet kommt reines Schwarz), ist das kein fertiges Video. Zweimal je Sekunde
-    # sieht die App nach, ob im zuletzt gelesenen Bild etwas zu sehen ist (irgendein Punkt heller als 2 von 255).
+    # und 15: Das Element meldet ein Bild, gezeichnet kommt Schwarz), ist das kein fertiges Video. Zweimal je Sekunde des Clips
+    # sieht die App nach. Bis 3.0.126 zählte sie dafür jeden 15. Durchlauf der Schleife: Auf einem langsamen Gerät (und im
+    # Messlauf ohne Grafikkarte) läuft die Schleife nur wenige Male je Sekunde, es kamen in zehn Sekunden zwei Blicke zusammen,
+    # und erst ab fünf wurde entschieden. So ging am Emulator ein Clip ohne Bild als fertig durch (Lauf 20). Dazu galt ein Bild
+    # als da, sobald irgendein Punkt heller als 2 von 255 war; das Schwarz kam dort mit 3 an. Jetzt (D9 in docs/ABNAHME.md)
+    # richtet sich der Blick nach der Zeit des Clips (alle 0,5 s), entschieden wird ab vier Blicken, und es entscheiden zwei
+    # Stellen:
+    #   1. das gelesene Bild: schwarz (kein Punkt heller als 8), obwohl die Vorschaubilder desselben Videos hell sind. Ist das
+    #      Video selbst dunkel, zählt das nie; gibt es keine Vorschaubilder, gilt wie bisher nur reines Schwarz (bis 2)
+    #   2. die aufgenommene Datei: schwarz an Stellen, an denen das fertige Bild hell war. Gezählt wird eine Stelle nur, wenn
+    #      sich die Datei dort wirklich ansteuern ließ (sonst säße man am Anfang und hielte ein Einblenden für Schwarz)
+    # Nur mitgezählt, ohne zu entscheiden: gelesen, aber im fertigen Bild mehr als die Hälfte schwarz („weg“). Bei schwarzen
+    # Balken über und unter einem Querformat ist das richtig so, deshalb wäre es als Regel ein Fehlalarm.
+    # Was gezählt wurde, steht im Ergebnis (report.probe): So sagt der nächste Lauf am Emulator, wo das Bild blieb.
     ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
      "rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;",
-     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false, mitBild = 0, proben = 0, alleBilder = 0; const probe = document.createElement('canvas'); probe.width = probe.height = 8; const px = probe.getContext('2d', { willReadFrequently: true }); const zeigtBild = () => { if (!hat) return false; try { px.drawImage(halt, 0, 0, 8, 8); const d = px.getImageData(0, 0, 8, 8).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 2 || d[i + 1] > 2 || d[i + 2] > 2) return true; return false; } catch (e) { return true; } }; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
+     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false, probeT = R0 - 0.25; const probe = document.createElement('canvas'); probe.width = probe.height = 8; const px = probe.getContext('2d', { willReadFrequently: true });\n    // Ein Bild, auf 8 × 8 Punkte verkleinert: sein hellster Punkt und sein mittlerer (je 0 bis 255). null: nicht lesbar\n    const blick = q => { try { px.fillStyle = '#000'; px.fillRect(0, 0, 8, 8); px.drawImage(q, 0, 0, 8, 8); const d = px.getImageData(0, 0, 8, 8).data, h = []; for (let i = 0; i < d.length; i += 4) h.push(Math.max(d[i], d[i + 1], d[i + 2])); h.sort((a, b) => a - b); return { max: h[63], mitte: h[32] }; } catch (e) { return null; } };\n    // Wie hell die Vorschaubilder eines Videos höchstens sind: -1, wenn es keine gibt\n    const Q = [], soll = new Map(), sollVon = id => { if (!soll.has(id)) { const T = ((SP.A.get(id) || {}).thumbs || []).map(x => blick(x.c)).filter(Boolean); soll.set(id, T.length ? Math.max(...T.map(x => x.max)) : -1); } return soll.get(id); };\n    const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
     ('Ersatzweg: gezeichnet wird das zuletzt gelesene Bild',
      "SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });",
-     "merk(); if (alleBilder++ % 15 === 0) { proben++; if (zeigtBild()) mitBild++; } SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
+     "merk(); const pr = t - probeT >= 0.5 ? { t, a: hat ? blick(halt) : { max: 0, mitte: 0 }, soll: sollVon(g.asset) } : null; if (pr) probeT = t; SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' }); if (pr) { pr.b = blick(cv); Q.push(pr); }", 1),
     ('Ersatzweg: Eine Datei, die sich nicht öffnen lässt, ist kein fertiges Video',
      "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n",
      "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n"
-     "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); }); pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
-     "    if (!heil || (proben > 4 && mitBild < proben * 0.8)) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
+     "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); });\n"
+     "    // Ist im Video ein Bild? Es entscheiden das gelesene Bild (leer) und die Datei; „weg“ wird nur mitgezählt (tools/prepare_assets.py, D9)\n"
+     "    const nP = Q.length, leer = Q.filter(p => p.a && (p.soll >= 60 ? p.a.max <= 8 : p.soll < 0 && p.a.max <= 2)).length, weg = Q.filter(p => p.a && p.b && p.a.mitte >= 24 && p.b.mitte <= 6).length, datei = [];\n"
+     "    if (heil && nP >= 4) { const K = Q.filter(p => p.b && p.b.mitte >= 24 && p.t - R0 <= 20), W4 = [0.15, 0.4, 0.65, 0.9].map(f => K[Math.floor(f * K.length)]).filter((p, i, L) => p && L.indexOf(p) === i); for (const p of W4) { try { const ziel = Math.max(0, p.t - R0); await SP.seekVideo(pv, ziel, 3000); const m = pv.readyState >= 2 && Math.abs(pv.currentTime - ziel) < 0.5 ? blick(pv) : null; if (m) datei.push(m.mitte); } catch (e) { /* diese Stelle ließ sich nicht ansteuern: Sie zählt nicht */ } } }\n"
+     "    pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
+     "    const probeBericht = { n: nP, leer, weg, datei, hell: nP ? Math.max(...Q.map(p => (p.a ? p.a.max : 0))) : 0, soll: nP ? Math.max(...Q.map(p => p.soll)) : -1 }; SP.probeEchtzeit = probeBericht;\n"
+     "    if (!heil || (nP >= 4 && ((leer >= 2 && nP - leer < nP * 0.8) || (datei.length >= 3 && datei.filter(m => m > 6).length <= 1)))) throw Object.assign(new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.'), { probe: probeBericht });\n", 1),
+    ('Ersatzweg: Was die Probe gezählt hat, steht im Ergebnis',
+     "realtime: true, seconds: (performance.now() - t0) / 1000 } };",
+     "realtime: true, probe: probeBericht, seconds: (performance.now() - t0) / 1000 } };", 1),
     # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
     # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
     # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein

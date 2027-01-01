@@ -91,7 +91,7 @@ async function kameraBereit() {
 async function aufnehmen(sek) {
   const a = await kameraBereit(); if (!a) return null;
   await kurz(1500); tippen(a.x, a.y); await kurz(sek * 1000); foto('kamera-nimmt-auf'); tippen(a.x, a.y);      // dieselbe Stelle beendet die Aufnahme
-  const h = await until(() => baum().find(HAKEN), 30000, 'Haken nach der Aufnahme'); foto('kamera-fertig'); return h ? { ausloeser: a, haken: h } : null;
+  const h = await until(() => baum().find(HAKEN), 60000, 'Haken nach der Aufnahme'); foto('kamera-fertig'); return h ? { ausloeser: a, haken: h } : null;
 }
 // Was in der Galerie steht: Name, Ordner, Größe, Länge
 const galerie = () => sh('content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration:owner_package_name', false).split('\n').filter(z => z.startsWith('Row:')).map(z => { const g = k => (new RegExp(`${k}=(.*?)(?:, \\w+=|$)`).exec(z) || [])[1]; return { name: g('_display_name'), ordner: g('relative_path'), groesse: +g('_size') || 0, dauer: +g('duration') || 0, von: g('owner_package_name') }; });
@@ -146,8 +146,8 @@ try {
   if (k3) {
     sh(`kill -9 ${alt.split(/\s+/)[0]}`, false); await kurz(1200);
     const tot = sh(`pidof ${PKG}`, false).trim() !== alt;
-    const A3 = await aufnehmen(4); if (A3) tippen(A3.haken.x, A3.haken.y);
-    await until(() => vorn().app === PKG, 30000, 'App kommt zurück'); await verbinden();
+    const A3 = await aufnehmen(8); if (A3) tippen(A3.haken.x, A3.haken.y);      // wie K1: Die Kamera des Emulators braucht zum Anlaufen; aus vier Sekunden wurden schon 1,94 (Lauf 21)
+    await until(() => vorn().app === PKG, 60000, 'App kommt zurück'); await verbinden();
     const S3 = await until(async () => ((await schirm()) === 'start' ? js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`) : null), 60000, 'Angebot am Start'); await kurz(600); eckeSuchen(); foto('app-war-beendet');
     if (S3) await tipp('#ef-aufnahme');
     const l3 = S3 ? await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2') : null; await kurz(800); foto('angeboten-und-genommen');
@@ -189,8 +189,9 @@ try {
     return { hell, art: [r.video, r.hw || '', r.realtime ? 'in Echtzeit aufgenommen' : ''].filter(Boolean).join(', ') };
   })()`).catch(e => ({ hell: [String(e.message)] })) : null; werte.bild = E9;
   const M9 = await js(`(window.__meldungen || []).join(' · ')`); werte.meldungen = M9;
-  if (fertig === 'fertig') check(!!W5 && /polygon/.test(W5.clip) && W5.linie && !!F9 && F9.t > 0 && F9.w > 0 && F9.frei >= 0.65 && E9.hell.length === 4 && E9.hell.every(h => h > 60), 'Z5/Z9 Auf dem Gerät: Beim Rechnen des Beispiels steht die Schnittkante im Bild, der fertige Clip läuft von selbst, füllt den Bildschirm und zeigt überall ein Bild', `gerechnet in ${werte.beispiel.sekunden} s, ${F9.w} px breit, läuft bei ${F9.t.toFixed(1)} s, ${Math.round(F9.frei * 100)} % frei, Helligkeit ${E9.hell.join(', ')} von 255; ${E9.art}`);
-  else check(!kann && /kann das Video nicht schreiben/.test(M9), kann ? 'Z5/Z9 Auf dem Gerät: Das Beispiel wird fertig' : 'D9 Auf einem Gerät, das kein H.264 schreiben kann, sagt die App das und zeigt keinen leeren Clip', `Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s, Meldung „${M9}“`);
+  const P9 = await js(`JSON.stringify(window.SP.probeEchtzeit || null)`).catch(() => 'nicht lesbar'); werte.probe = P9;      // was die Probe des Ersatzwegs gezählt hat (D9)
+  if (fertig === 'fertig') check(!!W5 && /polygon/.test(W5.clip) && W5.linie && !!F9 && F9.t > 0 && F9.w > 0 && F9.frei >= 0.65 && E9.hell.length === 4 && E9.hell.every(h => h > 60), 'Z5/Z9 Auf dem Gerät: Beim Rechnen des Beispiels steht die Schnittkante im Bild, der fertige Clip läuft von selbst, füllt den Bildschirm und zeigt überall ein Bild', `gerechnet in ${werte.beispiel.sekunden} s, ${F9.w} px breit, läuft bei ${F9.t.toFixed(1)} s, ${Math.round(F9.frei * 100)} % frei, Helligkeit ${E9.hell.join(', ')} von 255; ${E9.art}; Probe ${P9}`);
+  else check(!kann && /kann das Video nicht schreiben/.test(M9), kann ? 'Z5/Z9 Auf dem Gerät: Das Beispiel wird fertig' : 'D9 Auf einem Gerät, das kein H.264 schreiben kann, sagt die App das und zeigt keinen leeren Clip', `Bildschirm „${fertig}“ nach ${werte.beispiel.sekunden} s, Meldung „${M9}“; Probe ${P9}`);
   // Abstürze der App selbst; das Werkzeug zum Tippen (uiautomator) stürzt auf dem Emulator auch einmal für sich ab
   const abst = sh('logcat -d -b crash', false).split(/(?=^.*(?:FATAL EXCEPTION|Fatal signal|\*\*\* \*\*\*))/m).filter(b => new RegExp('Process: ' + PKG.replace(/\./g, '\\.') + '|>>> (?:' + PKG.replace(/\./g, '\\.') + '|\\S*webview)').test(b)).map(b => b.split('\n').slice(0, 6).join(' | '));
   check(!abst.length, 'Kein Absturz der App', abst.join(' | ').slice(0, 400));

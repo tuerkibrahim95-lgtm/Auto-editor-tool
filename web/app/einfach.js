@@ -1932,6 +1932,8 @@
       bald();
     });
     SP.on('asset', bald); SP.on('thumb', bald);
+    // „Rückgängig“ in der Meldung „Die Musik wurde ersetzt.“ ändert das Projekt, ohne etwas zu laden: Der Knopf soll folgen (M5)
+    SP.on('change', ({ live } = {}) => { if (!live && S.screen === 'stil') bald(); });
     SP.on('exported', () => setTimeout(inertNow, 0));
     SP.on('leave', () => setTimeout(() => { if (!root.hidden && !S.work && ['fertig', 'aendern', 'raus', 'woerter', 'bild', 'gesang'].includes(S.screen)) render(true); }, 0));
     if (SP.renderPanel) SP.renderPanel();
