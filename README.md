@@ -15,7 +15,7 @@ Voraussetzung: Android 10 oder neuer, aktuelle „Android System WebView“ (kom
 Die App startet im einfachen Modus, gedacht für alle, die noch nie geschnitten haben:
 
 1. **Video auswählen** oder **Jetzt filmen**: drei kurze Filmtipps, dann geht die Kamera deines Handys auf. Nach dem Haken ist die Aufnahme gleich da; sie liegt auch in deiner Galerie.
-   Ist das Video länger als drei Minuten, macht die App auf Wunsch **mehrere kurze Clips** daraus: Sie hört es durch, schlägt die besten Stellen vor, du wählst aus, und alle entstehen in einem Rutsch. Bei Videos im Querformat folgt der Ausschnitt dem, der gerade spricht.
+   Ist das Video länger als drei Minuten, macht die App auf Wunsch **mehrere kurze Clips** daraus: Sie hört es durch, schlägt die besten Stellen vor, du wählst aus, und alle entstehen in einem Rutsch. Musik und Bilder aus Schritt 2 gelten für jeden Clip. Bei Videos im Querformat folgt der Ausschnitt dem, der gerade spricht.
 2. **Stil antippen** (Hollywood, TikTok, Podcast oder Doku) oder über das Bild wischen, dann **Los geht's**. Dein eigenes Video füllt den Bildschirm, in den Farben des Stils und mit seinen Untertiteln. Während du aussuchst, hört die App schon zu; danach nimmt sie Versprecher, Ähms und lange Pausen raus, setzt Untertitel, Farbe und Ton und rechnet das fertige Video. Dabei siehst du es entstehen: links der Linie fertig, rechts noch roh.
 3. **Video sichern.** Der fertige Clip läuft von selbst los. Gesichert landet er in der Galerie im Ordner Schnittplatz. **Teilen** gibt es direkt an WhatsApp, Instagram, TikTok und Co.
 
@@ -35,7 +35,7 @@ Schneiden: **„Regie: das eben raus“**, **„Regie: die letzten 20 Sekunden r
 
 Nach der Ansage redest du einfach weiter: Die App erkennt ihr Ende am Befehl selbst. Ein „Danke“ oder eine lange Pause braucht es nicht (V19 in `docs/ABNAHME.md`). Freiere Formen wie „Bild zwei rein“, „blende Bild zwei ein“, „Bild zwei klein“ oder „Video zwei mit Ton“ versteht sie auch (V20).
 
-Bilder und Videos: Bilder lädst du im zweiten Schritt unter „Musik oder Bilder dazu“; dort stehen sie mit ihren Nummern. **„Regie: Bild zwei“** setzt genau dieses Bild an diese Stelle (etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis **„Regie: zurück“**). **„Regie: nächstes Bild“** nimmt das nächste. Heißt eine Datei „kater.jpg“, geht auch „Regie: Bild Kater“. Videos, in denen nicht gesprochen wird, genauso: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton).
+Bilder und Videos: Bilder lädst du im zweiten Schritt mit dem Knopf „Bilder“ (Musik mit dem Knopf daneben); dort stehen sie mit ihren Nummern. **„Regie: Bild zwei“** setzt genau dieses Bild an diese Stelle (etwa vier Sekunden, mit „zehn Sekunden“ länger, mit „groß“ bildfüllend, oder bis **„Regie: zurück“**). **„Regie: nächstes Bild“** nimmt das nächste. Heißt eine Datei „kater.jpg“, geht auch „Regie: Bild Kater“. Videos, in denen nicht gesprochen wird, genauso: **„Regie: nächstes Video einblenden“** (deine Stimme läuft weiter) und **„Regie: Video zwei reinschneiden“** (mit eigenem Ton).
 
 Führst du in einem Video Regie, versteht die App dort auch klare Sätze ohne das Wort („Jetzt wird mein Kater eingeblendet.“, „Das schneiden wir später raus.“); unklare bleiben im Video und stehen nur als Vorschlag in der Liste. In einem Video ganz ohne „Regie“ schneidet kein Satz etwas heraus.
 

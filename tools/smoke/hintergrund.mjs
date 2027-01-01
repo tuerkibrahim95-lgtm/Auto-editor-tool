@@ -398,7 +398,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await waehlen(page, [HAUPT, ROT]);
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 2, 90000, 'zwei Videos geladen');
   await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
-  // zwei Fotos (im einfachen Modus kämen sie über „Musik oder Bilder dazu“): erst „garten“, dann „kater“
+  // zwei Fotos (im einfachen Modus kämen sie über den Knopf „Bilder“): erst „garten“, dann „kater“
   await page.evaluate(async () => {
     const SP = window.SP, foto = async (name, farbe, zeit) => { const c = document.createElement('canvas'); c.width = 640; c.height = 480; const x = c.getContext('2d'); x.fillStyle = farbe; x.fillRect(0, 0, 640, 480); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], name, { type: 'image/png', lastModified: zeit }); };
     await SP.addFiles([await foto('garten.png', '#2c8a3c', Date.now() - 2000), await foto('kater.png', '#d0a020', Date.now() - 1000)]);
@@ -515,7 +515,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
 
 /* ---------- V15, V14: Die Karte zeigt den Kern. Bilder per Ansage („Bild zwei“, „Bild Strand“): an ihrer Stelle, so lange wie
    angesagt, bis „zurück“, bildfüllend mit „groß“, das nächste Bild beendet das vorige, dasselbe Bild auch zweimal.
-   Die Bilder kommen über „Musik oder Bilder dazu“; Schritt 2 zeigt ihre Nummern. ---------- */
+   Die Bilder kommen über den Knopf „Bilder“; Schritt 2 zeigt ihre Nummern. ---------- */
 {
   const ff = (name, quelle, dauer) => { const f = path.join(OUT, name); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', quelle, '-t', String(dauer), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30', '-g', '30', f]); return f; };
   // drei Bilder als Dateien; aufgenommen in der Reihenfolge Garten, Kater, Strand (Zeit der Datei), ausgewählt wird anders herum
@@ -533,8 +533,8 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await waehlen(page, [HAUPT]);
   await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 90000, 'ein Video geladen');
   await page.evaluate(async () => { for (let i = 0; i < 80; i++) { await window.SP.sleep(250); if (window.SP.P.takes.every(k => ((window.SP.A.get(k.asset) || {}).thumbs || []).length >= 4)) break; } });
-  // Bilder über „Musik oder Bilder dazu“ (Schritt 2), in der falschen Reihenfolge ausgewählt
-  { const chooser = page.waitForEvent('filechooser'); await page.locator('#ef-extras').tap(); await (await chooser).setFiles([STRAND, GARTEN, KATER]); }
+  // Bilder über den Knopf „Bilder“ (Schritt 2; seit 3.0.x ein eigener Knopf, M5), in der falschen Reihenfolge ausgewählt
+  { const chooser = page.waitForEvent('filechooser'); await page.locator('#ef-bilder').tap(); await (await chooser).setFiles([STRAND, GARTEN, KATER]); }
   await until(page, () => Object.values(window.SP.P.assets).filter(m => m.kind === 'image').length === 3 && document.querySelectorAll('#ef-bildnr .ef-bildnr-e').length === 3, 30000, 'drei Bilder geladen und in Schritt 2 gezeigt');
   const reihe = await page.evaluate(() => [...document.querySelectorAll('#ef-bildnr .ef-bildnr-e')].map(e => { const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return { text: e.textContent.trim(), farbe: d[1] > 120 && d[0] < 90 ? 'grün' : d[0] > 170 && d[1] > 140 ? 'gelb' : d[2] > 150 ? 'blau' : [...d].join(',') }; }));
   check(JSON.stringify(reihe) === JSON.stringify([{ text: 'Bild 1', farbe: 'grün' }, { text: 'Bild 2', farbe: 'gelb' }, { text: 'Bild 3', farbe: 'blau' }]), 'V14 Schritt 2 zeigt deine Bilder mit ihren Nummern, in der Reihenfolge der Aufnahme (nicht der Auswahl)', JSON.stringify(reihe));
