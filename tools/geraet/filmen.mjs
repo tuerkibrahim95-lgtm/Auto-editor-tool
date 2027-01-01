@@ -148,11 +148,11 @@ try {
     const tot = sh(`pidof ${PKG}`, false).trim() !== alt;
     const A3 = await aufnehmen(8); if (A3) tippen(A3.haken.x, A3.haken.y);      // wie K1: Die Kamera des Emulators braucht zum Anlaufen; aus vier Sekunden wurden schon 1,94 (Lauf 21)
     await until(() => vorn().app === PKG, 60000, 'App kommt zurück'); await verbinden();
-    const S3 = await until(async () => ((await schirm()) === 'start' ? js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`) : null), 60000, 'Angebot am Start'); await kurz(600); eckeSuchen(); foto('app-war-beendet');
+    const S3 = await until(async () => ((await schirm()) === 'start' ? js(`(document.getElementById('ef-aufnahme') || { getAttribute: () => '' }).getAttribute('aria-label') || ''`) : null), 60000, 'Angebot am Start'); await kurz(600); eckeSuchen(); foto('app-war-beendet');
     if (S3) await tipp('#ef-aufnahme');
     const l3 = S3 ? await until(async () => { const l = await lage(); return l.schirm === 'stil' && l.takes === 1 && l.dauer > 0 ? l : null; }, 60000, 'Aufnahme in Schritt 2') : null; await kurz(800); foto('angeboten-und-genommen');
     werte.K3 = { tot, angebot: S3, lage: l3 };
-    check(tot && !!A3 && /^Deine Aufnahme von \d\d:\d\d$/.test(S3 || '') && !!l3 && l3.dauer >= 2, 'E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2', `„${S3 || ''}“${l3 ? `, ${l3.name}, ${l3.dauer} s` : ''}`);
+    check(tot && !!A3 && /^Deine Aufnahme von \d\d:\d\d schneiden$/.test(S3 || '') && !!l3 && l3.dauer >= 2, 'E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2', `„${S3 || ''}“${l3 ? `, ${l3.name}, ${l3.dauer} s` : ''}`);
   } else check(false, 'E13 K3 Android hat die App beim Filmen beendet', 'die Kamera ging nicht auf');
 
   /* K4: aufgenommen, dann Zurück statt des Hakens */
@@ -162,8 +162,8 @@ try {
   for (let i = 0; i < 4 && A4 && vorn().app !== PKG; i++) { sh('input keyevent 4'); await kurz(1500); }
   await until(() => vorn().app === PKG, 20000, 'zurück in der App'); await kurz(3000);
   if ((await schirm()) === 'filmen') { sh('input keyevent 4'); await until(async () => (await schirm()) === 'start', 10000, 'Start'); }
-  await kurz(600); foto('zurueck-statt-haken'); const S4 = await js(`(document.getElementById('ef-aufnahme') || {}).innerText || ''`), G4 = galerie(); werte.K4 = { angebot: S4, galerie: G4.map(g => g.name + ' ' + g.groesse) };
-  check(weg && !!A4 && /^Deine Aufnahme von \d\d:\d\d$/.test(S4) && !G4.some(g => !g.groesse), 'E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr)', `„${S4}“`);
+  await kurz(600); foto('zurueck-statt-haken'); const S4 = await js(`(document.getElementById('ef-aufnahme') || { getAttribute: () => '' }).getAttribute('aria-label') || ''`), G4 = galerie(); werte.K4 = { angebot: S4, galerie: G4.map(g => g.name + ' ' + g.groesse) };
+  check(weg && !!A4 && /^Deine Aufnahme von \d\d:\d\d schneiden$/.test(S4) && !G4.some(g => !g.groesse), 'E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr)', `„${S4}“`);
 
   /* K5: Rechte */
   const R = sh(`dumpsys package ${PKG}`, false), rechte = [...new Set([...R.matchAll(/android\.permission\.([A-Z_]+)/g)].map(m => m[1]))].sort(); werte.rechte = rechte;
@@ -206,7 +206,7 @@ if (fails.length) { const r = spawnSync('sh', ['-c', 'pgrep -af qemu-system | cu
    nichts. Was hier nicht klappt, steht als eingerückte Zeile im Ergebnis. Aus einer Auswahl heraus gibt es „Zurück“ nur, solange
    eine fremde App vorn ist: In Schnittplatz selbst ginge es damit einen Schritt zurück und am Start aus der App hinaus. */
 if (!emulatorWeg) try {
-  const frist = Date.now() + 120000, wer = V => `${V.app}/${V.bild}`;
+  const frist = Date.now() + 180000, wer = V => `${V.app}/${V.bild}`;
   const fremd = () => { const V = vorn(); return V.app && V.app !== PKG ? V : null; };
   const zurApp = async () => { let n = 0; for (; n < 4 && fremd(); n++) { sh('input keyevent 4'); await until(() => vorn().app === PKG, 4000, 'zurück in der App'); } const V = vorn(); if (V.app !== PKG) throw new Error('vorn ist nicht Schnittplatz, sondern ' + wer(V)); return n; };
   const inStil = () => js(`!!(window.SP && window.SP.ready && window.SP.einfach.bildschirm() === 'stil' && window.SP.P.takes.length)`);
@@ -234,6 +234,20 @@ if (!emulatorWeg) try {
     } catch (e) { info += '; abgebrochen: ' + String((e && e.message) || e).slice(0, 160); }
     sag(`     Auswahl „${name}“: ${info}`);
   }
+  // Ein Foto im Format von iPhone und Galaxy (HEIC): Die Web-Ansicht kann es nicht lesen, die App macht daraus ein JPG (Bilder.java, M8)
+  let m8 = 'nicht getippt';
+  try {
+    adb('push', path.join(import.meta.dirname, 'probe.heic'), '/sdcard/Pictures/probe.heic'); sh('content call --uri content://media --method scan_file --arg /sdcard/Pictures/probe.heic', false); await kurz(1500);
+    if (!(await inStil())) throw new Error('nicht in Schritt 2');
+    await tipp('#ef-bilder'); if (!(await until(fremd, 8000, 'Auswahl für das HEIC-Foto'))) throw new Error('keine Auswahl'); await kurz(3000);
+    const FOTO = n => /^(photo|foto)\b/i.test(n.was) || /icon_thumbnail$/.test(n.id), B = await until(() => { const b = baum(); return b.some(FOTO) ? b : null; }, 15000, 'Fotos in der Auswahl'); foto('auswahl-heic');
+    if (!B) throw new Error('kein Foto in der Auswahl: ' + baum().filter(n => n.text || n.was).slice(0, 14).map(n => n.was || n.text).join(' ; '));
+    const f = B.find(FOTO); tippen(f.x, f.y); await kurz(1500); foto('auswahl-heic-getippt');
+    const dazu = baum().find(n => n.an && /^(add|hinzufügen|done|fertig|select|auswählen)\b/i.test(n.text || n.was)) || baum().find(n => /button_add$/.test(n.id)); if (dazu) tippen(dazu.x, dazu.y);
+    const r = await until(() => js(`(() => { const SP = window.SP, L = Object.entries(SP.P.assets).filter(([id, a]) => a.kind === 'image' && !(SP.P.demoAssets || []).includes(id)).map(([id, a]) => { const x = SP.A.get(id) || {}; return [a.name, a.w || x.w || 0, a.h || x.h || 0].join(' '); }); return L.length ? L.join(', ') : ''; })()`), 20000, 'Foto im Projekt');
+    m8 = r ? `im Projekt: ${r}` : 'kam nicht an; Meldungen: ' + await js(`(window.__meldungen || []).slice(-3).join(' · ')`); foto('heic-dabei');
+  } catch (e) { m8 = 'abgebrochen: ' + String((e && e.message) || e).slice(0, 400); }
+  sag(`     HEIC-Foto (M8): ${m8}`); werte.M8 = m8; try { await zurApp(); } catch { /* am Ende des Laufs gleichgültig */ }
 } catch (e) { sag('     (Auswahl nicht weiter nachgesehen: ' + String((e && e.message) || e).slice(0, 200) + ')'); }
 try { fs.writeFileSync(path.join(OUT, 'logcat.txt'), sh('logcat -d -v time', false).split('\n').filter(z => /Schnittplatz|chromium|AndroidRuntime|ActivityTaskManager|MediaProvider|CAM_|camera2/i.test(z)).slice(-1500).join('\n')); } catch { /* ohne */ }
 if (ws) ws.close();

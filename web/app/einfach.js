@@ -1999,7 +1999,7 @@
       aufnahmeDa() { if (!root.hidden && S.screen === 'start') render(); },
       // Wird gerade ein Video gelesen? Anteil 0 bis 1, sonst null (für die Benachrichtigung, app/hintergrund.js)
       gesichert: () => !!S.gespeichert || !!(S.serie && S.serie.fertig),
-      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, laedt: videoLaedt, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, gesang: S.gesang, art: S.art, stack: S.stack.slice(), zurueck: S.zurueck.length, raus: S.raus.length, reiter: S.reiter, lage: S.lage, nah: S.nah, rauschen: S.rauschen, gesehen: S.gesehen.length }),
+      laden: () => (videoLaedt() ? ladeP : null), bildschirm: () => S.screen, laedt: videoLaedt, zustand: () => ({ screen: S.screen, stil: S.stil, menge: S.menge, schrift: S.schrift, musik: S.musik, regie: S.regie, bild: S.bild, gesang: S.gesang, art: S.art, stack: S.stack.slice(), zurueck: S.zurueck.length, raus: S.raus.length, reiter: S.reiter, offen: S.offen, lage: S.lage, nah: S.nah, rauschen: S.rauschen, gesehen: S.gesehen.length }),
       // Ändern: Bereich wählen, die Sätze und die offenen Rückfragen der Regie (tools/smoke/aendern.mjs)
       reiter: k => reiterWahl(k), stuecke: () => stuecke().map(x => ({ key: stKey(x), text: x.text, drin: x.drin, art: x.art, s: x.s, e: x.e, t: x.t || 0 })), fragen: () => fragenOffen().map(e => ({ key: e.key, status: e.status, said: e.said, von: e.von, bis: e.bis }))
     });

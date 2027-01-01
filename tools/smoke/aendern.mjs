@@ -121,8 +121,8 @@ try {
   // ---------- RF1: Unter dem fertigen Clip steht groß, dass die Regie Fragen hat ----------
   const F0 = await page.evaluate(() => { const b = document.getElementById('ef-fragen'), SP = window.SP; return { liste: window.SP_REGIE.liste(SP.P).map(e => e.status), fragen: SP.einfach.fragen(), text: b ? b.innerText.replace(/\s+/g, ' ').trim() : '', farbe: b ? getComputedStyle(b).backgroundColor : '', sichern: getComputedStyle(document.getElementById('ef-sichern')).backgroundColor, erstes: b ? [...document.querySelectorAll('#einfach .ef-rolle button')].indexOf(b) : -1, ansagen: !!document.getElementById('ef-ansagen'), wortImVideo: SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' ') }; });
   W.fragen = F0;
-  check(F0.fragen.map(f => f.status).join() === 'unklar,vielleicht,vielleicht,nochnicht' && /^Die Regie hat vier Fragen Nicht alles verstanden/.test(F0.text) && F0.farbe === 'rgb(242, 189, 59)' && F0.sichern !== 'rgb(242, 189, 59)' && F0.erstes === 0 && !F0.ansagen,
-    'RF1 Hat die App Ansagen nicht sicher verstanden, steht unter dem fertigen Clip als Erstes „Die Regie hat vier Fragen“: Die Karte ist der gelbe Knopf, „Video sichern“ ist solange grau', `„${F0.text}“; offen: ${F0.fragen.map(f => f.status).join(', ')}; alle Ansagen: ${F0.liste.join(', ')}`);
+  check(F0.fragen.map(f => f.status).join() === 'unklar,vielleicht,vielleicht,nochnicht' && F0.text === 'Die Regie hat vier Fragen Kurz anhören und entscheiden.' && F0.farbe === 'rgb(242, 189, 59)' && F0.sichern !== 'rgb(242, 189, 59)' && F0.erstes === 0 && !F0.ansagen,
+    'RF1 Hat die App Ansagen nicht sicher verstanden, steht unter dem fertigen Clip als Erstes „Die Regie hat vier Fragen“: Die Karte ist der gelbe Knopf, „Clip sichern“ ist solange grau', `„${F0.text}“; offen: ${F0.fragen.map(f => f.status).join(', ')}; alle Ansagen: ${F0.liste.join(', ')}`);
   await bedienung('fertig', 'RF7 Fertig mit Rückfragen');
   check(/Das war nichts\./.test(F0.wortImVideo) && /Das kommt wieder raus\./.test(F0.wortImVideo) && !/lila|Zeitlupe|misslungen/.test(F0.wortImVideo), 'RF1 Bis zur Antwort gilt das Sichere: Sätze, die eine Ansage sein könnten, sind noch im Video; die unverständliche Ansage und die verstandene sind heraus', `„${F0.wortImVideo}“`);
 
@@ -194,8 +194,8 @@ try {
   const T0 = await stuecke(); W.stuecke = T0.L;
   const allesDa = WORTE.every(w => T0.L.some(x => x.text.split(' ').includes(w.t))), reihe = T0.L.every((x, i) => !i || x.s >= T0.L[i - 1].s), gleich = T0.R.length === T0.L.length && T0.R.every((r, i) => r.text === T0.L[i].text && r.raus === !T0.L[i].drin);
   const gruende = T0.R.filter(r => r.raus).map(r => r.oben), zeiten = T0.R.filter(r => !r.raus).every(r => /^\d+:\d\d$/.test(r.oben));
-  check(allesDa && reihe && gleich && zeiten && gruende.includes('Ansage an die Regie') && gruende.includes('Auf deine Ansage') && T0.R.filter(r => !r.raus).every(r => r.knopf === 'Raus') && T0.R.filter(r => r.raus && r.oben !== 'Ansage an die Regie').every(r => r.knopf === 'Zurück'),
-    'AE3 Der Schnitt als Text zeigt jedes gesprochene Wort in der Reihenfolge der Aufnahme: was drin ist als Satz mit seiner Zeit und „Raus“, was raus ist durchgestrichen mit dem Grund und „Zurück“', `${T0.R.length} Zeilen: ${T0.R.map(r => (r.raus ? '−' : '+') + r.oben).join(' ')}`);
+  check(allesDa && reihe && gleich && zeiten && gruende.includes('Ansage an die Regie') && gruende.includes('Auf deine Ansage') && T0.R.filter(r => !r.raus).every(r => r.knopf === 'Raus') && T0.R.filter(r => r.raus && r.oben !== 'Ansage an die Regie').every(r => r.knopf === 'Rein'),
+    'AE3 Der Schnitt als Text zeigt jedes gesprochene Wort in der Reihenfolge der Aufnahme: was drin ist als Satz mit seiner Zeit und „Raus“, was raus ist durchgestrichen mit dem Grund und „Rein“', `${T0.R.length} Zeilen: ${T0.R.map(r => (r.raus ? '−' : '+') + r.oben).join(' ')}`);
   // AE4: antippen spielt genau diesen Satz, ein zweiter Tipp hält an
   const iHoer = T0.L.findIndex(x => x.drin && /Garten/.test(x.text)), hoer = T0.L[iHoer];
   await page.evaluate(() => { window.__s.length = 0; }); await page.locator('#ef-schnitt > li').nth(iHoer).locator('.ef-st-t').tap();
@@ -212,12 +212,12 @@ try {
   const U0 = await luft();
   const msRaus = await page.evaluate(async i => { const b = document.querySelectorAll('#ef-schnitt > li')[i].querySelector('.ef-st-k'), t0 = performance.now(); b.click(); for (let n = 0; n < 120; n++) { if (document.querySelectorAll('#ef-schnitt > li.raus').length && /Von dir/.test(document.getElementById('ef-schnitt').innerText)) break; await new Promise(r => requestAnimationFrame(r)); } return Math.round(performance.now() - t0); }, iRaus);
   await kurz(300); const T1 = await stuecke(), L1 = await lage(), zeile1 = T1.R.find(r => /Blumen/.test(r.text)), U1 = await luft();
-  check(zeile1 && zeile1.raus && zeile1.oben === 'Von dir rausgenommen' && zeile1.knopf === 'Zurück' && L0.dauer - L1.dauer >= rausSatz.e - rausSatz.s - 0.05 && L1.z.raus === 1 && L1.laenge !== L0.laenge && msRaus <= 400,
+  check(zeile1 && zeile1.raus && zeile1.oben === 'Von dir rausgenommen' && zeile1.knopf === 'Rein' && L0.dauer - L1.dauer >= rausSatz.e - rausSatz.s - 0.05 && L1.z.raus === 1 && L1.laenge !== L0.laenge && msRaus <= 400,
     'AE5/GS27 „Raus“ nimmt den Satz aus dem Video: Die Zeile ist sofort durchgestrichen (höchstens 400 ms), das Video ist um den Satz kürzer, oben steht die neue Länge', `${L0.dauer} → ${L1.dauer} s (der Satz dauert ${(rausSatz.e - rausSatz.s).toFixed(2)} s); „${L0.laenge}“ → „${L1.laenge}“; nach ${msRaus} ms`);
   check(U0.letztes === 'Blumen.' && U1.letztes === 'Bohnen.' && U1.ende >= 0.1 && U1.ende <= 0.45 && L0.dauer - L1.dauer >= rausSatz.e - rausSatz.s + 0.2, 'AE5 Mit dem letzten Satz geht auch die Stille um ihn: Das Video endet kurz nach dem letzten Wort, das bleibt', `letztes Wort „${U1.letztes}“, danach ${U1.ende} s (vorher nach „${U0.letztes}“ ${U0.ende} s); ${(L0.dauer - L1.dauer).toFixed(2)} s kürzer, der Satz allein dauert ${(rausSatz.e - rausSatz.s).toFixed(2)} s`);
   await page.locator('#ef-schnitt > li', { hasText: 'Blumen' }).locator('.ef-st-k').tap(); await kurz(400);
   const L2 = await lage();
-  check(Math.abs(L2.dauer - L0.dauer) < 0.02 && L2.z.raus === 0, 'AE5 „Zurück“ holt den Satz wieder, mit seinen Pausen: Das Video ist genau so lang wie vorher', `${L2.dauer} s (vorher ${L0.dauer} s)`);
+  check(Math.abs(L2.dauer - L0.dauer) < 0.02 && L2.z.raus === 0, 'AE5 „Rein“ holt den Satz wieder, mit seinen Pausen: Das Video ist genau so lang wie vorher', `${L2.dauer} s (vorher ${L0.dauer} s)`);
   // Der letzte Satz bleibt: alle anderen heraus, dann den letzten versuchen
   const drin = (await stuecke()).L.filter(x => x.drin).map(x => x.text.split(' ').slice(0, 3).join(' '));
   for (const t of drin.slice(1)) { await page.locator('#ef-schnitt > li:not(.raus)', { hasText: t }).locator('.ef-st-k').tap(); await kurz(250); }
@@ -232,7 +232,7 @@ try {
   const T6 = await stuecke(), L6 = await lage(), U6 = await luft(), naht = U6.zwischen.find(x => x.vor === 'Dieser') || {};
   check(naht.nach === 'raus.' && naht.s >= 0.2 && naht.s <= 0.45 && U6.zwischen.every(x => x.s <= 1.5), 'AE5 Mitten im Video schließt sich die Lücke: Zwischen dem Satz davor und dem danach bleibt eine Atempause, nicht zwei Pausen hintereinander', `„${naht.nach}“ → „${naht.vor}“: ${naht.s} s; größte Lücke im Video ${Math.max(...U6.zwischen.map(x => x.s))} s; vor dem ersten Wort ${U6.anfang} s`);
   check(T6.L.some(x => x.drin && /misslungen/.test(x.text)) && T6.L.some(x => !x.drin && x.art === 'hand' && /Tomaten/.test(x.text)) && L6.z.zurueck === 1 && L6.z.raus === 1,
-    'AE6 Was die App herausgeschnitten hat, holt „Zurück“ einzeln wieder; was man selbst herausnimmt, steht als „Von dir rausgenommen“ da', `zurückgeholt ${L6.z.zurueck}, selbst herausgenommen ${L6.z.raus}; ${L6.dauer} s`);
+    'AE6 Was die App herausgeschnitten hat, holt „Rein“ einzeln wieder; was man selbst herausnimmt, steht als „Von dir rausgenommen“ da', `zurückgeholt ${L6.z.zurueck}, selbst herausgenommen ${L6.z.raus}; ${L6.dauer} s`);
 
   // ---------- AE2, AE7 bis AE11, GS27: Das Bild zeigt jede Änderung sofort ----------
   await bereich('text'); await bedienung('text', 'AE14 Ändern, Bereich Text');
@@ -251,7 +251,7 @@ try {
   await page.setViewportSize({ width: 412, height: 915 }); await page.evaluate(() => document.activeElement && document.activeElement.blur()); await kurz(700);
   // AE9: Ausschnitt
   await bereich('bild'); await bedienung('bild', 'AE14 Ändern, Bereich Bild');
-  const msNah = await bildNach(() => wahl('Ausschnitt', 'Ganz nah')), Ld = await lage();
+  const msNah = await bildNach(() => wahl('Wie nah?', 'Ganz nah')), Ld = await lage();
   check(Ld.zoom.every(z => z === 1.34) && Ld.fy.every(y => y <= 0.42) && msNah !== null && msNah <= 400, 'AE9/GS27 Ausschnitt „Ganz nah“: 1,34-fach, oben verankert (der Kopf bleibt im Bild), im Bild nach höchstens 400 ms', `Zoom ${Ld.zoom.join()}, Höhe ${Ld.fy.join()}, nach ${msNah} ms`);
   // AE11: Rauschen
   await bereich('ton'); await bedienung('ton', 'AE14 Ändern, Bereich Ton');
@@ -306,6 +306,54 @@ try {
   const nach = { wo: await wo(), gleich: (await page.evaluate(`(${ohneZeit})(JSON.stringify(window.SP.P))`)) === vor, z: await page.evaluate(() => window.SP.einfach.zustand()) };
   check(ohne.wo === 'fertig' && !ohne.frage && dlg && /verwerfen/i.test(dlg.titel) && dlg.knoepfe.join() === 'Weiter ändern,Verwerfen' && bleibt === 'aendern' && nach.wo === 'fertig' && nach.gleich && nach.z.raus === 1,
     'AE13 Zurück verwirft alles. Ist etwas geändert, fragt die App erst („Änderungen verwerfen?“); „Weiter ändern“ bleibt, „Verwerfen“ stellt den Stand von vorher wieder her', dlg ? `„${dlg.titel}“ [${dlg.knoepfe.join('] [')}]; ohne Änderung ${ohne.frage ? 'gefragt' : 'nicht gefragt'}; nach „Weiter ändern“: ${bleibt}; nach „Verwerfen“: ${nach.wo}, Projekt ${nach.gleich ? 'wie vorher' : 'anders'}, von Hand herausgenommen ${nach.z.raus}` : 'keine Rückfrage');
+
+  // ---------- AE15: Was getippt ist, gilt auch ohne den Haken ----------
+  const ruhe = async () => { if (await page.evaluate(() => !!document.querySelector('.ask'))) await page.locator('.ask .btn.primary').tap(); await kurz(500); };
+  await tap('#ef-aendern'); await warte('aendern', 5000); await bereich('text'); await tap('#ef-woerter'); await warte('woerter', 5000);
+  const z15 = await page.evaluate(() => { const b = [...document.querySelectorAll('#einfach .ef-uz:not(:disabled)')].find(x => x.querySelector('.ef-uz-t').textContent.trim().split(' ').length >= 2); return { id: b.id, text: b.querySelector('.ef-uz-t').textContent.trim() }; });
+  await tap('#' + z15.id); await kurz(300); const neu15 = z15.text.split(' ').map((w, i) => (i === 0 ? 'Probewort' : w)).join(' ');
+  await page.locator('#ef-zi').fill(neu15); await tap('#einfach .ef-btn.primary'); await warte('aendern', 5000); await kurz(300);
+  const t15 = await page.evaluate(() => window.SP.cards().map(c => c.words.map(w => w.w.t).join(' ')).join(' | '));
+  check(t15.includes(neu15), 'AE15 Ein Wort berichtigt und gleich auf „Fertig“ getippt, ohne den Haken: Die Berichtigung gilt', `„${z15.text}“ → „${neu15}“`);
+  // AE16: Eine Zeile über einem Schnitt bekommt ein Wort dazu. Alles Getippte steht im Video, und das Herausgeschnittene bleibt erhalten
+  const t16 = await page.evaluate(() => {
+    const SP = window.SP, k = SP.P.takes[0], id = k.asset, W = () => SP.P.words[id]; let L = null;
+    for (const c of SP.cards()) { const q = c.words.map(w => w.w.i), i = W().findIndex(w => w.i === q[0]); if (c.words.every(w => w.seg.asset === id) && q.length >= 3 && q.every((x, n) => W()[i + n] && W()[i + n].i === x)) { L = q; break; } }
+    if (!L) return null; const mitte = L[1], kk = SP.P.takes.find(t => SP.wordsOf(t).some(w => w.i === mitte)), wort = W().find(w => w.i === mitte).t; SP.cutWords(kk, [mitte], false);
+    const ids = L.filter(x => x !== mitte), alt = ids.map(x => W().find(w => w.i === x).t), neu = [alt[0], 'wirklich', 'ganz', ...alt.slice(1)];
+    SP.retext(id, ids, neu.join(' ')); const nach = W().slice(W().findIndex(w => w.i === L[0] || w.t === neu[0]));
+    const da = SP.tlWords().filter(x => !x.hide).map(x => x.w.t).join(' '), sortiert = W().every((w, n) => !n || w.s >= W()[n - 1].s - 0.001);
+    SP.undo(); SP.undo(); return { da, neu: neu.join(' '), wort, erhalten: nach.some(w => w.i === mitte), sortiert };
+  });
+  check(!!t16 && t16.da.includes(t16.neu) && t16.erhalten && t16.sortiert, 'AE16 Zwei Wörter mehr in einer Zeile, durch die ein Schnitt geht: Alle stehen im Video, und das herausgeschnittene Wort dazwischen lässt sich weiter zurückholen', t16 ? `„${t16.neu}“; herausgeschnitten bleibt „${t16.wort}“` : 'keine passende Zeile');
+  await tap('#einfach .ef-oben .ef-ib'); await kurz(300); await ruhe(); await warte('fertig', 5000);
+
+  // ---------- AE17: „Raus“, „Übernehmen“, später „Rein“: Ein Tipp genügt, und das Video ist so lang wie zuvor ----------
+  await tap('#ef-aendern'); await warte('aendern', 5000); const d17 = (await lage()).dauer;
+  const s17 = await page.evaluate(() => { const L = [...document.querySelectorAll('#ef-schnitt > li:not(.raus)')].slice(1, -1).map(li => li.querySelector('.ef-st-w').textContent.trim()); return L.sort((a, b) => b.length - a.length)[0]; });
+  await page.locator('#ef-schnitt > li:not(.raus)', { hasText: s17 }).locator('.ef-st-k').tap(); await kurz(300); const d17b = (await lage()).dauer;
+  await tap('#ef-uebernehmen'); await warte('fertig', 1500000); await tap('#ef-aendern'); await warte('aendern', 5000);
+  await page.locator('#ef-schnitt > li.raus', { hasText: s17 }).locator('.ef-st-k').first().tap(); await kurz(400); const d17c = (await lage()).dauer;
+  check(d17b < d17 - 0.5 && Math.abs(d17c - d17) < 0.03, 'AE17 Ein Satz herausgenommen, übernommen und beim nächsten Ändern wieder hineingeholt: ein Tipp, und das Video ist genau so lang wie vorher', `${d17} → ${d17b} → ${d17c} s („${s17.slice(0, 40)}“)`);
+  // AE18: Was die App herausgeschnitten hat und man zurückholt, bleibt eine eigene Zeile: „Raus“ nimmt nur sie wieder weg
+  const v18 = await stuecke(), i18 = v18.R.findIndex(r => r.raus && r.oben !== 'Ansage an die Regie' && r.oben !== 'Von dir rausgenommen' && r.knopf === 'Rein');
+  if (i18 >= 0) {
+    const text18 = v18.L[i18].text, d0 = (await lage()).dauer; await page.locator('#ef-schnitt > li').nth(i18).locator('.ef-st-k').tap(); await kurz(400);
+    const n18 = await stuecke(), da18 = n18.L.find(x => x.drin && x.text === text18); if (da18) await page.locator('#ef-schnitt > li').nth(n18.L.indexOf(da18)).locator('.ef-st-k').tap(); await kurz(400); const d1 = (await lage()).dauer;
+    check(!!da18 && Math.abs(d1 - d0) < 0.25, 'AE18 Eine zurückgeholte Stelle bleibt eine eigene Zeile; „Raus“ nimmt nur sie wieder heraus, nicht den Satz daneben', `„${text18.slice(0, 40)}“; ${d0} → ${d1} s`);
+  } else check(false, 'AE18 eine herausgeschnittene Stelle zum Zurückholen', 'keine gefunden');
+  await tap('#einfach .ef-oben .ef-ib'); await kurz(300); await ruhe(); await warte('fertig', 5000);
+
+  // ---------- AE19: Abbrechen nach „Übernehmen“: Die Wahl bleibt, „Neu berechnen“ holt alles nach ----------
+  await tap('#ef-aendern'); await warte('aendern', 5000); await bereich('bild'); await page.locator('#einfach .ef-chips button', { hasText: 'Doku' }).first().tap(); await wahl('Wie nah?', 'Normal'); await kurz(200);
+  await tap('#ef-uebernehmen'); await warte('arbeit', 10000); await kurz(600); await tap('#ef-abbrechen'); await warte('fertig', 60000); await kurz(500);
+  const z19 = await page.evaluate(() => ({ ...window.SP.einfach.zustand(), knopf: (document.getElementById('ef-neu') || {}).textContent || '' }));
+  await tap('#ef-aendern'); await warte('aendern', 5000); await bereich('bild');
+  const w19 = await page.evaluate(() => [...document.querySelectorAll('#ef-feld [aria-pressed="true"], #ef-feld [aria-checked="true"]')].map(b => b.textContent.trim()));
+  await tap('#einfach .ef-oben .ef-ib'); await kurz(300); await ruhe(); await warte('fertig', 5000);
+  await tap('#ef-neu'); await warte('arbeit', 10000); await kurz(500); const auto19 = await page.evaluate(() => !!(window.SP.auto && window.SP.auto.run)); await tap('#ef-abbrechen'); await warte('fertig', 60000);
+  check(z19.stil === 'doku' && z19.offen === 'auto' && z19.nah === 'aus' && /Neu berechnen/.test(z19.knopf) && w19.includes('Doku') && w19.includes('Normal') && auto19,
+    'AE19 Beim Rechnen abgebrochen: Der neue Stil und der Ausschnitt bleiben gewählt, und „Neu berechnen“ lässt die Automatik mit dem neuen Stil laufen', `Stil ${z19.stil}, offen: ${z19.offen}; gewählt: ${w19.join(', ')}; Automatik läuft: ${auto19}`);
 } catch (e) { check(false, 'Ändern: Der Lauf ging bis zum Ende', String(e && e.stack || e).slice(0, 500)); await page.screenshot({ path: path.join(OUT, 'aendern-fehler.png') }).catch(() => {}); }
 check(!errors.length, 'keine Fehler auf der Seite', errors.join(' | ').slice(0, 600));
 fs.writeFileSync(path.join(OUT, 'aendern.json'), JSON.stringify({ rows, W }, null, 1)); await ctx.close(); await browser.close(); server.close();

@@ -267,7 +267,7 @@ await until(() => page.evaluate(() => /Gesichert/.test((document.getElementById(
 // E10: Nach „Video sichern“ ist es derselbe Spieler (ein laufender Clip läuft weiter), und keine Meldung liegt über der Überschrift
 const N9 = await page.evaluate(() => { const v = document.querySelector('#einfach video'); return { derselbe: !!(v && v.__e9), t: v ? v.currentTime : -1, zuEnde: v ? v.ended : null, meldungen: document.querySelectorAll('#toasts .toast').length, knopf: (document.getElementById('ef-sichern') || {}).textContent || '' }; });
 check(laeuft9 && ms9 <= 6000 && /Anhalten/.test(K9.knopf || '') && N9.derselbe && (N9.t >= vor9 - 0.05 || N9.zuEnde) && N9.meldungen === 0 && /Gesichert/.test(N9.knopf),
-  'E10 der fertige Clip läuft von selbst los (in höchstens 6 s, der Knopf heißt „Anhalten“); nach „Video sichern“ ist es derselbe Spieler und er springt nicht zurück; der Knopf sagt „Gesichert“, keine Meldung verdeckt die Überschrift',
+  'E10 der fertige Clip läuft von selbst los (in höchstens 6 s, der Knopf heißt „Anhalten“); nach „Clip sichern“ ist es derselbe Spieler und er springt nicht zurück; der Knopf sagt „Gesichert“, keine Meldung verdeckt die Überschrift',
   `läuft nach ${ms9} ms; vor dem Sichern bei ${vor9.toFixed(1)} s, danach ${N9.t.toFixed(1)} s${N9.zuEnde ? ' (zu Ende)' : ''}; Meldungen ${N9.meldungen}; Knopf „${N9.knopf.trim()}“`);
 {
   const P9 = await page.evaluate(() => ({ puls: window.__t.puls.filter(i => i === 'ef-sichern').length, teilen: getComputedStyle(document.getElementById('ef-teilen')).backgroundColor, sichern: getComputedStyle(document.getElementById('ef-sichern')).backgroundColor }));
@@ -359,13 +359,13 @@ await simple('bild');
 const p0 = await bRegler(0), p100 = await bRegler(100), p40 = await bRegler(40, true);
 let bNeben = 0, bAbst = 0; for (let i = 0; i < p0.length; i++) { bNeben = Math.max(bNeben, Math.abs(p40[i] - (p0[i] * 0.6 + p100[i] * 0.4))); bAbst += Math.abs(p100[i] - p0[i]) / p0.length; }
 const b1 = await bLage();
-check(/^Bildbearbeitung: voll\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
+check(/^Stärke: 100 %\./.test(b0.zeile) && b0.st === 1 && bDa && b1.st === 0.4 && b1.text === '40 %' && bAbst > 0.5 && bNeben <= 2,
   'B17 „Helligkeit und Farben“ steht unter „Ändern“ im Bereich Bild: Vorschau aus dem Video, der Regler mischt Original und volle Bearbeitung',
   `${b0.zeile} · bei 0 und 100 % im Mittel ${bAbst.toFixed(1)} Stufen auseinander, 40 % höchstens ${bNeben.toFixed(1)} neben der Mischung`);
 await tap('#einfach .ef-kopf .ef-ib', { extra: true });
 await until(async () => (await screen()) === 'aendern', 5000, 'zurück zu Ändern');
 const b2 = await bLage();
-check(/^Bildbearbeitung: 40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück unter „Ändern“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
+check(/^Stärke: 40 %\./.test(b2.zeile) && b2.st === 0.4 && b2.S === b0.S && b2.merk === b0.merk, 'B17 zurück unter „Ändern“ steht die Stärke in der Zeile; gemerkt wird erst mit „Übernehmen“', b2.zeile);
 await nichtsAendern();                                  // Zurück, nichts ändern
 await until(async () => (await screen()) === 'fertig', 5000, 'zurück zu fertig');
 const b3 = await bLage();
@@ -395,7 +395,7 @@ if (bericht && bericht.runs) {
   const z0 = await zeileVon();
   await page.locator('#ef-schnitt > li').nth(Math.max(0, z0.i)).locator('.ef-st-k').tap(); await page.waitForTimeout(400);
   const z1 = await page.evaluate(z => { const SP = window.SP, k = SP.take(z.k), W = SP.wordsOf(k).filter(w => z.ids.includes(w.i)); return { drin: W.length > 0 && W.every(w => SP.isKept(k, w)), dauer: SP.tl.dur, z: SP.einfach.zustand() }; }, ziel);
-  check(z0.i >= 0 && z0.raus && /\S/.test(z0.grund) && z0.knopf === 'Zurück' && z1.drin && z1.dauer > z0.dauer + 0.2 && z1.z.zurueck === 1,
+  check(z0.i >= 0 && z0.raus && /\S/.test(z0.grund) && z0.knopf === 'Rein' && z1.drin && z1.dauer > z0.dauer + 0.2 && z1.z.zurueck === 1,
     'AE3/AE6 Im Schnitt als Text steht die herausgeschnittene Stelle an ihrem Platz, durchgestrichen und mit dem Grund; „Zurück“ holt sie wieder ins Video', `Zeile ${z0.i + 1} von ${z0.n}: „${z0.grund}“; ${z0.dauer.toFixed(1)} → ${z1.dauer.toFixed(1)} s`);
   // N1 bis N5: Untertitel prüfen, im selben Durchgang (ein neues Berechnen für beides)
   const wLage = () => page.evaluate(() => {
@@ -657,11 +657,11 @@ if (!SCHNELL) {
   check(h1 && h2 && h3 && aus && amStart === 'start' && !E15.run && !E15.worte && !E15.meldungen && !E15.toasts.length, 'E15 Das Vorhören folgt der Sprache (andere Sprache: neu zuhören) und endet, wenn man zum Anfang zurückgeht; ohne Meldung und ohne Benachrichtigung', `beendet nach ${(ms / 1000).toFixed(1)} s${E15.toasts.length ? '; Meldungen: ' + E15.toasts.join(' | ') : ''}`);
   // E13: Android hat die App beim Filmen beendet: Die Aufnahme wartet, der Start bietet sie an. Danach ist sie weg
   await q.evaluate(() => { window.__t.wartet = Date.now() - 60000; window.__spApp.aufnahme(); }); await einfach2('aufnahme-wartet');
-  const W1 = await q.evaluate(() => { const b = document.getElementById('ef-aufnahme'); return { text: b ? b.textContent : '', gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(x => x.id).join() }; });
+  const W1 = await q.evaluate(() => { const b = document.getElementById('ef-aufnahme'); return { text: b ? b.textContent.trim() : '', label: b ? b.getAttribute('aria-label') : '', gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(x => x.id).join() }; });
   const wahl2 = q.waitForEvent('filechooser'); await taste('#ef-aufnahme'); const ch2 = await wahl2, K2 = await q.evaluate(() => { window.__t.wartet = 0; return window.__t.auswahl.slice(-1)[0]; }); await ch2.setFiles(VIDEO);
   const da2 = await until(async () => (await wo()) === 'stil', 10000, 'Schritt 2'); await geladen(); await q.evaluate(() => window.__spApp.back()); await until(async () => (await wo()) === 'start', 5000, 'Start');
   const W2 = await q.evaluate(() => ({ weg: !document.getElementById('ef-aufnahme'), gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(x => x.id).join() }));
-  check(/^Deine Aufnahme von (gestern, )?\d\d:\d\d$/.test(W1.text) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
+  check(W1.text === 'Aufnahme schneiden' && /^Deine Aufnahme von (gestern, )?\d\d:\d\d schneiden$/.test(W1.label) && W1.gelb === 'ef-aufnahme' && K2 && K2.accept === 'video/x-aufnahme' && !K2.capture && da2 && W2.weg && W2.gelb === 'ef-waehlen',
     'E13 Hat Android die App beim Filmen beendet, bietet der Start die Aufnahme an; ein Tipp, und es geht mit ihr weiter', `„${W1.text}“`);
   // M5: erst Musik laden, dann Bilder, dann noch ein Bild. Alles bleibt dabei, und jeder Knopf zeigt, was er geladen hat
   {

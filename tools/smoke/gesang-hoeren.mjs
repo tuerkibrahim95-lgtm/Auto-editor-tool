@@ -18,6 +18,7 @@
 //   I29  Bedienung (E2, E3, E6) auf den Bildschirmen, die nur ein gesungenes Video zeigt
 //   I36  der Ton folgt dem Regler schon beim Ziehen: eine neue Stärke nach einmal Stimmen, eine schon gehörte und ihre Nachbarn sofort
 //   I37  ein echtes gesungenes Video (eine Stimme aus vocadito) wird als Gesang erkannt und gestimmt
+//   I38  Musik unter einem gesungenen Video: eine Spur, so lang wie das Video, und eine andere Musik ersetzt sie
 // Aufruf: node tools/smoke/gesang-hoeren.mjs   (vorher: python3 tools/prepare_assets.py)
 // Ergebnis: tools/smoke/out/gesang-hoeren.json
 import { chromium } from 'playwright-core';
@@ -124,7 +125,7 @@ const S19 = await page.evaluate(() => {
 });
 E.I19 = { ...S19, zeile: L0.zeile, lauf: E.lauf1, oeffnen: E.oeffnen };
 check(ok1 && L0.screen === 'fertig' && /Gesang gestimmt: 75 % \(Pop\)/.test(L0.zeile) && L0.multi && L0.multi.tune === 0.75 && b19 && S19.screen === 'gesang' && S19.bereit && !S19.fehler && E.oeffnen <= 10000 && S19.gelb > 400 && S19.hell > 100 && S19.wert === '75 %' && S19.regler === '75' && S19.play
-  && S19.dev && S19.dev[0] >= 20 && S19.dev[0] <= 36 && S19.dev[1] <= 4 && /im Mittel \d+ Cent neben dem Ton, gestimmt \d+ Cent/.test(S19.zahl || ''),
+  && S19.dev && S19.dev[0] >= 20 && S19.dev[0] <= 36 && S19.dev[1] <= 4 && /^Im Mittel liegst du \d+ % eines Halbtons daneben, gestimmt noch \d+ %\./.test(S19.zahl || ''),
   'I19 unter dem fertigen Video steht „Gesang gestimmt: 75 % (Pop)“; „Gesang stimmen“ öffnet sich, die Vorschau ist in höchstens 10 s bereit, das Bild der Tonhöhe ist gezeichnet, die Abweichung steht da',
   `„${(L0.zeile || '').replace(/\n/g, ' · ')}“; bereit nach ${z(E.oeffnen / 1000)} s (Stelle ${z(S19.dauer)} s, gestimmt in ${S19.ms} ms); Bild ${S19.gelb} gelbe, ${S19.hell} helle Punkte; „${S19.zahl}“${S19.fehler ? ' · ' + S19.fehler : ''}`);
 
@@ -319,13 +320,29 @@ check(BED.length === 5 && !schlecht29.length,
   const A5 = await p5.evaluate(() => { const g = window.SP_GESANG.offen(); return g ? { spielt: g.spielt(), fassung: g.hoertFassung() } : {}; });
   E.I37 = { L5, S5, A5 };
   check(ok5 && L5.screen === 'fertig' && L5.multi && L5.multi.kind === 'gesang' && L5.multi.tune > 0 && /Gesang gestimmt: \d+ % \(/.test(L5.zeile || '') && b5 && S5.screen === 'gesang' && S5.bereit && !S5.fehler && S5.art === 'gesang' && S5.sing >= 0.55
-    && S5.dev && S5.dev[0] >= 10 && S5.dev[1] <= 0.5 * S5.dev[0] && /im Mittel \d+ Cent neben dem Ton, gestimmt \d+ Cent/.test(S5.zahl || '') && A5.spielt && A5.fassung === 0.75,
+    && S5.dev && S5.dev[0] >= 10 && S5.dev[1] <= 0.5 * S5.dev[0] && /^Im Mittel liegst du \d+ % eines Halbtons daneben, gestimmt noch \d+ %\./.test(S5.zahl || '') && A5.spielt && A5.fassung === 0.75,
     'I37 ein echtes gesungenes Video (eine Stimme, 9 s, ohne Musik) im einfachen Weg: als Gesang erkannt und gestimmt; unter dem fertigen Video steht „Gesang gestimmt: …“, die Vorschau geht und spielt, bei 75 % sinkt die Abweichung mindestens auf die Hälfte',
     `${L5.multi ? L5.multi.kind : 'kein Projekt'}${S5.sing !== null ? `, Gesang ${z(S5.sing, 2)}` : ''}; „${(L5.zeile || '').replace(/\n/g, ' · ')}“; „${S5.zahl || ''}“${S5.fehler ? ' · ' + S5.fehler : ''}`);
   check(/Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein\./.test(L5.text) && !/Bilder bleiben draußen/.test(L0.text),
     'M7 Ein Lied mit einem Bild aus Schritt 2: Unter dem fertigen Clip steht, dass Bilder in einem Lied nicht eingeblendet werden; ohne Bild steht es nicht da',
     `mit Bild: „${(L5.text.match(/Als [^\n]*/) || [''])[0]}“; ohne: „${(L0.text.match(/Als [^\n]*/) || [''])[0]}“`);
   await p5.close();
+}
+
+/* I38: Musik unter einem gesungenen Video: eine Tonspur, sie endet mit dem Clip, eine andere Musik ersetzt sie */
+{
+  const p6 = await seite(), M = [['m1', 330, 40], ['m2', 220, 40]].map(([n, f, d]) => { const o = path.join(DIR, n + '.m4a'); ff('-f', 'lavfi', '-i', `sine=f=${f}:d=${d}`, '-af', 'volume=0.4', '-c:a', 'aac', o); return o; });
+  const dazu = async (sel, f) => { const c = p6.waitForEvent('filechooser'); await p6.locator(sel).tap(); await (await c).setFiles(f); await kurz(400); await until(p6, () => !window.SP.importing(), 60000); await kurz(600); };
+  const spuren = () => p6.evaluate(() => { const SP = window.SP, m = SP.P.multi; return { ton: m ? m.tracks.filter(t => SP.P.assets[t.asset].kind === 'audio').map(t => SP.P.assets[t.asset].name) : [], dur: SP.tl.dur, lied: !!m }; });
+  await waehlen(p6, V('echt')); await dazu('#ef-musik', M[0]); const h6 = await p6.evaluate(() => document.getElementById('ef-musik').getAttribute('aria-label'));
+  const ok6 = await los(p6), A6 = await spuren(), T6 = await p6.evaluate(() => (document.querySelector('#einfach .ef-s') || {}).innerText || '');
+  // Zurück zu Schritt 2: Die Musik steht noch da, eine andere ersetzt sie
+  await zurueck(p6); await kurz(600); const s6 = await p6.evaluate(() => ({ screen: window.SP.einfach.bildschirm(), musik: (document.getElementById('ef-musik') || { getAttribute: () => '' }).getAttribute('aria-label') }));
+  let B6 = null, ok7 = false; if (s6.screen === 'stil') { await dazu('#ef-musik', M[1]); ok7 = await los(p6); B6 = await spuren(); }
+  E.I38 = { h6, A6, T6, s6, B6 };
+  check(ok6 && A6.lied && A6.ton.length === 1 && /m1/.test(A6.ton[0]) && Math.abs(A6.dur - 9.1) < 0.7, 'I38 Musik unter einem gesungenen Video: eine Tonspur, und der Clip hört mit dem Video auf (die Musik läuft nicht ohne Bild weiter)', `${A6.ton.join(', ')}; ${z(A6.dur)} s (Video 9,1 s, Musik 40 s)`);
+  check(/Musik ist dabei: m1/.test(h6) && s6.screen === 'stil' && /Musik ist dabei: m1/.test(s6.musik) && ok7 && B6 && B6.ton.length === 1 && /m2/.test(B6.ton[0]), 'I38 In Schritt 2 steht die Musik eines Liedes weiter mit Haken da, und eine andere ersetzt sie', `„${s6.musik}“ → ${B6 ? B6.ton.join(', ') : s6.screen}`);
+  await p6.close();
 }
 
 check(!errors.length, 'keine Fehler in der Seite', errors.slice(0, 3).join(' | '));

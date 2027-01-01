@@ -180,6 +180,20 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
   await ctx.close();
 }
 
+{ // J5: War vorher ein eigenes Video offen, führt „Weitermachen“ am Start zu ihm zurück
+  const { ctx, page, errors } = await seite();
+  await waehlen(page, V('kurz')); await gelesen(page); await kurz(1200);
+  const vor = await page.evaluate(() => ({ id: window.SP.P.id, name: window.SP.P.name })); await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000);
+  await waehlen(page, V('ohne-index')); await gelesen(page);
+  const k = await page.evaluate(() => ({ titel: (document.querySelector('#einfach .ef-h1') || {}).textContent || '', los: !!document.getElementById('ef-los'), gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(b => b.textContent.trim()).join() }));
+  await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000); await kurz(500);
+  const zeile = await page.evaluate(() => (document.getElementById('ef-weiter') || {}).innerText || ''); if (zeile) await page.locator('#ef-weiter').tap(); await until(page, () => window.SP.einfach.bildschirm() === 'stil' && window.SP.P.takes.length === 1, 20000); await kurz(400);
+  const nach = await page.evaluate(() => ({ id: window.SP.P.id, screen: window.SP.einfach.bildschirm(), takes: window.SP.P.takes.length, da: !!window.SP.A.get((window.SP.P.takes[0] || {}).asset) }));
+  check(k.titel === 'Das Video geht nicht auf' && !k.los && k.gelb === 'Anderes Video wählen' && /Weitermachen/.test(zeile) && nach.id === vor.id && nach.takes === 1 && nach.da && !errors.length, 'J5 ein Video, das nicht aufgeht, bekommt einen eigenen Bildschirm ohne „Los geht’s“; das Video von vorher ist nicht weg: „Weitermachen“ am Start öffnet es wieder',
+    `„${k.titel}“ [${k.gelb}]; „${zeile.replace(/\n/g, ' · ')}“ → ${nach.id === vor.id ? 'dasselbe Projekt' : 'ein anderes Projekt'}, ${nach.screen}${errors.length ? ' · ' + errors[0] : ''}`);
+  await ctx.close();
+}
+
 /* ---------- J6: Tondatei statt Video ---------- */
 {
   const { ctx, page, errors } = await seite();
