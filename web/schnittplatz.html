@@ -459,7 +459,7 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
     corr: {},              // asset → Farbkorrektur {auto,a,exp,con,…}
     motion: { punch: true, amount: 1.08, drift: true, emph: false, plan: false, open: false, trans: 'keiner', transAll: false },
     multi: null,           // Mehrspur: {kind,base,tracks,layout,views,klang,bpm,…} siehe multi.js
-    cut: { min: 0.45, air: 0.1, sens: 0, ends: true, fillers: ['äh', 'ähm', 'öh', 'öhm', 'ehm', 'hm', 'hmm', 'mhm', 'uh', 'uhm', 'um'] }
+    cut: { min: 0.45, air: 0.1, sens: 0, ends: true, fillers: ['äh', 'ähm', 'öh', 'öhm', 'ehm', 'hm', 'hmm', 'mhm', 'uh', 'uhm'] }
   });
 
   SP.P = SP.newProject();
@@ -715,7 +715,7 @@ body.vollbild #stage { position: fixed; inset: 0; z-index: 70; background: #000;
       i = j;
     }
   });
-  SP.fillerHits = k => { const set = new Set(SP.P.cut.fillers); return SP.wordsOf(k).filter(w => set.has(SP.plain(w.t)) && SP.isKept(k, w)); };
+  SP.fillerHits = k => { const set = new Set(SP.P.cut.fillers.filter(t => t !== 'um')); return SP.wordsOf(k).filter(w => set.has(SP.plain(w.t)) && SP.isKept(k, w)); };
 })();
 
 /* Schnittplatz – MP4/MOV lesen: nur der Index wird geladen, die Bilddaten bleiben in der Datei.
@@ -5638,6 +5638,7 @@ void main(){
   const CTX = set('m ä ö mm'), CTX2 = set('eh um');                                   // nur mit Komma oder Pause ein Füllwort
   const MARK = [['ich', 'fang', 'nochmal', 'an'], ['ich', 'fange', 'nochmal', 'an'], ['ich', 'fang', 'noch', 'mal', 'an'], ['ich', 'fange', 'noch', 'mal', 'an'], ['ich', 'mach', 'das', 'nochmal'], ['ich', 'mache', 'das', 'nochmal'], ['ich', 'sag', 'das', 'nochmal'], ['nochmal', 'von', 'vorne'], ['noch', 'mal', 'von', 'vorne'], ['nochmal', 'von', 'vorn'], ['nochmal', 'neu'], ['noch', 'mal', 'neu'], ['von', 'vorne'], ['neuer', 'versuch'], ['zweiter', 'versuch'], ['take', 'zwei'], ['take', 'drei'], ['nein', 'nochmal'], ['nee', 'nochmal'], ['moment', 'nochmal'], ['moment', 'noch', 'mal'], ['sorry', 'nochmal'], ['sorry', 'noch', 'mal'], ['warte', 'nochmal'], ['nochmal'], ['noch', 'mal'], ['noch', 'einmal'], ['hab', 'mich', 'versprochen'], ['ich', 'hab', 'mich', 'versprochen'], ['ich', 'habe', 'mich', 'versprochen'], ['versprochen'], ['das', 'war', 'falsch'], ['nein', 'falsch'], ['falsch'], ['quatsch'], ['moment'], ['moment', 'mal'], ['warte'], ['warte', 'mal'], ['sekunde'], ['sorry'], ['entschuldigung'], ['tschuldigung'], ['pardon'], ['stopp'], ['stop'], ['cut'], ['schnitt'], ['mist'], ['scheisse'], ['verdammt'], ['fuck'], ['shit'], ['wait'], ['again'], ['let', 'me', 'start', 'again'], ['start', 'over']].sort((a, b) => b.length - a.length);
 
+  const INHALT = set('falsch quatsch mist moment sekunde schnitt cut stopp stop warte nochmal noch mal einmal');      // stehen auch in gewöhnlichen Sätzen
   const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let d = p[0]; p[0] = i; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, d + (a[i - 1] === b[j - 1] ? 0 : 1)); d = t; } } return p[b.length]; };
   const same = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && lev(a, b) <= 1);
   const stub = (a, b) => a.length >= 2 && b.length > a.length && b.startsWith(a) && a.length <= b.length * 0.75;      // „Vi-“ vor „Videos“
@@ -5668,7 +5669,7 @@ void main(){
   const findSlips = (W, opt = {}) => {
     const n = W.length, dead = new Array(n).fill(null), mark = (a, b, kind, why) => { for (let i = a; i <= b; i++) if (!dead[i]) dead[i] = { kind, why }; }, live = () => { const o = []; for (let i = 0; i < n; i++) if (!dead[i]) o.push(i); return o; };
     if (!n) return dead;
-    const extra = new Set((opt.fillers || []).map(norm));
+    const extra = new Set((opt.fillers || []).map(norm).filter(t => !CTX2.has(t)));
     /* Füllwörter und abgebrochene Wörter */
     for (let i = 0; i < n; i++) {
       const w = W[i], nx = W[i + 1]; if (!w.t) { if (/[-–]$/.test(w.raw)) mark(i, i, 'stotter', 'abgebrochen'); continue; }
@@ -5680,13 +5681,14 @@ void main(){
     /* Vorlauf und Nachlauf: kurze, abgesetzte Regieworte am Anfang und Ende */
     const blocks = () => { const o = []; for (let i = 0; i < n; i++) { if (!o.length || W[i].gap >= 0.6 || (W[i].k !== W[i - 1].k)) o.push([i, i]); else o[o.length - 1][1] = i; } return o; }, B = blocks();
     for (let b = 0; b < Math.min(3, B.length - 1); b++) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (y - x + 1 <= 6 && L.length && L.every(w => START.has(w.t))) mark(x, y, 'vorlauf', 'Vorlauf'); else if (L.length) break; }
-    for (let b = B.length - 1; b > Math.max(0, B.length - 3); b--) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (W[x].gap >= 0.6 && y - x + 1 <= 6 && L.length && L.every(w => END.has(w.t))) mark(x, y, 'nachlauf', 'Nachlauf'); else if (L.length) break; }
+    for (let b = B.length - 1; b > Math.max(0, B.length - 3); b--) { const [x, y] = B[b], L = W.slice(x, y + 1).filter((_, q) => !dead[x + q]); if (W[x].gap >= 0.6 && y - x + 1 <= 6 && L.length && L.every(w => END.has(w.t)) && (L.some(w => /^(cut|schnitt|stopp?|kamera)$/.test(w.t)) || /[.!…]["“”)]?$/.test(W[x - 1].raw))) mark(x, y, 'nachlauf', 'Nachlauf'); else if (L.length) break; }
 
     /* Regieworte wie „Moment, nochmal“: merken, sie sprechen für einen neuen Anlauf */
     const isMark = new Array(n).fill(0);
     { const I = live(); for (let p = 0; p < I.length; p++) for (const M of MARK) { if (p + M.length > I.length || !M.every((t, q) => W[I[p + q]].t === t)) continue; const a = I[p], z = I[p + M.length - 1], nxt = I[p + M.length]; const before = p === 0 || W[a].gap >= 0.22 || closed(W[I[p - 1]].raw) || /,$/.test(W[I[p - 1]].raw) || isMark[I[p - 1]], after = nxt === undefined || W[nxt].gap >= 0.22 || closed(W[z].raw); if (before && after && (p > 1 || M.length >= 3)) { for (let q = a; q <= z; q++) isMark[q] = M.length; p += M.length - 1; break; } } }
 
     /* Stottern: dasselbe Wort zweimal hintereinander */
+    const VERBEN = set('ist sind war waren bin bist hat habe haben hatte wird werden kann können muss müssen soll will wollen');
     { const I = live(); for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : y.gap >= 0.06 || FUNC.has(x.t) || x.t.length > 3) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }
 
     /* Neuer Anlauf: der Satz beginnt noch einmal. Aufzählungen und Stilmittel bleiben. */
@@ -5700,6 +5702,7 @@ void main(){
           const dist = j - i, first = []; for (let q = i + L; q < j; q++) first.push(at(q)); let core = first.filter((w, q) => !isMark[I[i + L + q]]); const marked = core.length < first.length || I[j] - I[j - 1] > 1 && W.slice(I[j - 1] + 1, I[j]).some((_, q) => dead[I[j - 1] + 1 + q].kind === 'fuell');
           // Steht ein Satzende dazwischen, gehört der Rest schon zum nächsten Satz („… Nerven. Und das kostet …“)
           let ended = -1; core.forEach((w, q) => { if (closed(w.raw)) ended = q; }); if (ended >= 0) core = core.slice(0, ended + 1);
+          const nurInhalt = core.length < first.length && first.every((w, q) => !isMark[I[i + L + q]] || (INHALT.has(w.t) && isMark[I[i + L + q]] === 1)), fertig = closed(at(i + L - 1).raw) || (core.length > 0 && closed(core[core.length - 1].raw)) || first.some((w, q) => isMark[I[i + L + q]] && /^(falsch|quatsch)$/.test(w.t) && closed(w.raw));
           const last = core.length ? core[core.length - 1] : at(i + L - 1), gapJ = at(j).gap, start = i === 0 || at(i).gap >= 0.14 || comma(at(i - 1).raw) || isMark[I[i - 1]] || at(i).k !== at(i - 1).k, tm = at(j).k === at(i).k ? at(j).s - at(i).s : 10;
           if (tm > 30) continue;
           let r2 = 0; while (j + L + r2 < N && r2 < 12) { r2++; const q = at(j + L + r2 - 1); if (comma(q.raw) || (j + L + r2 < N && at(j + L + r2).gap >= 0.5)) break; }
@@ -5707,7 +5710,7 @@ void main(){
           const nw = j + L < N ? at(j + L).t : '', mis = core.length === 1 && (!closed(core[0].raw) || (gapJ >= 0.4 && stub(core[0].t, nw))) && (stub(core[0].t, nw) || (core[0].t.length >= 5 && nw.length >= 5 && lev(core[0].t, nw) <= 2));      // verhaspeltes Wort, dann richtig
           let ok = false;
           if (!core.length) ok = L >= 2 && !(hard && !marked && gapJ < 0.35) && (L > 2 || start || gapJ > 0.1 || marked);          // unmittelbar wiederholt
-          else if (marked && L >= 2 && dist <= 34) ok = true;                                                                     // „… äh, nochmal …“ und derselbe Anfang
+          else if (marked && !(nurInhalt && fertig) && L >= 2 && dist <= 34) ok = true;                                                                     // „… äh, nochmal …“ und derselbe Anfang
           else if (mis && L >= 2 && gapJ >= 0.25) ok = true;
           else if (L >= 6 && gapJ >= 1 && start && L >= core.length * 1.5) ok = true;                                             // lange Wiederholung nach deutlicher Pause
           else if (parallel) ok = false;
@@ -5727,6 +5730,7 @@ void main(){
     /* Übrige Regieworte: weg, samt dem abgebrochenen Satz davor */
     for (let i = 0; i < n; i++) {
       if (!isMark[i] || dead[i]) continue; let z = i; while (z + 1 < n && isMark[z + 1] && !dead[z + 1]) z++;
+      if (isMark[i] <= 2 && W[i].k === (W[i - 1] || {}).k && INHALT.has(W[i].t) && (W[i].gap < 0.5 || closed(W[i - 1].raw) && /^(falsch|quatsch)$/.test(W[i].t))) { i = z; continue; }      // gehört zum Satz („… machen wir das Ganze nochmal.“)
       const strong = z - i >= 1 || /^(nochmal|versprochen|cut|schnitt|stopp|stop)$/.test(W[i].t); mark(i, z, 'marke', 'Regiewort');
       if (strong) { let a = i - 1, c = 0; while (a >= 0 && W[a].k === W[i].k && !closed(W[a].raw) && W[a].gap < 1.2 && c < 14) { a--; c++; } if (c && c < 14 && i > 0 && !closed(W[i - 1].raw)) mark(a + 1, i - 1, 'abbruch', 'abgebrochener Satz'); }
       i = z;
@@ -5735,8 +5739,10 @@ void main(){
     /* Ganze Sätze doppelt gesprochen: der letzte zählt */
     { const I = live(), S = []; let cur = []; for (const i of I) { if (cur.length && (W[i].k !== W[cur[cur.length - 1]].k || W[i].gap >= 1.1)) { S.push(cur); cur = []; } cur.push(i); if (closed(W[i].raw)) { S.push(cur); cur = []; } } if (cur.length) S.push(cur);
       const lcs = (a, b) => { const p = new Array(b.length + 1).fill(0); for (const x of a) { let d = 0; for (let j = 1; j <= b.length; j++) { const t = p[j]; p[j] = same(x, b[j - 1]) ? d + 1 : Math.max(p[j], p[j - 1]); d = t; } } return p[b.length]; };
+      // Zwei fertige Sätze, gleich gebaut, aber mit anderen Wörtern an denselben Stellen („Wenn du abnehmen willst … Wenn du zunehmen willst …“): eine Gegenüberstellung
+      const gegen = (A, C) => { if (A.length !== C.length || !closed(W[A[A.length - 1]].raw) || !closed(W[C[C.length - 1]].raw)) return false; let v = 0; for (let j = 0; j < A.length; j++) if (lev(W[A[j]].t, W[C[j]].t) > 2) v++; return v >= 1; };
       for (let s = 0; s < S.length; s++) { const a = S[s].map(i => W[i].t); if (a.length < 4) continue; for (let q = s + 1; q <= Math.min(S.length - 1, s + 4); q++) { const c = S[q].map(i => W[i].t); if (c.length < 4) continue; const l = lcs(a, c), z = a[a.length - 1], whole = FUNC.has(z) || c.slice(-3).some(x => same(x, z) || stub(z, x)); const far = W[S[q][0]].gap >= 1; if (l / Math.max(a.length, c.length) < 0.95 && W[S[q][0]].gap < 0.9 && !FUNC.has(z) && !((stub(z, c[c.length - 1]) || stub(z, c[a.length - 1] || '')) && W[S[q][0]].gap >= 0.35) && !(S[q][0] - S[s][S[s].length - 1] > 1)) continue;      // ein Wort anders und keine deutliche Pause: Stilmittel
-          if (!whole && l / Math.max(a.length, c.length) < (far && a.length >= 8 ? 0.7 : 0.92)) continue; if (far && a.length >= 8 && l / Math.max(a.length, c.length) >= 0.7) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } if (l / Math.max(a.length, c.length) >= 0.76 || (l / a.length >= 0.86 && a.length >= 5 && c.length >= a.length)) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } } } }
+          if (!whole && l / Math.max(a.length, c.length) < (far && a.length >= 8 ? 0.7 : 0.92)) continue; if (far && a.length >= 8 && l / Math.max(a.length, c.length) >= 0.7 && !gegen(S[s], S[q])) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } if (!gegen(S[s], S[q])) if (l / Math.max(a.length, c.length) >= 0.76 || (l / a.length >= 0.86 && a.length >= 5 && c.length >= a.length)) { mark(S[s][0], S[s][S[s].length - 1], 'doppelt', 'Satz doppelt gesprochen'); break; } } } }
     /* einzelne stehengebliebene Wörter zwischen zwei Schnitten gehören meist zum Abbruch */
     for (let i = 1; i < n - 1; i++) if (!dead[i] && dead[i - 1] && dead[i + 1] && ['abbruch', 'marke', 'doppelt'].includes(dead[i - 1].kind) && ['abbruch', 'marke', 'doppelt'].includes(dead[i + 1].kind)) dead[i] = { ...dead[i - 1] };
     return dead;

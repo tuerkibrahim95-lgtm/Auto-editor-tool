@@ -1098,14 +1098,17 @@
   // Hat die App eine Ansage nicht sicher verstanden, steht das nach dem fertigen Clip groß da. Jede Frage einzeln: die Stelle
   // hören, dann entscheiden, ob sie herausgeschnitten wird. Beantwortetes wird nicht noch einmal gefragt.
   const FRAGE = {
-    vielleicht: { h: 'War das eine Ansage?', p: 'Ich war mir nicht sicher. Darum ist die Stelle noch im Video.', ja: ['Rausschneiden', 'ja'], nein: ['Drin lassen', ''] },      // „Drin lassen“ ändert nichts am Video: Die Frage ist beantwortet, neu gerechnet wird dafür nicht (RF5)
-    unklar: { h: 'Nicht verstanden', p: 'Die Ansage ist herausgeschnitten. Sonst habe ich nichts gemacht.', ja: ['Raus lassen', ''], nein: ['Zurück ins Video', 'keine'] },
+    vielleicht: { h: 'War das eine Ansage?', p: 'Die App war sich nicht sicher. Darum ist die Stelle noch im Video.', ja: ['Rausschneiden', 'ja'], nein: ['Drin lassen', ''] },      // „Drin lassen“ ändert nichts am Video: Die Frage ist beantwortet, neu gerechnet wird dafür nicht (RF5)
+    unklar: { h: 'Nicht verstanden', p: 'Die Ansage ist herausgeschnitten. Sonst ändert sich nichts.', ja: ['Raus lassen', ''], nein: ['Zurück ins Video', 'keine'] },
     teil: { h: 'Nur halb verstanden', p: '', ja: ['Passt so', ''], nein: ['Nicht umsetzen', 'aus'] },
     nochnicht: { h: 'Das geht noch nicht', p: 'Die Ansage ist herausgeschnitten. Sonst ändert sich nichts.', ja: ['Verstanden', ''], nein: null }
   };
   let fr = null;
-  const fragenOffen = () => { const SP = SPx(), R = RG(); if (!R || !R.fragen || !SP || !SP.P || S.regie !== 'an' || SP.P.multi) return []; handHolen(); return R.fragen(SP.P, S.gesehen.concat((S.entwurf && S.entwurf.gesehen) || [])); };
-  const fragenKarte = (F, innen, voll) => zeile('ef-fragen', 'regie', F.length === 1 ? 'Die Regie hat eine Frage' : `Die Regie hat ${WORT[F.length - 2] || F.length} Fragen`, 'Nicht alles verstanden. Kurz bestätigen.', () => fragenStart({ innen }), { cls: 'frage' + (voll ? ' voll' : '') });
+  const fragenOffen = () => { const SP = SPx(), R = RG(); if (!R || !R.fragen || !SP || !SP.P || S.regie !== 'an' || SP.P.multi) return []; handHolen();
+    // „War das eine Ansage?“ nur, solange davon noch ein Wort im Video ist: Wer die Stelle selbst herausgenommen hat, hat entschieden
+    const drin = e => typeof e.von !== 'number' || SP.P.takes.some(k => k.asset === e.asset && SP.wordsOf(k).some(w => (w.s + w.e) / 2 >= e.von - 0.02 && (w.s + w.e) / 2 <= e.bis + 0.02 && SP.isKept(k, w)));
+    return R.fragen(SP.P, S.gesehen.concat((S.entwurf && S.entwurf.gesehen) || [])).filter(e => e.status !== 'vielleicht' || drin(e)); };
+  const fragenKarte = (F, innen, voll) => zeile('ef-fragen', 'regie', F.length === 1 ? 'Die Regie hat eine Frage' : `Die Regie hat ${WORT[F.length - 2] || F.length} Fragen`, 'Kurz anhören und entscheiden.', () => fragenStart({ innen }), { cls: 'frage' + (voll ? ' voll' : '') });
   // Unter dem fertigen Clip ist die Karte der gelbe Knopf (voll), solange Fragen offen sind: Dort soll der Daumen zuerst hin (RF1)
   const fragenZeile = voll => { const F = fragenOffen(); return F.length ? fragenKarte(F, false, voll) : null; };
   function fragenStart(o = {}) {
@@ -1146,6 +1149,7 @@
   SCREENS.fragen = () => {
     const SP = SPx(), F = fragenOffen(), e = F[0];
     if (!e || !fr) { Promise.resolve().then(() => { if (S.screen !== 'fragen') return; if (S.entwurf && fr) fragenEnde(); else { fr = null; S.screen = S.stack.pop() || 'fertig'; rueck = true; render(true); } }); return schirm({ inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, 'Alles beantwortet')] }); }
+    const ging = e.status === 'nochnicht' && (e.was || []).some(x => / \(ging hier nicht\)$/.test(x));      // verstanden, aber hier war nichts zu machen (ein Bild, das es nicht gibt)
     const T = FRAGE[e.status] || FRAGE.unklar, nr = Math.max(1, Math.min(fr.n, fr.n - F.length + 1)), m = SP.P.assets[e.asset], q = typeof e.von === 'number' && e.bis > e.von ? quelle(e.asset) : null;
     const knopf = ([text, wie], cls) => { const b = btn(text, () => fragenAntwort(e, wie, b), { cls, id: cls ? 'ef-frage-ja' : 'ef-frage-nein' }); return b; };
     const play = q ? el('button', { type: 'button', class: 'ef-play ef-glas', id: 'ef-frage-play', style: m && m.w > m.h ? 'top:50%' : undefined, 'aria-label': 'Stelle anhören', 'data-an': 'false', onclick: () => fragenSpielen(e) }, frost(), icon('play', 30)) : null;
@@ -1154,14 +1158,16 @@
     // Jede neue Frage spielt ihre Stelle einmal von selbst vor (der Tipp, der hierher führte, erlaubt den Ton)
     if (q && fr.spielt !== e.key) { fr.spielt = e.key; Promise.resolve().then(() => fragenSpielen(e, true)); }
     return schirm({ cls: 'ef-b-fragen', oben: oben({ titel: fr.n > 1 ? `Frage ${nr} von ${fr.n}` : 'Frage der Regie', label: fr.innen ? 'Zurück' : 'Zurück, nichts ändern' }), buehne: buehne(box),
-      inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, T.h),
+      inhalt: [el('h1', { class: 'ef-h1', tabindex: '-1', 'data-fokus': '' }, ging ? 'Das ging hier nicht' : T.h),
         el('blockquote', { class: 'ef-zitat' }, el('q', null, e.said.length > 180 ? e.said.slice(0, 178) + ' …' : e.said)),
         T.p ? el('p', { class: 'ef-lead klein' }, T.p) : null,
         e.status === 'teil' && (e.was || []).length ? el('p', { class: 'ef-lead klein' }, 'Umgesetzt: ' + e.was.join(' ')) : null,
-        e.status === 'nochnicht' && (e.was || []).length ? el('p', { class: 'ef-lead klein' }, 'Verstanden habe ich: ' + e.was.map(x => x.replace(/ \(kommt noch\)$/, '')).join(', ') + '.') : null,
+        e.status === 'nochnicht' && (e.was || []).length ? el('p', { class: 'ef-lead klein' }, 'Verstanden: ' + e.was.map(x => x.replace(/ \((?:kommt noch|ging hier nicht)\)$/, '').replace(/\.$/, '')).join(', ') + '.') : null,
+        ging && (e.was || []).some(x => /Bild|Foto|Video/.test(x)) ? el('p', { class: 'ef-lead klein' }, 'Ist es in Schritt 2 dabei? Dort siehst du auch seine Nummer.') : null,
+        e.status === 'vielleicht' && e.nimmt ? el('p', { class: 'ef-lead klein' }, `„Rausschneiden“ nimmt auch ${e.nimmt} mit.`) : null,
         e.status === 'teil' && (e.offen || []).length ? el('p', { class: 'ef-lead klein' }, 'Nicht verstanden: „' + e.offen.join('“, „') + '“') : null],
       fuss: [el('div', { class: T.nein ? 'ef-zwei' : '' }, T.nein ? knopf(T.nein, '') : null, knopf(T.ja, 'primary')),
-        e.status === 'unklar' || e.status === 'teil' ? btn('Selbst schneiden', () => fragenZumSchnitt(e), { cls: 'link', id: 'ef-frage-selbst' }) : null] });
+        e.status === 'unklar' || e.status === 'teil' || e.status === 'vielleicht' ? btn('Selbst schneiden', () => fragenZumSchnitt(e), { cls: 'link', id: 'ef-frage-selbst' }) : null] });
   };
 
   /* ---------- Ton am Schnitt (docs/ABNAHME.md, Q1 bis Q6) ---------- */

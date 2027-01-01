@@ -720,7 +720,7 @@ if (!SCHNELL) {
   const schwarzAus = () => r.evaluate(() => { if (window.__zeichne) CanvasRenderingContext2D.prototype.drawImage = window.__zeichne; window.__meldungen.length = 0; });
   await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await schwarzAn();
   const s3 = await los(), m3 = await r.evaluate(() => window.__meldungen.join(' · ')), P3 = await r.evaluate(() => window.SP.probeEchtzeit || null);
-  check(s3 === 'stil' && /kann das Video nicht schreiben/.test(m3) && !!P3 && P3.n > 4 && P3.leer === P3.n && P3.hell <= 8 && P3.soll >= 60,
+  check(s3 === 'stil' && /kann das Video nicht schreiben/.test(m3) && !!P3 && P3.heil && P3.n > 4 && P3.leer === P3.n && P3.hell <= 8 && P3.soll >= 60,
     'D9 Liefert das Videoelement fast schwarze Bilder (3 von 255), obwohl die Vorschaubilder hell sind, sagt die App das und bleibt in Schritt 2, statt einen Clip ohne Bild zu zeigen',
     `Bildschirm „${s3}“, „${m3}“; Probe: ${P3 ? `${P3.leer} von ${P3.n} Blicken ohne Bild, gelesen bis ${P3.hell} von 255 hell, Vorschaubilder bis ${P3.soll}` : 'keine'}`);
   // Gegenprobe, ein wirklich dunkles Video: Die Vorschaubilder sind so dunkel wie das gelesene Bild. Das ist kein Fehler des Handys
@@ -731,6 +731,26 @@ if (!SCHNELL) {
     'D9 Gegenprobe: Ein wirklich dunkles Video (auch seine Vorschaubilder sind dunkel) gilt nicht als Fehler des Handys; der Clip wird fertig',
     `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}` : 'keine'}`);
   await schwarzAus();
+  // Ein langsames Gerät: Die Schleife kommt nur alle 4,5 Sekunden dran (am Emulator drei Blicke in elf Sekunden). Verzögert wird nur, wer
+  // mit einem Versprechen auf den Bildtakt wartet; die Oberfläche läuft weiter
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await schwarzAn();
+  await r.evaluate(() => { const R = window.__takt = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => (/\[native code\]/.test(Function.prototype.toString.call(f)) && (window.SP.exportState || {}).busy !== false && window.SP.einfach.bildschirm() === 'arbeit' ? setTimeout(() => f(performance.now()), 4500) : R(f)); });
+  const s5 = await los(), m5 = await r.evaluate(() => window.__meldungen.join(' · ')), P5 = await r.evaluate(() => window.SP.probeEchtzeit || null);
+  await r.evaluate(() => { window.requestAnimationFrame = window.__takt; }); await schwarzAus();
+  check(s5 === 'stil' && /kann das Video nicht schreiben/.test(m5) && !!P5 && P5.heil && P5.n >= 2 && P5.n < 4 && P5.leer === P5.n,
+    'D9 Auf einem langsamen Gerät kommen nur wenige Blicke zusammen: Sind alle ohne Bild, reicht das für die Meldung', `Bildschirm „${s5}“; Probe: ${P5 ? `${P5.leer} von ${P5.n} Blicken ohne Bild, Datei ${P5.heil ? 'lesbar' : 'nicht lesbar'}` : 'keine'}`);
+  // Gelesen wird ein helles Bild, aufgenommen wird Schwarz: Das sieht nur der Blick in die fertige Datei
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await r.evaluate(() => { const H = HTMLCanvasElement.prototype; window.__strom = H.captureStream; H.captureStream = function (fps) { const c = document.createElement('canvas'); c.width = this.width; c.height = this.height; const g = c.getContext('2d', { alpha: false }); window.__schwarz = setInterval(() => { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }, 40); return window.__strom.call(c, fps); }; window.__meldungen.length = 0; });
+  const s6 = await los(), m6 = await r.evaluate(() => window.__meldungen.join(' · ')), P6 = await r.evaluate(() => window.SP.probeEchtzeit || null);
+  await r.evaluate(() => { HTMLCanvasElement.prototype.captureStream = window.__strom; clearInterval(window.__schwarz); window.__meldungen.length = 0; });
+  check(s6 === 'stil' && /kann das Video nicht schreiben/.test(m6) && !!P6 && P6.heil && P6.leer === 0 && P6.datei.length >= 3 && P6.datei.every(m => m <= 6),
+    'D9 Ist nur die aufgenommene Datei schwarz, das fertige Bild aber hell, sagt die App das auch', `Bildschirm „${s6}“; Probe: ${P6 ? `${P6.leer} von ${P6.n} Blicken ohne Bild, Datei: ${P6.datei.join(', ')}` : 'keine'}`);
+  // Gegenprobe: eine dunkle Strecke mitten im hellen Video (Handy liegt auf dem Tisch). Die Vorschaubilder dort sind auch dunkel
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await r.evaluate(() => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), von = 2, bis = 9, P = CanvasRenderingContext2D.prototype, Z = window.__zeichne = window.__zeichne || P.drawImage;
+    for (const x of A.thumbs) if (x.t >= von - 1 && x.t <= bis + 1) { const g = x.c.getContext('2d'); g.fillStyle = 'rgb(3,3,3)'; g.fillRect(0, 0, x.c.width, x.c.height); }
+    P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement) || q.currentTime < von || q.currentTime > bis || q.duration < 12) return Z.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
+  const s7 = await los(), m7 = await r.evaluate(() => window.__meldungen.join(' · ')), P7 = await r.evaluate(() => ((window.SP.exportState.res || {}).report || {}).probe || null); await schwarzAus();
+  check(s7 === 'fertig' && !/kann das Video nicht schreiben/.test(m7) && !!P7 && P7.leer === 0, 'D9 Gegenprobe: Eine dunkle Strecke mitten in einem hellen Video kostet niemanden seinen Clip', `Bildschirm „${s7}“${m7 ? `, „${m7}“` : ', keine Meldung'}; Probe: ${P7 ? `${P7.leer} von ${P7.n} Blicken ohne Bild` : 'keine'}`);
   // Kommt gar nichts heraus, steht da eine klare Meldung und kein leerer Clip
   await r.evaluate(() => { const M = window.MediaRecorder; window.MediaRecorder = class extends M { set ondataavailable(f) { super.ondataavailable = () => f({ data: new Blob([]) }); } }; window.MediaRecorder.isTypeSupported = t => M.isTypeSupported(t); window.__meldungen.length = 0; });
   await r.evaluate(() => document.getElementById('ef-neues').click());

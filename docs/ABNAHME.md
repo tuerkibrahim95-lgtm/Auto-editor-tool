@@ -73,7 +73,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
-| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in weniger als 80 % der Blicke (zwei je Sekunde des Clips, entschieden ab vier) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos hell sind; ein wirklich dunkles Video zählt nicht | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in keinem Blick (ab zwei) oder in weniger als 80 % der Blicke (ab vier; gesehen wird zweimal je Sekunde des Clips) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos kurz davor und danach hell sind (ohne Vorschaubilder: kein Punkt heller als 2); ein dunkles Video und eine dunkle Strecke darin zählen nicht | E |
 
 ### Ton
 
@@ -1921,16 +1921,16 @@ es dem Browser zu überlassen. Das kostet Tempo und wird nur gebaut, wenn die Me
 ### Der Ersatzweg ohne H.264 ließ einen Clip ohne Bild durchgehen (1. Januar 2027)
 
 Gesehen am Android-Emulator (Lauf 20, erster Versuch): Das Beispiel kam schwarz heraus, nur die Untertitel waren zu sehen, und
-die App zeigte es als fertigen Clip. Die Probe aus 3.0 (D9) hätte das melden sollen. Zwei Gründe, warum sie schwieg:
+die App zeigte es als fertigen Clip. Die Probe aus 3.0 (D9) hätte das melden sollen. Sie zählte jeden 15. Durchlauf ihrer Schleife
+und entschied erst ab fünf Blicken. Gedacht waren zwei Blicke je Sekunde. Auf einem langsamen Gerät läuft die Schleife aber nur
+wenige Male je Sekunde: Im Messlauf ohne Grafikkarte kamen in 10,8 Sekunden zwei Blicke zusammen, und entschieden wurde nie. Vorher
+fiel das nicht auf, weil das Bild im Messlauf immer da war.
 
-- Sie zählte jeden 15. Durchlauf ihrer Schleife und entschied erst ab fünf Blicken. Gedacht waren zwei Blicke je Sekunde. Auf
-  einem langsamen Gerät läuft die Schleife aber nur wenige Male je Sekunde: Im Messlauf ohne Grafikkarte kamen in 10,8 Sekunden
-  zwei Blicke zusammen, und entschieden wurde nie. Vorher fiel das nicht auf, weil das Bild im Messlauf immer da war.
-- Ein Bild galt als da, sobald irgendein Punkt heller als 2 von 255 war. Das Schwarz kam im fertigen Clip des Emulators mit 3 an.
-
-Jetzt richtet sich der Blick nach der Zeit des Clips (alle 0,5 Sekunden), entschieden wird ab vier Blicken, und „schwarz“ wird am
-Video selbst gemessen: kein Punkt heller als 8, obwohl die Vorschaubilder desselben Videos hell sind. Ein wirklich dunkles Video
-gilt damit nicht als Fehler des Handys (vorher hätte ein ganz schwarzes Video auf einem schnellen Gerät die Meldung ausgelöst).
+Jetzt richtet sich der Blick nach der Zeit des Clips (alle 0,5 Sekunden), und „schwarz“ wird am Video selbst gemessen: kein Punkt
+heller als 8, obwohl die Vorschaubilder kurz davor und danach hell sind. Ein dunkles Video oder eine dunkle Strecke gilt damit nicht
+als Fehler des Handys. Die erste Fassung dieser Korrektur entschied weiter erst ab vier Blicken; am Emulator kamen auch so nur drei
+zusammen (Lauf 22, alle drei schwarz), und die Meldung stand nur da, weil sich die Datei dort nicht öffnen ließ. Das Gegenlesen hat
+es gefunden: Sind alle Blicke ohne Bild, reichen jetzt zwei. Ebenfalls von dort: „Abbrechen“ wirkt auch während der Nachprüfung.
 Dazu sieht die App in die aufgenommene Datei: Ist sie schwarz, wo das fertige Bild hell war, gilt sie nicht als Clip. Was die
 Probe gezählt hat, steht im Ergebnis und in der Zeile des Emulator-Laufs; der nächste schwarze Lauf dort sagt also, wo das Bild
 blieb.

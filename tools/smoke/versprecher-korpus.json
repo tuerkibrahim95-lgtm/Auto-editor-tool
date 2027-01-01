@@ -1,5 +1,5 @@
 {
- "zweck": "Versprecher-Suche (docs/ABNAHME.md, W4): Was in eckigen Klammern steht, muss die Automatik schneiden, alles andere muss bleiben. „|“ ist eine Pause von 0,5 s, „/“ eine von 0,25 s. Ohne Klammern: gewollte Wiederholung, nichts darf fehlen.",
+ "zweck": "Versprecher-Suche (docs/ABNAHME.md, W4): Was in eckigen Klammern steht, muss die Automatik schneiden, alles andere muss bleiben. „|“ ist eine Pause von 0,5 s, „/“ eine von 0,25 s. Ohne Klammern: gewollte Wiederholung, nichts darf fehlen. Seit dem 1. Januar 2027 auch: gewöhnliche Sätze mit „um“, „falsch“, „nochmal“, „Schnitt“ und Gegenüberstellungen.",
  "bleibt": [
   "Und dann kam bla bla bla, das Übliche.",
   "Er hat bla bla bla erzählt und ist gegangen.",
@@ -58,7 +58,24 @@
   "Er sagt, sie sagt, alle sagen was.",
   "Das sind die Leute, die die Videos schneiden.",
   "Ich hoffe, dass das das Richtige ist.",
-  "Tausend und abertausend Bilder."
+  "Tausend und abertausend Bilder.",
+  "Heute geht es um Geld und um Zeit.",
+  "Wir treffen uns um acht Uhr am Bahnhof.",
+  "Um ehrlich zu sein, war das nicht gut.",
+  "Kümmere dich um deinen Kater.",
+  "Du brauchst eine teure Kamera? Falsch! Du brauchst nur dein Handy.",
+  "Zucker macht dick? Falsch! Zu viel essen macht dick.",
+  "Ihr müsst jeden Tag gießen? Falsch. Ihr müsst nur einmal die Woche gießen.",
+  "Hallo Leute. Und jetzt machen wir das Ganze / nochmal. Als Nächstes kommt der Teig.",
+  "Das Kleid hat einen guten / Schnitt. Und der Stoff ist weich.",
+  "Viele sagen, das ist / falsch. Aber es stimmt.",
+  "Wenn du abnehmen willst, musst du weniger essen. | | / Wenn du zunehmen willst, musst du mehr essen.",
+  "Tipp eins: Trinkt jeden Morgen ein großes Glas Wasser. | | / Tipp zwei: Trinkt jeden Abend ein großes Glas Wasser.",
+  "Wer das kann, kann alles.",
+  "Wie teuer das ist, ist mir egal.",
+  "Wer das hat, hat gewonnen.",
+  "Ich habe alles gerührt, und das Ergebnis ist | | / perfekt.",
+  "Hat es funktioniert? | | / Ja."
  ],
  "weg": [
   "[Ich] ich habe das gemacht.",
@@ -72,6 +89,9 @@
   "Das [Video] | Video ist fertig.",
   "[Das] [ist] [neu.] | / Das ist neu, und es geht ganz schnell.",
   "[Vi-] Videos schneiden ist leicht.",
-  "Und dann, [ähm,] haben wir das gemacht."
+  "Und dann, [ähm,] haben wir das gemacht.",
+  "[Heute] [zeige] [ich] [euch] | [Moment.] | Heute zeige ich euch meinen Garten.",
+  "[Heute] [backen] [wir] | [sorry] | heute backen wir Brot.",
+  "[Das] [ist] [der,] / [falsch,] / das ist der neue Garten."
  ]
 }
