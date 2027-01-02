@@ -1,0 +1,101 @@
+{
+ "werte": {
+  "Z8": {
+   "o": 48.76,
+   "u": 24,
+   "oben": 58.75595474243164,
+   "unten": 869.047607421875,
+   "hoehe": 915,
+   "geraet": 915
+  },
+  "kamera": "com.android.camera2",
+  "stile": 6504,
+  "K1": {
+   "lage": {
+    "schirm": "stil",
+    "takes": 1,
+    "name": "VID_20270102_132444.mp4",
+    "dauer": 5.54,
+    "w": 720,
+    "h": 1280,
+    "ton": false,
+    "projekt": "VID_20270102_132444 – Clip"
+   },
+   "galerie": {
+    "name": "VID_20270102_132444.mp4",
+    "ordner": "DCIM/Camera/",
+    "groesse": 643150,
+    "dauer": 5543,
+    "von": "de.schnittplatz.app"
+   }
+  },
+  "K2": {
+   "L2": {
+    "schirm": "filmen",
+    "takes": 1,
+    "name": "VID_20270102_132444.mp4",
+    "dauer": 5.54,
+    "w": 720,
+    "h": 1280,
+    "ton": false,
+    "projekt": "VID_20270102_132444 – Clip"
+   },
+   "neu": 0,
+   "leer": 0
+  },
+  "K3": {
+   "tot": true,
+   "angebot": "Deine Aufnahme von 13:26 schneiden",
+   "lage": {
+    "schirm": "stil",
+    "takes": 1,
+    "name": "VID_20270102_132545.mp4",
+    "dauer": 6.83,
+    "w": 720,
+    "h": 1280,
+    "ton": false,
+    "projekt": "VID_20270102_132545 – Clip"
+   }
+  },
+  "K4": {
+   "angebot": "Deine Aufnahme von 13:27 schneiden",
+   "galerie": [
+    "VID_20270102_132444.mp4 643150",
+    "VID_20270102_132545.mp4 753105",
+    "VID_20270102_132643.mp4 540098"
+   ]
+  },
+  "rechte": [
+   "FOREGROUND_SERVICE",
+   "FOREGROUND_SERVICE_DATA_SYNC",
+   "FOREGROUND_SERVICE_MEDIA_PROCESSING",
+   "INTERNET",
+   "POST_NOTIFICATIONS",
+   "WAKE_LOCK"
+  ],
+  "encoder": false,
+  "beispiel": {
+   "sekunden": 27,
+   "schirm": "fertig"
+  },
+  "Z9": {
+   "t": 3.419803,
+   "w": 1080,
+   "zu": 1,
+   "frei": 0.928233153399039
+  },
+  "bild": {
+   "hell": [
+    154,
+    154,
+    154,
+    156
+   ],
+   "art": "video/webm;codecs=vp9,opus, in Echtzeit aufgenommen"
+  },
+  "meldungen": "",
+  "probe": "{\"heil\":true,\"n\":8,\"leer\":0,\"weg\":0,\"datei\":[230,230,238,238],\"hell\":245,\"soll\":233,\"lang\":10.81,\"letztes\":10.35}",
+  "M8": "im Projekt: 1000000023.jpg 1200 1600"
+ },
+ "fails": []
+}

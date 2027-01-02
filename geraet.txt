@@ -1,0 +1,18 @@
+Android 15 (API 35), sdk_gphone64_x86_64
+OK   Die App startet auf dem Gerät und zeigt den Start: WebView 124.0.6367.219
+OK   E13 K1 Das Handy hat eine Kamera, also steht „Jetzt filmen“ da; der Start passt ohne Rollen auf den Bildschirm: 412 × 915
+OK   Z8 Auf dem Gerät: Das Bild reicht bis hinter Statusleiste und Knopfleiste, kein Knopf liegt darunter: Seite 915 von 915 hoch, Leisten 48.76 und 24, Knöpfe von 59 bis 869
+OK   E9 Auf dem Gerät: Schritt 2 zeigt die Aufnahme in jedem der vier Stile: nach 6.5 s, jedes Bild 63 px hoch
+OK   E13 K1 „Kamera öffnen“ öffnet die Kamera-App des Handys; nach dem Haken steht die Aufnahme in Schritt 2, ohne weiteren Tipp: com.android.camera2; VID_20270102_132444.mp4, 5.54 s, 720 × 1280, ohne Ton
+OK   E13 K1 Die Aufnahme liegt genau einmal in der Galerie, im Ordner der Kamera, mit dem üblichen Namen: DCIM/Camera/VID_20270102_132444.mp4, 628 KB
+OK   E13 K2 Kamera ohne Aufnahme geschlossen: Es geht bei den Tipps weiter, ohne Meldung und ohne leeren Eintrag in der Galerie: Bildschirm „filmen“, 0 neue Einträge
+OK   E13 K3 Android hat die App beim Filmen beendet: Der Start bietet die Aufnahme an, ein Tipp, und sie steht in Schritt 2: „Deine Aufnahme von 13:26 schneiden“, VID_20270102_132545.mp4, 6.83 s
+OK   E13 K4 Aufgenommen, dann Zurück statt des Hakens: Die Aufnahme ist nicht verloren, der Start bietet sie an (und die vorige nicht mehr): „Deine Aufnahme von 13:27 schneiden“
+OK   E13 K5 Die App hat dabei kein Recht auf Kamera, Mikrofon oder Speicher: FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, FOREGROUND_SERVICE_MEDIA_PROCESSING, INTERNET, POST_NOTIFICATIONS, WAKE_LOCK
+OK   Z5/Z9 Auf dem Gerät: Beim Rechnen des Beispiels steht die Schnittkante im Bild, der fertige Clip läuft von selbst, füllt den Bildschirm und zeigt überall ein Bild: gerechnet in 27 s, 1080 px breit, läuft bei 3.4 s, 93 % frei, Helligkeit 154, 154, 154, 156 von 255; video/webm;codecs=vp9,opus, in Echtzeit aufgenommen; Probe {"heil":true,"n":8,"leer":0,"weg":0,"datei":[230,230,238,238],"hell":245,"soll":233,"lang":10.81,"letztes":10.35}
+OK   Kein Absturz der App
+     Auswahl „Bilder“: vorn ist com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity nach 0.6 s; 1 × Zurück, danach Schnittplatz vorn, Bildschirm „stil“
+     Auswahl „Musik“: vorn ist com.google.android.documentsui/com.android.documentsui.picker.PickActivity nach 0.5 s; 1 × Zurück, danach Schnittplatz vorn, Bildschirm „stil“
+     HEIC-Foto (M8): im Projekt: 1000000023.jpg 1200 1600
+
+Alle Prüfungen bestanden.
