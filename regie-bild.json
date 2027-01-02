@@ -1,0 +1,443 @@
+{
+ "Regie: überall etwas wärmer.": {
+  "vor": {
+   "t": 0.01,
+   "mit": {
+    "hell": 139.8,
+    "kontrast": 60.04,
+    "warm": 42.98,
+    "farbe": 62.48,
+    "clip": 0,
+    "kanten": 79
+   },
+   "ohne": {
+    "hell": 139.9,
+    "kontrast": 60.19,
+    "warm": 39.51,
+    "farbe": 60.3,
+    "clip": 0,
+    "kanten": 79
+   },
+   "textDiff": 1.24
+  },
+  "nach": {
+   "t": 0.2,
+   "mit": {
+    "hell": 127.3,
+    "kontrast": 64.79,
+    "warm": 47.13,
+    "farbe": 68.31,
+    "clip": 2.39,
+    "kanten": 85
+   },
+   "ohne": {
+    "hell": 127.3,
+    "kontrast": 64.95,
+    "warm": 43.36,
+    "farbe": 65.95,
+    "clip": 2.39,
+    "kanten": 85
+   },
+   "textDiff": 1.35
+  },
+  "spaeter": {
+   "t": 0.6,
+   "mit": {
+    "hell": 124.5,
+    "kontrast": 63.45,
+    "warm": 48.19,
+    "farbe": 69.97,
+    "clip": 8.29,
+    "kanten": 89
+   },
+   "ohne": {
+    "hell": 124.5,
+    "kontrast": 63.57,
+    "warm": 44.32,
+    "farbe": 67.55,
+    "clip": 8.29,
+    "kanten": 89
+   },
+   "textDiff": 1.38
+  },
+  "uebergang": null
+ },
+ "Jetzt für die Kamera: näher ran.": {
+  "vor": {
+   "t": 5.37,
+   "mit": {
+    "hell": 125.8,
+    "kontrast": 65.83,
+    "warm": 47.4,
+    "farbe": 69.57,
+    "clip": 10.18,
+    "kanten": 85
+   },
+   "ohne": {
+    "hell": 125.8,
+    "kontrast": 65.83,
+    "warm": 47.4,
+    "farbe": 69.57,
+    "clip": 10.18,
+    "kanten": 85
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 5.77,
+   "mit": {
+    "hell": 126.6,
+    "kontrast": 73.67,
+    "warm": 43.89,
+    "farbe": 63.22,
+    "clip": 15.33,
+    "kanten": 59
+   },
+   "ohne": {
+    "hell": 128.3,
+    "kontrast": 67.06,
+    "warm": 45.9,
+    "farbe": 67.55,
+    "clip": 11.42,
+    "kanten": 75
+   },
+   "textDiff": 24.16
+  },
+  "spaeter": {
+   "t": 6.17,
+   "mit": {
+    "hell": 126.2,
+    "kontrast": 74.23,
+    "warm": 43.43,
+    "farbe": 62.59,
+    "clip": 16.28,
+    "kanten": 57
+   },
+   "ohne": {
+    "hell": 128.4,
+    "kontrast": 67.5,
+    "warm": 45.88,
+    "farbe": 66.93,
+    "clip": 11.7,
+    "kanten": 75
+   },
+   "textDiff": 24.62
+  },
+  "uebergang": null
+ },
+ "Regie: das eben raus.": {
+  "vor": {
+   "t": 5.37,
+   "mit": {
+    "hell": 125.8,
+    "kontrast": 65.83,
+    "warm": 47.4,
+    "farbe": 69.57,
+    "clip": 10.18,
+    "kanten": 85
+   },
+   "ohne": {
+    "hell": 125.8,
+    "kontrast": 65.83,
+    "warm": 47.4,
+    "farbe": 69.57,
+    "clip": 10.18,
+    "kanten": 85
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 5.77,
+   "mit": {
+    "hell": 126.6,
+    "kontrast": 73.67,
+    "warm": 43.89,
+    "farbe": 63.22,
+    "clip": 15.33,
+    "kanten": 59
+   },
+   "ohne": {
+    "hell": 126.6,
+    "kontrast": 73.67,
+    "warm": 43.89,
+    "farbe": 63.22,
+    "clip": 15.33,
+    "kanten": 59
+   },
+   "textDiff": 0
+  },
+  "spaeter": {
+   "t": 6.17,
+   "mit": {
+    "hell": 126.2,
+    "kontrast": 74.23,
+    "warm": 43.43,
+    "farbe": 62.59,
+    "clip": 16.28,
+    "kanten": 57
+   },
+   "ohne": {
+    "hell": 126.2,
+    "kontrast": 74.23,
+    "warm": 43.43,
+    "farbe": 62.59,
+    "clip": 16.28,
+    "kanten": 57
+   },
+   "textDiff": 0
+  },
+  "uebergang": null
+ },
+ "Regie: ab hier etwas mehr Kontrast.": {
+  "vor": {
+   "t": 10.17,
+   "mit": {
+    "hell": 127.1,
+    "kontrast": 71.87,
+    "warm": 44.08,
+    "farbe": 64.79,
+    "clip": 14.42,
+    "kanten": 63
+   },
+   "ohne": {
+    "hell": 127.1,
+    "kontrast": 71.87,
+    "warm": 44.08,
+    "farbe": 64.79,
+    "clip": 14.42,
+    "kanten": 63
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 10.57,
+   "mit": {
+    "hell": 131.9,
+    "kontrast": 73.28,
+    "warm": 45.83,
+    "farbe": 68.2,
+    "clip": 13.36,
+    "kanten": 67
+   },
+   "ohne": {
+    "hell": 127.9,
+    "kontrast": 70.16,
+    "warm": 44.76,
+    "farbe": 65.6,
+    "clip": 13.27,
+    "kanten": 67
+   },
+   "textDiff": 5.46
+  },
+  "spaeter": {
+   "t": 10.97,
+   "mit": {
+    "hell": 131.2,
+    "kontrast": 74.36,
+    "warm": 44.88,
+    "farbe": 67.13,
+    "clip": 14.72,
+    "kanten": 63
+   },
+   "ohne": {
+    "hell": 127.2,
+    "kontrast": 71.32,
+    "warm": 43.91,
+    "farbe": 64.59,
+    "clip": 14.63,
+    "kanten": 63
+   },
+   "textDiff": 5.49
+  },
+  "uebergang": null
+ },
+ "Jetzt für den Schnitt: hier eine Blende.": {
+  "vor": {
+   "t": 13.57,
+   "mit": {
+    "hell": 131.4,
+    "kontrast": 74.33,
+    "warm": 45.1,
+    "farbe": 67.67,
+    "clip": 13.98,
+    "kanten": 65
+   },
+   "ohne": {
+    "hell": 131.4,
+    "kontrast": 74.33,
+    "warm": 45.1,
+    "farbe": 67.67,
+    "clip": 13.98,
+    "kanten": 65
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 13.97,
+   "mit": {
+    "hell": 130.2,
+    "kontrast": 77.03,
+    "warm": 44.79,
+    "farbe": 64.52,
+    "clip": 16.6,
+    "kanten": 57
+   },
+   "ohne": {
+    "hell": 130.2,
+    "kontrast": 77.03,
+    "warm": 44.79,
+    "farbe": 64.52,
+    "clip": 16.6,
+    "kanten": 57
+   },
+   "textDiff": 0
+  },
+  "spaeter": {
+   "t": 14.37,
+   "mit": {
+    "hell": 130.4,
+    "kontrast": 76.84,
+    "warm": 45.05,
+    "farbe": 65.42,
+    "clip": 15.9,
+    "kanten": 58
+   },
+   "ohne": {
+    "hell": 130.4,
+    "kontrast": 76.84,
+    "warm": 45.05,
+    "farbe": 65.42,
+    "clip": 15.9,
+    "kanten": 58
+   },
+   "textDiff": 0
+  },
+  "uebergang": "ueber"
+ },
+ "Regie: Text: Drei Tipps für dich.": {
+  "vor": {
+   "t": 18.47,
+   "mit": {
+    "hell": 132,
+    "kontrast": 73.01,
+    "warm": 45.58,
+    "farbe": 67.91,
+    "clip": 13.19,
+    "kanten": 67
+   },
+   "ohne": {
+    "hell": 132,
+    "kontrast": 73.01,
+    "warm": 45.58,
+    "farbe": 67.91,
+    "clip": 13.19,
+    "kanten": 67
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 18.87,
+   "mit": {
+    "hell": 137.1,
+    "kontrast": 78.76,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.28,
+    "kanten": 61
+   },
+   "ohne": {
+    "hell": 137.1,
+    "kontrast": 78.76,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.28,
+    "kanten": 61
+   },
+   "textDiff": 17.07
+  },
+  "spaeter": {
+   "t": 19.27,
+   "mit": {
+    "hell": 136.5,
+    "kontrast": 78.63,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.29,
+    "kanten": 61
+   },
+   "ohne": {
+    "hell": 136.5,
+    "kontrast": 78.63,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.29,
+    "kanten": 61
+   },
+   "textDiff": 17.05
+  },
+  "uebergang": null
+ },
+ "Regie: ab hier Schwarzweiß.": {
+  "vor": {
+   "t": 18.47,
+   "mit": {
+    "hell": 132,
+    "kontrast": 73.01,
+    "warm": 45.58,
+    "farbe": 67.91,
+    "clip": 13.19,
+    "kanten": 67
+   },
+   "ohne": {
+    "hell": 132,
+    "kontrast": 73.01,
+    "warm": 45.58,
+    "farbe": 67.91,
+    "clip": 13.19,
+    "kanten": 67
+   },
+   "textDiff": 0
+  },
+  "nach": {
+   "t": 18.87,
+   "mit": {
+    "hell": 137.1,
+    "kontrast": 78.76,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.28,
+    "kanten": 61
+   },
+   "ohne": {
+    "hell": 131,
+    "kontrast": 75.48,
+    "warm": 44.95,
+    "farbe": 66.75,
+    "clip": 14.86,
+    "kanten": 61
+   },
+   "textDiff": 32.85
+  },
+  "spaeter": {
+   "t": 19.27,
+   "mit": {
+    "hell": 136.5,
+    "kontrast": 78.63,
+    "warm": 0,
+    "farbe": 0,
+    "clip": 15.29,
+    "kanten": 61
+   },
+   "ohne": {
+    "hell": 130.5,
+    "kontrast": 75.36,
+    "warm": 44.3,
+    "farbe": 65.94,
+    "clip": 14.78,
+    "kanten": 61
+   },
+   "textDiff": 32.9
+  },
+  "uebergang": null
+ }
+}

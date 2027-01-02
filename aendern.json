@@ -1,0 +1,501 @@
+{
+ "rows": [
+  {
+   "ok": true,
+   "what": "RF1 Hat die App Ansagen nicht sicher verstanden, steht unter dem fertigen Clip als Erstes „Die Regie hat vier Fragen“: Die Karte ist der gelbe Knopf, „Clip sichern“ ist solange grau",
+   "info": "„Die Regie hat vier Fragen Kurz anhören und entscheiden.“; offen: unklar, vielleicht, vielleicht, nochnicht; alle Ansagen: unklar, vielleicht, vielleicht, nochnicht, ok"
+  },
+  {
+   "ok": true,
+   "what": "RF7 Fertig mit Rückfragen: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "RF7 Fertig mit Rückfragen: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände keine"
+  },
+  {
+   "ok": true,
+   "what": "RF1 Bis zur Antwort gilt das Sichere: Sätze, die eine Ansage sein könnten, sind noch im Video; die unverständliche Ansage und die verstandene sind heraus",
+   "info": "„Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Das war nichts. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dort wachsen Tomaten und sehr viele Bohnen. Zum Schluss gieße ich noch alle Blumen.“"
+  },
+  {
+   "ok": true,
+   "what": "RF2/RF4 Die erste Frage steht allein da: was gehört wurde (wörtlich), was die App damit gemacht hat, zwei Antworten und „Selbst schneiden“",
+   "info": "Frage 1 von 4: „Nicht verstanden“ „Regie: mach das irgendwie lila.“ · Die Ansage ist herausgeschnitten. Sonst ändert sich nichts. · [Zurück ins Video] [Raus lassen] [Selbst schneiden]"
+  },
+  {
+   "ok": true,
+   "what": "RF2 Die Stelle spielt einmal von selbst vor, mit einem Stück davor und danach (0,6 und 0,5 s), und hält dann an",
+   "info": "Ansage von 2.96 bis 5.05 s in der Aufnahme; gespielt von 2.37 bis 5.55 s"
+  },
+  {
+   "ok": true,
+   "what": "RF7 Die Frage: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 5 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "RF7 Die Frage: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände keine"
+  },
+  {
+   "ok": true,
+   "what": "RF2 Der Knopf im Bild spielt die Stelle noch einmal; solange sie läuft, liegt er nicht über dem Bild",
+   "info": "[[\"an\",2.37]]; beim Laufen ausgeblendet, danach wieder da"
+  },
+  {
+   "ok": true,
+   "what": "RF3 Ein Satz, der eine Ansage sein könnte: „War das eine Ansage?“ mit „Drin lassen“ und „Rausschneiden“",
+   "info": "Frage 2 von 4: „War das eine Ansage?“ „Das war nichts.“ · [Drin lassen] [Rausschneiden]"
+  },
+  {
+   "ok": true,
+   "what": "RF5/RF6 Eine Antwort, die am Video nichts ändert („Raus lassen“), gilt sofort: Zurück geht ohne Rückfrage, nichts wird neu gerechnet, und die Frage kommt nicht wieder",
+   "info": "Bildschirm fertig; „Die Regie hat drei Fragen Kurz anhören und entscheiden.“; offen: vielleicht,vielleicht,nochnicht; das fertige Video gilt weiter"
+  },
+  {
+   "ok": true,
+   "what": "RF6 Beim nächsten Mal beginnt die Regie bei der ersten offenen Frage",
+   "info": "Frage 1 von 3: „Das war nichts.“"
+  },
+  {
+   "ok": true,
+   "what": "RF3 Die zweite mögliche Ansage kommt als eigene Frage",
+   "info": "Frage 2 von 3: „Das kommt wieder raus.“"
+  },
+  {
+   "ok": true,
+   "what": "RF2 Was die App verstanden hat, aber noch nicht kann, sagt sie auch: eine Antwort, „Verstanden“",
+   "info": "Frage 3 von 3: „Das geht noch nicht“ „Regie: Zeitlupe.“ · Die Ansage ist herausgeschnitten. Sonst ändert sich nichts. Verstanden: Zeitlupe."
+  },
+  {
+   "ok": true,
+   "what": "RF3/RF5 Nach der letzten Antwort rechnet die App das Video neu: „Das war nichts.“ ist jetzt eine Ansage, sie ist heraus und der Satz davor auch; „Das kommt wieder raus.“ bleibt im Video",
+   "info": "„Das ist mein erster Satz hier. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dort wachsen Tomaten und sehr viele Bohnen. Zum Schluss gieße ich noch alle Blumen.“"
+  },
+  {
+   "ok": true,
+   "what": "RF6 Beantwortetes fragt die App nicht noch einmal, auch nach dem neuen Rechnen; unter dem Clip steht wieder „Deine Ansagen“, und „Video sichern“ ist wieder der gelbe Knopf; gemerkt ist es für dieses Video",
+   "info": "unklar, ok, vielleicht, nochnicht, ok; „Deine 5 Ansagen 2 umgesetzt und 3 nicht“; 3 gesehen gemerkt"
+  },
+  {
+   "ok": true,
+   "what": "AE1/AE2 „Ändern“: oben das ganze Bild des Videos, nichts davon hinter dem Blatt; darunter fünf Bereiche, zuerst der Schnitt als Text",
+   "info": "Schnitt* Text Bild Ton Mehr; Bild 163 × 290, endet bei 360, Blatt ab 374; „Dein Clip: 0:11“"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Schnitt: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 4 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Schnitt: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände 0, 8"
+  },
+  {
+   "ok": true,
+   "what": "AE3 Der Schnitt als Text zeigt jedes gesprochene Wort in der Reihenfolge der Aufnahme: was drin ist als Satz mit seiner Zeit und „Raus“, was raus ist durchgestrichen mit dem Grund und „Rein“",
+   "info": "11 Zeilen: +0:00 −Ansage an die Regie −Auf deine Ansage −Ansage an die Regie +0:02 +0:05 −Ansage an die Regie +0:06 −Auf deine Ansage −Ansage an die Regie +0:09"
+  },
+  {
+   "ok": true,
+   "what": "AE4 Ein Tipp auf einen Satz spielt genau diese Stelle der Aufnahme und markiert die Zeile; ein zweiter Tipp hält an",
+   "info": "Satz von 10.538 bis 12.872 s; gespielt von 10.47 bis 13 s; beim zweiten Tipp angehalten bei 10.78 s"
+  },
+  {
+   "ok": true,
+   "what": "AE5/GS27 „Raus“ nimmt den Satz aus dem Video: Die Zeile ist sofort durchgestrichen (höchstens 400 ms), das Video ist um den Satz kürzer, oben steht die neue Länge",
+   "info": "11.47 → 9.23 s (der Satz dauert 1.87 s); „Dein Clip: 0:11“ → „Dein Clip: 0:09“; nach 29 ms"
+  },
+  {
+   "ok": true,
+   "what": "AE5 Mit dem letzten Satz geht auch die Stille um ihn: Das Video endet kurz nach dem letzten Wort, das bleibt",
+   "info": "letztes Wort „Bohnen.“, danach 0.16 s (vorher nach „Blumen.“ 0.23 s); 2.24 s kürzer, der Satz allein dauert 1.87 s"
+  },
+  {
+   "ok": true,
+   "what": "AE5 „Rein“ holt den Satz wieder, mit seinen Pausen: Das Video ist genau so lang wie vorher",
+   "info": "11.47 s (vorher 11.47 s)"
+  },
+  {
+   "ok": true,
+   "what": "AE5 Der letzte Satz lässt sich nicht herausnehmen: Die App sagt, warum",
+   "info": "5 Sätze, einer bleibt (2 s); „Ein Satz muss im Video bleiben.“"
+  },
+  {
+   "ok": true,
+   "what": "AE5 Mitten im Video schließt sich die Lücke: Zwischen dem Satz davor und dem danach bleibt eine Atempause, nicht zwei Pausen hintereinander",
+   "info": "„raus.“ → „Dieser“: 0.25 s; größte Lücke im Video 0.3 s; vor dem ersten Wort 0.14 s"
+  },
+  {
+   "ok": true,
+   "what": "AE6 Was die App herausgeschnitten hat, holt „Rein“ einzeln wieder; was man selbst herausnimmt, steht als „Von dir rausgenommen“ da",
+   "info": "zurückgeholt 1, selbst herausgenommen 1; 10.77 s"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Text: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Text: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände 2, 8, 16"
+  },
+  {
+   "ok": true,
+   "what": "AE2/AE7/GS27 Untertitel: „Oben“ und „Groß“ gelten sofort, und das Bild zeigt es nach höchstens 400 ms",
+   "info": "Platz 0.739 → 0.2 nach 286 ms; Größe 68 → 82 nach 305 ms"
+  },
+  {
+   "ok": true,
+   "what": "AE8 Nimmt man den Satz heraus, aus dem die Überschrift der Automatik stammt, geht sie mit; kommt er zurück, steht sie wieder da",
+   "info": "„Das ist mein erster Satz hier.“: weg, dann wieder da"
+  },
+  {
+   "ok": true,
+   "what": "AE8 Die Überschrift steht sofort im Projekt; stehen die Untertitel oben, rückt sie darunter",
+   "info": "„Mein Garten“ bei 0.4"
+  },
+  {
+   "ok": true,
+   "what": "AE14/GS14 Mit offener Tastatur bleibt das Feld der Überschrift zu sehen, der Knopf darunter auch",
+   "info": "Feld 379–427 im Bereich 330–476, Knopf bis 538 von 560"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Bild: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Bild: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände 8, 16"
+  },
+  {
+   "ok": true,
+   "what": "AE9/GS27 Ausschnitt „Ganz nah“: 1,34-fach, oben verankert (der Kopf bleibt im Bild), im Bild nach höchstens 400 ms",
+   "info": "Zoom 1.34, Höhe 0.42, nach 351 ms"
+  },
+  {
+   "ok": true,
+   "what": "M10/M12 „Deine Bilder“ unter „Ändern“: Ein Wort, das nicht vorkommt, ändert nichts, und die App sagt es; mit „Garten“ zieht das Bild zu diesem Wort, und die Vorschau zeigt es mit seiner Quelle",
+   "info": "„0 Dieses Wort kommt im Clip nicht vor. Das Bild bleibt, wo es ist.“; {\"n\":1,\"neben\":-0.12,\"text\":\"Das Bild kommt jetzt bei diesem Wort.\",\"quelle\":\"Reuters\"}; in der Vorschau zu sehen"
+  },
+  {
+   "ok": true,
+   "what": "M9 Das letzte Bild herausgenommen: zurück in „Ändern“, und die Zeile „Deine Bilder“ ist weg",
+   "info": "0 0 false"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Ton: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 7 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Ton: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände 2, 8, 16"
+  },
+  {
+   "ok": true,
+   "what": "AE11 „Rauschen entfernen: Stark“ gilt sofort im Projekt",
+   "info": "Stärke 0.85"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Mehr: höchstens ein gelber Knopf und acht Bedienelemente, keine Fachwörter, Tippflächen mindestens 48 × 48, Schrift auf dem Glas gut lesbar, eine Kartenart",
+   "info": "1 gelb, 6 Bedienelemente"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Ändern, Bereich Mehr: Beschriftungen kurz (GS6), Abstände aus einem Raster (GS7), der Inhalt steht in seinem Glas",
+   "info": "Abstände 2, 8, 16"
+  },
+  {
+   "ok": true,
+   "what": "AE10 Format: Hochkant, Beitrag, Quadrat und Quer geben dem Video und dem Bild oben ihre Form; das Bild bleibt ganz über dem Blatt",
+   "info": "Beitrag 1080x1350, Bild 232 × 290; Quadrat 1080x1080, Bild 290 × 290; Quer 1920x1080, Bild 380 × 214; Hochkant 1080x1920, Bild 163 × 290"
+  },
+  {
+   "ok": true,
+   "what": "AE14 Handy quer: links das ganze Bild, rechts daneben die Werkzeuge, „Übernehmen“ ganz zu sehen",
+   "info": "Bild 113/70/298/399, Blatt 403/10/883/402, Knopf bis 390 von 412"
+  },
+  {
+   "ok": true,
+   "what": "GS17 Ein gedrückter Knopf zeigt es sofort: Er wird heller (und ein wenig kleiner)",
+   "info": "brightness(1.12); matrix(0.94, 0, 0, 0.94, 0, 0)"
+  },
+  {
+   "ok": true,
+   "what": "GS22 Am Anfang der Liste gibt der Inhalt dem Finger nach (höchstens 64 Punkte) und federt zurück",
+   "info": "gezogen 96, nachgegeben 18.3; danach none"
+  },
+  {
+   "ok": true,
+   "what": "AE12 Neuer Stil: Die Automatik rechnet neu, und die Sätze bleiben, wie man sie gewählt hat (der zurückgeholte ist drin, der herausgenommene ist raus, die Antworten an die Regie gelten)",
+   "info": "„Das ist mein erster Satz hier. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dieser Satz hier ist mir leider misslungen. Zum Schluss gieße ich noch alle Blumen.“"
+  },
+  {
+   "ok": true,
+   "what": "AE12 Auch Platz der Untertitel, Ausschnitt, Überschrift und Rauschen gelten nach dem neuen Rechnen; das fertige Video ist hochkant und so lang wie die Zeitleiste",
+   "info": "Untertitel bei 0.2, Zoom 1.34, „Mein Garten“, Rauschen 0.85; Video 1080 × 1920, 10.57 s"
+  },
+  {
+   "ok": true,
+   "what": "AE12 Gemerkt ist es für dieses Video (auch nach dem Schließen der App); der Platz der Untertitel gilt für künftige Videos",
+   "info": "{\"raus\":1,\"zurueck\":1,\"nah\":\"viel\",\"rauschen\":\"stark\",\"titel\":\"Mein Garten\",\"gesehen\":3}, Platz: oben"
+  },
+  {
+   "ok": true,
+   "what": "AE13 Zurück verwirft alles. Ist etwas geändert, fragt die App erst („Änderungen verwerfen?“); „Weiter ändern“ bleibt, „Verwerfen“ stellt den Stand von vorher wieder her",
+   "info": "„Änderungen verwerfen?“ [Weiter ändern] [Verwerfen]; ohne Änderung nicht gefragt; nach „Weiter ändern“: aendern; nach „Verwerfen“: fertig, Projekt wie vorher, von Hand herausgenommen 1"
+  },
+  {
+   "ok": true,
+   "what": "AE15 Ein Wort berichtigt und gleich auf „Fertig“ getippt, ohne den Haken: Die Berichtigung gilt",
+   "info": "„Das ist mein“ → „Probewort ist mein“"
+  },
+  {
+   "ok": true,
+   "what": "AE16 Zwei Wörter mehr in einer Zeile, durch die ein Schnitt geht: Alle stehen im Video, und das herausgeschnittene Wort dazwischen lässt sich weiter zurückholen",
+   "info": "„Probewort wirklich ganz mein“; herausgeschnitten bleibt „ist“"
+  },
+  {
+   "ok": true,
+   "what": "E16 Ein schneller Doppeltipp auf „Übernehmen“ gilt einmal: Er bricht das Rechnen nicht gleich wieder ab",
+   "info": "danach Bildschirm „arbeit“"
+  },
+  {
+   "ok": true,
+   "what": "AE17 Nach „Übernehmen“ steht unter dem Clip die Länge der fertigen Datei und was man selbst herausgenommen hat",
+   "info": "„0:30 0:08“, Datei 0:08 (8.00 s); „Drei Pausen raus. Zwei Sätze hast du rausgenommen. Zwei Ansagen umgesetzt.“"
+  },
+  {
+   "ok": true,
+   "what": "AE17 Ein Satz herausgenommen, übernommen und beim nächsten Ändern wieder hineingeholt: ein Tipp, und das Video ist genau so lang wie vorher",
+   "info": "10.57 → 8 → 10.57 s („Heute zeige ich dir meinen Garten im Som“)"
+  },
+  {
+   "ok": true,
+   "what": "AE18 Eine zurückgeholte Stelle bleibt eine eigene Zeile; „Raus“ nimmt nur sie wieder heraus, nicht den Satz daneben",
+   "info": "„Mein Kater schläft den ganzen Tag lang.“; 10.57 → 10.57 s"
+  },
+  {
+   "ok": true,
+   "what": "AE19 Abgebrochen, während die Automatik läuft: Der neue Stil und der Ausschnitt bleiben gewählt, und „Neu berechnen“ steht da",
+   "info": "Stil doku, offen: auto; gewählt: Doku, Normal"
+  },
+  {
+   "ok": true,
+   "what": "AE19 „Neu berechnen“ lässt die Automatik mit dem neuen Stil laufen; abgebrochen, während das Video geschrieben wird, schreibt das nächste „Neu berechnen“ nur noch die Datei",
+   "info": "erst Automatik und Datei, dann nur die Datei; Untertitel pop → doku"
+  },
+  {
+   "ok": true,
+   "what": "keine Fehler auf der Seite",
+   "info": ""
+  }
+ ],
+ "W": {
+  "fragen": {
+   "liste": [
+    "unklar",
+    "vielleicht",
+    "vielleicht",
+    "nochnicht",
+    "ok"
+   ],
+   "fragen": [
+    {
+     "key": "av9m94jw|w6",
+     "status": "unklar",
+     "said": "Regie: mach das irgendwie lila.",
+     "von": 2.96,
+     "bis": 5.05
+    },
+    {
+     "key": "av9m94jw|w18",
+     "status": "vielleicht",
+     "said": "Das war nichts.",
+     "von": 8.99,
+     "bis": 9.82
+    },
+    {
+     "key": "av9m94jw|w29",
+     "status": "vielleicht",
+     "said": "Das kommt wieder raus.",
+     "von": 13.59,
+     "bis": 14.88
+    },
+    {
+     "key": "av9m94jw|w33",
+     "status": "nochnicht",
+     "said": "Regie: Zeitlupe.",
+     "von": 15.6,
+     "bis": 16.99
+    }
+   ],
+   "text": "Die Regie hat vier Fragen Kurz anhören und entscheiden.",
+   "farbe": "rgb(242, 189, 59)",
+   "sichern": "rgba(255, 255, 255, 0.12)",
+   "erstes": 0,
+   "ansagen": false,
+   "wortImVideo": "Das ist mein erster Satz hier. Mein Kater schläft den ganzen Tag lang. Das war nichts. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dort wachsen Tomaten und sehr viele Bohnen. Zum Schluss gieße ich noch alle Blumen."
+  },
+  "nachFragen": {
+   "liste": [
+    "unklar",
+    "ok",
+    "vielleicht",
+    "nochnicht",
+    "ok"
+   ],
+   "fragen": 0,
+   "karte": false,
+   "ansagen": "Deine 5 Ansagen\n2 umgesetzt und 3 nicht",
+   "sichern": "rgb(242, 189, 59)",
+   "text": "Das ist mein erster Satz hier. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dort wachsen Tomaten und sehr viele Bohnen. Zum Schluss gieße ich noch alle Blumen.",
+   "gemerkt": 3,
+   "frisch": true
+  },
+  "stuecke": [
+   {
+    "key": "av9m94jw:w0",
+    "text": "Das ist mein erster Satz hier.",
+    "drin": true,
+    "art": "",
+    "s": 0.51,
+    "e": 2.237,
+    "t": 0.17000000000000004
+   },
+   {
+    "key": "av9m94jw:w6",
+    "text": "Regie: mach das irgendwie lila.",
+    "drin": false,
+    "art": "ansage",
+    "s": 2.957,
+    "e": 5.054,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w11",
+    "text": "Mein Kater schläft den ganzen Tag lang.",
+    "drin": false,
+    "art": "auftrag",
+    "s": 5.774,
+    "e": 8.266,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w18",
+    "text": "Das war nichts.",
+    "drin": false,
+    "art": "ansage",
+    "s": 8.986,
+    "e": 9.818,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w21",
+    "text": "Heute zeige ich dir meinen Garten im Sommer.",
+    "drin": true,
+    "art": "",
+    "s": 10.538,
+    "e": 12.872,
+    "t": 2.2013333333333325
+   },
+   {
+    "key": "av9m94jw:w29",
+    "text": "Das kommt wieder raus.",
+    "drin": true,
+    "art": "",
+    "s": 13.592,
+    "e": 14.875,
+    "t": 4.828666666666665
+   },
+   {
+    "key": "av9m94jw:w33",
+    "text": "Regie: Zeitlupe.",
+    "drin": false,
+    "art": "ansage",
+    "s": 15.595,
+    "e": 16.991,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w35",
+    "text": "Dort wachsen Tomaten und sehr viele Bohnen.",
+    "drin": true,
+    "art": "",
+    "s": 17.711,
+    "e": 20.412,
+    "t": 6.404333333333332
+   },
+   {
+    "key": "av9m94jw:w42",
+    "text": "Dieser Satz hier ist mir leider misslungen.",
+    "drin": false,
+    "art": "auftrag",
+    "s": 21.132,
+    "e": 23.216,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w49",
+    "text": "Regie: das eben raus.",
+    "drin": false,
+    "art": "ansage",
+    "s": 23.936,
+    "e": 25.532,
+    "t": 0
+   },
+   {
+    "key": "av9m94jw:w53",
+    "text": "Zum Schluss gieße ich noch alle Blumen.",
+    "drin": true,
+    "art": "",
+    "s": 26.252,
+    "e": 28.126,
+    "t": 9.395333333333335
+   }
+  ],
+  "ende": {
+   "text": "Das ist mein erster Satz hier. Heute zeige ich dir meinen Garten im Sommer. Das kommt wieder raus. Dieser Satz hier ist mir leider misslungen. Zum Schluss gieße ich noch alle Blumen.",
+   "y": 0.2,
+   "stil": "tiktok",
+   "zoom": [
+    1.34
+   ],
+   "titel": {
+    "on": true,
+    "text": "Mein Garten",
+    "dur": 1.95,
+    "style": "tafel",
+    "y": 0.4
+   },
+   "nr": 0.85,
+   "video": [
+    1080,
+    1920,
+    10.57
+   ],
+   "dauer": 10.57,
+   "frisch": true,
+   "gemerkt": {
+    "raus": 1,
+    "zurueck": 1,
+    "nah": "viel",
+    "rauschen": "stark",
+    "titel": "Mein Garten",
+    "gesehen": 3
+   },
+   "lage": "oben",
+   "fragen": 0
+  }
+ }
+}

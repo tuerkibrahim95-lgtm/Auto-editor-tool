@@ -1,0 +1,2350 @@
+{
+ "korpus": [
+  {
+   "soll": "bleibt",
+   "text": "Und dann kam bla bla bla, das Übliche.",
+   "ok": true,
+   "ist": "Und dann kam bla bla bla, das Übliche."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er hat bla bla bla erzählt und ist gegangen.",
+   "ok": true,
+   "ist": "Er hat bla bla bla erzählt und ist gegangen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Bla, bla, bla, immer dasselbe.",
+   "ok": true,
+   "ist": "Bla, bla, bla, immer dasselbe."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann bla bla bla bla und so weiter.",
+   "ok": true,
+   "ist": "Und dann bla bla bla bla und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt so bla bla / bla bla und fertig.",
+   "ok": true,
+   "ist": "Und dann kommt so bla bla bla bla und fertig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt bla bla bla, bla bla bla, die ganze Zeit.",
+   "ok": true,
+   "ist": "Und dann kommt bla bla bla, bla bla bla, die ganze Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt bla, blablabla, bla, blablabla, die ganze Zeit.",
+   "ok": true,
+   "ist": "Und dann kommt bla, blablabla, bla, blablabla, die ganze Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er hat gesagt, bla bla bla. Und ich so, bla bla bla.",
+   "ok": true,
+   "ist": "Er hat gesagt, bla bla bla. Und ich so, bla bla bla."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Blabla, blabla, das kennt man.",
+   "ok": true,
+   "ist": "Blabla, blabla, das kennt man."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das war sehr sehr gut.",
+   "ok": true,
+   "ist": "Das war sehr sehr gut."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist ganz ganz wichtig für mich.",
+   "ok": true,
+   "ist": "Das ist ganz ganz wichtig für mich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist ganz, ganz, ganz wichtig für mich.",
+   "ok": true,
+   "ist": "Das ist ganz, ganz, ganz wichtig für mich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist wirklich, wirklich wichtig.",
+   "ok": true,
+   "ist": "Das ist wirklich, wirklich wichtig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wirklich wirklich schön hier.",
+   "ok": true,
+   "ist": "Wirklich wirklich schön hier."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Viel viel mehr als gedacht.",
+   "ok": true,
+   "ist": "Viel viel mehr als gedacht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein nein nein, so nicht.",
+   "ok": true,
+   "ist": "Nein nein nein, so nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein, nein, nein, so geht das nicht.",
+   "ok": true,
+   "ist": "Nein, nein, nein, so geht das nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein, nein, nein, nein, so nicht.",
+   "ok": true,
+   "ist": "Nein, nein, nein, nein, so nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ja ja, ich weiß.",
+   "ok": true,
+   "ist": "Ja ja, ich weiß."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ja, ja, ja, ja, schon gut.",
+   "ok": true,
+   "ist": "Ja, ja, ja, ja, schon gut."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich weiß, ich weiß.",
+   "ok": true,
+   "ist": "Ich weiß, ich weiß."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Schnell schnell, wir müssen los.",
+   "ok": true,
+   "ist": "Schnell schnell, wir müssen los."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Los, los, los!",
+   "ok": true,
+   "ist": "Los, los, los!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Komm, komm, komm, wir fangen an.",
+   "ok": true,
+   "ist": "Komm, komm, komm, wir fangen an."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Weiter, weiter, nicht stehen bleiben.",
+   "ok": true,
+   "ist": "Weiter, weiter, nicht stehen bleiben."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hallo hallo, hört ihr mich?",
+   "ok": true,
+   "ist": "Hallo hallo, hört ihr mich?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hallo, Hallo, hört ihr mich?",
+   "ok": true,
+   "ist": "Hallo, Hallo, hört ihr mich?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Danke, danke, danke!",
+   "ok": true,
+   "ist": "Danke, danke, danke!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Bitte bitte, hilf mir.",
+   "ok": true,
+   "ist": "Bitte bitte, hilf mir."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mama, Mama, schau mal!",
+   "ok": true,
+   "ist": "Mama, Mama, schau mal!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Oh nein, oh nein, oh nein!",
+   "ok": true,
+   "ist": "Oh nein, oh nein, oh nein!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Gut, gut, gut, dann machen wir weiter.",
+   "ok": true,
+   "ist": "Gut, gut, gut, dann machen wir weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "So so, das ist also dein Plan.",
+   "ok": true,
+   "ist": "So so, das ist also dein Plan."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Na na na, nicht so schnell.",
+   "ok": true,
+   "ist": "Na na na, nicht so schnell."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hey hey hey, schön dass ihr da seid.",
+   "ok": true,
+   "ist": "Hey hey hey, schön dass ihr da seid."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mega mega gut geworden.",
+   "ok": true,
+   "ist": "Mega mega gut geworden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Lange, lange her.",
+   "ok": true,
+   "ist": "Lange, lange her."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Haha, haha, sehr witzig.",
+   "ok": true,
+   "ist": "Haha, haha, sehr witzig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ha ha ha, sehr witzig.",
+   "ok": true,
+   "ist": "Ha ha ha, sehr witzig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Lalala, ich hör dich nicht.",
+   "ok": true,
+   "ist": "Lalala, ich hör dich nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "La la la, ich hör dich nicht.",
+   "ok": true,
+   "ist": "La la la, ich hör dich nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mehr, mehr, mehr, das will jeder.",
+   "ok": true,
+   "ist": "Mehr, mehr, mehr, das will jeder."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Toll, toll, toll, wirklich toll.",
+   "ok": true,
+   "ist": "Toll, toll, toll, wirklich toll."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Klick, klick, klick, und fertig ist das Video.",
+   "ok": true,
+   "ist": "Klick, klick, klick, und fertig ist das Video."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir haben gearbeitet, gearbeitet und gearbeitet.",
+   "ok": true,
+   "ist": "Wir haben gearbeitet, gearbeitet und gearbeitet."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Immer und immer wieder.",
+   "ok": true,
+   "ist": "Immer und immer wieder."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es wurde mehr und mehr.",
+   "ok": true,
+   "ist": "Es wurde mehr und mehr."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Schritt für Schritt, Wort für Wort.",
+   "ok": true,
+   "ist": "Schritt für Schritt, Wort für Wort."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hin und her, hin und her.",
+   "ok": true,
+   "ist": "Hin und her, hin und her."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und so weiter und so fort.",
+   "ok": true,
+   "ist": "Und so weiter und so fort."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und so weiter, und so weiter.",
+   "ok": true,
+   "ist": "Und so weiter, und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst die Pausen, dann die Untertitel, und so weiter, und so weiter.",
+   "ok": true,
+   "ist": "Erst die Pausen, dann die Untertitel, und so weiter, und so weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ganz langsam, ganz ruhig, ganz entspannt.",
+   "ok": true,
+   "ist": "Ganz langsam, ganz ruhig, ganz entspannt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich mag Kaffee, ich mag Tee, ich mag Kakao.",
+   "ok": true,
+   "ist": "Ich mag Kaffee, ich mag Tee, ich mag Kakao."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er sagt, sie sagt, alle sagen was.",
+   "ok": true,
+   "ist": "Er sagt, sie sagt, alle sagen was."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das sind die Leute, die die Videos schneiden.",
+   "ok": true,
+   "ist": "Das sind die Leute, die die Videos schneiden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich hoffe, dass das das Richtige ist.",
+   "ok": true,
+   "ist": "Ich hoffe, dass das das Richtige ist."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Tausend und abertausend Bilder.",
+   "ok": true,
+   "ist": "Tausend und abertausend Bilder."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Heute geht es um Geld und um Zeit.",
+   "ok": true,
+   "ist": "Heute geht es um Geld und um Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir treffen uns um acht Uhr am Bahnhof.",
+   "ok": true,
+   "ist": "Wir treffen uns um acht Uhr am Bahnhof."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um ehrlich zu sein, war das nicht gut.",
+   "ok": true,
+   "ist": "Um ehrlich zu sein, war das nicht gut."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kümmere dich um deinen Kater.",
+   "ok": true,
+   "ist": "Kümmere dich um deinen Kater."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Du brauchst eine teure Kamera? Falsch! Du brauchst nur dein Handy.",
+   "ok": true,
+   "ist": "Du brauchst eine teure Kamera? Falsch! Du brauchst nur dein Handy."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Zucker macht dick? Falsch! Zu viel essen macht dick.",
+   "ok": true,
+   "ist": "Zucker macht dick? Falsch! Zu viel essen macht dick."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ihr müsst jeden Tag gießen? Falsch. Ihr müsst nur einmal die Woche gießen.",
+   "ok": true,
+   "ist": "Ihr müsst jeden Tag gießen? Falsch. Ihr müsst nur einmal die Woche gießen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hallo Leute. Und jetzt machen wir das Ganze / nochmal. Als Nächstes kommt der Teig.",
+   "ok": true,
+   "ist": "Hallo Leute. Und jetzt machen wir das Ganze nochmal. Als Nächstes kommt der Teig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Kleid hat einen guten / Schnitt. Und der Stoff ist weich.",
+   "ok": true,
+   "ist": "Das Kleid hat einen guten Schnitt. Und der Stoff ist weich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Viele sagen, das ist / falsch. Aber es stimmt.",
+   "ok": true,
+   "ist": "Viele sagen, das ist falsch. Aber es stimmt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wenn du abnehmen willst, musst du weniger essen. | | / Wenn du zunehmen willst, musst du mehr essen.",
+   "ok": true,
+   "ist": "Wenn du abnehmen willst, musst du weniger essen. Wenn du zunehmen willst, musst du mehr essen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Tipp eins: Trinkt jeden Morgen ein großes Glas Wasser. | | / Tipp zwei: Trinkt jeden Abend ein großes Glas Wasser.",
+   "ok": true,
+   "ist": "Tipp eins: Trinkt jeden Morgen ein großes Glas Wasser. Tipp zwei: Trinkt jeden Abend ein großes Glas Wasser."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer das kann, kann alles.",
+   "ok": true,
+   "ist": "Wer das kann, kann alles."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wie teuer das ist, ist mir egal.",
+   "ok": true,
+   "ist": "Wie teuer das ist, ist mir egal."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer das hat, hat gewonnen.",
+   "ok": true,
+   "ist": "Wer das hat, hat gewonnen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich habe alles gerührt, und das Ergebnis ist | | / perfekt.",
+   "ok": true,
+   "ist": "Ich habe alles gerührt, und das Ergebnis ist perfekt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hat es funktioniert? | | / Ja.",
+   "ok": true,
+   "ist": "Hat es funktioniert? Ja."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ihr nehmt jetzt einfach die Butter und rührt sie um, bis sie schön weich ist.",
+   "ok": true,
+   "ist": "Ihr nehmt jetzt einfach die Butter und rührt sie um, bis sie schön weich ist."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Teig muss ruhen, und zwar mindestens um die zwei Stunden.",
+   "ok": true,
+   "ist": "Der Teig muss ruhen, und zwar mindestens um die zwei Stunden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Salz, Pfeffer, Paprika, Salz habt ihr sowieso immer da.",
+   "ok": true,
+   "ist": "Salz, Pfeffer, Paprika, Salz habt ihr sowieso immer da."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst kommt das Mehl rein, dann kommt das Wasser rein, dann kommt die Hefe rein.",
+   "ok": true,
+   "ist": "Erst kommt das Mehl rein, dann kommt das Wasser rein, dann kommt die Hefe rein."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Wasser muss kochen, kochen, kochen, sonst wird das nix.",
+   "ok": true,
+   "ist": "Das Wasser muss kochen, kochen, kochen, sonst wird das nix."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Rührt das Ganze um. Und dann rührt das Ganze noch einmal um.",
+   "ok": true,
+   "ist": "Rührt das Ganze um. Und dann rührt das Ganze noch einmal um."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Jetzt kommt das Ganze in den Ofen, eine halbe Stunde. Moment, erst vorheizen!",
+   "ok": true,
+   "ist": "Jetzt kommt das Ganze in den Ofen, eine halbe Stunde. Moment, erst vorheizen!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Die Zwiebeln müssen glasig sein, nicht braun, glasig.",
+   "ok": true,
+   "ist": "Die Zwiebeln müssen glasig sein, nicht braun, glasig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer die Kruste mag, mag auch diesen Kuchen.",
+   "ok": true,
+   "ist": "Wer die Kruste mag, mag auch diesen Kuchen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was noch fehlt, ist ein guter Schnitt, also ein scharfes Messer.",
+   "ok": true,
+   "ist": "Was noch fehlt, ist ein guter Schnitt, also ein scharfes Messer."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich sag mal so, so ein Brot kostet keine zwei Euro.",
+   "ok": true,
+   "ist": "Ich sag mal so, so ein Brot kostet keine zwei Euro."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Viele machen den Fehler und schneiden das Fleisch sofort an. Stopp! Das Fleisch muss ruhen.",
+   "ok": true,
+   "ist": "Viele machen den Fehler und schneiden das Fleisch sofort an. Stopp! Das Fleisch muss ruhen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und wenn das fertig ist, ist die Soße auch fertig.",
+   "ok": true,
+   "ist": "Und wenn das fertig ist, ist die Soße auch fertig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Meine Oma hat gesagt, hat gesagt wohlgemerkt, das Rezept ist geheim.",
+   "ok": true,
+   "ist": "Meine Oma hat gesagt, hat gesagt wohlgemerkt, das Rezept ist geheim."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Dann nehmt ihr die Form / und gebt den Teig rein. | Und dann nochmal zwanzig Minuten warten.",
+   "ok": true,
+   "ist": "Dann nehmt ihr die Form und gebt den Teig rein. Und dann nochmal zwanzig Minuten warten."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Zehn Kniebeugen, zehn Liegestütze, zehn Burpees, und das Ganze dreimal.",
+   "ok": true,
+   "ist": "Zehn Kniebeugen, zehn Liegestütze, zehn Burpees, und das Ganze dreimal."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Runter, hoch, runter, hoch, und immer schön atmen.",
+   "ok": true,
+   "ist": "Runter, hoch, runter, hoch, und immer schön atmen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wenn du Muskeln aufbauen willst, musst du essen. | | | Wenn du Fett verlieren willst, musst du auch essen.",
+   "ok": true,
+   "ist": "Wenn du Muskeln aufbauen willst, musst du essen. Wenn du Fett verlieren willst, musst du auch essen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Du musst jeden Tag trainieren? Quatsch. Du musst regelmäßig trainieren.",
+   "ok": true,
+   "ist": "Du musst jeden Tag trainieren? Quatsch. Du musst regelmäßig trainieren."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mehr Training bringt mehr Muskeln? Falsch! Mehr Schlaf bringt mehr Muskeln.",
+   "ok": true,
+   "ist": "Mehr Training bringt mehr Muskeln? Falsch! Mehr Schlaf bringt mehr Muskeln."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Links, rechts, links, rechts, und noch einmal.",
+   "ok": true,
+   "ist": "Links, rechts, links, rechts, und noch einmal."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es geht nicht um Gewicht, es geht um Technik.",
+   "ok": true,
+   "ist": "Es geht nicht um Gewicht, es geht um Technik."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um sechs Uhr aufstehen, um sieben Uhr trainieren, um acht Uhr frühstücken.",
+   "ok": true,
+   "ist": "Um sechs Uhr aufstehen, um sieben Uhr trainieren, um acht Uhr frühstücken."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kurz Pause machen, Wasser trinken, und dann das Ganze / nochmal.",
+   "ok": true,
+   "ist": "Kurz Pause machen, Wasser trinken, und dann das Ganze nochmal."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Warte kurz, bevor du weitermachst, warte mindestens eine Minute.",
+   "ok": true,
+   "ist": "Warte kurz, bevor du weitermachst, warte mindestens eine Minute."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Rücken bleibt gerade, der Kopf bleibt gerade, die Knie bleiben gerade.",
+   "ok": true,
+   "ist": "Der Rücken bleibt gerade, der Kopf bleibt gerade, die Knie bleiben gerade."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich war müde. Ich war richtig müde. Aber ich bin trotzdem hingegangen.",
+   "ok": true,
+   "ist": "Ich war müde. Ich war richtig müde. Aber ich bin trotzdem hingegangen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und wer nicht will, will halt nicht.",
+   "ok": true,
+   "ist": "Und wer nicht will, will halt nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist anstrengend, ja, aber das ist es auch wert.",
+   "ok": true,
+   "ist": "Das ist anstrengend, ja, aber das ist es auch wert."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Dreißig Sekunden halten. | Und fünf, vier, drei, zwei, eins, geschafft.",
+   "ok": true,
+   "ist": "Dreißig Sekunden halten. Und fünf, vier, drei, zwei, eins, geschafft."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Halte die Position noch eine / Sekunde. Und dann langsam ablassen.",
+   "ok": true,
+   "ist": "Halte die Position noch eine Sekunde. Und dann langsam ablassen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir haben den Umsatz verdoppelt, den Gewinn verdoppelt und das Team verdoppelt.",
+   "ok": true,
+   "ist": "Wir haben den Umsatz verdoppelt, den Gewinn verdoppelt und das Team verdoppelt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kunden, die die Rechnung nicht zahlen, zahlen am Ende mehr.",
+   "ok": true,
+   "ist": "Kunden, die die Rechnung nicht zahlen, zahlen am Ende mehr."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Kunde sagt ja. Ja heißt aber noch lange nicht, dass er zahlt.",
+   "ok": true,
+   "ist": "Der Kunde sagt ja. Ja heißt aber noch lange nicht, dass er zahlt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Entweder du machst das, oder du machst das nicht, aber mach es ganz.",
+   "ok": true,
+   "ist": "Entweder du machst das, oder du machst das nicht, aber mach es ganz."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Im ersten Jahr haben wir zehntausend Euro verdient. | | | Im zweiten Jahr haben wir hunderttausend Euro verdient.",
+   "ok": true,
+   "ist": "Im ersten Jahr haben wir zehntausend Euro verdient. Im zweiten Jahr haben wir hunderttausend Euro verdient."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es geht um Vertrauen, um Verlässlichkeit und um Zeit.",
+   "ok": true,
+   "ist": "Es geht um Vertrauen, um Verlässlichkeit und um Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kein Chef, keine festen Zeiten, kein Stress. Klingt gut, oder?",
+   "ok": true,
+   "ist": "Kein Chef, keine festen Zeiten, kein Stress. Klingt gut, oder?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich hatte keine Ahnung von Steuern. Ich hatte keine Ahnung von Marketing. Ich hatte einfach nur Lust.",
+   "ok": true,
+   "ist": "Ich hatte keine Ahnung von Steuern. Ich hatte keine Ahnung von Marketing. Ich hatte einfach nur Lust."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was wir verkaufen, verkaufen wir ehrlich.",
+   "ok": true,
+   "ist": "Was wir verkaufen, verkaufen wir ehrlich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Die Frage ist, ist das wirklich dein Ziel?",
+   "ok": true,
+   "ist": "Die Frage ist, ist das wirklich dein Ziel?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir reden hier um den heißen Brei herum, und das bringt niemandem was.",
+   "ok": true,
+   "ist": "Wir reden hier um den heißen Brei herum, und das bringt niemandem was."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich dachte, das ist falsch, aber das ist richtig so.",
+   "ok": true,
+   "ist": "Ich dachte, das ist falsch, aber das ist richtig so."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der wichtigste Punkt ist, ist man ehrlich zu sich selbst?",
+   "ok": true,
+   "ist": "Der wichtigste Punkt ist, ist man ehrlich zu sich selbst?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und am Ende des Monats waren / es dann fünftausend Euro.",
+   "ok": true,
+   "ist": "Und am Ende des Monats waren es dann fünftausend Euro."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wenn du ein Nein bekommst, ist das kein Nein zu dir, sondern ein Nein zum Angebot.",
+   "ok": true,
+   "ist": "Wenn du ein Nein bekommst, ist das kein Nein zu dir, sondern ein Nein zum Angebot."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mein erster Mitarbeiter hat gekündigt, mein zweiter Mitarbeiter hat gekündigt, und dann stand ich allein da.",
+   "ok": true,
+   "ist": "Mein erster Mitarbeiter hat gekündigt, mein zweiter Mitarbeiter hat gekündigt, und dann stand ich allein da."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Problem ist das Geld. Das Problem ist immer das Geld.",
+   "ok": true,
+   "ist": "Das Problem ist das Geld. Das Problem ist immer das Geld."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um das klarzustellen, um das wirklich klarzustellen, wir sind kein Konzern.",
+   "ok": true,
+   "ist": "Um das klarzustellen, um das wirklich klarzustellen, wir sind kein Konzern."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Viele Gründer glauben, sie brauchen Geld. Falsch. Sie brauchen Kunden.",
+   "ok": true,
+   "ist": "Viele Gründer glauben, sie brauchen Geld. Falsch. Sie brauchen Kunden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um sieben Uhr morgens ging der Flieger, um neun waren wir da.",
+   "ok": true,
+   "ist": "Um sieben Uhr morgens ging der Flieger, um neun waren wir da."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir sind um die halbe Welt geflogen, nur um ans Meer zu kommen.",
+   "ok": true,
+   "ist": "Wir sind um die halbe Welt geflogen, nur um ans Meer zu kommen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst nach Rom, dann nach Neapel, dann nach Palermo.",
+   "ok": true,
+   "ist": "Erst nach Rom, dann nach Neapel, dann nach Palermo."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Links seht ihr das Meer. Rechts seht ihr die Berge.",
+   "ok": true,
+   "ist": "Links seht ihr das Meer. Rechts seht ihr die Berge."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Links seht ihr das blaue Meer und den Strand. | | | Rechts seht ihr die hohen Berge und den Strand.",
+   "ok": true,
+   "ist": "Links seht ihr das blaue Meer und den Strand. Rechts seht ihr die hohen Berge und den Strand."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Zug hatte Verspätung, der Bus hatte Verspätung, alles hatte Verspätung.",
+   "ok": true,
+   "ist": "Der Zug hatte Verspätung, der Bus hatte Verspätung, alles hatte Verspätung."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hier war ich vor zehn Jahren schon einmal. Und damals war alles anders.",
+   "ok": true,
+   "ist": "Hier war ich vor zehn Jahren schon einmal. Und damals war alles anders."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann standen wir da, da oben, ganz allein.",
+   "ok": true,
+   "ist": "Und dann standen wir da, da oben, ganz allein."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Warte, warte, warte, da ist ein Delfin!",
+   "ok": true,
+   "ist": "Warte, warte, warte, da ist ein Delfin!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Hotel war teuer, sehr teuer, viel zu teuer.",
+   "ok": true,
+   "ist": "Das Hotel war teuer, sehr teuer, viel zu teuer."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ob das so ist, ist schwer zu sagen.",
+   "ok": true,
+   "ist": "Ob das so ist, ist schwer zu sagen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wie lange die Fahrt dauert, hängt davon ab, wie lange die Pause dauert.",
+   "ok": true,
+   "ist": "Wie lange die Fahrt dauert, hängt davon ab, wie lange die Pause dauert."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich liebe diese Stadt. Ich liebe diese Leute. Ich liebe dieses Essen.",
+   "ok": true,
+   "ist": "Ich liebe diese Stadt. Ich liebe diese Leute. Ich liebe dieses Essen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir waren müde, hungrig, müde, genervt, aber glücklich.",
+   "ok": true,
+   "ist": "Wir waren müde, hungrig, müde, genervt, aber glücklich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und was soll ich sagen, es war | atemberaubend.",
+   "ok": true,
+   "ist": "Und was soll ich sagen, es war atemberaubend."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Am ersten Tag sind wir zwanzig Kilometer gelaufen. | | | Am zweiten Tag sind wir dreißig Kilometer gelaufen.",
+   "ok": true,
+   "ist": "Am ersten Tag sind wir zwanzig Kilometer gelaufen. Am zweiten Tag sind wir dreißig Kilometer gelaufen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Strand ist schön, der Strand ist wirklich schön, aber voll.",
+   "ok": true,
+   "ist": "Der Strand ist schön, der Strand ist wirklich schön, aber voll."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Diesen Mist / mache ich nie wieder. Nie wieder!",
+   "ok": true,
+   "ist": "Diesen Mist mache ich nie wieder. Nie wieder!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Los, los, los, los, lauf! Lauf!",
+   "ok": true,
+   "ist": "Los, los, los, los, lauf! Lauf!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Headshot, Headshot, Headshot, was ist denn hier los?",
+   "ok": true,
+   "ist": "Headshot, Headshot, Headshot, was ist denn hier los?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich muss hier um die Ecke gucken, und um die Ecke steht der Boss.",
+   "ok": true,
+   "ist": "Ich muss hier um die Ecke gucken, und um die Ecke steht der Boss."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nein! Nein, nein, nein, das kann doch nicht sein!",
+   "ok": true,
+   "ist": "Nein! Nein, nein, nein, das kann doch nicht sein!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nochmal! Komm, nochmal! Den Boss schaffen wir.",
+   "ok": true,
+   "ist": "Nochmal! Komm, nochmal! Den Boss schaffen wir."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ihr müsst links rum. Falsch, falsch, falsch, andere Seite!",
+   "ok": true,
+   "ist": "Ihr müsst links rum. Falsch, falsch, falsch, andere Seite!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst die Axt, dann das Schwert, dann wieder die Axt.",
+   "ok": true,
+   "ist": "Erst die Axt, dann das Schwert, dann wieder die Axt."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und wenn er springt, springt ihr auch.",
+   "ok": true,
+   "ist": "Und wenn er springt, springt ihr auch."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich hab den Boss gelegt. Ich hab den Boss wirklich gelegt!",
+   "ok": true,
+   "ist": "Ich hab den Boss gelegt. Ich hab den Boss wirklich gelegt!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Warum ist der so stark? Warum ist der so schnell? Warum bin ich so schlecht?",
+   "ok": true,
+   "ist": "Warum ist der so stark? Warum ist der so schnell? Warum bin ich so schlecht?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer das Spiel kennt, kennt diese Stelle.",
+   "ok": true,
+   "ist": "Wer das Spiel kennt, kennt diese Stelle."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Level eins, Level zwei, Level drei, alles durch in einer Stunde.",
+   "ok": true,
+   "ist": "Level eins, Level zwei, Level drei, alles durch in einer Stunde."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich probier das jetzt noch / einmal. Und wenn das nicht klappt, höre ich auf.",
+   "ok": true,
+   "ist": "Ich probier das jetzt noch einmal. Und wenn das nicht klappt, höre ich auf."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Update kommt um achtzehn Uhr, um genau zu sein um achtzehn Uhr dreißig.",
+   "ok": true,
+   "ist": "Das Update kommt um achtzehn Uhr, um genau zu sein um achtzehn Uhr dreißig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mama, guck mal! Mama! Mama, guck doch mal!",
+   "ok": true,
+   "ist": "Mama, guck mal! Mama! Mama, guck doch mal!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Schlaf, Kindlein, schlaf, das singe ich jeden Abend.",
+   "ok": true,
+   "ist": "Schlaf, Kindlein, schlaf, das singe ich jeden Abend."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mein Sohn wird fünf, und meine Tochter wird drei.",
+   "ok": true,
+   "ist": "Mein Sohn wird fünf, und meine Tochter wird drei."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kinder brauchen Liebe, Kinder brauchen Zeit, Kinder brauchen Grenzen.",
+   "ok": true,
+   "ist": "Kinder brauchen Liebe, Kinder brauchen Zeit, Kinder brauchen Grenzen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kinder brauchen vor allem ganz viel Liebe und auch Zeit. | | | Eltern brauchen vor allem ganz viel Schlaf und auch Zeit.",
+   "ok": true,
+   "ist": "Kinder brauchen vor allem ganz viel Liebe und auch Zeit. Eltern brauchen vor allem ganz viel Schlaf und auch Zeit."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Sie sagt, sie will nicht. Er sagt, er will auch nicht.",
+   "ok": true,
+   "ist": "Sie sagt, sie will nicht. Er sagt, er will auch nicht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was er hat, hat er von mir.",
+   "ok": true,
+   "ist": "Was er hat, hat er von mir."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Kleine hat geschrien und geschrien und geschrien.",
+   "ok": true,
+   "ist": "Der Kleine hat geschrien und geschrien und geschrien."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um halb acht ins Bett, um halb drei wach, um fünf wieder wach.",
+   "ok": true,
+   "ist": "Um halb acht ins Bett, um halb drei wach, um fünf wieder wach."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ob er müde war? Ja. Ob er geschlafen hat? Nein.",
+   "ok": true,
+   "ist": "Ob er müde war? Ja. Ob er geschlafen hat? Nein."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Dann sagt er, Papa, sagt er, warum ist der Himmel blau?",
+   "ok": true,
+   "ist": "Dann sagt er, Papa, sagt er, warum ist der Himmel blau?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich kann nicht mehr, ich kann wirklich nicht mehr.",
+   "ok": true,
+   "ist": "Ich kann nicht mehr, ich kann wirklich nicht mehr."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist normal. Das ist völlig normal. Macht euch da keinen Kopf.",
+   "ok": true,
+   "ist": "Das ist normal. Das ist völlig normal. Macht euch da keinen Kopf."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hast du die Zähne geputzt? Ja. Hast du die Hände gewaschen? Ja.",
+   "ok": true,
+   "ist": "Hast du die Zähne geputzt? Ja. Hast du die Hände gewaschen? Ja."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Wichtigste ist, ist das Kind satt, ist das Kind zufrieden.",
+   "ok": true,
+   "ist": "Das Wichtigste ist, ist das Kind satt, ist das Kind zufrieden."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der eine kann laufen, der andere kann, kann aber nicht sprechen.",
+   "ok": true,
+   "ist": "Der eine kann laufen, der andere kann, kann aber nicht sprechen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ja, also, ja, was soll ich sagen, ne.",
+   "ok": true,
+   "ist": "Ja, also, ja, was soll ich sagen, ne."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Na, na, na, wer wird denn gleich weinen.",
+   "ok": true,
+   "ist": "Na, na, na, wer wird denn gleich weinen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hamma, hamma net, is mir wurscht.",
+   "ok": true,
+   "ist": "Hamma, hamma net, is mir wurscht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Joa, also, joa, kann man machen.",
+   "ok": true,
+   "ist": "Joa, also, joa, kann man machen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Nee, nee, lass ma, passt scho.",
+   "ok": true,
+   "ist": "Nee, nee, lass ma, passt scho."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Is halt so, ne. Is halt so.",
+   "ok": true,
+   "ist": "Is halt so, ne. Is halt so."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Alter, Alter, Alter, war das knapp.",
+   "ok": true,
+   "ist": "Alter, Alter, Alter, war das knapp."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Zwei plus zwei ist vier, und vier plus vier ist acht.",
+   "ok": true,
+   "ist": "Zwei plus zwei ist vier, und vier plus vier ist acht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das Passwort ist eins, eins, zwei, drei, vier, vier.",
+   "ok": true,
+   "ist": "Das Passwort ist eins, eins, zwei, drei, vier, vier."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er meinte: „Das geht nicht.“ Und ich: „Das geht doch.“",
+   "ok": true,
+   "ist": "Er meinte: „Das geht nicht.“ Und ich: „Das geht doch.“"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Sie fragte: „Ist das alles?“ Ist das alles, hat sie gefragt!",
+   "ok": true,
+   "ist": "Sie fragte: „Ist das alles?“ Ist das alles, hat sie gefragt!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mein Chef sagt immer: „Zeit ist Geld.“ Zeit ist aber mehr als Geld.",
+   "ok": true,
+   "ist": "Mein Chef sagt immer: „Zeit ist Geld.“ Zeit ist aber mehr als Geld."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Die Nummer ist null eins sieben eins, fünf fünf drei, null null.",
+   "ok": true,
+   "ist": "Die Nummer ist null eins sieben eins, fünf fünf drei, null null."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Neunzig Prozent machen es falsch. Zehn Prozent machen es richtig.",
+   "ok": true,
+   "ist": "Neunzig Prozent machen es falsch. Zehn Prozent machen es richtig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich habe das falsche Kabel gekauft, dann nochmal das falsche Kabel gekauft, und dann aufgegeben.",
+   "ok": true,
+   "ist": "Ich habe das falsche Kabel gekauft, dann nochmal das falsche Kabel gekauft, und dann aufgegeben."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das eine ist das eine, und das andere ist das andere.",
+   "ok": true,
+   "ist": "Das eine ist das eine, und das andere ist das andere."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Früher war alles besser? Nein. Früher war alles anders.",
+   "ok": true,
+   "ist": "Früher war alles besser? Nein. Früher war alles anders."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Kauf dir nicht die teure Kamera. Kauf dir lieber ein gutes Mikrofon.",
+   "ok": true,
+   "ist": "Kauf dir nicht die teure Kamera. Kauf dir lieber ein gutes Mikrofon."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was ist besser, das hier oder das hier?",
+   "ok": true,
+   "ist": "Was ist besser, das hier oder das hier?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ist das Kunst oder kann das weg? Das kann weg.",
+   "ok": true,
+   "ist": "Ist das Kunst oder kann das weg? Das kann weg."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich muss, muss ich ehrlich sagen, auch mal Nein sagen.",
+   "ok": true,
+   "ist": "Ich muss, muss ich ehrlich sagen, auch mal Nein sagen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Danke fürs Zuschauen. Danke für die Kommentare. Danke für alles.",
+   "ok": true,
+   "ist": "Danke fürs Zuschauen. Danke für die Kommentare. Danke für alles."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und jetzt kommt der beste Teil. | | Der allerbeste Teil.",
+   "ok": true,
+   "ist": "Und jetzt kommt der beste Teil. Der allerbeste Teil."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das habe ich nicht geplant. Das habe ich wirklich nicht geplant.",
+   "ok": true,
+   "ist": "Das habe ich nicht geplant. Das habe ich wirklich nicht geplant."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Die Kamera / läuft. Das Licht stimmt. Und ich bin nervös.",
+   "ok": true,
+   "ist": "Die Kamera läuft. Das Licht stimmt. Und ich bin nervös."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ganz am Ende, das war / es dann auch schon, kommt der Kleber drauf.",
+   "ok": true,
+   "ist": "Ganz am Ende, das war es dann auch schon, kommt der Kleber drauf."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Film braucht einen anderen / Schnitt, und zwar einen schnelleren.",
+   "ok": true,
+   "ist": "Der Film braucht einen anderen Schnitt, und zwar einen schnelleren."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Erst dachte ich, das ist / Quatsch. Dann habe ich es probiert.",
+   "ok": true,
+   "ist": "Erst dachte ich, das ist Quatsch. Dann habe ich es probiert."
+  },
+  {
+   "soll": "bleibt",
+   "text": "So ein / Mist, dachte ich, und dann ging es doch.",
+   "ok": true,
+   "ist": "So ein Mist, dachte ich, und dann ging es doch."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Gib mir einen / Moment. Ich zeige es euch gleich.",
+   "ok": true,
+   "ist": "Gib mir einen Moment. Ich zeige es euch gleich."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann hab ich gesagt, / stopp, / so geht das nicht weiter.",
+   "ok": true,
+   "ist": "Und dann hab ich gesagt, stopp, so geht das nicht weiter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich habe drei Katzen. Drei! Und alle drei Katzen heißen Mimi.",
+   "ok": true,
+   "ist": "Ich habe drei Katzen. Drei! Und alle drei Katzen heißen Mimi."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann ist das Regal nach zwei Stunden endlich | | fertig.",
+   "ok": true,
+   "ist": "Und dann ist das Regal nach zwei Stunden endlich fertig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und wisst ihr, was das Beste ist? | | Es war super.",
+   "ok": true,
+   "ist": "Und wisst ihr, was das Beste ist? Es war super."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Bist du bereit? | | Ja!",
+   "ok": true,
+   "ist": "Bist du bereit? Ja!"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ihr braucht Geduld, Geduld und | | Geduld.",
+   "ok": true,
+   "ist": "Ihr braucht Geduld, Geduld und Geduld."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Hat sich das gelohnt? | | Ja, genau.",
+   "ok": true,
+   "ist": "Hat sich das gelohnt? Ja, genau."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Am Montag trainiere ich Brust und Rücken im Studio. | | | Am Freitag trainiere ich Beine und Bauch im Studio.",
+   "ok": true,
+   "ist": "Am Montag trainiere ich Brust und Rücken im Studio. Am Freitag trainiere ich Beine und Bauch im Studio."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mein erster Chef hat mir nie richtig zugehört. | | | Mein zweiter Chef hat mir immer richtig zugehört.",
+   "ok": true,
+   "ist": "Mein erster Chef hat mir nie richtig zugehört. Mein zweiter Chef hat mir immer richtig zugehört."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Die billige Pfanne hält bei mir etwa ein Jahr. | | | Die teure Pfanne hält bei mir etwa zehn Jahre.",
+   "ok": true,
+   "ist": "Die billige Pfanne hält bei mir etwa ein Jahr. Die teure Pfanne hält bei mir etwa zehn Jahre."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Vor einem Jahr konnte ich keine einzige Liegestütze. | | | Heute kann ich fünfzig Stück am Stück.",
+   "ok": true,
+   "ist": "Vor einem Jahr konnte ich keine einzige Liegestütze. Heute kann ich fünfzig Stück am Stück."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Im Sommer fahren wir mit dem Auto ans Meer. | | | Im Winter fahren wir mit dem Auto in die Berge.",
+   "ok": true,
+   "ist": "Im Sommer fahren wir mit dem Auto ans Meer. Im Winter fahren wir mit dem Auto in die Berge."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mit Salz schmeckt das Wasser nach gar nichts Besonderem. | | | Mit Zucker schmeckt das Wasser nach gar nichts Besonderem.",
+   "ok": true,
+   "ist": "Mit Salz schmeckt das Wasser nach gar nichts Besonderem. Mit Zucker schmeckt das Wasser nach gar nichts Besonderem."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Tag eins, wir laufen heute zehn Kilometer am Meer. | | | Tag zwei, wir laufen heute acht Kilometer am Meer.",
+   "ok": true,
+   "ist": "Tag eins, wir laufen heute zehn Kilometer am Meer. Tag zwei, wir laufen heute acht Kilometer am Meer."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was wir haben, haben wir uns erarbeitet.",
+   "ok": true,
+   "ist": "Was wir haben, haben wir uns erarbeitet."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer früh da war, war klar im Vorteil.",
+   "ok": true,
+   "ist": "Wer früh da war, war klar im Vorteil."
+  },
+  {
+   "soll": "bleibt",
+   "text": "So wie wir sind, sind wir genau richtig.",
+   "ok": true,
+   "ist": "So wie wir sind, sind wir genau richtig."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Was man nicht ändern kann, kann man nur annehmen.",
+   "ok": true,
+   "ist": "Was man nicht ändern kann, kann man nur annehmen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wer pünktlich sein will, will auch früh losfahren.",
+   "ok": true,
+   "ist": "Wer pünktlich sein will, will auch früh losfahren."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Je nachdem, wie spät es wird, wird es dann eng.",
+   "ok": true,
+   "ist": "Je nachdem, wie spät es wird, wird es dann eng."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Alles, was ich bin, bin ich durch meine Eltern.",
+   "ok": true,
+   "ist": "Alles, was ich bin, bin ich durch meine Eltern."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich weiß nicht, was er soll, soll er doch selber sagen.",
+   "ok": true,
+   "ist": "Ich weiß nicht, was er soll, soll er doch selber sagen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es geht um Geld, um Geld und noch mehr Geld.",
+   "ok": true,
+   "ist": "Es geht um Geld, um Geld und noch mehr Geld."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Es geht um dich, um dich und deine Familie.",
+   "ok": true,
+   "ist": "Es geht um dich, um dich und deine Familie."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Dreht euch einmal um, um den Rücken zu dehnen.",
+   "ok": true,
+   "ist": "Dreht euch einmal um, um den Rücken zu dehnen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich drehe mich um, um zu sehen, wer da ist.",
+   "ok": true,
+   "ist": "Ich drehe mich um, um zu sehen, wer da ist."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Wir treffen uns um acht, um acht Uhr abends.",
+   "ok": true,
+   "ist": "Wir treffen uns um acht, um acht Uhr abends."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Er kümmert sich um die Kinder, um die Küche und um den Hund.",
+   "ok": true,
+   "ist": "Er kümmert sich um die Kinder, um die Küche und um den Hund."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Um zehn, um elf, um zwölf, immer klingelt das Telefon.",
+   "ok": true,
+   "ist": "Um zehn, um elf, um zwölf, immer klingelt das Telefon."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Rühr um, rühr um, rühr um, sonst brennt es an.",
+   "ok": true,
+   "ist": "Rühr um, rühr um, rühr um, sonst brennt es an."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und dann kommt, Moment, ja, genau, der Zimt dazu.",
+   "ok": true,
+   "ist": "Und dann kommt, Moment, ja, genau, der Zimt dazu."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Im Moment, also in diesem Moment, passiert gar nichts.",
+   "ok": true,
+   "ist": "Im Moment, also in diesem Moment, passiert gar nichts."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mach mal Stopp, bevor es überkocht.",
+   "ok": true,
+   "ist": "Mach mal Stopp, bevor es überkocht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Alles Quatsch, sagt mein Mann. Alles Quatsch, sagt auch meine Mutter.",
+   "ok": true,
+   "ist": "Alles Quatsch, sagt mein Mann. Alles Quatsch, sagt auch meine Mutter."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Das ist Mist. Das ist richtiger Mist.",
+   "ok": true,
+   "ist": "Das ist Mist. Das ist richtiger Mist."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Der Haarschnitt war teuer. Der Schnitt war trotzdem schlecht.",
+   "ok": true,
+   "ist": "Der Haarschnitt war teuer. Der Schnitt war trotzdem schlecht."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Richtig oder falsch? Falsch. Richtig wäre das hier gewesen.",
+   "ok": true,
+   "ist": "Richtig oder falsch? Falsch. Richtig wäre das hier gewesen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ist das gesund? Falsch gefragt. Ist das lecker?",
+   "ok": true,
+   "ist": "Ist das gesund? Falsch gefragt. Ist das lecker?"
+  },
+  {
+   "soll": "bleibt",
+   "text": "Warte nicht auf den perfekten Moment. Warte nicht auf andere.",
+   "ok": true,
+   "ist": "Warte nicht auf den perfekten Moment. Warte nicht auf andere."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ihr glaubt, das ist teuer? Quatsch! Das ist billiger als essen gehen.",
+   "ok": true,
+   "ist": "Ihr glaubt, das ist teuer? Quatsch! Das ist billiger als essen gehen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Mythos eins, Kaffee entzieht Wasser. Falsch. Mythos zwei, Eier sind ungesund. Falsch.",
+   "ok": true,
+   "ist": "Mythos eins, Kaffee entzieht Wasser. Falsch. Mythos zwei, Eier sind ungesund. Falsch."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Fehler eins: zu wenig schlafen. | Fehler zwei: zu wenig trinken. | Fehler drei: zu wenig lachen.",
+   "ok": true,
+   "ist": "Fehler eins: zu wenig schlafen. Fehler zwei: zu wenig trinken. Fehler drei: zu wenig lachen."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und das Ergebnis, meine Freunde, ist einfach | | | super.",
+   "ok": true,
+   "ist": "Und das Ergebnis, meine Freunde, ist einfach super."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Ich zähle bis drei. Eins, zwei, | | | los gehts.",
+   "ok": true,
+   "ist": "Ich zähle bis drei. Eins, zwei, los gehts."
+  },
+  {
+   "soll": "bleibt",
+   "text": "Und damit sind wir | | | fertig!",
+   "ok": true,
+   "ist": "Und damit sind wir fertig!"
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] ich habe das gemacht.",
+   "ok": true,
+   "ist": "[Ich] ich habe das gemacht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] wir gehen jetzt los.",
+   "ok": true,
+   "ist": "[Wir] wir gehen jetzt los."
+  },
+  {
+   "soll": "weg",
+   "text": "Das ist [ein] ein großes Problem.",
+   "ok": true,
+   "ist": "Das ist [ein] ein großes Problem."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [zeige] [ich] / heute zeige ich dir, wie das geht.",
+   "ok": true,
+   "ist": "[Heute] [zeige] [ich] heute zeige ich dir, wie das geht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [Video] | das Video ist fertig.",
+   "ok": true,
+   "ist": "[Das] [Video] das Video ist fertig."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [schneiden] [die] | wir schneiden alle Pausen heraus.",
+   "ok": true,
+   "ist": "[Wir] [schneiden] [die] wir schneiden alle Pausen heraus."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [dann,] [äh,] und dann habe ich das Video geschnitten.",
+   "ok": true,
+   "ist": "[Und] [dann,] [äh,] und dann habe ich das Video geschnitten."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [zeige] [euch] [heute,] ich zeige euch heute, wie man schneidet.",
+   "ok": true,
+   "ist": "[Ich] [zeige] [euch] [heute,] ich zeige euch heute, wie man schneidet."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [Video] | Video ist fertig.",
+   "ok": true,
+   "ist": "Das [Video] Video ist fertig."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [ist] [neu.] | / Das ist neu, und es geht ganz schnell.",
+   "ok": true,
+   "ist": "[Das] [ist] [neu.] Das ist neu, und es geht ganz schnell."
+  },
+  {
+   "soll": "weg",
+   "text": "[Vi-] Videos schneiden ist leicht.",
+   "ok": true,
+   "ist": "[Vi-] Videos schneiden ist leicht."
+  },
+  {
+   "soll": "weg",
+   "text": "Und dann, [ähm,] haben wir das gemacht.",
+   "ok": true,
+   "ist": "Und dann, [ähm,] haben wir das gemacht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [zeige] [ich] [euch] | [Moment.] | Heute zeige ich euch meinen Garten.",
+   "ok": true,
+   "ist": "[Heute] [zeige] [ich] [euch] [Moment.] Heute zeige ich euch meinen Garten."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [backen] [wir] | [sorry] | heute backen wir Brot.",
+   "ok": true,
+   "ist": "[Heute] [backen] [wir] [sorry] heute backen wir Brot."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [ist] [der,] / [falsch,] / das ist der neue Garten.",
+   "ok": true,
+   "ist": "[Das] [ist] [der,] [falsch,] das ist der neue Garten."
+  },
+  {
+   "soll": "weg",
+   "text": "Dann [kommt] [der,] / kommt der Zucker dazu.",
+   "ok": true,
+   "ist": "Dann [kommt] [der,] kommt der Zucker dazu."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [brauchen] [dreihundert,] | [Moment,] | wir brauchen vierhundert Gramm Mehl.",
+   "ok": true,
+   "ist": "[Wir] [brauchen] [dreihundert,] [Moment,] wir brauchen vierhundert Gramm Mehl."
+  },
+  {
+   "soll": "weg",
+   "text": "Das schmeckt [äh] richtig gut, [ähm,] vor allem mit Käse.",
+   "ok": true,
+   "ist": "Das schmeckt [äh] richtig gut, [ähm,] vor allem mit Käse."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [machen] [wir] [ein] / heute machen wir ein kurzes Workout für zu Hause.",
+   "ok": true,
+   "ist": "[Heute] [machen] [wir] [ein] heute machen wir ein kurzes Workout für zu Hause."
+  },
+  {
+   "soll": "weg",
+   "text": "[Du] [solltest] [jeden] [Tag] | [sorry,] | du solltest jeden zweiten Tag trainieren.",
+   "ok": true,
+   "ist": "[Du] [solltest] [jeden] [Tag] [sorry,] du solltest jeden zweiten Tag trainieren."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [trainiere] [seit] [fünf] | [Quatsch,] | ich trainiere seit sechs Jahren.",
+   "ok": true,
+   "ist": "[Ich] [trainiere] [seit] [fünf] [Quatsch,] ich trainiere seit sechs Jahren."
+  },
+  {
+   "soll": "weg",
+   "text": "[Unser] [Unternehmen] [gibt] [es] [seit] [zwei] [Jahren.] | [Nochmal.] | Unser Unternehmen gibt es seit drei Jahren.",
+   "ok": true,
+   "ist": "[Unser] [Unternehmen] [gibt] [es] [seit] [zwei] [Jahren.] [Nochmal.] Unser Unternehmen gibt es seit drei Jahren."
+  },
+  {
+   "soll": "weg",
+   "text": "[In] [diesem] [Video] [zeige] [ich] [dir] [fünf] [Fehler.] | | | In diesem Video zeige ich dir fünf Fehler.",
+   "ok": true,
+   "ist": "[In] [diesem] [Video] [zeige] [ich] [dir] [fünf] [Fehler.] In diesem Video zeige ich dir fünf Fehler."
+  },
+  {
+   "soll": "weg",
+   "text": "[Der] [Umsatz] [ist] [um] | der Umsatz ist um zehn Prozent gestiegen.",
+   "ok": true,
+   "ist": "[Der] [Umsatz] [ist] [um] der Umsatz ist um zehn Prozent gestiegen."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [fang] [nochmal] [an.] | Herzlich willkommen zu unserem Quartalsbericht.",
+   "ok": true,
+   "ist": "[Ich] [fang] [nochmal] [an.] Herzlich willkommen zu unserem Quartalsbericht."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [Angebot] [gilt] [nur] [bis] / [ähm] Angebot gilt nur bis Freitag.",
+   "ok": true,
+   "ist": "Das [Angebot] [gilt] [nur] [bis] [ähm] Angebot gilt nur bis Freitag."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [sind] [dann] [nach] | wir sind dann mit dem Auto nach Kroatien gefahren.",
+   "ok": true,
+   "ist": "[Wir] [sind] [dann] [nach] wir sind dann mit dem Auto nach Kroatien gefahren."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [am] [nächsten] [Tag] [sind] / [äh] und am nächsten Tag sind wir weitergefahren.",
+   "ok": true,
+   "ist": "[Und] [am] [nächsten] [Tag] [sind] [äh] und am nächsten Tag sind wir weitergefahren."
+  },
+  {
+   "soll": "weg",
+   "text": "Das war in [Ita-] Italien.",
+   "ok": true,
+   "ist": "Das war in [Ita-] Italien."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [jetzt] [gehen] [wir] | [Moment] [mal,] | und jetzt gehen wir in die Höhle.",
+   "ok": true,
+   "ist": "[Und] [jetzt] [gehen] [wir] [Moment] [mal,] und jetzt gehen wir in die Höhle."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [ist] ist der schwerste Gegner im Spiel.",
+   "ok": true,
+   "ist": "Das [ist] ist der schwerste Gegner im Spiel."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [spiele] [das] [Spiel] [seit] [März.] | [Sorry,] [nochmal.] | Ich spiele das Spiel seit April.",
+   "ok": true,
+   "ist": "[Ich] [spiele] [das] [Spiel] [seit] [März.] [Sorry,] [nochmal.] Ich spiele das Spiel seit April."
+  },
+  {
+   "soll": "weg",
+   "text": "[Mein] [Sohn] [ist] [jetzt] / mein Sohn ist jetzt vier Jahre alt.",
+   "ok": true,
+   "ist": "[Mein] [Sohn] [ist] [jetzt] mein Sohn ist jetzt vier Jahre alt."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [habe] [zwei,] [ähm,] ich habe drei Kinder.",
+   "ok": true,
+   "ist": "[Ich] [habe] [zwei,] [ähm,] ich habe drei Kinder."
+  },
+  {
+   "soll": "weg",
+   "text": "Sie hat [den] [ganzen] / den ganzen Tag geschlafen.",
+   "ok": true,
+   "ist": "Sie hat [den] [ganzen] den ganzen Tag geschlafen."
+  },
+  {
+   "soll": "weg",
+   "text": "Danke fürs Zuschauen und bis zum nächsten Mal. | | | [Okay,] [das] [wars.]",
+   "ok": true,
+   "ist": "Danke fürs Zuschauen und bis zum nächsten Mal. [Okay,] [das] [wars.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Bis zum nächsten Mal, macht es gut, tschüss! | | | [So,] [fertig.]",
+   "ok": true,
+   "ist": "Bis zum nächsten Mal, macht es gut, tschüss! [So,] [fertig.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Bis bald und bleibt gesund. | | | [Cut.]",
+   "ok": true,
+   "ist": "Bis bald und bleibt gesund. [Cut.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Danke, dass ihr dabei wart. | | | [Ähm,] [ja,] [okay,] [passt.]",
+   "ok": true,
+   "ist": "Danke, dass ihr dabei wart. [Ähm,] [ja,] [okay,] [passt.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Wir sehen uns im nächsten Video. | | | [Okay,] | | | [das] [wars.]",
+   "ok": true,
+   "ist": "Wir sehen uns im nächsten Video. [Okay,] [das] [wars.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Schreibt es mir in die Kommentare. | | | [Ja,] | | | [super.]",
+   "ok": true,
+   "ist": "Schreibt es mir in die Kommentare. [Ja,] [super.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Tschüss und bis nächste Woche, | | | [okay,] [das] [wars.]",
+   "ok": true,
+   "ist": "Tschüss und bis nächste Woche, [okay,] [das] [wars.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Bis zum nächsten Mal, ciao | | | [so] [das] [wars]",
+   "ok": true,
+   "ist": "Bis zum nächsten Mal, ciao [so] [das] [wars]"
+  },
+  {
+   "soll": "weg",
+   "text": "Lasst gern ein Abo da. [Äh,] | | | [so,] [fertig.]",
+   "ok": true,
+   "ist": "Lasst gern ein Abo da. [Äh,] [so,] [fertig.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Danke fürs Zuschauen. | | | [Okay,] | | | [cut.]",
+   "ok": true,
+   "ist": "Danke fürs Zuschauen. [Okay,] [cut.]"
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [geht] [es] [um] [Steuern.] | [Nochmal.] | Heute geht es um Versicherungen.",
+   "ok": true,
+   "ist": "[Heute] [geht] [es] [um] [Steuern.] [Nochmal.] Heute geht es um Versicherungen."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [Rezept] [ist] [für] [vier] [Personen.] | [Nochmal.] | Das Rezept ist für sechs Personen.",
+   "ok": true,
+   "ist": "[Das] [Rezept] [ist] [für] [vier] [Personen.] [Nochmal.] Das Rezept ist für sechs Personen."
+  },
+  {
+   "soll": "weg",
+   "text": "[Heute] [zeige] [ich] [euch] [was] [Tolles.] | [Nochmal.] | Heute zeige ich euch, wie man Brot backt.",
+   "ok": true,
+   "ist": "[Heute] [zeige] [ich] [euch] [was] [Tolles.] [Nochmal.] Heute zeige ich euch, wie man Brot backt."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [bin] [seit] [zehn] [Jahren] [Trainer.] | [Nochmal.] | Ich bin seit zwölf Jahren Trainer und Ernährungsberater.",
+   "ok": true,
+   "ist": "[Ich] [bin] [seit] [zehn] [Jahren] [Trainer.] [Nochmal.] Ich bin seit zwölf Jahren Trainer und Ernährungsberater."
+  },
+  {
+   "soll": "weg",
+   "text": "[Willkommen] [zu] [einem] [neuen] [Video.] | [Stopp.] | Willkommen zu einem neuen Video auf meinem Kanal.",
+   "ok": true,
+   "ist": "[Willkommen] [zu] [einem] [neuen] [Video.] [Stopp.] Willkommen zu einem neuen Video auf meinem Kanal."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [fahren] [morgen] [nach] [Spanien.] | [Warte.] | Wir fahren übermorgen nach Spanien.",
+   "ok": true,
+   "ist": "[Wir] [fahren] [morgen] [nach] [Spanien.] [Warte.] Wir fahren übermorgen nach Spanien."
+  },
+  {
+   "soll": "weg",
+   "text": "[In] [diesem] [Level] [müsst] [ihr] [springen.] | [Noch] [mal.] | In diesem Level müsst ihr schleichen.",
+   "ok": true,
+   "ist": "[In] [diesem] [Level] [müsst] [ihr] [springen.] [Noch] [mal.] In diesem Level müsst ihr schleichen."
+  },
+  {
+   "soll": "weg",
+   "text": "[Der] [Kurs] [kostet] [hundert] [Euro.] | [Nochmal.] | Der Kurs kostet im Moment achtzig Euro.",
+   "ok": true,
+   "ist": "[Der] [Kurs] [kostet] [hundert] [Euro.] [Nochmal.] Der Kurs kostet im Moment achtzig Euro."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wir] [treffen] [uns] [am] [Montag] / [Moment,] / wir treffen uns am Dienstag.",
+   "ok": true,
+   "ist": "[Wir] [treffen] [uns] [am] [Montag] [Moment,] wir treffen uns am Dienstag."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [dann] [gebt] [ihr] [das] [Salz] [dazu.] / [Nochmal.] / Und dann gebt ihr den Zucker dazu.",
+   "ok": true,
+   "ist": "[Und] [dann] [gebt] [ihr] [das] [Salz] [dazu.] [Nochmal.] Und dann gebt ihr den Zucker dazu."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [zeige] [dir] [drei] [Übungen.] / [Cut.] / Ich zeige dir heute vier Übungen für den Rücken.",
+   "ok": true,
+   "ist": "[Ich] [zeige] [dir] [drei] [Übungen.] [Cut.] Ich zeige dir heute vier Übungen für den Rücken."
+  },
+  {
+   "soll": "weg",
+   "text": "Das war der erste Teil. / [Cut.] / Jetzt kommt der zweite Teil.",
+   "ok": true,
+   "ist": "Das war der erste Teil. [Cut.] Jetzt kommt der zweite Teil."
+  },
+  {
+   "soll": "weg",
+   "text": "Das war der erste Teil. / [Schnitt.] / Jetzt kommt der zweite Teil.",
+   "ok": true,
+   "ist": "Das war der erste Teil. [Schnitt.] Jetzt kommt der zweite Teil."
+  },
+  {
+   "soll": "weg",
+   "text": "Das war der erste Teil. | [Cut.] | Jetzt kommt der zweite Teil.",
+   "ok": true,
+   "ist": "Das war der erste Teil. [Cut.] Jetzt kommt der zweite Teil."
+  },
+  {
+   "soll": "weg",
+   "text": "[Hallo] [Leute,] [herzlich] [willkommen] [zu] [einem] [neuen] [Video.] | | | Hallo Leute, herzlich willkommen zu einem weiteren Video.",
+   "ok": true,
+   "ist": "[Hallo] [Leute,] [herzlich] [willkommen] [zu] [einem] [neuen] [Video.] Hallo Leute, herzlich willkommen zu einem weiteren Video."
+  },
+  {
+   "soll": "weg",
+   "text": "[In] [diesem] [Video] [zeige] [ich] [dir] [meine] [besten] [Tipps.] | | | In diesem Video verrate ich dir meine besten Tipps.",
+   "ok": true,
+   "ist": "[In] [diesem] [Video] [zeige] [ich] [dir] [meine] [besten] [Tipps.] In diesem Video verrate ich dir meine besten Tipps."
+  },
+  {
+   "soll": "weg",
+   "text": "[Ich] [bin] [Anna] [und] [ich] [koche] [wahnsinnig] [gerne] [für] [euch.] | | | Ich bin Anna und ich koche unglaublich gerne für euch.",
+   "ok": true,
+   "ist": "[Ich] [bin] [Anna] [und] [ich] [koche] [wahnsinnig] [gerne] [für] [euch.] Ich bin Anna und ich koche unglaublich gerne für euch."
+  },
+  {
+   "soll": "weg",
+   "text": "[Wenn] [du] [das] [jeden] [Tag] [machst,] [siehst] [du] [schnell] [Ergebnisse.] | | | Wenn du das jeden Tag machst, siehst du bald Ergebnisse.",
+   "ok": true,
+   "ist": "[Wenn] [du] [das] [jeden] [Tag] [machst,] [siehst] [du] [schnell] [Ergebnisse.] Wenn du das jeden Tag machst, siehst du bald Ergebnisse."
+  },
+  {
+   "soll": "weg",
+   "text": "[Schreibt] [mir] [eure] [Meinung] [gerne] [unten] [in] [die] [Kommentare.] | | | Schreibt mir eure Meinung einfach unten in die Kommentare.",
+   "ok": true,
+   "ist": "[Schreibt] [mir] [eure] [Meinung] [gerne] [unten] [in] [die] [Kommentare.] Schreibt mir eure Meinung einfach unten in die Kommentare."
+  },
+  {
+   "soll": "weg",
+   "text": "[Und] [am] [Ende] [des] [Tages] [zählt] [nur] [das] [Ergebnis.] | | | Und am Ende des Tages zählt allein das Ergebnis.",
+   "ok": true,
+   "ist": "[Und] [am] [Ende] [des] [Tages] [zählt] [nur] [das] [Ergebnis.] Und am Ende des Tages zählt allein das Ergebnis."
+  },
+  {
+   "soll": "weg",
+   "text": "[Dieser] [Strand] [ist] [der] [schönste] [auf] [der] [ganzen] [Insel.] | | | Dieser Strand ist der schönste auf der gesamten Insel.",
+   "ok": true,
+   "ist": "[Dieser] [Strand] [ist] [der] [schönste] [auf] [der] [ganzen] [Insel.] Dieser Strand ist der schönste auf der gesamten Insel."
+  },
+  {
+   "soll": "weg",
+   "text": "[Das] [Kind] [braucht] [jetzt] [vor] [allem] [viel] [Ruhe.] | | | Das Kind braucht jetzt vor allem etwas Ruhe.",
+   "ok": true,
+   "ist": "[Das] [Kind] [braucht] [jetzt] [vor] [allem] [viel] [Ruhe.] Das Kind braucht jetzt vor allem etwas Ruhe."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [ist,] ist ganz einfach, das kann jeder.",
+   "ok": true,
+   "ist": "Das [ist,] ist ganz einfach, das kann jeder."
+  },
+  {
+   "soll": "weg",
+   "text": "Ich [habe,] habe das gestern erst gemerkt.",
+   "ok": true,
+   "ist": "Ich [habe,] habe das gestern erst gemerkt."
+  },
+  {
+   "soll": "weg",
+   "text": "Wir [haben,] haben da lange drüber nachgedacht.",
+   "ok": true,
+   "ist": "Wir [haben,] haben da lange drüber nachgedacht."
+  },
+  {
+   "soll": "weg",
+   "text": "Man [kann,] kann das auch im Ofen machen.",
+   "ok": true,
+   "ist": "Man [kann,] kann das auch im Ofen machen."
+  },
+  {
+   "soll": "weg",
+   "text": "Das [war,] war eigentlich gar nicht geplant.",
+   "ok": true,
+   "ist": "Das [war,] war eigentlich gar nicht geplant."
+  },
+  {
+   "soll": "weg",
+   "text": "Ich [bin,] / bin dann einfach gegangen.",
+   "ok": true,
+   "ist": "Ich [bin,] bin dann einfach gegangen."
+  },
+  {
+   "soll": "weg",
+   "text": "Das war, [um,] gar nicht so leicht.",
+   "ok": true,
+   "ist": "Das war, [um,] gar nicht so leicht."
+  },
+  {
+   "soll": "weg",
+   "text": "[Um] um acht Uhr geht es los.",
+   "ok": true,
+   "ist": "[Um] um acht Uhr geht es los."
+  },
+  {
+   "soll": "weg",
+   "text": "Was brauchst du dafür? Eine Pfanne. Mehr nicht. | | | [Gut.]",
+   "ok": true,
+   "ist": "Was brauchst du dafür? Eine Pfanne. Mehr nicht. [Gut.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Macht es gut und bis nächste Woche. | | | [Okay,] | | | [passt.]",
+   "ok": true,
+   "ist": "Macht es gut und bis nächste Woche. [Okay,] [passt.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Macht es gut und bis nächste Woche. | | | [So,] | | | [das] [war] [es.]",
+   "ok": true,
+   "ist": "Macht es gut und bis nächste Woche. [So,] [das] [war] [es.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Macht es gut und bis nächste Woche. | | | [Ja.] | | | [Okay.]",
+   "ok": true,
+   "ist": "Macht es gut und bis nächste Woche. [Ja.] [Okay.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Macht es gut und bis nächste Woche. | | | [Genau.]",
+   "ok": true,
+   "ist": "Macht es gut und bis nächste Woche. [Genau.]"
+  },
+  {
+   "soll": "weg",
+   "text": "Habt einen schönen Abend! | | | [Puh,] | | | [fertig.]",
+   "ok": true,
+   "ist": "Habt einen schönen Abend! [Puh,] [fertig.]"
+  }
+ ],
+ "aufnahmen": {
+  "w": {
+   "saetze": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "woerter": [
+    {
+     "t": "Viele",
+     "s": 0.61,
+     "e": 0.92
+    },
+    {
+     "t": "Leute",
+     "s": 0.92,
+     "e": 1.25
+    },
+    {
+     "t": "reden",
+     "s": 1.25,
+     "e": 1.61
+    },
+    {
+     "t": "in",
+     "s": 1.61,
+     "e": 1.76
+    },
+    {
+     "t": "ihren",
+     "s": 1.76,
+     "e": 2.03
+    },
+    {
+     "t": "Videos",
+     "s": 2.03,
+     "e": 2.57
+    },
+    {
+     "t": "einfach",
+     "s": 2.6,
+     "e": 3.05
+    },
+    {
+     "t": "drauflos.",
+     "s": 3.05,
+     "e": 3.68
+    },
+    {
+     "t": "Und",
+     "s": 4.01,
+     "e": 4.22
+    },
+    {
+     "t": "dann",
+     "s": 4.25,
+     "e": 4.37
+    },
+    {
+     "t": "kommt",
+     "s": 4.37,
+     "e": 4.76
+    },
+    {
+     "t": "bla,",
+     "s": 5,
+     "e": 5.27
+    },
+    {
+     "t": "bla,",
+     "s": 5.27,
+     "e": 5.69
+    },
+    {
+     "t": "bla,",
+     "s": 5.86,
+     "e": 6.08
+    },
+    {
+     "t": "bla,",
+     "s": 6.08,
+     "e": 6.35
+    },
+    {
+     "t": "bla,",
+     "s": 6.35,
+     "e": 6.77
+    },
+    {
+     "t": "die",
+     "s": 7,
+     "e": 7.1
+    },
+    {
+     "t": "ganze",
+     "s": 7.1,
+     "e": 7.49
+    },
+    {
+     "t": "Zeit.",
+     "s": 7.49,
+     "e": 7.92
+    },
+    {
+     "t": "Nein,",
+     "s": 8.35,
+     "e": 8.78
+    },
+    {
+     "t": "nein,",
+     "s": 8.93,
+     "e": 9.37
+    },
+    {
+     "t": "nein,",
+     "s": 9.52,
+     "e": 9.96
+    },
+    {
+     "t": "so",
+     "s": 10.13,
+     "e": 10.28
+    },
+    {
+     "t": "geht",
+     "s": 10.28,
+     "e": 10.58
+    },
+    {
+     "t": "das",
+     "s": 10.61,
+     "e": 10.76
+    },
+    {
+     "t": "nicht.",
+     "s": 10.76,
+     "e": 11.1
+    },
+    {
+     "t": "Das",
+     "s": 11.45,
+     "e": 11.6
+    },
+    {
+     "t": "ist",
+     "s": 11.6,
+     "e": 11.81
+    },
+    {
+     "t": "wirklich,",
+     "s": 11.81,
+     "e": 12.38
+    },
+    {
+     "t": "wirklich",
+     "s": 12.56,
+     "e": 13.04
+    },
+    {
+     "t": "wichtig.",
+     "s": 13.04,
+     "e": 13.54
+    },
+    {
+     "t": "Komm,",
+     "s": 13.92,
+     "e": 14.24
+    },
+    {
+     "t": "komm,",
+     "s": 14.49,
+     "e": 14.82
+    },
+    {
+     "t": "komm,",
+     "s": 15.07,
+     "e": 15.39
+    },
+    {
+     "t": "wir",
+     "s": 15.6,
+     "e": 15.77
+    },
+    {
+     "t": "fangen",
+     "s": 15.77,
+     "e": 16.1
+    },
+    {
+     "t": "an.",
+     "s": 16.1,
+     "e": 16.36
+    },
+    {
+     "t": "Erst",
+     "s": 16.72,
+     "e": 17.06
+    },
+    {
+     "t": "die",
+     "s": 17.12,
+     "e": 17.21
+    },
+    {
+     "t": "Pausen,",
+     "s": 17.21,
+     "e": 17.66
+    },
+    {
+     "t": "dann",
+     "s": 17.83,
+     "e": 17.99
+    },
+    {
+     "t": "die",
+     "s": 17.99,
+     "e": 18.11
+    },
+    {
+     "t": "Untertitel.",
+     "s": 18.11,
+     "e": 18.83
+    },
+    {
+     "t": "Und",
+     "s": 18.99,
+     "e": 19.19
+    },
+    {
+     "t": "so",
+     "s": 19.19,
+     "e": 19.43
+    },
+    {
+     "t": "weiter,",
+     "s": 19.43,
+     "e": 19.83
+    },
+    {
+     "t": "und",
+     "s": 20.03,
+     "e": 20.24
+    },
+    {
+     "t": "so",
+     "s": 20.24,
+     "e": 20.45
+    },
+    {
+     "t": "weiter.",
+     "s": 20.45,
+     "e": 20.88
+    },
+    {
+     "t": "Am",
+     "s": 21.28,
+     "e": 21.44
+    },
+    {
+     "t": "Ende",
+     "s": 21.44,
+     "e": 21.74
+    },
+    {
+     "t": "bleibt",
+     "s": 21.74,
+     "e": 22.16
+    },
+    {
+     "t": "ein",
+     "s": 22.16,
+     "e": 22.34
+    },
+    {
+     "t": "kurzes,",
+     "s": 22.34,
+     "e": 22.88
+    },
+    {
+     "t": "klares",
+     "s": 23.1,
+     "e": 23.54
+    },
+    {
+     "t": "Video",
+     "s": 23.54,
+     "e": 24.02
+    },
+    {
+     "t": "üblich.",
+     "s": 24.05,
+     "e": 24.48
+    }
+   ],
+   "heal": [
+    1
+   ],
+   "schnitte": [],
+   "angeschnitten": []
+  },
+  "w-gegenprobe": {
+   "saetze": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "woerter": 12,
+   "angeschnitten": [
+    "bla",
+    "bla",
+    "bla",
+    "Nein",
+    "nein",
+    "nein",
+    "so",
+    "geht",
+    "das",
+    "nicht",
+    "Das",
+    "ist",
+    "wirklich",
+    "wirklich",
+    "wichtig",
+    "Komm",
+    "komm",
+    "wir",
+    "fangen",
+    "an",
+    "Erst",
+    "die",
+    "Pausen",
+    "dann",
+    "die",
+    "Untertitel",
+    "und",
+    "so",
+    "weiter",
+    "und",
+    "so",
+    "weiter"
+   ]
+  },
+  "c-ende-20": {
+   "woerter": 60,
+   "pausen": 5,
+   "angeschnitten": []
+  },
+  "c-ende-26": {
+   "woerter": 61,
+   "pausen": 6,
+   "angeschnitten": []
+  },
+  "c-ende-26-gegenprobe": {
+   "angeschnitten": [
+    "bewegt",
+    "gewartet"
+   ]
+  },
+  "c-anfang-20": {
+   "woerter": 61,
+   "pausen": 2,
+   "angeschnitten": []
+  }
+ }
+}
