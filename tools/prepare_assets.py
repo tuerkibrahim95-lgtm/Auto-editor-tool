@@ -424,9 +424,6 @@ PATCHES = [
      "    if (window.SP_WORTGRENZEN) await run('Wortgrenzen (Vosk)', () => window.SP_WORTGRENZEN.check());\n    await run('Projekt merken', async () => {", 1),
     ('Wortgrenzen: Liedtext bleibt geschätzt', 'const ok = await SP.asr.start(k.asset, { quiet: true });',
      'const ok = await SP.asr.start(k.asset, { quiet: true, lied: true });', 1),
-    ('Wortgrenzen: geänderter Text behält die gehörten Außenkanten',
-     "    W.splice(a, b - a + 1, ...neu);\n  });",
-     "    if (neu.length) { if (W[a].h & 1) neu[0].h = 1; if (W[b].h & 2) neu[neu.length - 1].h = (neu[neu.length - 1].h || 0) | 2; }   // innen neu verteilt, außen gehört\n    W.splice(a, b - a + 1, ...neu);\n  });", 1),
     ('Wortgrenzen: Platz im Fortschritt', 'run.p = 0.32 + 0.66 * (doneSec / total);', 'run.p = 0.32 + 0.6 * (doneSec / total);', 1),
     ('Wortgrenzen: im Bericht des Laufs', 'hearMs: T.end - T.ready, sec: total, res, lang };',
      'hearMs: T.end - T.ready, sec: total, res, lang, grenzen: window.SP_WORTGRENZEN ? { ...(window.SP_WORTGRENZEN.last || {}), error: window.SP_WORTGRENZEN.error } : null };', 1),
@@ -493,8 +490,9 @@ PATCHES = [
      'Die Datei ließ sich nicht anlegen. Ist der Speicher des Handys voll?', 1),
     ('Meldung: Start statt Neuladen', 'Nach dem Neuladen musst du', 'Nach dem nächsten Start musst du', 1),
     # Die App arbeitet im Hintergrund weiter (docs/ABNAHME.md, G1): Der Hinweis sagt das, statt ums Offenlassen zu bitten
-    ('Meldung: Die App arbeitet im Hintergrund weiter', 'Lass die Seite im Vordergrund, dann geht es am schnellsten.',
-     'Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.', 2),
+    # (nicht ohne den Videoschreiber des Handys: Dann nimmt sie den Clip in Echtzeit auf und hält an, solange sie nicht vorn ist, D9)
+    ('Meldung: Die App arbeitet im Hintergrund weiter', "'Lass die Seite im Vordergrund, dann geht es am schnellsten.'",
+     "(SP.ohneKodierer ? 'Lass die App offen, bis das Video fertig ist.' : 'Du kannst die App verlassen oder das Handy sperren. Schnittplatz arbeitet weiter und meldet sich.')", 2),
     ('Meldung: Modell liegt in der App, nicht im Netz',
      'Das Sprachmodell ließ sich nicht laden. Prüf die Internetverbindung.',
      'Das Sprachmodell ließ sich nicht laden. Schließe andere Apps und versuch es noch einmal.', 1),
@@ -1000,7 +998,7 @@ PATCHES = [
     ('Versprecher-Suche: gewollt doppelte Wörter bleiben',
      "{ const I = live(); for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : y.gap >= 0.06 || FUNC.has(x.t) || x.t.length > 3) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }",
      "{ const I = live(), lauf = p => { let n = 1; for (let q = p - 1; q >= 0 && W[I[q]].t === W[I[p]].t && W[I[q]].k === W[I[p]].k; q--) n++; for (let q = p + 1; q < I.length && W[I[q]].t === W[I[p]].t && W[I[q]].k === W[I[p]].k; q++) n++; return n; }, komma = t => /,[\"“”)]?$/.test(t);\n"
-     "      for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : FUNC.has(x.t) || (y.gap >= 0.2 && !komma(x.raw) && lauf(p) < 3)) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && !DOUBLE.has(x.t) && !komma(x.raw) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }", 1),
+     "      for (let p = 1; p < I.length; p++) { const a = I[p - 1], b = I[p], x = W[a], y = W[b]; if (x.k !== y.k) continue; if (x.t === y.t && !DOUBLE.has(x.t) && !closed(x.raw)) { const art = /^(der|die|das|den|dem)$/.test(x.t); if (art ? (y.gap >= 0.2 && !/,$/.test(x.raw)) || y.gap >= 0.35 : (FUNC.has(x.t) && !((VERBEN.has(x.t) || x.t === 'um') && komma(x.raw) && !(p > 1 && /^(ich|du|er|sie|es|wir|ihr|man|das)$/.test(W[I[p - 2]].t) && (p === 2 || comma(W[I[p - 3]].raw)) && (W[I[p + 1]] || {}).t !== W[I[p - 2]].t))) || (y.gap >= 0.2 && !komma(x.raw) && lauf(p) < 3)) mark(a, a, 'stotter', 'doppeltes Wort'); } else if (stub(x.t, y.t) && !FUNC.has(x.t) && !DOUBLE.has(x.t) && !komma(x.raw) && y.gap >= 0.12 && x.t.length <= 4) mark(a, a, 'stotter', 'abgebrochenes Wort'); } }", 1),
     ('Versprecher-Suche: gewollte Wiederholung ist kein neuer Anlauf', "          if (tm > 30) continue;\n",
      "          if (tm > 30) continue;\n"
      "          // Gewollt wiederholt: immer dasselbe Wort („bla bla, bla bla“, „nein, nein, nein, nein“), oder eine kurze Wendung, ohne Zögern\n"
@@ -1285,22 +1283,6 @@ PATCHES = [
     ('Ausschnitt: das Gefundene gilt',
      "else if (wide <= 1.15 && wide >= 0.87) k.frame = { ...k.frame, y: sub ? +SP.clamp(sub.y, 0.28, 0.5).toFixed(3) : 0.4 }; }",
      "else if (wide <= 1.15 && wide >= 0.87) k.frame = { ...k.frame, y: sub ? +SP.clamp(sub.y, 0.28, 0.5).toFixed(3) : 0.4 }; const bl = BL.get(k.id); if (bl) { k.frame = { mode: 'fill', zoom: 1, x: Math.max(0, bl.blick[0][1]), y: 0.42, blick: bl.blick }; res.reframe = true; } }", 1),
-    # Ersatzweg ohne den H.264-Kodierer des Handys (Aufnahme in Echtzeit): Solange das Videoelement springt, hat es kein Bild; auf
-    # einem langsamen Gerät war das fast immer so, und das Video wurde schwarz. Und eine leere Datei galt als fertiges Video.
-    # Seit 3.0 auch: Liefert das Videoelement die ganze Zeit kein Bild oder nur Schwarz (so auf dem Android-Emulator, Läufe 14
-    # und 15: Das Element meldet ein Bild, gezeichnet kommt reines Schwarz), ist das kein fertiges Video. Zweimal je Sekunde
-    # sieht die App nach, ob im zuletzt gelesenen Bild etwas zu sehen ist (irgendein Punkt heller als 2 von 255).
-    ('Ersatzweg: beim Springen bleibt das letzte Bild stehen, statt schwarz zu werden (Vorbereitung)',
-     "rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;",
-     "const halt = document.createElement('canvas'), hx = halt.getContext('2d', { alpha: false }); let hat = false, mitBild = 0, proben = 0, alleBilder = 0; const probe = document.createElement('canvas'); probe.width = probe.height = 8; const px = probe.getContext('2d', { willReadFrequently: true }); const zeigtBild = () => { if (!hat) return false; try { px.drawImage(halt, 0, 0, 8, 8); const d = px.getImageData(0, 0, 8, 8).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 2 || d[i + 1] > 2 || d[i + 2] > 2) return true; return false; } catch (e) { return true; } }; const merk = () => { if (cur.readyState >= 2 && !cur.seeking && cur.videoWidth) { if (halt.width !== cur.videoWidth || halt.height !== cur.videoHeight) { halt.width = cur.videoWidth; halt.height = cur.videoHeight; } hx.drawImage(cur, 0, 0); hat = true; } }; merk();\n    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;", 1),
-    ('Ersatzweg: gezeichnet wird das zuletzt gelesene Bild',
-     "SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });",
-     "merk(); if (alleBilder++ % 15 === 0) { proben++; if (zeigtBild()) mitBild++; } SP.render(g2, W, H, t, () => (hat ? { img: halt, w: halt.width, h: halt.height, rot: 0 } : null), { purpose: 'export' });", 1),
-    ('Ersatzweg: Eine Datei, die sich nicht öffnen lässt, ist kein fertiges Video',
-     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n",
-     "blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });\n"
-     "    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); }); pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);\n"
-     "    if (!heil || (proben > 4 && mitBild < proben * 0.8)) throw new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.');\n", 1),
     # Gesang stimmen im einfachen Weg (docs/ABNAHME.md, I16 bis I24): Regler für die Stärke und sofort hören. web/app/gesang.js
     # sucht eine Stelle im Lied, lässt nur diesen Ausschnitt neu stimmen und spielt ihn ab, Original und bearbeitet im Wechsel.
     # Dafür: ein Auftrag je Stimme (derselbe wie beim Sichern), ein Arbeiter, der nur einen Ausschnitt verschiebt, und ein

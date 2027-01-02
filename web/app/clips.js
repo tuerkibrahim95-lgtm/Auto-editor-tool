@@ -163,9 +163,18 @@
     return o.map(c => ({ ...c, thema: thema(c), satz: mit ? anfang(U, c.i, c.j) : '', an: false }));
   };
   // Anfang oder Ende auf die nächste Pause rücken
-  const ruecken = (H, c, was, d) => { const U = H.U, k = { ...c }; if (was === 'a') k.i = Math.max(0, Math.min(k.j, k.i + d)); else k.j = Math.max(k.i, Math.min(U.length - 1, k.j + d)); k.a = U[k.i].s; k.b = U[k.j].e; if (c.satz) k.satz = anfang(U, k.i, k.j); return k.b - k.a > 180 || k.b - k.a < 3 ? c : k; };
+  const ruecken = (H, c, was, d) => {
+    const U = H.U || [], k = { ...c };
+    // Frei gewählt (dort spricht niemand): in Schritten von zwei Sekunden
+    if (c.fest || !U.length) { if (was === 'a') k.a = Math.max(0, Math.min(c.b - 3, c.a + 2 * d)); else k.b = Math.min(H.dur, Math.max(c.a + 3, c.b + 2 * d)); return k.b - k.a > 180 ? c : k; }
+    if (was === 'a') k.i = Math.max(0, Math.min(k.j, k.i + d)); else k.j = Math.max(k.i, Math.min(U.length - 1, k.j + d)); k.a = U[k.i].s; k.b = U[k.j].e; if (c.satz) k.satz = anfang(U, k.i, k.j); return k.b - k.a > 180 || k.b - k.a < 3 ? c : k; };
   // Eigene Stelle ab t: der Satz, in dem t liegt, bis nahe an die gewünschte Länge
-  const eigene = (H, t, laenge) => { const U = H.U || (H.U = einheiten(H)), ziel = (LAENGE[laenge] || LAENGE.mittel)[2]; if (!U.length) return { i: 0, j: 0, a: t, b: Math.min(H.dur, t + ziel), an: true, grund: 'Selbst gewählt' }; let i = U.findIndex(u => u.e > t); if (i < 0) i = U.length - 1; let j = i; while (j + 1 < U.length && U[j + 1].e - U[i].s <= ziel) j++; return { i, j, a: U[i].s, b: U[j].e, an: true, grund: 'Selbst gewählt', satz: H.mit ? anfang(U, i, j) : '' }; };
+  const eigene = (H, t, laenge) => { const U = H.U || (H.U = einheiten(H)), ziel = (LAENGE[laenge] || LAENGE.mittel)[2]; if (!U.length) return { i: 0, j: 0, a: t, b: Math.min(H.dur, t + ziel), an: true, grund: 'Selbst gewählt' }; let i = U.findIndex(u => u.e > t);
+    // Wird ab hier länger nicht gesprochen (etwas wird gezeigt), gilt genau die gewählte Stelle: nicht der nächste Satz irgendwo weiter hinten
+    const frei = { i: Math.max(0, i), j: Math.max(0, i), a: Math.min(t, Math.max(0, H.dur - 3)), b: Math.min(H.dur, t + ziel), an: true, grund: 'Selbst gewählt', fest: true };
+    if (i < 0 || U[i].s > t + 3) return frei;
+    let j = i; while (j + 1 < U.length && U[j + 1].e - U[i].s <= ziel) j++; if (U[j].e - U[i].s > ziel * 1.5) return frei;      // ohne Pause durchgeredet: die gewünschte Länge, nicht alles
+    return { i, j, a: U[i].s, b: U[j].e, an: true, grund: 'Selbst gewählt', satz: H.mit ? anfang(U, i, j) : '' }; };
 
   window.SP_CLIPS = Object.freeze({ LANG, LAENGE, lesen, ausschnitt, hoeren, einheiten, stellen, ruecken, eigene, wandler });
 })();

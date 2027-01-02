@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 import { singe, LIEDER, SR } from './gesang-synth.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
@@ -81,7 +82,7 @@ const kurz = ms => new Promise(r => setTimeout(r, ms));
 const until = async (page, fn, ms) => { const t = Date.now(); for (;;) { if (await page.evaluate(fn)) return true; if (Date.now() - t > ms) return false; await kurz(300); } };
 const seite = async () => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage(), errors = [];
+  const page = inRuhe(await ctx.newPage()), errors = [];
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text().slice(0, 300)); });
   await page.addInitScript(() => {
@@ -180,6 +181,20 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
   await ctx.close();
 }
 
+{ // J5: War vorher ein eigenes Video offen, führt „Weitermachen“ am Start zu ihm zurück
+  const { ctx, page, errors } = await seite();
+  await waehlen(page, V('kurz')); await gelesen(page); await kurz(1200);
+  const vor = await page.evaluate(() => ({ id: window.SP.P.id, name: window.SP.P.name })); await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000);
+  await waehlen(page, V('ohne-index')); await gelesen(page);
+  const k = await page.evaluate(() => ({ titel: (document.querySelector('#einfach .ef-h1') || {}).textContent || '', los: !!document.getElementById('ef-los'), gelb: [...document.querySelectorAll('#einfach .ef-btn.primary')].map(b => b.textContent.trim()).join() }));
+  await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000); await kurz(500);
+  const zeile = await page.evaluate(() => (document.getElementById('ef-weiter') || {}).innerText || ''); if (zeile) await page.locator('#ef-weiter').tap(); await until(page, () => window.SP.einfach.bildschirm() === 'stil' && window.SP.P.takes.length === 1, 20000); await kurz(400);
+  const nach = await page.evaluate(() => ({ id: window.SP.P.id, screen: window.SP.einfach.bildschirm(), takes: window.SP.P.takes.length, da: !!window.SP.A.get((window.SP.P.takes[0] || {}).asset) }));
+  check(k.titel === 'Das Video geht nicht auf' && !k.los && k.gelb === 'Anderes Video wählen' && /Weitermachen/.test(zeile) && nach.id === vor.id && nach.takes === 1 && nach.da && !errors.length, 'J5 ein Video, das nicht aufgeht, bekommt einen eigenen Bildschirm ohne „Los geht’s“; das Video von vorher ist nicht weg: „Weitermachen“ am Start öffnet es wieder',
+    `„${k.titel}“ [${k.gelb}]; „${zeile.replace(/\n/g, ' · ')}“ → ${nach.id === vor.id ? 'dasselbe Projekt' : 'ein anderes Projekt'}, ${nach.screen}${errors.length ? ' · ' + errors[0] : ''}`);
+  await ctx.close();
+}
+
 /* ---------- J6: Tondatei statt Video ---------- */
 {
   const { ctx, page, errors } = await seite();
@@ -188,6 +203,18 @@ const durch = async (n, stil) => { const { ctx, page, errors } = await seite(); 
   await waehlen(page, V('kurz')); await until(page, () => !window.SP.importing() && window.SP.P.takes.length > 0, 120000); await kurz(500);
   const b = await lage(page); E.J6 = { a, b };
   check(/Tondatei, kein Video/.test(a.hinweis) && a.musik && b.takes === 1 && !b.musik && !b.assets.includes('audio') && !errors.length, 'J6 Tondatei statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne sie als Musik', `„${a.hinweis}“; danach Musik ${b.musik ? 'dabei' : 'keine'}`);
+  await ctx.close();
+}
+
+{ // J6: ein Bild statt eines Videos. Und: Was ohne Video liegen blieb, liegt nach einem Neustart nicht unter dem nächsten
+  const { ctx, page, errors } = await seite(), BILD = path.join(DIR, 'j6.png'); ff('-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', BILD);
+  await waehlen(page, BILD); await gelesen(page); const a = await page.evaluate(() => ({ h: (document.querySelector('#einfach .ef-h1') || {}).textContent || '', los: !!document.getElementById('ef-los') }));
+  await waehlen(page, V('kurz')); await until(page, () => !window.SP.importing() && window.SP.P.takes.length > 0, 120000); await kurz(500); const b = await lage(page);
+  check(a.h === 'Das ist ein Bild' && !a.los && b.takes === 1 && !b.assets.includes('image') && !errors.length, 'J6 Bild statt Video: Der Bildschirm sagt, was es ist; das nächste Video beginnt ohne dieses Bild', `„${a.h}“; danach ${b.assets.join(', ')}`);
+  await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000); await waehlen(page, V('ton')); await gelesen(page); await kurz(1500);
+  await page.evaluate(() => window.SP.store.flush()); await page.reload(); await page.waitForFunction(() => window.SP && window.SP.ready === true && window.SP.einfach, null, { timeout: 120000 }); await kurz(500);
+  const alt = await page.evaluate(() => ({ assets: Object.values(window.SP.P.assets).map(x => x.kind), s: window.SP.einfach.bildschirm() })); await waehlen(page, V('kurz')); await until(page, () => !window.SP.importing() && window.SP.P.takes.length > 0, 120000); await kurz(500); const c = await lage(page);
+  check(c.takes === 1 && !c.musik && !c.assets.includes('audio'), 'J6 Tondatei gewählt, App neu gestartet, dann ein Video: Die Tondatei liegt nicht als Musik darunter', `nach dem Neustart offen: ${alt.assets.join(', ') || 'nichts'}; danach ${c.assets.join(', ')}`);
   await ctx.close();
 }
 

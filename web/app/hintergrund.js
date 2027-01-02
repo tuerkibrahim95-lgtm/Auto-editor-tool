@@ -47,7 +47,7 @@
     // ask: Jetzt darf die App nach der Erlaubnis für Benachrichtigungen fragen. Nur bei Vorgängen, die jemand selbst
     // gestartet hat und die dauern; nicht schon, wenn nach der Auswahl das Video gelesen wird.
     if (E) return { text: E.text, p: pc(E.p), ask: true };
-    const X = SP.exportState && SP.exportState.run; if (X) return { text: 'Video wird berechnet', p: pc(X.p), ask: true };
+    const X = SP.exportState && SP.exportState.run; if (X) return { text: X.wartet ? 'Öffne die App, dann geht es weiter' : 'Video wird berechnet', p: pc(X.p), ask: true };
     const A = SP.auto && SP.auto.run; if (A) return { text: A.text || 'Automatik', p: pc(A.p), ask: true };
     // Vorhören in Schritt 2 (app/einfach.js, E15) ist kein Vorgang, den jemand gestartet hat: keine Benachrichtigung, keine Frage
     const H = SP.asr && SP.asr.run; if (H && !H.vor) return { text: 'Zuhören und mitschreiben', p: pc(H.p), ask: true };
@@ -82,7 +82,7 @@
     if (jetzt - wartet < 1200) return;
     an = false; wartet = 0;
     // Wer nach dem Auswählen die App verlässt, erfährt, dass das Video bereitliegt (L8)
-    melden(video ? { on: false, title: 'Dein Video ist fertig', text: 'Tippen zum Ansehen und Sichern.' }
+    melden(video ? { on: false, title: 'Dein Clip ist fertig', text: SP.einfach && SP.einfach.gesichert && SP.einfach.gesichert() ? 'Er liegt schon in deiner Galerie. Tippen zum Ansehen.' : 'Tippen zum Ansehen und Sichern.' }
       : geladen && !mehr ? { on: false, title: 'Dein Video ist geladen', text: 'Tippen, Stil wählen und loslegen.' }
         : { on: false, title: 'Schnittplatz wartet auf dich', text: 'Tippen zum Weitermachen.' });
   };

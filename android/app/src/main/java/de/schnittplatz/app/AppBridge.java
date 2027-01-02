@@ -46,6 +46,19 @@ final class AppBridge {
         return secrets.has();
     }
 
+    /** Ist die App gerade zu sehen? Die Seite selbst hält sich beim Arbeiten auch bei gesperrtem Handy für sichtbar. */
+    @JavascriptInterface
+    public boolean vorn() {
+        return activity.vorn();
+    }
+
+    /** Darf die App Benachrichtigungen zeigen? Sonst verspricht die Seite nicht, sich zu melden. */
+    @JavascriptInterface
+    public boolean meldet() {
+        android.app.NotificationManager n = activity.getSystemService(android.app.NotificationManager.class);
+        return n != null && n.areNotificationsEnabled();
+    }
+
     @JavascriptInterface
     public void keepScreenOn(boolean on) {
         activity.runOnUiThread(() -> activity.keepScreenOn(on));

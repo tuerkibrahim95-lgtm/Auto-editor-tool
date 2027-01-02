@@ -66,7 +66,12 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private WorkWebView web;
     /** Die App ist zu sehen (zwischen onStart und onStop). Nur dann braucht es keinen Hinweis, dass sie fertig ist. */
-    private boolean visible;
+    private volatile boolean visible;
+
+    /** Für die Seite: Beim Arbeiten hält WorkWebView sie „sichtbar“, auch wenn das Handy gesperrt ist. Hier steht die Wahrheit. */
+    boolean vorn() {
+        return visible;
+    }
     /** Die Seite arbeitet (Automatik, Mitschreiben, Video berechnen): siehe work(). */
     private boolean working;
     /** Android hat den Dienst abgelehnt (Start aus dem Hintergrund, Zeit für heute aufgebraucht): erst wieder versuchen, wenn die App vorn ist. */
@@ -87,7 +92,10 @@ public final class MainActivity extends Activity {
         assets = new AssetServer(this);
         aufnahme = new Aufnahme(this);
         // Ohne gemerkten Zustand beginnt die App neu: Auf eine Antwort der Kamera braucht dann niemand mehr zu warten
-        if (state == null) aufnahme.aufraeumen();
+        if (state == null) {
+            aufnahme.aufraeumen();
+            Bilder.aufraeumen(this);
+        }
         bridge = new AppBridge(this);
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
@@ -453,7 +461,11 @@ public final class MainActivity extends Activity {
         }
         ValueCallback<Uri[]> cb = pickCallback;
         pickCallback = null;
-        if (cb == null) return;
+        if (cb == null) {
+            // Android hat die App beendet, während die Auswahl offen war: Die Seite weiß von nichts mehr. Dann wenigstens sagen, woran es liegt
+            if (resultCode == RESULT_OK) Toast.makeText(this, R.string.pick_lost, Toast.LENGTH_LONG).show();
+            return;
+        }
         Uri[] out = null;
         if (resultCode == RESULT_OK && data != null) {
             ArrayList<Uri> list = new ArrayList<>();
@@ -467,7 +479,32 @@ public final class MainActivity extends Activity {
             if (list.isEmpty() && data.getData() != null) list.add(data.getData());
             if (!list.isEmpty()) out = list.toArray(new Uri[0]);
         }
-        cb.onReceiveValue(out);
+        if (out == null) {
+            cb.onReceiveValue(null);
+            return;
+        }
+        // HEIC und sehr große Fotos wandelt Android um, bevor die Seite sie bekommt (Bilder.java). Das dauert, darum daneben
+        final Uri[] wahl = out;
+        new Thread(() -> {
+            boolean sagen = false;
+            for (int k = 0; k < wahl.length; k++) {
+                try {
+                    if (!Bilder.noetig(this, wahl[k])) continue;
+                    // Die Seite weiß sonst nichts davon: „Los geht’s“ wartet, solange etwas geladen wird
+                    if (!sagen) runOnUiThread(() -> runJs("window.SP&&SP.emit('import',{id:'wandeln',name:'Bilder',step:'Bild lesen',p:0.2})"));
+                    sagen = true;
+                    wahl[k] = Bilder.lesbar(this, wahl[k]);
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "Auswahl", e);      // dann bekommt die Seite das Original
+                }
+            }
+            final boolean gesagt = sagen;
+            runOnUiThread(() -> {
+                cb.onReceiveValue(wahl);
+                // erst danach: Bis die Seite die Dateien selbst liest, vergeht ein Augenblick
+                if (gesagt && root != null) root.postDelayed(() -> runJs("window.SP&&SP.emit('import',{id:'wandeln',done:true})"), 600);
+            });
+        }, "Auswahl").start();
     }
 
     /* ---------- Zurück: erst Menü, Dialog oder Vollbild schließen, sonst App in den Hintergrund ---------- */

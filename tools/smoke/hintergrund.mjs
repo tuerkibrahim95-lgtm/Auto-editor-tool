@@ -6,9 +6,11 @@
 // Das ist der schlechteste Fall. In der App hält MainActivity die Ansicht während der Arbeit sichtbar (G1, am Handy: H8).
 //   G2  einfacher Weg, nach „Los geht’s“ verdeckt: läuft bis zum fertigen Video, gleiches Ergebnis wie sichtbar,
 //       höchstens 25 % langsamer (oder 20 s)
-//   G3  die App erfährt Beginn, Fortschritt und Ende; am Ende „Dein Video ist fertig“
+//   G3  die App erfährt Beginn, Fortschritt und Ende; am Ende „Dein Clip ist fertig“
 //   G4  zurück im Vordergrund: Bildschirm „fertig“, Video da, nichts neu geladen
 //   G5  Abbrechen und Fehler beenden die Meldung an die App
+//   G7  am gesperrten Handy fertig geworden (die App hält die Ansicht dabei sichtbar): Der Clip liegt schon in der Galerie, und er
+//       läuft erst los, wenn die App wieder vorn ist; zweimal „Clip sichern“ legt ihn nicht zweimal ab
 //   L1  Laden liest höchstens das Doppelte des Tons aus der Datei
 //   L2  Laden bei verdeckter Seite dauert höchstens 50 % länger als sichtbar (oder 2 s)
 //   L3  „Los geht’s“ ist sofort tippbar, auch wenn das Video noch gelesen wird
@@ -23,6 +25,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { inRuhe } from './tippen.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIRS = [path.join(ROOT, 'android/app/src/main/assets'), path.join(ROOT, 'android/model/src/main/assets')];
@@ -74,7 +77,7 @@ console.log(`Chrome ${browser.version()}`);
 // merk: was der einfache Weg sich gemerkt haben soll (zum Beispiel { regie: 'an' }); ohne Angabe wie beim ersten Öffnen
 const seite = async (merk = null) => {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage(), errors = [];
+  const page = inRuhe(await ctx.newPage()), errors = [];
   page.on('pageerror', e => errors.push(String(e && e.message || e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|csp-probe\.invalid/.test(m.text())) errors.push('console: ' + m.text()); });
   await page.addInitScript(() => {
@@ -223,7 +226,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.locator('#ef-weiter').first().tap(); await kurz(300); L.stil2 = await lage();
   // noch einmal dasselbe Video wählen, während das erste gelesen wird: ein neues Projekt mit einem Video, nicht zwei in einem
   await zurueck(); await kurz(200); L.vorZweit = await lage();
-  await waehlen(page, LANG); await kurz(500); L.zweit = await lage();
+  await waehlen(page, LANG); await until(page, () => window.SP.einfach.bildschirm() === 'stil', 3000, 'zweites Video'); await kurz(200); L.zweit = await lage();
   const geladen = await until(page, () => !window.SP.importing() && window.SP.P.takes.length >= 1, 180000, 'geladen'); await kurz(500); L.ende = await lage();
   const gel = t => /wird geladen/.test(t);
   check(L.wieder.b === 'stil' && gel(L.wieder.titel) && L.wieder.laedt && L.profi.n > L.start.n && geladen && /^Dein Video, \d+:\d\d/.test(L.ende.titel) && L.ende.los && !errors.length, 'L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt', `zurück: „${L.wieder.titel}“, gelesen ${L.start.n} → ${L.profi.n} Stücke, am Ende „${L.ende.titel}“` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
@@ -254,7 +257,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     await waehlen(page, datei);
     await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 60000, 'geladen');
     // die Vorschaubilder kommen nach dem Laden: warten, bis ihre Zahl steht
-    await page.evaluate(async () => { const A = window.SP.A.get(window.SP.P.takes[0].asset); let n = -1; for (let i = 0; i < 60; i++) { await window.SP.sleep(250); const m = (A.thumbs || []).length; if (m >= 4 && m === n) break; n = m; } });
+    await page.evaluate(async () => { const A = window.SP.A.get(window.SP.P.takes[0].asset); let n = -1, gleich = 0; for (let i = 0; i < 80 && gleich < 5; i++) { await window.SP.sleep(250); const m = (A.thumbs || []).length; gleich = m >= 4 && m === n ? gleich + 1 : 0; n = m; } });
   };
   const miss = () => page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), sz = await window.SP_STUDIO.messen(A); return { sz, z: window.SP_STUDIO.messen.zuletzt, thumbs: A.thumbs.length, dur: A.dur }; });
   await lade(DREI);
@@ -675,7 +678,7 @@ const lauf = async verdeckt => {
   return { sofort, arbeit, fertig, sek, blind, spielt, errors, ...s };
 };
 const LEER = { sofort: { da: true, an: true }, work: [], bildschirmAn: [], errors: [], pruefung: [], kept: [], hg: {} };
-const KURZ = NUR === 'speicher' || NUR === 'l3';
+const KURZ = NUR === 'speicher' || NUR === 'l3' || NUR === 'g7';
 const A = KURZ ? LEER : await lauf(false), B = KURZ ? LEER : await lauf(true);
 fs.writeFileSync(path.join(OUT, 'hintergrund.json'), JSON.stringify({ laden: { sichtbar: l1, verdeckt: l2, tonBytes }, sichtbar: { ...A, url: undefined }, verdeckt: { ...B, url: undefined } }, null, 1));
 
@@ -695,7 +698,7 @@ for (const [name, R] of [['sichtbar', A], ['verdeckt', B]]) {
   const steigt = ps.every((p, i) => !i || p >= ps[i - 1]);
   check(W.length >= 4 && W[0].on && aus.length === 1 && !W[W.length - 1].on, `G3 ${name}: die App erfährt Beginn und genau ein Ende`, `${an.length} Meldungen „arbeitet“, ${aus.length} „fertig“`);
   check(ps.length >= 3 && steigt && ps[ps.length - 1] >= 90, `G3 ${name}: der Fortschritt steigt bis ans Ende`, `${ps[0]} % … ${ps[ps.length - 1]} %, ${new Set(an.map(x => x.text)).size} Schritte in Worten`);
-  check(aus.length === 1 && aus[0].title === 'Dein Video ist fertig', `G3 ${name}: am Ende „Dein Video ist fertig“`, aus[0] ? aus[0].title : '');
+  check(aus.length === 1 && aus[0].title === 'Dein Clip ist fertig', `G3 ${name}: am Ende „Dein Clip ist fertig“`, aus[0] ? aus[0].title : '');
   check(R.bildschirmAn.length >= 2 && !R.bildschirmAn[R.bildschirmAn.length - 1].on, `G3 ${name}: der Bildschirm darf danach wieder ausgehen`);
 }
 // G4: zurück im Vordergrund
@@ -710,12 +713,13 @@ check(!A.errors.length && !B.errors.length, 'Beide Läufe ohne Fehler der Seite'
 if (NUR !== 'speicher') {
   const { ctx, page } = await seite();
   // Das Lesen dauert so einige Sekunden. Ob danach die Automatik beginnt, zählt ihr Aufruf (ohne Sprache ist sie sofort wieder fertig)
-  await page.evaluate(() => { window.__lese.bremse = 60; window.__auto = 0; const st = window.SP.auto.start; window.SP.auto.start = function (...a) { window.__auto++; return st.apply(this, a); }; });
+  await page.evaluate(() => { window.__lese.bremse = 300; window.__auto = 0; const st = window.SP.auto.start; window.SP.auto.start = function (...a) { window.__auto++; return st.apply(this, a); }; });
   await waehlen(page, LANG);
   await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
   const vor = await page.evaluate(() => { const b = document.getElementById('ef-los'); return { an: !!b && !b.disabled, laedt: !!window.SP.importing(), fehler: /nicht öffnen/.test(document.getElementById('einfach').innerText), titel: (document.querySelector('.ef-mittel-t') || {}).textContent || '' }; });
   await page.locator('#ef-los').first().tap();
   const arbeit = await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 5000, 'Arbeit');
+  await until(page, () => !!window.SP.importing(), 5000, 'das Lesen beginnt');      // gebremst kommt erst der Kopf der Datei, dann das Video
   const beim = await page.evaluate(() => ({ laedt: !!window.SP.importing(), a: window.SP.einfach.arbeit(), text: (document.getElementById('ef-gehoert-t') || {}).textContent || '' }));
   const frueh = await page.evaluate(() => window.__auto);                    // solange gelesen wird, darf die Automatik nicht laufen
   const weiter = frueh === 0 && await until(page, () => !window.SP.importing() && window.__auto === 1, 120000, 'Automatik beginnt nach dem Lesen');
@@ -737,7 +741,30 @@ if (!KURZ) {
   const aus = await until(page, () => window.__t.work.length > 0 && !window.__t.work[window.__t.work.length - 1].on, 60000, 'Meldung „fertig“ nach Abbrechen');
   const r = await page.evaluate(() => ({ work: window.__t.work, screen: window.SP.einfach.bildschirm(), an: window.__t.screen }));
   const last = r.work[r.work.length - 1] || {};
-  check(aus && r.screen === 'stil' && last.title !== 'Dein Video ist fertig', 'G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten', `Bildschirm „${r.screen}“, Hinweis „${last.title || ''}“`);
+  check(aus && r.screen === 'stil' && last.title !== 'Dein Clip ist fertig', 'G5 Abbrechen: die Meldung an die App endet, ohne „fertig“ zu behaupten', `Bildschirm „${r.screen}“, Hinweis „${last.title || ''}“`);
+  await ctx.close();
+}
+
+/* ---------- G7, E10: Am gesperrten Handy fertig geworden. MainActivity hält die Ansicht dabei sichtbar: document.visibilityState sagt
+   „visible“, und nur die App-Hülle weiß, dass niemand hinsieht (vorn()). ---------- */
+if (!KURZ || NUR === 'g7') {
+  const { ctx, page, errors } = await seite();
+  await page.evaluate(() => { window.__vorn = true; window.SPAppNative.vorn = () => window.__vorn; });
+  const KLEIN = path.join(OUT, 'g7.mp4'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-t', '2.5', '-i', path.join(ROOT, 'tools/quality/referenz/sprache.mp4'), '-vf', 'scale=360:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', KLEIN]);
+  const clips = () => page.evaluate(() => Object.values(window.__t.saves).filter(s => s.done && s.mime === 'video/mp4').length), lage7 = () => page.evaluate(() => { const v = document.querySelector('#einfach video'); return { vis: document.visibilityState, laeuft: !!v && !v.paused, knopf: (document.getElementById('ef-sichern') || {}).textContent || '', teilen: getComputedStyle(document.getElementById('ef-teilen')).backgroundColor }; });
+  await waehlen(page, KLEIN); await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil'); await until(page, () => !window.SP.importing(), 60000, 'gelesen');
+  await page.locator('#ef-los').first().tap(); await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 10000, 'Arbeit');
+  await page.evaluate(() => { window.__vorn = false; });
+  const fertig7 = await until(page, () => window.SP.einfach.bildschirm() === 'fertig' && !window.SP.einfach.arbeit(), 900000, 'fertig'); await new Promise(r => setTimeout(r, 3500));
+  const n1 = await clips(), Z1 = await lage7(), ende = await page.evaluate(() => window.__t.work.filter(x => !x.on).slice(-1)[0] || {});
+  await page.evaluate(() => { window.__vorn = true; }); const los7 = await until(page, () => { const v = document.querySelector('#einfach video'); return !!v && !v.paused && v.currentTime > 0; }, 6000, 'Clip läuft'), Z2 = await lage7();
+  check(fertig7 && n1 === 1 && Z1.vis === 'visible' && !Z1.laeuft && los7 && /Gesichert/.test(Z2.knopf) && Z2.teilen === 'rgb(242, 189, 59)' && ende.title === 'Dein Clip ist fertig' && /Galerie/.test(ende.text || ''),
+    'G7/E10 am gesperrten Handy fertig geworden: Der Clip liegt schon in der Galerie, die Mitteilung sagt es, und er läuft erst los, wenn die App wieder vorn ist', `${n1} Datei gesichert; „${ende.title}: ${ende.text}“; gesperrt: ${Z1.laeuft ? 'läuft' : 'still'}, zurück: ${los7 ? 'läuft' : 'still'}`);
+  // im Vordergrund fertig: nichts wird von selbst gesichert; zwei schnelle Tipps legen den Clip einmal ab
+  await page.evaluate(() => { window.__t.saves = {}; }); await page.evaluate(() => window.SP.einfach.zurueck()); await until(page, () => window.SP.einfach.bildschirm() === 'start', 8000, 'Start'); await waehlen(page, KLEIN); await until(page, () => window.SP.einfach.bildschirm() === 'stil' && !window.SP.importing(), 60000, 'Stil'); await page.locator('#ef-los').first().tap(); await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 10000, 'Arbeit');
+  const fertig8 = await until(page, () => window.SP.einfach.bildschirm() === 'fertig' && !window.SP.einfach.arbeit(), 900000, 'fertig'); await new Promise(r => setTimeout(r, 1500)); const n2 = await clips();
+  await page.evaluate(() => { const b = document.getElementById('ef-sichern'); b.click(); b.click(); }); await new Promise(r => setTimeout(r, 2500)); const n3 = await clips();
+  check(fertig8 && n2 === 0 && n3 === 1 && !errors.length, 'G7 im Vordergrund fertig geworden: Gesichert wird erst mit „Clip sichern“, und zwei schnelle Tipps legen ihn einmal ab', `vor dem Tipp ${n2}, nach zwei Tipps ${n3}${errors.length ? ' · ' + errors[0] : ''}`);
   await ctx.close();
 }
 

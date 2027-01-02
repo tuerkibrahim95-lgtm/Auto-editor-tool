@@ -55,15 +55,19 @@ final class Settings {
         ScrollView scroll = new ScrollView(a);
         scroll.addView(box);
 
-        box.addView(text(a, a.getString(asking ? R.string.claude_ask_intro : R.string.claude_intro), 14, false));
+        // Zuerst, was Leute hier suchen (Benachrichtigungen, Impressum, Datenschutz); dann Claude, das freiwillig ist; zuletzt das Prüfen
+        final LinearLayout claude = new LinearLayout(a), pruefen = new LinearLayout(a);
+        claude.setOrientation(LinearLayout.VERTICAL);
+        pruefen.setOrientation(LinearLayout.VERTICAL);
+        claude.addView(text(a, a.getString(asking ? R.string.claude_ask_intro : R.string.claude_intro), 14, false));
 
         final EditText key = new EditText(a);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         key.setSingleLine(true);
         key.setHint(s.has() ? R.string.key_hint_saved : R.string.key_hint);
-        box.addView(key);
+        claude.addView(key);
 
-        box.addView(text(a, a.getString(R.string.model_label), 13, true));
+        claude.addView(text(a, a.getString(R.string.model_label), 13, true));
         final RadioGroup models = new RadioGroup(a);
         String current = s.model();
         for (String[] m : MODELS) {
@@ -74,11 +78,11 @@ final class Settings {
             models.addView(b);
             if (m[0].equals(current)) models.check(b.getId());
         }
-        box.addView(models);
+        claude.addView(models);
 
         Button get = flat(a, a.getString(R.string.key_get));
         get.setOnClickListener(v -> a.openExternal(Uri.parse(KEYS_URL)));
-        box.addView(get);
+        claude.addView(get);
 
         final AlertDialog[] holder = new AlertDialog[1];
         if (!asking) {
@@ -91,9 +95,8 @@ final class Settings {
                     del.setVisibility(View.GONE);
                     Toast.makeText(a, R.string.key_deleted, Toast.LENGTH_SHORT).show();
                 });
-                box.addView(del);
+                claude.addView(del);
             }
-            box.addView(text(a, a.getString(R.string.app_section), 13, true));
             // Benachrichtigungen abgelehnt (ab Android 13 fragt die App einmal): Hier geht es zu den Einstellungen von Android.
             // Ohne sie rechnet die App im Hintergrund trotzdem weiter, zeigt aber weder Fortschritt noch „Dein Video ist fertig“.
             if (android.os.Build.VERSION.SDK_INT >= 33
@@ -105,18 +108,6 @@ final class Settings {
                 });
                 box.addView(notify);
             }
-            Button test = flat(a, a.getString(R.string.selftest));
-            test.setOnClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                a.runJs("window.__spApp&&window.__spApp.help()");
-            });
-            box.addView(test);
-            Button measure = flat(a, a.getString(R.string.measure));
-            measure.setOnClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                a.runJs("window.__spApp&&window.__spApp.measure&&window.__spApp.measure()");
-            });
-            box.addView(measure);
             // Impressum und Datenschutzerklärung (§ 5 DDG, Google Play): zwei Tipps vom Startbildschirm, dieselben Texte wie im Repo
             Button imp = flat(a, a.getString(R.string.impressum));
             imp.setOnClickListener(v -> doc(a, R.string.impressum, "www/app/IMPRESSUM.txt"));
@@ -128,7 +119,23 @@ final class Settings {
             lic.setOnClickListener(v -> doc(a, R.string.licenses, "www/app/NOTICES.txt"));
             box.addView(lic);
             box.addView(text(a, a.getString(R.string.version, BuildConfig.VERSION_NAME), 12, false));
+            box.addView(text(a, a.getString(R.string.claude_section), 13, true));
+            pruefen.addView(text(a, a.getString(R.string.check_section), 13, true));
+            Button test = flat(a, a.getString(R.string.selftest));
+            test.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                a.runJs("window.__spApp&&window.__spApp.help()");
+            });
+            pruefen.addView(test);
+            Button measure = flat(a, a.getString(R.string.measure));
+            measure.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                a.runJs("window.__spApp&&window.__spApp.measure&&window.__spApp.measure()");
+            });
+            pruefen.addView(measure);
         }
+        box.addView(claude);
+        box.addView(pruefen);
 
         final boolean[] answered = {false};
         AlertDialog dlg = new AlertDialog.Builder(a, R.style.Theme_Schnittplatz_Dialog)

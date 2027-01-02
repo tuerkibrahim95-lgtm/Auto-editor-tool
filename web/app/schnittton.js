@@ -14,7 +14,7 @@
     kamera: { name: 'Kamera', text: 'Wie ein Auslöser', vor: 0.002, vol: 0.9, eigen: true, len: 0.22 },
     plopp: { name: 'Plopp', text: 'Rund wie ein Tropfen', vor: 0, vol: 0.45 },
     wumms: { name: 'Wumms', text: 'Ein tiefer Schlag wie im Kino', vor: 0.002, vol: 0.3, eigen: true, len: 0.9 },
-    aus: { name: 'Kein Ton', text: 'Der Schnitt bleibt still' }
+    aus: { name: 'Kein Geräusch', text: 'Der Schnitt bleibt still' }
   };
   const LISTE = Object.keys(ARTEN);
   const gueltig = k => (typeof k === 'string' && Object.prototype.hasOwnProperty.call(ARTEN, k) ? k : 'wisch');

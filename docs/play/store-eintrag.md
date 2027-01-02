@@ -21,6 +21,7 @@ WAS DIE APP FÜR DICH ERLEDIGT
 • Untertitel Wort für Wort, in vier Stilen: Hollywood, TikTok, Podcast, Doku.
 • Farbe und Ton werden passend gemacht.
 • Mehrere Videos: Reihenfolge vorher festlegen, ein falsch gewähltes Video mit einem Tipp wieder entfernen.
+• Bilder einblenden: Gib einem Bild ein Stichwort, und es kommt, wenn du das Wort sagst. Die Quelle steht klein darunter.
 • Jede herausgeschnittene Stelle holst du mit einem Tipp zurück.
 • Ein falsch erkanntes Wort korrigierst du direkt im Untertitel. Namen merkt sich die App fürs nächste Video.
 

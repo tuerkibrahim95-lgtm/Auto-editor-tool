@@ -217,7 +217,7 @@
   const SATZANFANG = new Set('und so also jetzt hier da dann das die der den dem ich wir du ihr man es er sie mein meine unser unsere okay ok gut nun wie was schaut seht guckt'.split(' '));
   const KEIN_VIDEO = new Set(['untertitel', 'text', 'texte', 'titel', 'überschrift', 'schrift', 'schriftzug', 'musik', 'logo', 'abspann', 'schlusstext', 'texteinblendung', 'einblendung', 'ton', 'lied', 'song', 'blende', 'überblendung', 'übergang']);
   const VORWEG = '(?:(?:und|jetzt|dann|bitte|so|okay|ok|also|äh|ähm) )*';
-  const ZURUECK = new RegExp('^' + VORWEG + '(?:(?:wieder )?zurück(?: zu mir| zur kamera| zum hauptvideo| zum video| ins bild)?|wieder ich|wieder zu mir|(?:die )?einblendung (?:ende|weg|aus|raus|beenden)|(?:das )?(?:video|clip|bild|foto) (?:wieder )?(?:weg|aus|raus|ende|ausblenden))(?: bitte)?$', 'u');
+  const ZURUECK = new RegExp('^' + VORWEG + '(?:(?:wieder )?zurück(?: zu mir| zur kamera| zum hauptvideo| zum video| ins bild)?|wieder ich|wieder zu mir|(?:die )?einblendung (?:ende|weg|aus|raus|beenden)|(?:das )?(?:video|clip|bild|foto)(?: (?:nummer |nr )?(?:\\d{1,2}|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn))? (?:wieder )?(?:weg|aus|raus|ende|ausblenden|rausnehmen|wegnehmen))(?: bitte)?$', 'u');
   const AB_HIER = /(^| )(ab (hier|jetzt|da|dieser stelle|sofort)|von (hier|jetzt|da) an|das folgende|was jetzt kommt)( |$)/u;
   const WIEDER = new RegExp('^' + VORWEG + '(?:(?:ab|von) (?:hier|jetzt|da)(?: an)? (?:wieder|weiter)(?: (?:rein|drin|dabei|verwenden|nehmen|aufnehmen|normal|im video|ins video|weiter|mit rein|mit drin))?|(?:hier|jetzt) (?:geht es|gehts) (?:wieder )?weiter|weiter(?: gehts| geht es)?|wieder (?:rein|drin|aufnehmen)|(?:schnitt|kürzen|rausschneiden) ende|ende (?:schnitt|kürzen))(?: bitte)?$', 'u');
   const BIS_HIER = /(^| )(bis (hier|hierhin|hierher|jetzt|dahin)|alles (davor|vorher|bisher|bis hier|bis hierhin|bis jetzt))( |$)/u;
@@ -758,7 +758,7 @@
   }
   // Endet vorn in T eine ganze Ansage aus dem Kern, und danach geht ein gewöhnlicher Satz weiter? → wie verstehen mit bis, sonst null
   function kernEnde(T, raw, o) {
-    const n = T.length; if (n < 2) return null;
+    const n = T.length; if (n < 2 || ZURUECK.test(T.join(' '))) return null;
     const voll = L => {
       if (L < 1 || L > n) return null;
       const v = verstehen(raw.slice(0, L), { namen: o.namen, rest: true });
@@ -777,6 +777,8 @@
       // (nicht, wenn danach ein Verb steht: Dann beginnt mit diesem Wort der nächste Satz, „… das eben raus. Raus geht es …“)
       if ((SCHLUSS.has(t) || V_EIN.has(t) || V_REIN.has(t) || (FUGE.has(f) && SCHLUSS.has(f))) && !VERB2.has(T[q]) && voll(q)) { L = q; break; }
     }
+    // „Bild zwei ausblenden, jetzt wird gekocht“, „Bild zwei wieder weg und …“: Das Wegnehmen gehört dazu, sonst käme das Gegenteil heraus
+    for (let q = Math.min(n, L + 3); q > L; q--) if ((/^(ausblenden|rausnehmen|wegnehmen)$/u.test(T[q - 1]) || (T[q - 2] === 'wieder' && /^(weg|raus)$/u.test(T[q - 1]))) && !VERB2.has(T[q]) && ZURUECK.test(T.slice(0, q).join(' '))) { L = q; break; }
     if (L === n) return null;                                    // alles zusammen ist die Ansage: nichts abzuschneiden
     let v = voll(L); const typ = v.aktionen[0].typ;
     for (;;) {
@@ -796,8 +798,10 @@
     // zurück und wieder: nur deutlich abgesetzt oder wenn gerade etwas offen ist, und nur, wenn danach wirklich ein Satz
     // weitergeht (sonst ist „Regie, zurück in die Zukunft …“ ein Satz und „ab hier wieder mit Musik“ eine Ansage)
     if (typ === 'zurueck' || typ === 'rein') {
-      if (n - L < 4 || ['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) return null;
-      if (typ === 'zurueck' && !(o.stark || o.laeuft)) return null;
+      // „Bild zwei ausblenden, jetzt wird gekocht“ nennt eine Nummer: eindeutig, auch mit kurzem Satz dahinter. Läuft keins, sagt die Regie es
+      const nummer = typ === 'zurueck' && T.slice(0, L).some((t, q) => (FOTOWORT.has(t) || VIDEOWORT.has(t)) && zahlVon(T[q + 1]) != null);
+      if ((n - L < 4 && !nummer) || ['in', 'zu', 'zur', 'zum', 'nach', 'an', 'auf'].includes(T[L])) return null;
+      if (typ === 'zurueck' && !(o.stark || o.laeuft || nummer)) return null;
       if (typ === 'rein' && !(o.stark || o.offen || (T.slice(0, L).includes('wieder') && (T[0] === 'ab' || T[0] === 'von')))) return null;
     }
     // Der Rest ist selbst eine ganz verstandene Ansage („Bild zwei und mehr Kontrast“): dann alles zusammen lesen
@@ -805,6 +809,12 @@
     // („… und so weiter“: „weiter“ ohne offenes „ab hier raus“ und „zurück“ ohne laufende Einblendung sind keine Ansage) (V20)
     if (vr.aktionen.length && !vr.offen.length && !vr.unbekannt && !vr.aktionen.some(x => ['text', 'titel', 'abspann'].includes(x.typ)) &&
       !vr.aktionen.every(x => (x.typ === 'rein' && !o.offen) || (x.typ === 'zurueck' && !o.laeuft))) return null;
+    const rw = T.slice(L), rs = rw.join(' ');
+    // Nachgefragt wird nur, wenn der Rest die Ansage wirklich ändert: eine zweite Nummer („Bild eins, zwei und drei“) oder ein Nein. Wer danach
+    // bloß weiterredet („das eben raus, das Bild war schlecht“), wurde verstanden
+    const zahlwort = t => t != null && zahlVon(t) != null && !/^eine?[nr]?$/.test(t), nochEins = rw.some((t, q) => (FOTOWORT.has(t) || VIDEOWORT.has(t)) && zahlwort(rw[q + 1]));
+    const reihe = rw.some(zahlwort) && rw.every(t => zahlwort(t) || ['und', 'bis', 'oder', 'einblenden', 'zeigen', 'reinschneiden'].includes(t));
+    if (rw.length <= 6 && ((typ === 'video' && (nochEins || reihe)) || /^((nein|doch|lieber|aber|bitte|jetzt) )*nicht( (einblenden|zeigen|mehr|bitte))?$/u.test(rs) || (typ === 'video' && /^(wieder )?(ausblenden|rausnehmen|wegnehmen)( |$)/u.test(rs)))) return { aktionen: [], offen: [T.join(' ')], unbekannt: 0, bis: null };
     return { aktionen: v.aktionen, offen: [], unbekannt: 0, bis: L };
   }
 
@@ -922,6 +932,7 @@
       // Unverstanden: Wer von sich erzählt („ich“, „ist“, „war“), gibt keine Anweisung. Nach Punkt oder Komma braucht es
       // dazu ein Befehlswort, sonst ist es ein normaler Satz („Regie, das klingt immer so groß.“)
       const erzaehlt = raw.some(r => AUSSAGE.has(tok(r))), bef = befehl(raw) && !erzaehlt;
+      const kw = raw.filter(zaehlt).map(tok), kernWort = !erzaehlt && kw.length <= 8 && !kw.some(t => SATZVERB.has(t) && !['kann', 'muss', 'soll'].includes(t)) && (kw.some(t => SCHLUSS.has(t) || ['schneiden', 'schnitt', 'cut', 'stopp', 'stop'].includes(t)) || kw.some((t, q) => (FOTOWORT.has(t) || VIDEOWORT.has(t)) && zahlVon(kw[q + 1]) != null));
       if (b === z0) stufe = 'nein';
       // mitten im Satz: nur eine ganz verstandene Ansage aus dem Kern
       // (ohne freien Namen: „Regie will das Bild einblenden“ ist kein Bild namens „will“)
@@ -933,7 +944,7 @@
       }
       // Schwach abgesetzt („Regie, Film und Fernsehen sind zwei Welten.“): Wer erzählt und nicht ganz verstanden wird, bleibt im Video
       else if (m.art === 'regie' && sicher && !stark && erzaehlt && (v.offen.length || fremdWoerter > 0)) stufe = komma ? 'vielleicht' : 'nein';
-      else if (m.art === 'regie') stufe = sicher && fremdWoerter <= 4 ? 'ja' : stark && fremdWoerter <= 3 && bef ? 'ja' : doppel && fremdWoerter <= 4 ? 'vielleicht' : (punkt || komma) && fremdWoerter <= 4 && bef ? 'vielleicht' : 'nein';
+      else if (m.art === 'regie') stufe = sicher && fremdWoerter <= 4 ? 'ja' : stark && fremdWoerter <= 3 && bef ? 'ja' : doppel && fremdWoerter <= 4 ? 'vielleicht' : (punkt || komma) && fremdWoerter <= 4 && (bef || kernWort) ? 'vielleicht' : 'nein';
       else if (m.art === 'satz') stufe = sicher && fremdWoerter <= 2 ? 'ja' : stark && fremdWoerter <= 3 && !erzaehlt ? 'vielleicht' : 'nein';
       // Klingt nur wie „Regie“ („Egi, Bild 2.“): allein mit einer ganz verstandenen Ansage aus dem Kern mit mindestens zwei
       // Wörtern. „zurück“ allein nur, solange eine Einblendung läuft.
@@ -1281,6 +1292,9 @@
       for (const c of (SP.P.regie && SP.P.regie.clips) || []) {
         const A = SP.A.get(c.asset); if (!A || A.kind !== 'video' || !(A.dur > 0.3)) continue;
         const p0 = SP.tlAt(c.take, c.s); if (!p0 || !p0.seg) continue;
+        // Ist der Satz an dieser Stelle herausgenommen, entfällt die Einblendung mit ihm (wie ein Bild, SP.itemTime): Sonst läge sie über dem nächsten
+        // Läuft sie aber bis „zurück“ oder eine Zahl von Sekunden, beginnt sie eben mit dem nächsten Satz, der noch da ist
+        if (!p0.in && p0.seg.a - c.s > 0.6 && p0.seg.a > (typeof c.s1 === 'number' ? c.s1 : c.s + (c.dur > 4 ? c.dur : 0)) - 0.5) continue;
         let t1 = p0.t + (c.dur || 4);
         if (typeof c.s1 === 'number') { const p1 = SP.tlAt(c.take, c.s1); if (p1 && p1.seg) t1 = p1.t; }       // bis „zurück“
         // Sie endet spätestens, wo diese Aufnahme auf der Zeitleiste endet: nie über ein eingefügtes Video oder die nächste Aufnahme hinweg
@@ -1375,7 +1389,7 @@
       }
       for (const e of (Array.isArray(q.liste) ? q.liste : []).slice(0, 200)) {
         if (!e || typeof e.key !== 'string') continue;
-        out.liste.push({ key: e.key.slice(0, 120), said: String(e.said || '').slice(0, 400), status: ['ok', 'teil', 'unklar', 'vielleicht', 'nochnicht', 'aus', 'keine'].includes(e.status) ? e.status : 'unklar', stufe: e.stufe === 'vielleicht' ? 'vielleicht' : 'ja', t: num(e.t, 0, 86400, 0), was: (Array.isArray(e.was) ? e.was : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), offen: (Array.isArray(e.offen) ? e.offen : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), claude: !!e.claude, ...(typeof e.asset === 'string' && Rp.assets[e.asset] && typeof e.von === 'number' && typeof e.bis === 'number' ? { asset: e.asset, von: num(e.von, 0, 86400, 0), bis: num(e.bis, 0, 86400, 0) } : {}) });
+        out.liste.push({ key: e.key.slice(0, 120), said: String(e.said || '').slice(0, 400), status: ['ok', 'teil', 'unklar', 'vielleicht', 'nochnicht', 'aus', 'keine'].includes(e.status) ? e.status : 'unklar', stufe: e.stufe === 'vielleicht' ? 'vielleicht' : 'ja', t: num(e.t, 0, 86400, 0), was: (Array.isArray(e.was) ? e.was : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), offen: (Array.isArray(e.offen) ? e.offen : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)).slice(0, 8), claude: !!e.claude, ...(typeof e.nimmt === 'string' && e.nimmt ? { nimmt: e.nimmt.slice(0, 200) } : {}), ...(typeof e.asset === 'string' && Rp.assets[e.asset] && typeof e.von === 'number' && typeof e.bis === 'number' ? { asset: e.asset, von: num(e.von, 0, 86400, 0), bis: num(e.bis, 0, 86400, 0) } : {}) });
       }
       return out;
     };
@@ -1619,7 +1633,11 @@
       res.videos = { ein: clips.length, rein: einfuegen.length, fotos, zusatz: F.ziele.length };
       // Wo die Ansage in der Aufnahme steht (Quellzeit): Die Rückfrage im einfachen Weg spielt genau diese Stelle vor (docs/ABNAHME.md, RF2)
       const ort = e => { const x = W[e.a], y = W[e.b]; return x && y && typeof x.s === 'number' && typeof y.e === 'number' ? { asset: e.asset, von: +Math.max(0, x.s).toFixed(2), bis: +Math.max(x.s, y.e).toFixed(2) } : {}; };
-      const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude, ...ort(e) }));
+      // Was eine noch unsichere Ansage beim „Rausschneiden“ mitnähme, im vierten Fall: „nimmt auch … mit“
+      const mitRaus = x => (x.sek ? (x.anfang ? 'alles davor' : `die ${dauerText(x.sek)} davor`) : x.ab ? 'alles danach' : x.bis ? 'alles davor' : x.n > 1 ? `die ${x.n} Sätze davor` : 'den Satz davor');
+      // Ging nichts von dem, was verstanden wurde („Bild 12“, das es nicht gibt), ist die Ansage nicht umgesetzt: Dann fragt die Regie nach (RF1)
+      for (const e of liste) if (e.status === 'ok' && (e.was || []).length && e.was.every(t => / \(ging hier nicht\)$/.test(t)) && !e.aktionen.every(x => x.typ === 'rein' || (x.typ === 'zurueck' && !/\d|weg|raus|aus/.test(e.said)))) e.status = 'nochnicht';      // „zurück“, wenn nichts mehr läuft: Der Wunsch ist schon erfüllt
+      const out = liste.map(e => ({ key: e.key, said: e.said, status: e.status, stufe: e.stufe, ...(e.status === 'vielleicht' && e.aktionen.some(x => x.typ === 'raus') ? { nimmt: mitRaus(e.aktionen.find(x => x.typ === 'raus')) } : {}), t: e.t === null ? 0 : +e.t.toFixed(2), was: e.status === 'ok' || e.status === 'teil' || e.status === 'nochnicht' ? (e.was && e.was.length ? e.was : e.aktionen.map(beschreiben)) : [], offen: e.offen, claude: e.claude, ...ort(e) }));
       SP.live(Q => { Q.regie = Object.assign(R.von(Q), { liste: out }); });
       res.ansagenListe = out;
       res.ansagenOk = out.filter(e => e.status === 'ok' || e.status === 'teil').length;
@@ -1634,7 +1652,7 @@
       P.regie = q;
     });
     // Schalter: was gerade eingestellt ist (gilt ab dem nächsten Lauf) und welcher Knopf dazu passt
-    R.STATUS = { ok: 'Umgesetzt', teil: 'Teilweise umgesetzt', unklar: 'Nicht verstanden', vielleicht: 'Vielleicht eine Ansage?', nochnicht: 'Kann ich noch nicht', aus: 'Ausgeschaltet', keine: 'War keine Ansage' };
+    R.STATUS = { ok: 'Umgesetzt', teil: 'Teilweise umgesetzt', unklar: 'Nicht verstanden', vielleicht: 'Vielleicht eine Ansage?', nochnicht: 'Geht noch nicht', aus: 'Ausgeschaltet', keine: 'War keine Ansage' };
     R.wahl = (P, e) => {
       const q = R.von(P), jetzt = q.aus.includes(e.key) ? 'aus' : q.keine.includes(e.key) ? 'keine' : q.ja.includes(e.key) ? 'ja' : null;
       const vielleicht = e.stufe === 'vielleicht';

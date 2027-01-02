@@ -16,7 +16,8 @@
     <string name="key_deleted">Schlüssel gelöscht.</string>
     <string name="saved">Gespeichert.</string>
     <string name="model_label">Modell</string>
-    <string name="app_section">App</string>
+    <string name="claude_section">Claude (freiwillig)</string>
+    <string name="check_section">Zum Prüfen</string>
     <string name="selftest">Selbsttest</string>
     <string name="measure">Messlauf (Prüfmuster rechnen)</string>
     <string name="impressum">Impressum</string>
@@ -33,6 +34,7 @@
     <string name="update">Aktualisieren</string>
     <string name="later">Später</string>
     <string name="renderer_memory">Der Arbeitsspeicher war voll. Schnittplatz wurde neu geladen, dein Projekt ist gemerkt.</string>
+    <string name="pick_lost">Android hat Schnittplatz zwischendurch geschlossen. Bitte wähle noch einmal aus.</string>
     <string name="renderer_crash">Die Ansicht ist abgestürzt und wurde neu geladen.</string>
     <string name="channel_work">Fortschritt</string>
     <string name="channel_work_text">Zeigt, wie weit Schnittplatz mit deinem Video ist, wenn die App nicht vorn ist.</string>
