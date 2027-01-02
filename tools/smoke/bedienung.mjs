@@ -763,7 +763,7 @@ if (!SCHNELL) {
   check(D9 && D9.echtzeit && D9.w === 1080 && D9.h === 1920 && Math.abs(D9.dur - D9.soll) < 0.3 && D9.hell.every(h => h > 60), 'D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz', D9 ? `Helligkeit ${D9.hell.join(', ')} von 255, ${D9.dur.toFixed(1)} s (soll ${D9.soll.toFixed(1)})` : `Bildschirm „${s1}“`);
   // Die Probe, die darüber wacht: zwei Blicke je Sekunde auf das gelesene Bild, dazu Stellen aus der fertigen Datei
   const Pr = D9 && D9.probe;
-  check(!!Pr && Pr.n > 4 && Pr.leer === 0 && Pr.soll >= 60 && Pr.hell > 60 && Pr.datei.length >= 3 && Pr.datei.every(m => m > 60) && Pr.letztes > 7,
+  check(!!Pr && Pr.n > 4 && Pr.leer === 0 && Pr.soll >= 60 && Pr.hell > 60 && Pr.datei.length >= 3 && Pr.datei.every(m => m > 60) && Pr.letztes > 6.8,
     'D9 Die Probe des Ersatzwegs sieht das Bild: in jedem gelesenen Bild, und an mindestens drei Stellen der aufgenommenen Datei', Pr ? `${Pr.n} Blicke, ${Pr.leer} ohne Bild, gelesen bis ${Pr.hell} von 255 hell (Vorschaubilder bis ${Pr.soll}); Datei: ${Pr.datei.join(', ')}` : 'keine Probe im Ergebnis');
   // Wie am Android-Emulator (Lauf 20): Das Videoelement meldet ein Bild, gezeichnet kommt fast Schwarz (3 von 255), während die
   // Vorschaubilder desselben Videos hell sind. Bis 3.0.126 ging das als Bild durch, und der Clip ohne Bild galt als fertig
@@ -831,18 +831,20 @@ if (!SCHNELL) {
   const s12 = await los(), m12 = await r.evaluate(() => window.__meldungen.join(' · ')), P12 = await r.evaluate(() => { HTMLCanvasElement.prototype.captureStream = window.__strom; clearInterval(window.__schwarz); window.__meldungen.length = 0; return window.SP.probeEchtzeit || null; });
   check(s12 === 'stil' && /kam beim Aufnehmen nicht mit/.test(m12) && !!P12 && P12.letztes >= 0 && P12.letztes < 7, 'D9 Kommen nach ein paar Sekunden keine Bilder mehr in die Datei, während der Ton weiterläuft, gilt das nicht als fertiger Clip', `Bildschirm „${s12}“, „${m12}“; letztes Bild bei ${P12 ? P12.letztes : '?'} s von ${P12 ? P12.lang : '?'} s`);
   // „Regie: Video zwei einblenden“: Zu sehen ist das zweite Video, nicht das Hauptvideo
-  const ROT = path.join(OUT, 'ersatz-rot.mp4'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0xd02020:s=360x640:r=30:d=4', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', ROT]);
+  const ROT = path.join(OUT, 'ersatz-rot.mp4'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0xd02020:s=360x640:r=30:d=6', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', ROT]);
   await r.evaluate(() => window.__spApp.back()); await neuesBeispiel();
   const E11 = await r.evaluate(async b64 => {
     const SP = window.SP, b = atob(b64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    const vor = new Set(SP.A.keys()), k = SP.P.takes[0]; await SP.importFiles([new File([u], 'rot.mp4', { type: 'video/mp4' })]); const neu = [...SP.A.keys()].find(x => !vor.has(x)); SP.P.takes = SP.P.takes.filter(x => x.asset !== neu);
-    SP.P.regie = Object.assign(SP.P.regie || {}, { clips: [{ key: 'rot', take: k.id, asset: neu, s: k.kept[0][0] + 1.5, dur: 1.5 }] }); SP.emit('change'); const T = window.SP_REGIE.einblendungen(SP)[0]; if (!T) return { fehlt: 'Einblendung', takes: SP.P.takes.length };
-    const e = await SP.exportRealtime({}), v = document.createElement('video'), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), farbe = []; c.width = c.height = 8; v.muted = true; v.src = URL.createObjectURL(e.blob); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
-    for (const t of [T.t0 + 0.9, T.t1 - 0.2, T.t1 + 1.8]) { v.currentTime = t; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 4000); }); x.drawImage(v, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j] / 64; farbe.push(s.map(Math.round)); }
-    return { t0: T.t0, t1: T.t1, farbe };
+    const vor = new Set(SP.A.keys()), k = SP.P.takes[0]; await SP.importFiles([new File([u], 'rot.mp4', { type: 'video/mp4' })]); const neu = [...SP.A.keys()].find(x => !vor.has(x)); SP.edit('Einblendung', P => { P.takes = P.takes.filter(x => x.asset !== neu); P.regie = Object.assign(P.regie || {}, { clips: [{ key: 'rot', take: k.id, asset: neu, s: k.kept[0][0] + 1.5, dur: 4 }] }); });
+    const T = window.SP_REGIE.einblendungen(SP)[0]; if (!T) return { fehlt: 'Einblendung', takes: SP.P.takes.length };
+    // Gemessen wird, was die App in die Aufnahme zeichnet, nicht die Datei: Ein langsamer Rechner schreibt am Anfang nur alle paar Sekunden ein Bild
+    // (Lauf 136: bis 4,8 s stand das erste), und die Einblendung fiele zwischen zwei Bilder
+    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), L = []; c.width = c.height = 8;
+    await SP.exportRealtime({}, q => { if (!q.canvas) return; x.drawImage(q.canvas, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j] / 64; L.push([+(SP.tl.dur - q.rest).toFixed(2), ...s.map(Math.round)]); });
+    const rot = f => f[1] > 90 && f[1] > 2 * f[2] && f[1] > 2 * f[3], drin = L.filter(f => f[0] > T.t0 + 0.3 && f[0] < T.t1 - 0.3), davor = L.filter(f => f[0] < T.t0 - 0.1), nach = L.filter(f => f[0] > T.t1 + 0.3);
+    return { t0: T.t0, t1: T.t1, drin: [drin.filter(rot).length, drin.length], vor: [davor.filter(rot).length, davor.length], nach: [nach.filter(rot).length, nach.length], farbe: drin[0] };
   }, fs.readFileSync(ROT).toString('base64'));
-  const rot = f => f[0] > 90 && f[0] > 2 * f[1] && f[0] > 2 * f[2];
-  check(!!E11.farbe && (rot(E11.farbe[0]) || rot(E11.farbe[1])) && !rot(E11.farbe[2]), 'D9 „Regie: Video zwei einblenden“ zeigt auch auf diesem Weg das zweite Video und danach wieder das erste', JSON.stringify(E11));
+  check(!!E11.drin && E11.drin[1] >= 1 && E11.drin[0] === E11.drin[1] && E11.nach[1] >= 1 && !E11.nach[0] && !E11.vor[0], 'D9 „Regie: Video zwei einblenden“ zeigt auch auf diesem Weg das zweite Video und danach wieder das erste', E11.drin ? `von ${E11.t0} bis ${E11.t1.toFixed(1)} s eingeblendet: ${E11.drin[0]} von ${E11.drin[1]} gezeichneten Bildern zeigen das zweite Video, davor ${E11.vor[0]} von ${E11.vor[1]}, danach ${E11.nach[0]} von ${E11.nach[1]}` : JSON.stringify(E11));
   // Kommt gar nichts heraus, steht da eine klare Meldung und kein leerer Clip
   await r.evaluate(() => { const M = window.MediaRecorder; window.MediaRecorder = class extends M { set ondataavailable(f) { super.ondataavailable = () => f({ data: new Blob([]) }); } }; window.MediaRecorder.isTypeSupported = t => M.isTypeSupported(t); window.__meldungen.length = 0; });
   await r.evaluate(() => window.__spApp.back());

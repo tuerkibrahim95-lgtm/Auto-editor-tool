@@ -1997,9 +1997,10 @@ falsche Meldung mehr. Behoben, das meiste mit eigener Prüfung in D9:
 - **Langsames Springen:** Dauerte ein Sprung länger als eine Viertelsekunde, sprang die App immer wieder, ohne je ein Bild zu lesen.
 - **Abgebrochene Aufnahme:** Nahm das Handy der App den Videoschreiber weg, lief der Balken weiter, und der halbe Clip galt als fertig.
 - **Bild bleibt stehen:** Auf einem überlasteten Rechner hörte die Datei nach drei Sekunden auf, Bilder zu bekommen, der Ton lief weiter, und der
-  Clip galt als fertig. Jetzt fragt die App, bis wann Bilder kommen, und sagt, dass das Handy nicht mitkam.
-- **Am Android-Emulator** (Lauf 26) kommt auf diesem Weg zum ersten Mal ein Bild an (hellster Punkt 246 von 255, vorher immer Schwarz). Er schafft
-  aber nur ein Bild in gut zwei Sekunden; das letzte stand bei 6,7 von 10,8 s, und die App lehnt den Clip mit dieser Meldung ab.
+  Clip galt als fertig. Jetzt fragt die App, bis wann Bilder kommen, und sagt ab vier Sekunden ohne neues Bild, dass das Handy nicht mitkam.
+- **Am Android-Emulator** kommt auf diesem Weg zum ersten Mal ein Bild an (hellster Punkt 246 von 255, vorher immer Schwarz): Lauf 27 zeigt einen
+  fertigen Clip, überall hell. Der Emulator schafft nur ein Bild in knapp zwei Sekunden; in Lauf 26 stand das letzte bei 6,7 von 10,8 s, da lehnt
+  die App den Clip mit dieser Meldung ab.
 - **„Du kannst die App verlassen“** stand auch da, wo es auf diesem Weg nicht stimmt.
 - **Schwarzer Anfang:** Ein schwarzes Stück, zu dem es kein Vorschaubild gibt (die ersten Sekunden eines langen Videos), zählte als Fehler des Handys.
 
