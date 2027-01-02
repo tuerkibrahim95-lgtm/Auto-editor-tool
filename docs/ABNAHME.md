@@ -382,6 +382,7 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | M11 | Die Quelle im Clip | ganz klein unten am Bild (1,2 bis 6 % der kürzeren Seite hoch), ganz im Rahmen, in allen vier Anordnungen und in Hochkant, Beitrag und Quer; nie unter den Untertiteln; im Hochformat über der Leiste von Instagram und TikTok (ab 80 %, K1); nur, solange das Bild zu sehen ist. „Quelle:“ steht von selbst davor, außer der Hinweis hat seine eigene Form („Foto: …“, „© …“). Ohne Eingabe steht nichts da | wie M10 |
 | M12 | Das Stichwort | das Bild kommt bei diesem Wort (0,12 s davor; fällt es in den letzten anderthalb Sekunden, etwas früher), auch bei kurzen Wörtern und bei mehreren Wörtern hintereinander, mehrere durch Komma; fällt das Wort nicht, bleibt das Bild trotzdem dabei. Nach dem Schneiden gesetzt, zieht das Bild gleich um; kommt das Wort nicht vor oder ist dort schon ein Bild, bleibt es stehen, und die App sagt es | wie M10 |
 | M13 | Stichwort und Quelle behalten | beim Speichern und Öffnen, bei „Rückgängig“, und für jeden Clip, wenn aus einem langen Video mehrere werden | wie M10 |
+| M14 | Nach dem Hinzufügen gleich gefragt | sobald in Schritt 2 neue Bilder geladen sind, geht „Deine Bilder“ von selbst auf, beim ersten neuen Bild, je Bild einmal; beide Felder dürfen leer bleiben. Nach Musik nicht, und nicht, wenn man inzwischen auf einem anderen Bildschirm ist | Ibos Frage vom 2. Januar 2027: „wenn man die Bilder reinladet, gleich die Option aufploppt“ |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -1098,6 +1099,7 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M11 | zwölf Lagen ohne Untertitel (vier Anordnungen, drei Formate): 1,2 bis 6 % der kürzeren Seite hoch, ganz im Rahmen; kurz vor dem Bild kein Unterschied. 72 Lagen mit Untertiteln (vier Stile, drei Plätze, quer, quadratisch und hochkant): nie unter ihnen, nie tiefer als 81 % |
 | M12 | „Hut“ und „New York“ je 0,12 s vor dem Wort; „Zebra“ fällt nicht, das Bild ist trotzdem dabei. Nachträglich „Sofa“: zieht um. Am fertigen Clip „Garten“: zieht um, und die Vorschau zeigt das Bild mit seiner Quelle |
 | M13 | gespeichert und geöffnet gleich; im zweiten Clip einer Reihe „Fahrrad: Reuters“ |
+| M14 | zwei Bilder geladen: „Deine Bilder“ geht auf, beide Karten ganz zu sehen; ein drittes dazu: geht wieder auf, das neue ist zu sehen; nach der Musik bleibt Schritt 2 stehen |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 

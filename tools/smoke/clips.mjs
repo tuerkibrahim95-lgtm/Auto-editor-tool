@@ -77,7 +77,7 @@ if (process.env.SP_NUR !== 'zwei') try {
   const MUSIK = path.join(OUT, 'm6-musik.wav'), BILD = path.join(OUT, 'm6-bild.png');
   if (!fs.existsSync(MUSIK)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=262:duration=40', '-c:a', 'pcm_s16le', '-ar', '44100', MUSIK]);
   if (!fs.existsSync(BILD)) execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', BILD]);
-  for (const [sel, datei] of [['#ef-musik', MUSIK], ['#ef-bilder', BILD]]) { const c = page.waitForEvent('filechooser'); await tipp(sel); await (await c).setFiles(datei); await kurz(300); await until(page, () => !window.SP.importing(), 60000); await kurz(700); }
+  for (const [sel, datei] of [['#ef-musik', MUSIK], ['#ef-bilder', BILD]]) { const c = page.waitForEvent('filechooser'); await tipp(sel); await (await c).setFiles(datei); await kurz(300); await until(page, () => !window.SP.importing(), 60000); await kurz(700); if (sel === '#ef-bilder') { await warte('bilder', 8000); await tipp('#ef-bilder-ok'); await kurz(500); } }      // M14: Die Felder gehen von selbst auf
   W.dabei = await page.evaluate(() => ({ musik: document.getElementById('ef-musik').getAttribute('aria-label'), bilder: document.getElementById('ef-bilder').textContent.trim() }));
   // M13: Stichwort und Quelle gehören zum Bild, auch im zweiten Clip, der die Datei neu lädt
   await page.locator('#ef-bildnr .ef-bildnr-e').first().tap(); await kurz(500); await tipp('#ef-b-wort-1'); await page.keyboard.type('Fahrrad'); await tipp('#ef-b-quelle-1'); await page.keyboard.type('Reuters'); await page.keyboard.press('Enter'); await kurz(200); await tipp('#ef-bilder-ok'); await kurz(500);
