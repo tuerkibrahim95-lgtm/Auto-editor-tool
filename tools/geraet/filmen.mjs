@@ -91,7 +91,8 @@ async function kameraBereit() {
 async function aufnehmen(sek) {
   const a = await kameraBereit(); if (!a) return null;
   await kurz(1500); tippen(a.x, a.y); await kurz(sek * 1000); foto('kamera-nimmt-auf'); tippen(a.x, a.y);      // dieselbe Stelle beendet die Aufnahme
-  const h = await until(() => baum().find(HAKEN), 60000, 'Haken nach der Aufnahme'); foto('kamera-fertig'); return h ? { ausloeser: a, haken: h } : null;
+  // Auf einem langsamen Rechner überhört die Kamera-App den Tipp auf „Stopp“ und filmt weiter (Lauf 28, zweimal): dann noch einmal tippen, wie man es selbst täte
+  let h = null; for (let i = 0; i < 4 && !h; i++) { if (i) { sag(`     (Die Kamera filmt noch, ${i + 1}. Tipp auf „Stopp“)`); tippen(a.x, a.y); } h = await until(() => baum().find(HAKEN), 15000, 'Haken nach der Aufnahme'); } foto('kamera-fertig'); return h ? { ausloeser: a, haken: h } : null;
 }
 // Was in der Galerie steht: Name, Ordner, Größe, Länge
 const galerie = () => sh('content query --uri content://media/external/video/media --projection _display_name:relative_path:_size:duration:owner_package_name', false).split('\n').filter(z => z.startsWith('Row:')).map(z => { const g = k => (new RegExp(`${k}=(.*?)(?:, \\w+=|$)`).exec(z) || [])[1]; return { name: g('_display_name'), ordner: g('relative_path'), groesse: +g('_size') || 0, dauer: +g('duration') || 0, von: g('owner_package_name') }; });
