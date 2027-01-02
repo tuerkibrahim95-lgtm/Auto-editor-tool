@@ -311,7 +311,7 @@ check(BED.length === 5 && !schlecht29.length,
   const p5 = await seite();
   await waehlen(p5, V('echt'));
   // M7: ein Bild in Schritt 2 dazu. In einem Lied wird es nicht eingeblendet, und der fertige Clip sagt es
-  { const B = path.join(DIR, 'm7-bild.png'); if (!fs.existsSync(B)) ff('-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', B); const c = p5.waitForEvent('filechooser'); await p5.locator('#ef-bilder').tap(); await (await c).setFiles(B); await kurz(300); await until(p5, () => !window.SP.importing(), 60000); await kurz(500); }
+  { const B = path.join(DIR, 'm7-bild.png'); if (!fs.existsSync(B)) ff('-f', 'lavfi', '-i', 'testsrc2=s=720x900', '-frames:v', '1', B); const c = p5.waitForEvent('filechooser'); await p5.locator('#ef-bilder').tap(); await (await c).setFiles(B); await kurz(300); await until(p5, () => !window.SP.importing(), 60000); await kurz(500); await p5.locator('#ef-bilder-ok').tap(); await kurz(500); }      // M14: Die Felder gehen von selbst auf
   const ok5 = await los(p5), L5 = await lage(p5);
   if (L5.zeile) await p5.locator('#ef-gesang').tap(); let b5 = L5.zeile ? await bereit(p5) : false;
   if (b5) { await regler(p5, 75, true); b5 = await gestimmt(p5, 0.75); }      // die gemerkte Stärke kommt aus den Prüfungen davor

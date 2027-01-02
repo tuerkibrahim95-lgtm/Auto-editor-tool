@@ -20,7 +20,7 @@
   ausschalten (M2 in docs/ABNAHME.md). Mehrere Videos ordnet und entfernt man in Schritt 2 (M1, M4).
 - In Schritt 2 haben Musik und Bilder je einen eigenen Knopf (M5). Nie zwei Sorten von Dateien in einer Auswahl verlangen:
   Android öffnet dann die allgemeine Dateiliste, und dort geht in einem Griff nur eine Sorte.
-- Zu jedem Bild gehören Stichwort und Quelle (`P.assets[id].keys` und `.quelle`, M10 bis M13, Ibos Wunsch vom 1. Januar 2027).
+- Zu jedem Bild gehören Stichwort und Quelle (`P.assets[id].keys` und `.quelle`, M10 bis M14, Ibos Wunsch vom 1. Januar 2027).
   Wer Bilder kopiert, neu lädt oder zeichnet, nimmt beides mit.
 - Seit 3.0 fragt die Regie nach, wenn sie etwas nicht sicher verstanden hat (`R.fragen` in `web/app/regie.js`, RF1 bis RF7 in
   docs/ABNAHME.md). Mehr verstehen soll sie deshalb nicht: Der Kern bleibt der Kern.

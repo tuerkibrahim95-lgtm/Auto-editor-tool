@@ -4,7 +4,7 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Neu: Quelle zu jedem Bild.** Tipp in Schritt 2 auf ein Bild: Dort gibst du das Stichwort an, bei dem es kommen soll, und darunter die Quelle. Sie steht dann ganz klein unten am Bild, solange es zu sehen ist. Ändern kannst du beides auch am fertigen Clip, unter „Ändern“ → Bild → „Deine Bilder“.
+**Neu: Stichwort und Quelle zu jedem Bild.** Lädst du in Schritt 2 Bilder dazu, gehen die Felder gleich auf: das Stichwort, bei dem das Bild kommen soll, und darunter die Quelle. Sie steht dann ganz klein unten am Bild, solange es zu sehen ist. Beides darf leer bleiben; ein Tipp auf das Bild öffnet die Felder wieder. Ändern kannst du beides auch am fertigen Clip, unter „Ändern“ → Bild → „Deine Bilder“.
 
 **Gründlich durchgesehen.** Zwölf Prüfer und eine Probe wie beim ersten Video haben rund hundert Stellen gefunden, an denen es hakte. Das Wichtigste davon:
 

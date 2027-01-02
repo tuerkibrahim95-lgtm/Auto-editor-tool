@@ -742,7 +742,13 @@
 
   /* ---------- Deine Bilder (docs/ABNAHME.md, M10 bis M13): je Bild das Stichwort, bei dem es kommt, und die Quelle, die klein unten am Bild steht ---------- */
   const eigeneBilder = () => { const SP = SPx(); return SP && SP.P && RG() && RG().bildNummern ? RG().bildNummern(SP).filter(b => !(SP.P.demoAssets || []).includes(b.asset)) : []; };
-  let bildAuf = null, bildNeu = null; const bilderAuf = id => { bildAuf = id || null; go('bilder'); };
+  let bildAuf = null, bildOben = false, bildNeu = null; const bilderAuf = id => { bildAuf = id || null; go('bilder'); };
+  // Neue Bilder in Schritt 2: Die Felder für Stichwort und Quelle gehen gleich auf, je Bild einmal (M14, Ibos Wunsch vom 2. Januar 2027).
+  // Nicht, wenn man inzwischen woanders ist (etwa schon „Los geht’s“ getippt hat), und nicht ohne Video
+  const gefragt = new Set(), bilderFragen = () => {
+    if (S.screen !== 'stil' || !SPx().P.takes.length) return; const neu = eigeneBilder().filter(b => !gefragt.has(b.asset)); if (!neu.length) return;
+    for (const b of neu) gefragt.add(b.asset); bildOben = true; bilderAuf(neu[0].asset);
+  };
   const bildRaus = id => { const SP = SPx(); SP.edit('Bild entfernt', Q => { delete Q.assets[id]; Q.images = Q.images.filter(o => o.asset !== id); }); if (S.screen === 'bilder' && !eigeneBilder().length) back(); else render(); SP.toast('Bild entfernt.', { action: { label: 'Rückgängig', fn: () => { SP.undo(); render(); } } }); };
   SCREENS.bilder = () => {
     const SP = SPx(), B = eigeneBilder(), umziehen = ausAendern();      // ausAendern: Der Schnitt steht schon, ein neues Stichwort versetzt das Bild gleich
@@ -762,9 +768,9 @@
         el('div', { class: 'ef-b-kopf' }, daumen(b.bitmap, 48, 48, 'ef-b-d'), el('b', null, 'Bild ' + b.nr), ib('weg', `Bild ${b.nr} entfernen`, () => bildRaus(b.asset))),
         feld(b, 'wort', 'Stichwort', 'Zum Beispiel: Kater', (a.keys || []).join(', '), wort), sag, feld(b, 'quelle', 'Quelle', 'Zum Beispiel: Reuters', a.quelle || '', quelle));
     };
-    if (bildAuf) { const id = bildAuf; bildAuf = null; if (B.length > 1) setTimeout(() => { const e = [...root.querySelectorAll('.ef-b-karte')].find(x => x.dataset.bild === id); if (e) e.scrollIntoView({ block: 'nearest' }); }, 60); }
+    if (bildAuf) { const id = bildAuf, block = bildOben ? 'start' : 'nearest'; bildAuf = null; bildOben = false; if (B.length > 1 && B[0].asset !== id) setTimeout(() => { const e = [...root.querySelectorAll('.ef-b-karte')].find(x => x.dataset.bild === id); if (e) e.scrollIntoView({ block }); }, 60); }
     return schirm({ voll: true, kopf: kopfBlatt('Deine Bilder'),
-      inhalt: [el('p', { class: 'ef-lead klein' }, 'Sagst du im Video das Stichwort, kommt das Bild. Die Quelle steht dann ganz klein unten am Bild.'), el('ul', { class: 'ef-b-liste' }, B.map(karte))],
+      inhalt: [el('p', { class: 'ef-lead klein' }, 'Sagst du im Video das Stichwort, kommt das Bild. Die Quelle steht dann ganz klein unten am Bild. Beides darf leer bleiben.'), el('ul', { class: 'ef-b-liste' }, B.map(karte))],
       fuss: [btn('Fertig', () => back(), { cls: 'primary', id: 'ef-bilder-ok' })] });
   };
 
@@ -1567,7 +1573,7 @@
       if (name && SP.P.name === 'Neues Projekt' && SP.P.takes.length) SP.edit('Name', P => { P.name = name + ' – Clip'; });
       if (o.nach) o.nach(SP);
       if (SP.P.takes.length) S.vorher = null;      // das neue Video ist da: Damit macht man weiter
-      if (S.screen === 'stil') render();
+      if (S.screen === 'stil') { render(); bilderFragen(); }      // Video und Bilder zusammen geteilt: Auch dann gehen die Felder auf
   }
   async function beispiel() {
     const SP = await warte();
@@ -1582,7 +1588,7 @@
   // zusammen kam die allgemeine Dateiliste
   async function bilderDazu() {
     const SP = await gleich();
-    SP.pick('image/*', true, async files => { await erstBereit(SP); await SP.addFiles(files); render(); });
+    SP.pick('image/*', true, async files => { await erstBereit(SP); await SP.addFiles(files); render(); bilderFragen(); });
   }
   async function musikDazu() {
     const SP = await gleich();
@@ -2214,7 +2220,7 @@
 .ef-dabei-b { position: relative; width: 36px; height: 48px; border-radius: 8px; background: var(--k2); display: grid; place-items: center; color: #fff; } .ef-dabei-x { position: absolute; top: -6px; right: -8px; width: 20px; height: 20px; border-radius: 50%; background: rgba(20,21,22,.92); box-shadow: 0 0 0 1px rgba(255,255,255,.28); display: grid; place-items: center; color: #fff; }
 .ef-bildnr-h { margin: -6px 0 -2px; }
 /* Deine Bilder: Stichwort und Quelle */
-.ef-b-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; } .ef-b-karte { padding: 10px 12px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ef-b-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; } .ef-b-karte { scroll-margin-top: 12px; padding: 10px 12px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .ef-b-kopf { display: flex; align-items: center; gap: 12px; } .ef-b-kopf b { flex: 1; font: 600 16px/21px var(--f); } .ef-b-d { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--k2); }
 .ef-b-feld { display: flex; align-items: center; gap: 10px; margin: 0; } .ef-b-feld label { flex: none; width: 74px; font: 400 15px/20px var(--f); color: var(--t2); } .ef-b-karte > .ef-klein-t { margin: -2px 0 0 84px; }
 /* Reihenfolge mehrerer Videos */
