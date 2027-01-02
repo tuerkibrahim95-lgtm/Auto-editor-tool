@@ -107,7 +107,7 @@ const bedienung = async (name, was) => {
 const bildNach = async tippen => {
   await page.evaluate(() => { const c = document.getElementById('ef-vs'), x = document.createElement('canvas'); x.width = 54; x.height = 96; const g = x.getContext('2d', { willReadFrequently: true });
     const bild = () => { g.drawImage(c, 0, 0, 54, 96); const d = g.getImageData(0, 0, 54, 96).data; let h = c.width * 31 + c.height; for (let i = 0; i < d.length; i += 4) h = (h * 33 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; };
-    const h0 = bild(); window.__b = { ms: null }; let t0 = 0; const los = () => { t0 = performance.now(); const f = () => { if (bild() !== h0) { window.__b.ms = Math.round(performance.now() - t0); return; } if (performance.now() - t0 < 5000) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const h0 = bild(); window.__b = { ms: null }; let t0 = 0; const los = () => { t0 = performance.now(); const f = () => { const t = performance.now(); if (bild() !== h0) { window.__b.ms = Math.round(t - t0); window.__b.mit = Math.round(performance.now() - t0); return; } if (t - t0 < 5000) requestAnimationFrame(f); }; requestAnimationFrame(f); };      // ms: ohne das Zurücklesen des Tests, mit: samt ihm
     document.addEventListener('touchend', los, { once: true, capture: true }); });
   await tippen(); await bis(() => window.__b.ms !== null, 6000); return page.evaluate(() => window.__b.ms);
 };
@@ -259,6 +259,15 @@ try {
   await bereich('bild'); await bedienung('bild', 'AE14 Ändern, Bereich Bild');
   const msNah = await bildNach(() => wahl('Wie nah?', 'Ganz nah')), Ld = await lage();
   check(Ld.zoom.every(z => z === 1.34) && Ld.fy.every(y => y <= 0.42) && msNah !== null && msNah <= 400, 'AE9/GS27 Ausschnitt „Ganz nah“: 1,34-fach, oben verankert (der Kopf bleibt im Bild), im Bild nach höchstens 400 ms', `Zoom ${Ld.zoom.join()}, Höhe ${Ld.fy.join()}, nach ${msNah} ms`);
+  // M10, M12: „Deine Bilder“ unter „Ändern“. Ein Bild bekommt am fertigen Clip sein Stichwort und die Quelle, zieht dorthin um, und die Vorschau zeigt es
+  await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#c21fb4'; g.fillRect(0, 0, 900, 600); await window.SP.importFiles([new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'lila.png', { type: 'image/png' })]); });
+  await bereich('ton'); await bereich('bild'); await tap('#ef-bilder-auf'); await warte('bilder', 5000); await tap('#ef-b-wort-1'); await page.keyboard.type('Gibtesnicht'); await tap('#ef-b-quelle-1'); await page.keyboard.type('Reuters'); await kurz(200);
+  const Bi1 = await page.evaluate(() => [window.SP.P.images.length, (document.querySelector('.ef-b-karte [role=status]') || {}).textContent].join(' '));
+  await page.locator('#ef-b-wort-1').fill('Garten'); await page.keyboard.press('Enter'); await kurz(250); const Bi2 = await page.evaluate(() => { const SP = window.SP, o = SP.P.images[0], r = o && SP.itemTime(o), w = SP.tlWords().find(x => /^Garten/.test(x.w.t) && !x.hide); return { n: SP.P.images.length, neben: r && w ? +(r.t0 - w.t0).toFixed(2) : null, text: document.querySelector('.ef-b-karte [role=status]').textContent, quelle: (SP.P.assets[o && o.asset] || {}).quelle }; });
+  await tap('#ef-bilder-ok'); await warte('aendern', 5000); const lila = await bis(() => { const c = document.getElementById('ef-vs'), x = document.createElement('canvas'); x.width = 54; x.height = 96; const g = x.getContext('2d'); g.drawImage(c, 0, 0, 54, 96); const d = g.getImageData(27, 44, 1, 1).data; return d[0] > 120 && d[2] > 110 && d[1] < 90; }, 6000); await page.screenshot({ path: path.join(OUT, 'aendern-quelle.png') });
+  check(/^0 Dieses Wort kommt im Clip nicht vor/.test(Bi1) && Bi2.n === 1 && Bi2.neben !== null && Math.abs(Bi2.neben + 0.12) < 0.06 && /kommt jetzt bei diesem Wort/.test(Bi2.text) && Bi2.quelle === 'Reuters' && lila, 'M10/M12 „Deine Bilder“ unter „Ändern“: Ein Wort, das nicht vorkommt, ändert nichts, und die App sagt es; mit „Garten“ zieht das Bild zu diesem Wort, und die Vorschau zeigt es mit seiner Quelle', `„${Bi1}“; ${JSON.stringify(Bi2)}; in der Vorschau ${lila ? 'zu sehen' : 'nicht zu sehen'}`);
+  await tap('#ef-bilder-auf'); await warte('bilder', 5000); await page.locator('.ef-b-karte .ef-ib').first().tap(); await warte('aendern', 5000); const Bi3 = await page.evaluate(() => [window.SP.P.images.length, Object.values(window.SP.P.assets).filter(a => a.kind === 'image').length, !!document.getElementById('ef-bilder-auf')].join(' '));
+  check(Bi3 === '0 0 false', 'M9 Das letzte Bild herausgenommen: zurück in „Ändern“, und die Zeile „Deine Bilder“ ist weg', Bi3);
   // AE11: Rauschen
   await bereich('ton'); await bedienung('ton', 'AE14 Ändern, Bereich Ton');
   await wahl('Rauschen entfernen', 'Stark'); await kurz(200); const Le = await lage();

@@ -2756,11 +2756,27 @@ void main(){
       default: return { z: 1, x: 0.5, y: 0.5 };
     }
   }
+  // Die Quelle zu einem Bild (docs/ABNAHME.md, M10 bis M13): klein unten am Bild, solange es zu sehen ist. „Quelle:“ steht von selbst davor, außer es
+  // steht schon da oder der Hinweis hat seine eigene Form (Foto:, ©)
+  SP.quellenText = s => { const t = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80); return !t ? '' : /^(bild)?(quellen?|nachweis|rechte)\b\s*[:\/©]|^(fotos?|fotografin?|urheber(in)?|copyright|bild(er)?|grafik|screenshot|illustration|source|credits?|photo|via)\b\s*[:\/©]|^©|^\(c\)/i.test(t) ? t : 'Quelle: ' + t; };
+  // Der Streifen, den die Untertitel einnehmen, solange das Bild zu sehen ist (alle Karten darin, damit die Quelle nicht springt): [oben, unten] oder null
+  const capBand = (ctx, W, H, t0, t1) => { const C = SP.P.captions; if (!C || !C.on) return null; let a = 1e9, b = -1; for (const c of SP.cards()) { if (c.end <= t0 || c.t0 >= t1) continue; const q = SP.capBox(ctx, c, W, H); a = Math.min(a, q.y); b = Math.max(b, q.y + q.h); } return b < 0 ? null : [a, b]; };
+  // k: Maßstab (kürzere Seite durch 1080). B: { x, y, w, unter }: linke Kante, Grundlinie und Platz; unter: steht frei unter der Karte, sonst auf dem Bild und dann auf einem dunklen Feld
+  function drawQuelle(ctx, k, roh, B, alpha) {
+    const text = SP.quellenText(roh); if (!text || alpha <= 0) return; let px = 25 * k, t = text;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; const schrift = () => { ctx.font = `500 ${px.toFixed(2)}px "Fira Sans", "Segoe UI", Arial, sans-serif`; }; schrift();
+    const pad = B.unter ? 0 : 12 * k, platz = B.w - pad * 2; let w = ctx.measureText(t).width; if (w > platz) { px = Math.max(20 * k, px * platz / w); schrift(); w = ctx.measureText(t).width; }
+    while (w > platz && t.length > 8) { t = t.slice(0, -2).replace(/[\s,.;:…]+$/, '') + '…'; w = ctx.measureText(t).width; }
+    if (!B.unter) { ctx.fillStyle = 'rgba(8,11,10,.56)'; SP.roundRect(ctx, B.x, B.y - px * 1.14, w + pad * 2, px * 1.62, 8 * k); ctx.fill(); }
+    else { ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * k; ctx.shadowOffsetY = 1 * k; }
+    ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.fillText(t, B.x + pad, B.y); ctx.restore();
+  }
   function drawImageItem(ctx, W, H, t, it) {
     const A = SP.A.get(it.o.asset); if (!A || !A.bitmap) return;
     const S = { img: A.bitmap, w: A.w, h: A.h, rot: 0 }, o = it.o, d = it.t1 - it.t0;
     const p = SP.clamp((t - it.t0) / d, 0, 1), inn = SP.clamp((t - it.t0) / 0.22, 0, 1), out = SP.clamp((it.t1 - t) / 0.16, 0, 1), k = W / 1080;
-    const kb = kenBurns(o, p);
+    const kb = kenBurns(o, p), quelle = (SP.P.assets[o.asset] || {}).quelle, kq = Math.min(W, H) / 1080, band = quelle ? capBand(ctx, W, H, it.t0, it.t1) : null; let Q = null;
+    const stoert = (y, r = 8) => !!band && y + 14 * kq > band[0] - r * kq && y - 30 * kq < band[1] + r * kq;      // liefe die Zeile mit dieser Grundlinie in die Untertitel?
     const crop = (R, fit) => {
       const odd = Math.abs(Math.log((S.w / S.h) / (R.w / R.h))) > 0.5;
       const mode = !fit || fit === 'auto' ? (odd ? 'blur' : 'fill') : fit;      // fill | blur | fit
@@ -2781,17 +2797,23 @@ void main(){
       ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       SP.roundRect(ctx, -w / 2, -h / 2, w, h, 14 * k); ctx.clip();
       const z = kb.z; ctx.drawImage(S.img, -w / 2 * z + (0.5 - kb.x) * w * (z - 1), -h / 2 * z, w * z, h * z);
+      Q = { x: cx - w / 2, y: cy + h / 2 + 10 * k + 34 * kq, w: Math.max(w, corner ? 0.36 * W : 0.5 * W), unter: true }; if (corner) Q.x = Math.min(Q.x, W - 0.06 * W - Q.w);
+      if (stoert(Q.y)) Q = { x: cx - w / 2 + 14 * kq, y: cy + h / 2 - 24 * kq, w: w - 28 * kq };      // Die Untertitel stehen dicht darunter: dann auf das Bild
     } else if (o.layout === 'teilung') {
       const e = SP.ease.out(inn), off = (1 - e) * -H * 0.5 - (1 - out) * H * 0.5;
       ctx.translate(0, off); crop({ x: 0, y: 0, w: W, h: H / 2 }, o.fit);
-      ctx.fillStyle = '#EDEAE0'; ctx.fillRect(0, H / 2 - 3 * k, W, 6 * k);
+      ctx.fillStyle = '#EDEAE0'; ctx.fillRect(0, H / 2 - 3 * k, W, 6 * k); Q = { x: 24 * kq, y: H / 2 + off - 28 * kq, w: W - 48 * kq }; if (stoert(H / 2 - 28 * kq)) Q.y = band[0] + off - 26 * kq;
     } else {
       ctx.globalAlpha = Math.min(inn * 1.5, out, 1);
       if (inn < 1) { const s = 1.06 - 0.06 * SP.ease.out(inn); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2); }
       if (A.alpha && o.fit !== 'fill') { const s = Math.min(W / S.w, H / S.h) * 0.95 * kb.z, w = S.w * s, h = S.h * s; ctx.drawImage(S.img, (W - w) / 2 + (0.5 - kb.x) * w * (kb.z - 1), (H - h) / 2, w, h); }      // durchsichtig: ohne Hintergrund über das Video
       else crop({ x: 0, y: 0, w: W, h: H }, o.fit);
+      // Im Hochformat liegen ganz unten Name und Text von Instagram und TikTok: darüber bleiben, möglichst unter den Untertiteln
+      // (ab etwa 80 % der Höhe, K1). Ist dafür kein Platz, steht sie gleich über den Untertiteln
+      const hoch = W / H < 0.7, tief = (hoch ? 0.798 : 0.955) * H; Q = { x: 48 * kq, y: tief, w: W - (hoch ? 220 : 96) * kq }; if (stoert(tief, 2)) Q.y = band[0] - 26 * kq;
     }
     ctx.restore();
+    if (quelle && Q) drawQuelle(ctx, kq, quelle, Q, SP.ease.out(inn) * out);
   }
 
   SP.TRANS_LEN = 0.3;
@@ -3763,28 +3785,99 @@ void main(){
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g2 = cv.getContext('2d', { alpha: false });
     const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
     if (!type) throw new Error('Dieser Browser kann kein Video aufnehmen. Nimm Chrome oder Edge.');
-    const readers = new Map(), slot = async g => { let r = readers.get(g.asset); if (!r) { r = SP.makeVideo(SP.A.get(g.asset).url); readers.set(g.asset, r); await new Promise(ok => { if (r.readyState >= 2) ok(); else { r.addEventListener('loadeddata', ok, { once: true }); r.addEventListener('error', ok, { once: true }); } }); } return r; };
-    let cur = null; const parts = [];
-    const first = SP.segAt(R0); cur = await slot(first); await SP.seekVideo(cur, first.a + R0 - first.t0).catch(() => {});
-    const stream = new MediaStream([...cv.captureStream(fps).getVideoTracks(), ...dst.stream.getAudioTracks()]);
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: SP.QUALITY[o.quality || 'hoch'].mbit * 1e6, audioBitsPerSecond: 192000 }); rec.ondataavailable = e => e.data.size && parts.push(e.data);
-    const stopped = new Promise(r => { rec.onstop = r; });
-    let wake = null; try { wake = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch {}
-    rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); let seg = null;
+    // Je Video ein Leser mit eigener Leinwand, auf der sein letztes Bild stehen bleibt: Solange das Videoelement springt, hat es keins, und auf
+    // einem langsamen Gerät war das fast immer so (das Video wurde schwarz). Alle öffnen sich vor der Aufnahme, sonst stünde am Schnitt das Bild
+    const leser = new Map(), auf = async (key, asset, s) => {
+      if (leser.has(key)) return; const v = SP.makeVideo(SP.A.get(asset).url), c = document.createElement('canvas'), r = { v, c, x: c.getContext('2d', { alpha: false }), asset, hat: false, um: R0 }; leser.set(key, r);
+      await Promise.race([new Promise(ok => { if (v.readyState >= 2) ok(); else { v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', ok, { once: true }); } }), SP.sleep(15000)]);
+      if (v.readyState < 2) throw new Error('Ein Video ließ sich nicht lesen. Schließ andere Apps und versuch es noch einmal.');
+      await SP.seekVideo(v, s).catch(() => {}); merk(r, R0);
+    };
+    const merk = (r, t) => { const v = r.v; if (v.readyState < 2 || v.seeking || !v.videoWidth) return; if (r.c.width !== v.videoWidth || r.c.height !== v.videoHeight) { r.c.width = v.videoWidth; r.c.height = v.videoHeight; } r.x.drawImage(v, 0, 0); r.hat = true; r.um = t; };
+    // Bild und Ton zusammenhalten. Ab einer Viertelsekunde wird gesprungen, mit Vorhalt für die Zeit, die der Sprung selbst kostet; das Bild, das gerade
+    // da ist, wird vorher gelesen (sonst käme auf einem langsamen Gerät nie eins an). Darunter läuft das Video etwas schneller oder langsamer, es ist stumm
+    const folge = (r, s, b, t, sprung) => {
+      const v = r.v, d = s - v.currentTime;
+      if (sprung) { r.um = Math.max(r.um, t); if (Math.abs(d) > 0.02) v.currentTime = s; v.playbackRate = 1; v.play().catch(() => {}); }
+      else if (!v.seeking && Math.abs(d) > 0.25) { merk(r, t); v.playbackRate = 1; v.currentTime = Math.min(b, s + SP.clamp(d, 0, 0.6)); }
+      else if (!v.seeking) { const k = Math.abs(d) > 0.015 ? SP.clamp(1 + 3 * d, 0.75, 1.5) : 1; if (Math.abs(v.playbackRate - k) > 0.02 || k === 1) v.playbackRate = k; }
+      merk(r, t);
+    };
+    const zu = () => { for (const r of leser.values()) { r.v.pause(); r.v.removeAttribute('src'); r.v.load(); } };
+    const RG = window.SP_REGIE, ein = t => (RG && RG.einblendung ? RG.einblendung(SP, SP.P, SP.segAt(t), t) : null), parts = [];
     try {
+      for (const g of SP.tl.segs) if (g.t1 > R0 && g.t0 < R0 + D) await auf(g.asset, g.asset, g.a + Math.max(0, R0 - g.t0));
+      for (const c of (RG && RG.einblendungen && RG.einblendungen(SP)) || []) if (c.t1 > R0 && c.t0 < R0 + D) await auf(c.seg.take.id, c.seg.asset, Math.max(0, R0 - c.t0));
+    } catch (e) { zu(); throw e; }
+    let rec; try { rec = new MediaRecorder(new MediaStream([...cv.captureStream(fps).getVideoTracks(), ...dst.stream.getAudioTracks()]), { mimeType: type, videoBitsPerSecond: SP.QUALITY[o.quality || 'hoch'].mbit * 1e6, audioBitsPerSecond: 192000 }); } catch (e) { zu(); throw e; }
+    rec.ondataavailable = e => e.data.size && parts.push(e.data); const stopped = new Promise(r => { rec.onstop = r; });
+    let wake = null; try { wake = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch {}
+
+    // Die Probe (docs/ABNAHME.md, D9): Zweimal je Sekunde des Clips sieht die App nach, ob wirklich ein Bild ankommt. Ein Blick: das Bild auf
+    // 8 × 8 Punkte verkleinert, davon der hellste und der mittlere (0 bis 255). null: nicht lesbar
+    const probe = document.createElement('canvas'); probe.width = probe.height = 8; const px = probe.getContext('2d', { willReadFrequently: true }); px.imageSmoothingQuality = 'high';
+    const blick = q => { try { px.fillStyle = '#000'; px.fillRect(0, 0, 8, 8); px.drawImage(q, 0, 0, 8, 8); const d = px.getImageData(0, 0, 8, 8).data, h = []; for (let i = 0; i < d.length; i += 4) h.push(Math.max(d[i], d[i + 1], d[i + 2])); h.sort((a, b) => a - b); return { max: h[63], mitte: h[32] }; } catch (e) { return null; } };
+    // Wie hell das Video an dieser Stelle sein müsste: das dunklere der beiden Vorschaubilder davor und danach (-1, wenn es keine gibt), und wie weit das nächste weg ist
+    const sollVon = (id, s) => { const T = (SP.A.get(id) || {}).thumbs || []; if (!T.length) return { soll: -1, nah: 99 }; let v = T[0], n = T[T.length - 1]; for (const x of T) { if (x.t <= s) v = x; if (x.t >= s) { n = x; break; } } const h = [v, n].map(x => blick(x.c)).filter(Boolean).map(x => x.max); return { soll: h.length ? Math.min(...h) : -1, nah: Math.min(Math.abs(v.t - s), Math.abs(n.t - s)) }; };
+    const Q = []; let probeT = R0 - 0.25;
+    // Vom Zeichnen bis in die Datei braucht ein Bild zwei, drei Takte, der Ton nicht: Gezeichnet wird deshalb ein wenig voraus, sonst kommen die Lippen zu spät
+    const VOR = 0.05;
+
+    // Ist die App nicht vorn, gibt es keinen Bildtakt: Ton und Aufnahme liefen früher weiter, und im Clip stand das Bild. Jetzt hält beides an und
+    // läuft weiter, sobald wieder gezeichnet wird. Gezählt werden Pausen ohne Takt, nicht die Zeit: Ein langsames Gerät zeichnet lange, steht aber nicht
+    let ohne = 0, steht = false, lauf = true, haupt = null, neben = null, seg = null, stand = 0.03;
+    const takt = () => new Promise(ok => requestAnimationFrame(() => { ohne = 0; ok(); }));
+    const wache = async () => { while (lauf) { await SP.sleep(200); if (!lauf || steht || ++ohne < 3) continue; steht = true; for (const r of leser.values()) r.v.pause(); await ctx.suspend().catch(() => {}); if (lauf && steht && rec.state === 'recording') { rec.pause(); onProgress({ step: 'Aufnehmen in Echtzeit, App offen lassen', p: stand, live: true, wartet: true }); } } };
+    try {
+      await takt(); rec.start(1000); const at = ctx.currentTime + 0.08; src.start(at, R0, D); ohne = 0; wache();      // erst, wenn wirklich gezeichnet wird
       for (;;) {
         if (signal.aborted) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });
-        const q = Math.max(0, ctx.currentTime - at), t = R0 + q; if (q >= D) break;
-        const g = SP.segAt(t), s = SP.clamp(g.a + t - g.t0, g.a, g.b);
-        if (g !== seg) { const v = await slot(g); if (cur !== v) cur.pause(); cur = v; if (!g.cont || !seg) v.currentTime = s; v.play().catch(() => {}); seg = g; }
-        else if (Math.abs(cur.currentTime - s) > 0.25 && !cur.seeking) cur.currentTime = s;
-        SP.render(g2, W, H, t, () => (cur.readyState >= 2 ? { img: cur, w: cur.videoWidth, h: cur.videoHeight, rot: 0 } : null), { purpose: 'export' });
-        onProgress({ step: 'Aufnehmen in Echtzeit', p: 0.03 + 0.95 * q / D, rest: D - q, canvas: cv });
-        await new Promise(r => requestAnimationFrame(r));
+        if (rec.state === 'inactive') throw new Error('Die Aufnahme ist abgebrochen. Schließ andere Apps und versuch es noch einmal.');
+        if (steht) { steht = false; ohne = 0; if (rec.state === 'paused') rec.resume(); await ctx.resume(); for (const r of [haupt, neben]) if (r) r.v.play().catch(() => {}); }
+        const q = Math.max(0, ctx.currentTime - at), t = R0 + Math.min(D - 0.001, q + VOR); if (q >= D) break;
+        const g = SP.segAt(t), s = SP.clamp(g.a + t - g.t0, g.a, g.b), EB = ein(t), h = leser.get(g.asset), n = EB ? leser.get(EB.seg.take.id) : null;
+        if (haupt && haupt !== h) haupt.v.pause(); if (neben && neben !== n) neben.v.pause();
+        folge(h, s, g.b, t, g !== seg && (!g.cont || !seg || haupt !== h)); if (n) folge(n, EB.s, EB.seg.b, t, n !== neben); haupt = h; neben = n; seg = g;
+        const r = n || h, pr = t - probeT >= 0.5 ? { t, hat: r.hat && t - r.um < 3, a: r.hat ? blick(r.c) : { max: 0, mitte: 0 }, ...sollVon(r.asset, n ? EB.s : s) } : null; if (pr) probeT = t;
+        SP.render(g2, W, H, t, x => { const y = (x && x.einblendung && leser.get(x.take.id)) || h; return y.hat ? { img: y.c, w: y.c.width, h: y.c.height, rot: 0 } : null; }, { purpose: 'export' }); if (pr) { pr.b = blick(cv); Q.push(pr); }
+        stand = 0.03 + 0.95 * q / D; onProgress({ step: 'Aufnehmen in Echtzeit, App offen lassen', p: stand, rest: D - q, canvas: cv, live: true, wartet: false });
+        await takt();
       }
-    } finally { try { src.stop(); } catch {} if (rec.state !== 'inactive') rec.stop(); await stopped; for (const v of readers.values()) { v.pause(); v.removeAttribute('src'); v.load(); } try { wake && wake.release(); } catch {} }
+    } finally { lauf = false; try { src.stop(); } catch {} const lief = rec.state !== 'inactive' || parts.length; if (rec.state !== 'inactive') rec.stop(); if (lief) await Promise.race([stopped, SP.sleep(20000)]); zu(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); try { wake && wake.release(); } catch {} }
     const mp4 = type.startsWith('video/mp4'), blob = new Blob(parts, { type: mp4 ? 'video/mp4' : 'video/webm' });
-    return { blob, ext: mp4 ? 'mp4' : 'webm', report: { w: W, h: H, fps, frames: Math.round(D * fps), dur: D, size: blob.size, lufs: sound.after, peak: sound.peak, loud: SP.P.audio.loud, audio: mp4 ? 'AAC' : 'Opus', video: type, realtime: true, seconds: (performance.now() - t0) / 1000 } };
+    const pu = URL.createObjectURL(blob), pv = SP.makeVideo(pu), heil = blob.size > 0 && await new Promise(r => { pv.onloadeddata = () => r(pv.videoWidth > 0); pv.onerror = () => r(false); setTimeout(() => r(false), 15000); });
+    // Ist im Clip ein Bild? Es entscheiden zwei Stellen:
+    //   1. das gelesene Bild (leer): seit drei Sekunden keins, oder schwarz (kein Punkt heller als 8), obwohl die Vorschaubilder desselben Videos davor und
+    //      danach hell sind. Ohne Vorschaubilder zählt nur reines Schwarz (bis 2). Sind alle Blicke leer, reichen zwei; sind es nur manche, zählen ab vier
+    //      Blicken die, bei denen ein Vorschaubild nah ist: Ein schwarzer Anfang oder ein kurzes dunkles Stück zwischen zwei Vorschaubildern ist echt
+    //   2. die aufgenommene Datei: schwarz an Stellen, an denen der Clip etwas Helles zeigt. Verglichen wird der hellste Punkt, nicht der mittlere: Liegt
+    //      über einem dunklen Video ein helles Bild, das etwa die halbe Fläche deckt, springt der mittlere Punkt je nach Gerät von Hell auf Dunkel. So hielt
+    //      die App in Lauf 134 eine heile Datei für schwarz, und der Clip war weg. Ist eine Stelle dunkel, sieht sie eine halbe und eine ganze Sekunde später
+    //      noch einmal nach (auf einem langsamen Gerät steht in der Datei noch das Bild davor). Was sich nicht ansteuern lässt, zählt nicht
+    // Nur mitgezählt (weg): gelesen, aber im Clip mehr als die Hälfte schwarz. Bei schwarzen Balken über und unter einem Querformat ist das richtig so
+    const istLeer = p => !p.hat || (p.a && (p.soll >= 60 ? p.a.max <= 8 : p.soll < 0 && p.a.max <= 2)), nP = Q.length, leer = Q.filter(istLeer).length, nah = Q.filter(p => p.nah <= 0.7), leerNah = nah.filter(istLeer).length, weg = Q.filter(p => p.a && p.b && p.a.mitte >= 24 && p.b.mitte <= 6).length, datei = [];
+    if (heil && nP >= 4) {
+      const K = Q.filter(p => p.b && p.b.max >= 60 && p.t - R0 <= 20), W4 = [0.15, 0.4, 0.65, 0.9].map(f => K[Math.floor(f * K.length)]).filter((p, i, L) => p && L.indexOf(p) === i);
+      for (const p of W4) {
+        let hell = -1;
+        for (const nach of [0, 0.5, 1]) {
+          const ziel = Math.max(0, p.t - R0 + nach); if (hell > 8 || signal.aborted || (nach && ziel > D - 0.1)) break;
+          try { await SP.seekVideo(pv, ziel, 3000); } catch (e) { break; }
+          const m = pv.readyState >= 2 && Math.abs(pv.currentTime - ziel) < 0.5 ? blick(pv) : null; if (m) hell = Math.max(hell, m.max);
+        }
+        if (hell >= 0) datei.push(hell);
+      }
+    }
+    // Bis wann kommen Bilder? Die Länge der Datei sagt es nicht, sie richtet sich nach dem Ton. Ein überlastetes Gerät hörte nach drei Sekunden auf zu
+    // schreiben, der Ton lief weiter, und im Clip stand das Bild. Gefragt wird das Videoelement, welches Bild es ganz am Ende zeigt (-1: nicht zu erfahren)
+    let letztes = -1; if (heil && !signal.aborted && pv.requestVideoFrameCallback) { try { await SP.seekVideo(pv, 0, 3000); const da = new Promise(r => { pv.requestVideoFrameCallback((_, m) => r(m.mediaTime)); setTimeout(() => r(-1), 4000); }); await SP.seekVideo(pv, Math.max(0.1, D - 0.1), 3000); letztes = await da; } catch (e) { /* nicht anzusteuern: Das sagt nichts */ } }
+    const lang = pv.duration; pv.removeAttribute('src'); pv.load(); URL.revokeObjectURL(pu);
+    if (signal.aborted) throw Object.assign(new Error('abgebrochen'), { name: 'AbortError' });
+    const probeBericht = { heil, n: nP, leer, weg, datei, hell: nP ? Math.max(...Q.map(p => (p.a ? p.a.max : 0))) : 0, soll: nP ? Math.max(...Q.map(p => p.soll)) : -1, lang: isFinite(lang) ? +lang.toFixed(2) : null, letztes: +letztes.toFixed(2) }; SP.probeEchtzeit = probeBericht;
+    if (!heil || (nP >= 2 && leer === nP) || (nP >= 4 && Q.every(p => !p.hat || (p.a && p.a.max <= 2))) || (nP >= 4 && leerNah >= 2 && nah.length - leerNah < nah.length * 0.8) || (datei.length >= 3 && datei.filter(m => m > 8).length <= 1)) throw Object.assign(new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.'), { probe: probeBericht });
+    // Endete die Aufnahme vor dem Clip (das Handy nahm der App den Videoschreiber weg), ist das kein fertiges Video
+    if ((isFinite(lang) && lang < D - 1.5) || (letztes >= 0 && letztes < D - 3.5)) throw Object.assign(new Error('Die Aufnahme ist abgebrochen. Schließ andere Apps und versuch es noch einmal.'), { probe: probeBericht });
+    return { blob, ext: mp4 ? 'mp4' : 'webm', report: { w: W, h: H, fps, frames: Math.round(D * fps), dur: D, size: blob.size, lufs: sound.after, peak: sound.peak, loud: SP.P.audio.loud, audio: mp4 ? 'AAC' : 'Opus', video: type, realtime: true, probe: probeBericht, seconds: (performance.now() - t0) / 1000 } };
   };
 
   // Vor dem Export: ist alles da und lesbar? Wenn die Datei auf der Platte weg ist, hilft die gemerkte Kopie.
@@ -4707,7 +4800,7 @@ void main(){
     const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? SP.clamp(v, lo, hi) : d), str = (v, n, d = '') => (typeof v === 'string' ? v.slice(0, n) : d), bool = (v, d) => (typeof v === 'boolean' ? v : d), one = (v, m, d) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(m, v) ? v : d), hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : d), id = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) && !['__proto__', 'constructor', 'prototype'].includes(v) ? v : null);
     const R = { v: 1, id: id(P.id) || D.id, name: str(P.name, 60, D.name) || D.name, created: num(P.created, 0, 4e12, D.created), updated: num(P.updated, 0, 4e12, D.updated), format: one(P.format, SP.FORMATS, '9:16'), fps: 30, assets: {}, takes: [], words: {}, wordSrc: {}, images: [], texts: [], corr: {}, marks: [] };
     if (P.demo === true) { R.demo = true; if (Array.isArray(P.demoAssets)) R.demoAssets = P.demoAssets.map(id).filter(Boolean).slice(0, 10); }
-    if (isO(P.assets)) for (const k of Object.keys(P.assets).slice(0, 400)) { const a = P.assets[k], i = id(k); if (!i || !isO(a) || !['video', 'audio', 'image', 'lut'].includes(a.kind)) continue; R.assets[i] = { kind: a.kind, name: str(a.name, 200, 'Datei'), size: num(a.size, 0, 1e13, 0), modified: num(a.modified, 0, 4e12, 0), type: str(a.type, 80), dur: num(a.dur, 0, 86400, 0), w: num(a.w, 0, 20000, 0), h: num(a.h, 0, 20000, 0), rot: [0, 90, 180, 270].includes(a.rot) ? a.rot : 0, sound: a.sound === true, ...(a.virtual === true ? { virtual: true } : {}), ...(Array.isArray(a.keys) ? { keys: a.keys.filter(x => typeof x === 'string').map(x => x.slice(0, 60)).slice(0, 30) } : {}) }; }
+    if (isO(P.assets)) for (const k of Object.keys(P.assets).slice(0, 400)) { const a = P.assets[k], i = id(k); if (!i || !isO(a) || !['video', 'audio', 'image', 'lut'].includes(a.kind)) continue; R.assets[i] = { kind: a.kind, name: str(a.name, 200, 'Datei'), size: num(a.size, 0, 1e13, 0), modified: num(a.modified, 0, 4e12, 0), type: str(a.type, 80), dur: num(a.dur, 0, 86400, 0), w: num(a.w, 0, 20000, 0), h: num(a.h, 0, 20000, 0), rot: [0, 90, 180, 270].includes(a.rot) ? a.rot : 0, sound: a.sound === true, ...(a.virtual === true ? { virtual: true } : {}), ...(Array.isArray(a.keys) ? { keys: a.keys.filter(x => typeof x === 'string').map(x => x.slice(0, 60)).slice(0, 30) } : {}), ...(a.kind === 'image' && typeof a.quelle === 'string' && a.quelle.trim() ? { quelle: a.quelle.slice(0, 80) } : {}) }; }
     const seen = new Set();
     for (const k of Array.isArray(P.takes) ? P.takes.slice(0, 500) : []) {
       if (!isO(k)) continue; const a = R.assets[k.asset]; if (!a || a.kind !== 'video' || !(a.dur > 0)) continue; let i = id(k.id); if (!i || seen.has(i)) i = SP.uid('t'); seen.add(i);
@@ -5068,8 +5161,10 @@ void main(){
         return h('div', { class: 'bild' }, A ? h('img', { src: A.url, alt: '' }) : h('span'), h('div', { class: 'body' },
           h('div', { class: 'row nowrap' }, h('div', { class: 'grow' }, h('div', { class: 'nm', title: m.name, text: m.name }), h('div', { class: 'sub' }, used ? SP.plural(used, 'Mal', 'Mal') + ' eingesetzt' : A ? 'noch nicht eingesetzt' : 'Datei fehlt')), U.ib('plus', 'Am Abspielkopf einsetzen', () => addAt(id), { disabled: !A }), U.ib('trash', 'Bild löschen', async () => { if (!used || await SP.ask('Bild löschen?', 'Es verschwindet auch aus dem Video.', 'Löschen')) SP.edit('Bild gelöscht', P => { delete P.assets[id]; P.images = P.images.filter(o => o.asset !== id); }); })),
           h('input', { type: 'text', id: kid, placeholder: 'Stichwörter, z. B. Trick, Pause', 'aria-label': 'Stichwörter für ' + m.name, value: (m.keys || []).join(', '), onkeydown: e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); },
-            onchange: e => { const keys = e.target.value.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 30); SP.begin('Stichwörter'); SP.live(P => { if (P.assets[id]) P.assets[id].keys = keys; }); SP.autoPlace(id); SP.end(); const n = SP.P.images.filter(o => o.asset === id && o.auto).length; if (keys.length) SP.toast(n ? `Das Bild erscheint jetzt ${SP.plural(n, 'Mal', 'Mal')} von selbst.` : Object.keys(SP.P.words).length ? 'Dieses Wort kommt im Transkript nicht vor.' : 'Stichwörter brauchen ein Transkript.'); } })));
-      })), h('p', { class: 'hint' }, 'Mit Stichwörtern erscheint ein Bild von selbst, sobald eines davon gesprochen wird.')));
+            onchange: e => { const keys = e.target.value.split(',').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 30); SP.begin('Stichwörter'); SP.live(P => { if (P.assets[id]) P.assets[id].keys = keys; }); SP.autoPlace(id); SP.end(); const n = SP.P.images.filter(o => o.asset === id && o.auto).length; if (keys.length) SP.toast(n ? `Das Bild erscheint jetzt ${SP.plural(n, 'Mal', 'Mal')} von selbst.` : Object.keys(SP.P.words).length ? 'Dieses Wort kommt im Transkript nicht vor.' : 'Stichwörter brauchen ein Transkript.'); } }),
+          h('input', { type: 'text', id: 'quelle' + id, maxlength: 80, placeholder: 'Quelle, z. B. Reuters', 'aria-label': 'Quelle für ' + m.name, value: m.quelle || '', onkeydown: e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); },
+            onchange: e => { const q = e.target.value.replace(/\s+/g, ' ').trim().slice(0, 80); SP.edit('Quelle', P => { const a = P.assets[id]; if (!a) return; if (q) a.quelle = q; else delete a.quelle; }); } })));
+      })), h('p', { class: 'hint' }, 'Mit Stichwörtern erscheint ein Bild von selbst, sobald eines davon gesprochen wird. Die Quelle steht klein unten am Bild.')));
       const placed = P.images.map(o => ({ o, r: SP.itemTime(o) })).sort((a, b) => (a.r ? a.r.t0 : 1e9) - (b.r ? b.r.t0 : 1e9));
       if (placed.length) out.push(U.sec('Im Video', h('div', { class: 'list' }, placed.map(({ o, r }) => {
         const A = SP.A.get(o.asset);
@@ -5256,7 +5351,7 @@ void main(){
     const P0 = JSON.stringify(SP.P), range = !o.auto && E.range && SP.player.loop ? SP.player.loop.slice() : null; SP.renderPanel(); document.body.classList.add('rechnet');
     let lastDraw = 0;
     try {
-      const fast = await SP.canExport(); if (!fast && !SP.canRecord()) throw new Error('Dieser Browser kann kein Video schreiben. Nimm Chrome oder Edge.');
+      const fast = await SP.canExport(); if (SP.ohneKodierer !== !fast) { SP.ohneKodierer = !fast; SP.renderPanel(); } if (!fast && !SP.canRecord()) throw new Error('Dieser Browser kann kein Video schreiben. Nimm Chrome oder Edge.');
       const r = await (fast ? SP.exportVideo : SP.exportRealtime)({ small: E.small, quality: E.quality, range }, x => {
         Object.assign(me, x); if (o.onStep) o.onStep(x); if (o.signal && o.signal.aborted) ctl.aborted = true; const now = performance.now(), bar = SP.$('#exbar'), st = SP.$('#exst'), rest = SP.$('#exrest'); if (bar) bar.style.width = (x.p * 100).toFixed(1) + '%';
         if (st) st.textContent = x.step + (x.frames ? ` ${SP.num(x.frame)} von ${SP.num(x.frames)}` : ''); if (rest) rest.textContent = x.rest ? 'noch etwa ' + (x.rest > 90 ? SP.plural(Math.round(x.rest / 60), 'Minute', 'Minuten') : SP.plural(Math.max(1, Math.round(x.rest)), 'Sekunde', 'Sekunden')) : '';
@@ -5895,13 +5990,27 @@ void main(){
   const MOT = ['rein', 'rechts', 'raus', 'links'];
   // Sätze auf der Zeitleiste: Anfang, Ende
   const sentences = L => { const o = []; let a = 0; L.forEach((x, i) => { const n = L[i + 1]; if (!n || /[.!?…]["“”]?$/.test(x.text) || n.t0 - x.t1 > 0.5 || i - a > 18) { o.push({ a, b: i, t0: L[a].t0, t1: x.t1 }); a = i + 1; } }); return o; };
+  // Wo fällt eines der Stichwörter? Auch kurze („Hut“) und solche aus mehreren Wörtern („New York“); Endungen zählen mit („Kater“ findet „Katers“)
+  SP.stichwortStellen = (keys, L) => { const K = (keys || []).map(k => String(k).split(/\s+/).map(SP.plain).filter(Boolean)).filter(k => k.length), T = L.map(x => SP.plain(x.text)); return K.length ? L.map((x, i) => i).filter(i => K.some(k => k.every((x, n) => { const p = T[i + n]; return !!p && (p === x || (x.length > 3 && p.startsWith(x))); }))) : []; };
+  // Ein Stichwort nach dem Schneiden gesetzt (Ändern): Das Bild zieht an diese Stelle um. false: Das Wort kommt nicht vor, oder dort ist schon ein Bild
+  // eigen: Die Überschrift ist selbst geschrieben und bleibt dann stehen
+  SP.bildAmWort = (P, id, eigen) => {
+    const D = SP.tl.dur, L = SP.tlWords().filter(x => !x.hide), I = SP.stichwortStellen((P.assets[id] || {}).keys, L), war = P.images.find(o => o.asset === id && o.auto) || P.images.find(o => o.asset === id), busy = P.images.filter(o => o !== war).map(SP.itemTime).filter(Boolean);
+    for (const i of I) { const t0 = Math.max(0, Math.min(L[i].t0 - 0.12, D - 1.6)), e =      // fällt das Wort ganz am Ende, kommt das Bild etwas früher
+        sentences(L).find(q => i >= q.a && i <= q.b), d = Math.min(D - 0.3 - t0, SP.clamp(e ? e.t1 - L[i].t0 + 0.1 : 2.4, 1.6, 3.4)); if (d < 0.9 || busy.some(r => t0 + d > r.t0 - 0.35 && t0 < r.t1 + 0.35)) continue;
+      const o = { take: L[i].seg.take.id, s: L[i].w.s, word: L[i].w.i, lead: +Math.max(0.12, L[i].t0 - t0).toFixed(3), dur: +d.toFixed(2), auto: true }; if (war) Object.assign(war, o); else P.images.push({ id: SP.uid('i'), asset: id, layout: layoutFor(SP.A.get(id), 0), motion: 'rein', fit: 'auto', ...o });
+      if (P.title.on && P.title.text && t0 < P.title.dur) { if (t0 >= 1.2) P.title.dur = +t0.toFixed(2); else if (!eigen) P.title.on = false; }      // wie in der Automatik: Die Überschrift läge sonst auf dem Bild
+      return true; }
+    return false;
+  };
   SP.autoImages = (P, plan) => {
-    const D = SP.tl.dur, L = SP.tlWords().filter(x => !x.hide), ids = Object.keys(P.assets).filter(id => P.assets[id].kind === 'image' && id !== P.brand.logo && SP.A.get(id)); P.images = P.images.filter(o => !o.auto); let n = 0; const busy = P.images.map(SP.itemTime).filter(Boolean).map(r => [r.t0, r.t1]);
-    const free = (a, b) => busy.every(([x, y]) => b <= x - 0.35 || a >= y + 0.35), put = (id, word, dur, layout) => { const x = L[word], A = SP.A.get(id); if (!x) return false; const t0 = Math.max(0, x.t0 - 0.12); let d = SP.clamp(dur, 1.3, 4.5); if (t0 + d > D - 0.3) d = D - 0.3 - t0; if (d < 0.9 || !free(t0, t0 + d)) return false; busy.push([t0, t0 + d]); P.images.push({ id: SP.uid('i'), asset: id, take: x.seg.take.id, s: x.w.s, word: x.w.i, lead: 0.12, dur: +d.toFixed(2), layout: SP.LAYOUTS[layout] ? layout : layoutFor(A, n), motion: MOT[n % 4], fit: 'auto', auto: true }); n++; return true; };
+    const D = SP.tl.dur, L = SP.tlWords().filter(x => !x.hide), ids = Object.keys(P.assets).filter(id => P.assets[id].kind === 'image' && id !== P.brand.logo && SP.A.get(id)); P.images = P.images.filter(o => !o.auto); let n = 0, spaet = false; const busy = P.images.map(SP.itemTime).filter(Boolean).map(r => [r.t0, r.t1]);
+    const free = (a, b) => busy.every(([x, y]) => b <= x - 0.35 || a >= y + 0.35), put = (id, word, dur, layout) => { const x = L[word], A = SP.A.get(id); if (!x) return false; const t0 = Math.max(0, Math.min(x.t0 - 0.12, spaet ? D - 1.6 : D)); let d = SP.clamp(dur, 1.3, 4.5); if (t0 + d > D - 0.3) d = D - 0.3 - t0; if (d < 0.9 || !free(t0, t0 + d)) return false; busy.push([t0, t0 + d]); P.images.push({ id: SP.uid('i'), asset: id, take: x.seg.take.id, s: x.w.s, word: x.w.i, lead: spaet ? +Math.max(0.12, x.t0 - t0).toFixed(3) : 0.12, dur: +d.toFixed(2), layout: SP.LAYOUTS[layout] ? layout : layoutFor(A, n), motion: MOT[n % 4], fit: 'auto', auto: true }); n++; return true; };
     const left = new Set(ids), sen = sentences(L), durAt = i => { const s = sen.find(q => i >= q.a && i <= q.b); return s ? SP.clamp(s.t1 - L[i].t0 + 0.1, 1.6, 3.4) : 2.4; };
-    // 1. Vorgaben (Claude), 2. Dateiname passt zu einem gesprochenen Wort, 3. gleichmäßig auf die Sätze verteilt
+    // 1. Vorgaben (Claude), 2. eigenes Stichwort, dann Dateiname, der zu einem gesprochenen Wort passt, 3. gleichmäßig auf die Sätze verteilt
     for (const q of plan || []) if (left.has(q.id) && (put(q.id, q.word, q.dur || durAt(q.word), q.layout) || put(q.id, q.word, 1.5, q.layout))) left.delete(q.id);
-    for (const id of [...left]) { const keys = [...new Set((P.assets[id].keys || []).map(SP.plain).filter(k => k.length >= 4).concat(P.assets[id].name.replace(/\.[^.]+$/, '').split(/[^\p{L}]+/u).map(SP.plain).filter(k => k.length >= 4 && !GEN.has(k))))]; let hit = -1; for (const k of keys) { hit = L.findIndex((x, i) => { const p = SP.plain(x.text); return p.length >= 4 && (p === k || p.startsWith(k) || (k.startsWith(p) && p.length >= 5)) && L[i].t0 > 0.6; }); if (hit >= 0) break; } if (hit >= 0 && put(id, hit, durAt(hit))) left.delete(id); }
+    spaet = true; for (const id of [...left]) for (const i of SP.stichwortStellen(P.assets[id].keys, L)) if (put(id, i, durAt(i))) { left.delete(id); break; } spaet = false;      // spaet: Fällt das Wort ganz am Ende, kommt das Bild etwas früher
+    for (const id of [...left]) { const keys = [...new Set([].concat(P.assets[id].name.replace(/\.[^.]+$/, '').split(/[^\p{L}]+/u).map(SP.plain).filter(k => k.length >= 4 && !GEN.has(k))))]; let hit = -1; for (const k of keys) { hit = L.findIndex((x, i) => { const p = SP.plain(x.text); return p.length >= 4 && (p === k || p.startsWith(k) || (k.startsWith(p) && p.length >= 5)) && L[i].t0 > 0.6; }); if (hit >= 0) break; } if (hit >= 0 && put(id, hit, durAt(hit))) left.delete(id); }
     if (!L.length) { [...left].forEach((id, q) => { const t = D * (q + 0.6) / (left.size + 0.4), p = SP.srcAt(t), d = Math.min(2.8, D / (left.size + 1) * 0.8); if (!p || d < 0.8) return; P.images.push({ id: SP.uid('i'), asset: id, take: p.seg.take.id, s: +p.s.toFixed(3), lead: 0, dur: +d.toFixed(2), layout: layoutFor(SP.A.get(id), n), motion: MOT[n % 4], fit: 'auto', auto: true }); n++; }); return { n, left: 0 }; }
     const rest = ids.filter(id => left.has(id)), slots = sen.filter(s => s.t0 > Math.min(2.2, D * 0.12) && s.t1 < D - 0.6);
     rest.forEach((id, q) => { const want = D * (q + 1) / (rest.length + 1), L2 = slots.slice().sort((a, b) => Math.abs(a.t0 - want) - Math.abs(b.t0 - want)); for (const s of L2) if (put(id, s.a, SP.clamp(s.t1 - s.t0, 1.6, 3.2))) { left.delete(id); break; } });

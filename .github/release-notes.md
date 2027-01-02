@@ -4,12 +4,14 @@
 2. Öffnen. Android fragt beim ersten Mal, ob dein Browser oder deine Dateien-App Apps installieren darf: erlauben.
 3. Installieren. Spätere Fassungen installieren sich einfach darüber; deine Projekte bleiben erhalten.
 
-**Neu: gründlich durchgesehen.** Zwölf Prüfer und eine Probe wie beim ersten Video haben rund hundert Stellen gefunden, an denen es hakte. Das Wichtigste davon:
+**Neu: Quelle zu jedem Bild.** Tipp in Schritt 2 auf ein Bild: Dort gibst du das Stichwort an, bei dem es kommen soll, und darunter die Quelle. Sie steht dann ganz klein unten am Bild, solange es zu sehen ist. Ändern kannst du beides auch am fertigen Clip, unter „Ändern“ → Bild → „Deine Bilder“.
+
+**Gründlich durchgesehen.** Zwölf Prüfer und eine Probe wie beim ersten Video haben rund hundert Stellen gefunden, an denen es hakte. Das Wichtigste davon:
 
 - **Schnitt:** Wörter wie „um“ und „falsch“ bleiben, wo sie hingehören. „Regie, Bild zwei ausblenden“ blendet es auch wirklich aus.
 - **Ändern:** Was du tippst, gilt auch ohne den Haken. Brichst du das Rechnen ab, bleibt deine Wahl. „Rein“ holt eine Stelle genau so zurück, wie sie war.
 - **Handy in der Tasche:** Ein Clip, der bei gesperrtem Handy fertig wird, liegt schon in deiner Galerie und läuft erst los, wenn du die App öffnest.
-- **Bilder und Musik:** Falsch gewählt? In Schritt 2 nimmst du beides mit einem Tipp wieder heraus. Fotos von iPhone und Galaxy (HEIC) gehen jetzt auch.
+- **Bilder und Musik:** Falsch gewählt? In Schritt 2 nimmst du beides wieder heraus. Fotos von iPhone und Galaxy (HEIC) gehen jetzt auch.
 - **Singen zu Musik:** Der Clip hört mit deinem Video auf, und eine andere Musik ersetzt die alte.
 - **Bedienung:** Ein schneller Doppeltipp bricht nichts mehr ab, „Ändern“ geht auch mit quer gehaltenem Handy, und nach dem Sichern steht „Teilen“ groß da.
 

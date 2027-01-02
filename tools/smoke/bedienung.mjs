@@ -690,13 +690,59 @@ if (!SCHNELL) {
     const A5 = await dazu('#ef-musik', [MUSIK2]); await q.evaluate(() => window.SP.undo()); await q.waitForTimeout(700);
     const A6 = await q.evaluate(() => ({ ml: document.getElementById('ef-musik').getAttribute('aria-label'), b: document.getElementById('ef-bilder').textContent.trim() }));
     check(/^Musik ist dabei: m5-andere\.wav/.test(A5.ml) && /^Musik ist dabei: m5-musik\.wav/.test(A6.ml) && A6.b === '3 Bilder', 'M5 Musik ersetzt und mit „Rückgängig“ zurückgeholt: Der Knopf nennt wieder die vorige, die Bilder bleiben', `„${A5.ml}“ → „${A6.ml}“`);
-    // M9: Falsch gewählt? Ein Tipp nimmt ein Bild oder die Musik wieder heraus, „Rückgängig“ holt es zurück
+    // M9: Falsch gewählt? Die Musik nimmt ein Tipp heraus, ein Bild das Kreuz in „Deine Bilder“ (ein Tipp auf das Bild öffnet es); „Rückgängig“ holt beides zurück
     const dabei9 = () => q.evaluate(() => ({ l: [...document.querySelectorAll('#ef-bildnr button')].map(b => b.textContent.trim() + ' ' + Math.round(Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))), b: document.getElementById('ef-bilder').textContent.trim(), m: !!window.SP.P.music, n: Object.values(window.SP.P.assets).filter(a => a.kind === 'image').map(a => a.name).sort().join() }));
-    const D0 = await dabei9(); await q.locator('#ef-bildnr .ef-bildnr-e').nth(1).tap(); await q.waitForTimeout(500); const D1 = await dabei9();
-    await q.locator('#toasts button', { hasText: 'Rückgängig' }).last().tap(); await q.waitForTimeout(600); const D2 = await dabei9();
+    const D0 = await dabei9(); await q.locator('#ef-bildnr .ef-bildnr-e').nth(1).tap(); await q.waitForTimeout(500); await einfach2('bilder'); await q.locator('.ef-b-karte .ef-ib').nth(1).tap(); await q.waitForTimeout(500); const X = () => q.evaluate(() => [window.SP.einfach.bildschirm(), document.querySelectorAll('.ef-b-karte').length].join(' ')), X1 = await X(); await q.locator('#toasts button', { hasText: 'Rückgängig' }).last().tap(); await q.waitForTimeout(500); const X2 = await X(); await q.locator('.ef-b-karte .ef-ib').nth(1).tap(); await q.waitForTimeout(500); await taste('#ef-bilder-ok'); await q.waitForTimeout(500); const D1 = await dabei9();
+    await q.evaluate(() => window.SP.undo()); await q.waitForTimeout(600); const D2 = await dabei9();
     await q.locator('#ef-bildnr .ef-bildnr-m').tap(); await q.waitForTimeout(500); const D3 = await dabei9(); await q.locator('#toasts button', { hasText: 'Rückgängig' }).last().tap(); await q.waitForTimeout(600); const D4 = await dabei9();
-    check(D0.l.length === 4 && D0.l.every(x => +x.split(' ').pop() >= 48) && D1.b === '2 Bilder' && D1.l.length === 3 && D1.m && D2.b === '3 Bilder' && D2.n === D0.n && !D3.m && D3.b === '3 Bilder' && D4.m && D4.n === D0.n,
-      'M9 Ein falsches Bild oder die Musik nimmt ein Tipp in Schritt 2 wieder heraus, und „Rückgängig“ holt es zurück', `${D0.l.join(', ')} → ${D1.b}, zurück ${D2.b}; Musik ${D3.m ? 'noch da' : 'heraus'}, zurück ${D4.m ? 'da' : 'weg'}`);
+    check(D0.l.length === 4 && D0.l.every(x => +x.split(' ').pop() >= 48) && X1 === 'bilder 2' && X2 === 'bilder 3' && D1.b === '2 Bilder' && D1.l.length === 3 && D1.m && D2.b === '3 Bilder' && D2.n === D0.n && !D3.m && D3.b === '3 Bilder' && D4.m && D4.n === D0.n,
+      'M9 Ein falsches Bild (Tipp darauf, dann das Kreuz) oder die Musik (ein Tipp) kommt in Schritt 2 wieder heraus, und „Rückgängig“ holt es zurück', `${D0.l.join(', ')} → ${D1.b}, zurück ${D2.b}; Musik ${D3.m ? 'noch da' : 'heraus'}, zurück ${D4.m ? 'da' : 'weg'}`);
+    // M10 bis M13: Zu jedem Bild ein Stichwort und die Quelle (Ibos Wunsch vom 1. Januar 2027). Getippt wie am Handy, dann an einer festen Mitschrift gesetzt und gezeichnet
+    await q.locator('#ef-bildnr .ef-bildnr-e').first().tap(); await q.waitForTimeout(500);
+    const schreib = async (sel, s) => { await taste(sel); await q.keyboard.type(s); }; await schreib('#ef-b-wort-1', 'Hut'); await schreib('#ef-b-quelle-1', 'Reuters'); await schreib('#ef-b-wort-2', 'New York, Kater'); await schreib('#ef-b-quelle-2', 'Foto: Anna Beispiel'); await schreib('#ef-b-wort-3', 'Zebra'); await q.keyboard.press('Enter'); await q.waitForTimeout(300);
+    await taste('#ef-bilder-ok'); await q.waitForTimeout(500); await q.locator('#ef-bildnr .ef-bildnr-e').nth(2).tap(); await q.waitForTimeout(500);
+    const F10 = await q.evaluate(() => [...document.querySelectorAll('.ef-b-karte input')].map(i => i.value).join('|')); await taste('#ef-bilder-ok'); await q.waitForTimeout(400);
+    const M = await q.evaluate(async () => {
+      const SP = window.SP, k = SP.P.takes[0], W = 'Das ist mein Hut aus Stroh. Den habe ich neulich in New York gekauft. Zu Hause wartet schon mein Kater. Er schläft den ganzen Tag auf dem Sofa.'.split(' ').map((w, i) => ({ s: +(0.9 + i * 0.55).toFixed(2), e: +(1.3 + i * 0.55).toFixed(2), t: w }));
+      SP.setWords(k.asset, W, 'json'); SP.edit('ganz', P => { P.takes[0].kept = [[0, P.takes[0].b0]]; P.images = []; P.title.on = false; P.captions.on = false; SP.autoImages(P, []); });
+      const nr = Object.fromEntries(window.SP_REGIE.bildNummern(SP).map(b => [b.asset, b.nr])), wann = w => { const x = SP.tlWords().find(y => SP.plain(y.w.t) === w); return x ? x.t0 : -1; }, L = () => Object.fromEntries(SP.P.images.map(o => [nr[o.asset], SP.itemTime(o)]));
+      const a = L(), out = { stelle: { 1: +(a[1].t0 - wann('hut')).toFixed(2), 2: +(a[2].t0 - wann('new')).toFixed(2), 3: !!a[3] } };
+      // gespeichert und wieder geöffnet
+      const P2 = SP.cleanProject ? SP.cleanProject(JSON.parse(JSON.stringify(SP.P))) : null; out.wieder = P2 ? Object.values(P2.assets).filter(x => x.kind === 'image').map(x => [(x.keys || []).join('+'), x.quelle || ''].join(':')).join('|') : 'nicht lesbar';
+      // gezeichnet: derselbe Augenblick mit und ohne Quelle, in jeder Anordnung und in jedem Format. Der Unterschied ist die Quelle: klein, unten, ganz im Bild
+      const malen = (W, H, t) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { alpha: false, willReadFrequently: true }); SP.render(x, W, H, t, () => ({ img: SP.A.get(k.asset).thumbs[0].c, w: SP.A.get(k.asset).w, h: SP.A.get(k.asset).h, rot: 0 }), { purpose: 'muster', grade: null }); return x.getImageData(0, 0, W, H).data; };
+      const o = SP.P.images.find(y => nr[y.asset] === 2), A = SP.P.assets[o.asset], f0 = SP.P.format, l0 = o.layout; out.bild = {};
+      for (const [f, W, H] of [['9:16', 540, 960], ['4:5', 540, 675], ['16:9', 960, 540]]) for (const l of ['karte', 'voll', 'teilung', 'ecke']) {
+        SP.P.format = f; o.layout = l; const r = SP.itemTime(o), t = (r.t0 + r.t1) / 2, q0 = A.quelle, a = malen(W, H, t); A.quelle = ''; const b = malen(W, H, t); A.quelle = q0; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+        out.bild[f + ' ' + l] = [x0 / W, x1 / W, y0 / H, y1 / H, (y1 - y0) / Math.min(W, H)].map(v => +v.toFixed(3)); }
+      // Mit Untertiteln, in jedem Stil und an jedem Platz: Die Quelle liegt nie unter ihnen und im Hochformat über der Leiste von Instagram und TikTok (ab 80 %)
+      const C0 = JSON.stringify(SP.P.captions); out.cap = []; let n = 0;
+      for (const [stil, y] of Object.keys(SP.auto.STYLES).flatMap(s => [[s, 0], [s, 0.2], [s, 0.48]])) for (const [l, bb] of [['karte', [1600, 900]], ['karte', [900, 900]], ['karte', [900, 1600]], ['voll', [900, 1600]], ['teilung', [1600, 900]], ['ecke', [900, 900]]]) {
+        SP.P.format = '9:16'; o.layout = l; const B = SP.A.get(o.asset), w0 = B.w, h0 = B.h; B.w = bb[0]; B.h = bb[1]; const K = { ...SP.CAPS[SP.auto.STYLES[stil].caps] }; delete K.label; Object.assign(SP.P.captions, K, { style: SP.auto.STYLES[stil].caps, on: true }); const cx = document.createElement('canvas').getContext('2d'); SP.P.captions.y = y || 0.78 - Math.max(...SP.cards().map(c => SP.capBox(cx, c, 360, 640).h)) / 640 / 2;
+        const r = SP.itemTime(o), t = (r.t0 + r.t1) / 2, W = 360, H = 640, q0 = A.quelle; A.quelle = ''; const unt = malen(W, H, t), kasten = SP.cards().filter(c => c.end > r.t0 && c.t0 < r.t1).map(c => SP.capBox(cx, c, W, H));
+        A.quelle = q0; const mit = malen(W, H, t); let y0 = H, y1 = -1; for (let yy = 0; yy < H; yy++) for (let x = 0; x < W; x++) { const i = (yy * W + x) * 4; if (Math.abs(mit[i] - unt[i]) + Math.abs(mit[i + 1] - unt[i + 1]) + Math.abs(mit[i + 2] - unt[i + 2]) > 60) { if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+        const a0 = Math.min(...kasten.map(k => k.y)), a1 = Math.max(...kasten.map(k => k.y + k.h)); n++; B.w = w0; B.h = h0;
+        if (y1 < 0 || (y1 > a0 + 1 && y0 < a1 - 1) || y1 / H > 0.81 || y0 / H < 0.08) out.cap.push([stil, y, l, bb.join('x'), +(y0 / H).toFixed(3), +(y1 / H).toFixed(3), +(a0 / H).toFixed(3), +(a1 / H).toFixed(3)]);
+      }
+      out.capN = n; SP.P.captions = JSON.parse(C0);
+      SP.P.format = f0; o.layout = l0; const r = SP.itemTime(o), vor = malen(270, 480, r.t0 - 0.05), nach = (A.quelle = '', malen(270, 480, r.t0 - 0.05)); A.quelle = 'Foto: Anna Beispiel'; out.davor = vor.reduce((m, v, i) => Math.max(m, Math.abs(v - nach[i])), 0);
+      out.texte = ['Reuters', 'Foto: Anna', '© dpa', 'Quelle: NASA', '  ', 'Bildung.de', 'Fotostudio Kern'].map(SP.quellenText);
+      // nach dem Schneiden ein neues Stichwort: Das Bild zieht um; ein Wort, das nicht vorkommt, lässt es stehen
+      const um = (id, w) => { SP.P.assets[id].keys = [w]; const ok = SP.bildAmWort(SP.P, id), z = L()[nr[id]]; SP.changed('live', { live: true }); return [ok, +z.t0.toFixed(2)]; }; const eins = SP.P.images.find(y => nr[y.asset] === 1).asset; out.um = [um(eins, 'Sofa'), +wann('sofa').toFixed(2), um(eins, 'Zebra')];
+      // Das Wort fällt ganz am Ende des Clips: Das Bild beginnt etwas früher, statt an einem anderen Satz zu landen
+      const so = W.find(x => x.t === 'Sofa.'); SP.edit('kurz', P => { P.takes[0].kept = [[0, so.e + 0.4]]; P.images = []; P.assets[eins].keys = ['Sofa']; }); SP.edit('setzen', P => { SP.autoImages(P, []); }); const e = L()[1]; out.ende = e ? [+(e.t0 - wann('sofa')).toFixed(2), +(e.t1 - e.t0).toFixed(2)] : null;
+      return out;
+    });
+    check(F10 === 'Hut|Reuters|New York, Kater|Foto: Anna Beispiel|Zebra|', 'M10 In Schritt 2 öffnet ein Tipp auf ein Bild „Deine Bilder“: je Bild ein Feld für das Stichwort und darunter eins für die Quelle; was getippt ist, bleibt', F10);
+    const B11 = Object.entries(M.bild), unten = { karte: 0.35, voll: 0.7, teilung: 0.42, ecke: 0.24 }, schief = B11.filter(([n, [x0, x1, y0, y1, hoch]]) => !(x1 > x0 && x0 >= 0.01 && x1 <= 0.99 && y1 < 0.985 && y0 >= unten[n.split(' ')[1]] && hoch > 0.012 && hoch < 0.06));
+    check(!schief.length && M.davor <= 20,
+      'M11 Die Quelle steht klein unten am Bild, ganz im Rahmen, in jeder Anordnung und jedem Format, und nur, solange das Bild zu sehen ist', B11.map(([n, v]) => `${n}: ${Math.round(v[2] * 100)} bis ${Math.round(v[3] * 100)} % der Höhe`).join('; ') + (schief.length ? '; daneben: ' + JSON.stringify(schief) : '') + `; kurz davor höchstens ${M.davor} von 255 Unterschied`);
+    check(!M.cap.length && M.capN >= 40, 'M11 Mit Untertiteln, in jedem Stil und an jedem Platz: Die Quelle liegt nie unter ihnen und im Hochformat über der Leiste von Instagram und TikTok (ab 80 %)', `${M.capN} Lagen geprüft${M.cap.length ? '; daneben: ' + JSON.stringify(M.cap.slice(0, 8)) : ''}`);
+    check(M.texte.join('|') === 'Quelle: Reuters|Foto: Anna|© dpa|Quelle: NASA||Quelle: Bildung.de|Quelle: Fotostudio Kern', 'M11 „Quelle:“ steht von selbst davor, außer der Hinweis hat schon seine eigene Form; ohne Eingabe steht nichts da', M.texte.join(' | '));
+    check(Math.abs(M.stelle[1] + 0.12) < 0.06 && Math.abs(M.stelle[2] + 0.12) < 0.06 && M.stelle[3] && M.um[0][0] && Math.abs(M.um[0][1] - M.um[1] + 0.12) < 0.06 && !M.um[2][0] && M.um[2][1] === M.um[0][1] && !!M.ende && M.ende[0] < 0 && M.ende[0] > -1.6 && M.ende[1] >= 1.2,
+      'M12 Das Bild kommt bei seinem Stichwort, auch bei einem kurzen und bei einem aus zwei Wörtern; ein Bild, dessen Wort nicht fällt, bleibt trotzdem dabei. Nach dem Schneiden zieht es zu einem neuen Stichwort um, und ein Wort, das nicht vorkommt, lässt es stehen. Fällt es ganz am Ende des Clips, beginnt das Bild etwas früher', JSON.stringify([M.stelle, M.um, M.ende]));
+    check(M.wieder === 'Hut:Reuters|New York+Kater:Foto: Anna Beispiel|Zebra:', 'M13 Stichwort und Quelle bleiben beim Speichern und Öffnen', M.wieder);
   }
   await ctx2.close();
 }
@@ -717,12 +763,12 @@ if (!SCHNELL) {
   check(D9 && D9.echtzeit && D9.w === 1080 && D9.h === 1920 && Math.abs(D9.dur - D9.soll) < 0.3 && D9.hell.every(h => h > 60), 'D9 Ohne den H.264-Kodierer des Handys: Das Video entsteht in Echtzeit und zeigt vom ersten Moment an ein Bild, nie Schwarz', D9 ? `Helligkeit ${D9.hell.join(', ')} von 255, ${D9.dur.toFixed(1)} s (soll ${D9.soll.toFixed(1)})` : `Bildschirm „${s1}“`);
   // Die Probe, die darüber wacht: zwei Blicke je Sekunde auf das gelesene Bild, dazu Stellen aus der fertigen Datei
   const Pr = D9 && D9.probe;
-  check(!!Pr && Pr.n > 4 && Pr.leer === 0 && Pr.soll >= 60 && Pr.hell > 60 && Pr.datei.length >= 3 && Pr.datei.every(m => m > 6),
+  check(!!Pr && Pr.n > 4 && Pr.leer === 0 && Pr.soll >= 60 && Pr.hell > 60 && Pr.datei.length >= 3 && Pr.datei.every(m => m > 60) && Pr.letztes > 7,
     'D9 Die Probe des Ersatzwegs sieht das Bild: in jedem gelesenen Bild, und an mindestens drei Stellen der aufgenommenen Datei', Pr ? `${Pr.n} Blicke, ${Pr.leer} ohne Bild, gelesen bis ${Pr.hell} von 255 hell (Vorschaubilder bis ${Pr.soll}); Datei: ${Pr.datei.join(', ')}` : 'keine Probe im Ergebnis');
   // Wie am Android-Emulator (Lauf 20): Das Videoelement meldet ein Bild, gezeichnet kommt fast Schwarz (3 von 255), während die
   // Vorschaubilder desselben Videos hell sind. Bis 3.0.126 ging das als Bild durch, und der Clip ohne Bild galt als fertig
   const neuesBeispiel = async () => { await until(async () => (await wo()) === 'start', 5000, 'Start'); await taste('#ef-beispiel'); await until(async () => (await wo()) === 'stil', 30000, 'Schritt 2');
-    let n = -1; await until(async () => { const m = await r.evaluate(() => { const SP = window.SP, k = SP.P.takes[0], A = k && SP.A.get(k.asset); return A && A.thumbs && !SP.importing() ? A.thumbs.length : 0; }); const fest = m >= 3 && m === n; n = m; return fest; }, 60000, 'Vorschaubilder'); };
+    let n = -1, gleich = 0; await until(async () => { const m = await r.evaluate(() => { const SP = window.SP, k = SP.P.takes[0], A = k && SP.A.get(k.asset); return A && A.thumbs && !SP.importing() ? A.thumbs.length : 0; }); gleich = m >= 3 && m === n ? gleich + 1 : 0; n = m; return gleich >= 5; }, 60000, 'Vorschaubilder'); };
   // Nur das Video selbst (über 12 s), nicht der fertige Clip (10,8 s), in den die App am Ende hineinsieht. Bis Lauf 132 malte der Test auch ihn an:
   // Lag ein eingeblendetes Bild unter drei Blicken, sah die Datei dort schwarz aus, und die App lehnte zu Recht ab (16 von 49 Durchläufen)
   const schwarzAn = () => r.evaluate(() => { const P = CanvasRenderingContext2D.prototype; if (!window.__zeichne) window.__zeichne = P.drawImage;
@@ -733,27 +779,28 @@ if (!SCHNELL) {
   check(s3 === 'stil' && /kann das Video nicht schreiben/.test(m3) && !!P3 && P3.heil && P3.n > 4 && P3.leer === P3.n && P3.hell <= 8 && P3.soll >= 60,
     'D9 Liefert das Videoelement fast schwarze Bilder (3 von 255), obwohl die Vorschaubilder hell sind, sagt die App das und bleibt in Schritt 2, statt einen Clip ohne Bild zu zeigen',
     `Bildschirm „${s3}“, „${m3}“; Probe: ${P3 ? `${P3.leer} von ${P3.n} Blicken ohne Bild, gelesen bis ${P3.hell} von 255 hell, Vorschaubilder bis ${P3.soll}` : 'keine'}`);
-  // Gegenprobe, ein wirklich dunkles Video: Die Vorschaubilder sind so dunkel wie das gelesene Bild. Das ist kein Fehler des Handys
+  // Gegenprobe, ein wirklich dunkles Video: Die Vorschaubilder sind so dunkel wie das gelesene Bild. Das ist kein Fehler des Handys.
+  // Über dem Beispiel liegt ein helles Bild, das gut ein Drittel der Fläche deckt: Die Datei muss dort hell gefunden werden. Bis Lauf 134
+  // zählte die App den mittleren Punkt, der sprang je nach Rechner auf Dunkel, und sie verwarf einen heilen Clip
   await r.evaluate(() => window.__spApp.back()); await neuesBeispiel();
   await r.evaluate(() => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset); for (const x of A.thumbs) { const g = x.c.getContext('2d'); g.fillStyle = 'rgb(5,5,5)'; g.fillRect(0, 0, x.c.width, x.c.height); } window.__meldungen.length = 0; });
   const s4 = await los(), m4 = await r.evaluate(() => window.__meldungen.join(' · ')), P4 = await r.evaluate(() => ((window.SP.exportState.res || {}).report || {}).probe || null);
-  check(s4 === 'fertig' && !/kann das Video nicht schreiben/.test(m4) && !!P4 && P4.n > 4 && P4.leer === 0 && P4.soll >= 0 && P4.soll < 60,
+  check(s4 === 'fertig' && !/kann das Video nicht schreiben/.test(m4) && !!P4 && P4.n > 4 && P4.leer === 0 && P4.soll >= 0 && P4.soll < 60 && P4.datei.length >= 1 && P4.datei.filter(m => m > 8).length >= Math.min(2, P4.datei.length),
     'D9 Gegenprobe: Ein wirklich dunkles Video (auch seine Vorschaubilder sind dunkel) gilt nicht als Fehler des Handys; der Clip wird fertig',
-    `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}` : 'keine; zuletzt gesehen: ' + JSON.stringify(await r.evaluate(() => window.SP.probeEchtzeit || null))}`);
+    `Bildschirm „${s4}“${m4 ? `, „${m4}“` : ', keine Meldung'}; Probe: ${P4 ? `${P4.leer} von ${P4.n} Blicken ohne Bild, gelesen bis ${P4.hell} von 255 hell, Vorschaubilder bis ${P4.soll}; Datei, hellster Punkt: ${P4.datei.join(', ')}` : 'keine; zuletzt gesehen: ' + JSON.stringify(await r.evaluate(() => window.SP.probeEchtzeit || null))}`);
   await schwarzAus();
-  // Ein langsames Gerät: Die Schleife kommt nur alle 4,5 Sekunden dran (am Emulator drei Blicke in elf Sekunden). Verzögert wird nur, wer
-  // mit einem Versprechen auf den Bildtakt wartet; die Oberfläche läuft weiter
+  // Ein langsames Gerät: Ein Bild zu zeichnen dauert 3,2 Sekunden (am Emulator drei Blicke in elf Sekunden)
   await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await schwarzAn();
-  await r.evaluate(() => { const R = window.__takt = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => (/\[native code\]/.test(Function.prototype.toString.call(f)) && (window.SP.exportState || {}).busy !== false && window.SP.einfach.bildschirm() === 'arbeit' ? setTimeout(() => f(performance.now()), 4500) : R(f)); });
+  await r.evaluate(() => { const SP = window.SP, R = window.__malen = SP.render; SP.render = function (...a) { const e = R.apply(this, a); if (a[5] && a[5].purpose === 'export') { const t = performance.now(); while (performance.now() - t < 3200); } return e; }; });
   const s5 = await los(), m5 = await r.evaluate(() => window.__meldungen.join(' · ')), P5 = await r.evaluate(() => window.SP.probeEchtzeit || null);
-  await r.evaluate(() => { window.requestAnimationFrame = window.__takt; }); await schwarzAus();
+  await r.evaluate(() => { window.SP.render = window.__malen; }); await schwarzAus();
   check(s5 === 'stil' && /kann das Video nicht schreiben/.test(m5) && !!P5 && P5.heil && P5.n >= 2 && P5.n < 4 && P5.leer === P5.n,
     'D9 Auf einem langsamen Gerät kommen nur wenige Blicke zusammen: Sind alle ohne Bild, reicht das für die Meldung', `Bildschirm „${s5}“; Probe: ${P5 ? `${P5.leer} von ${P5.n} Blicken ohne Bild, Datei ${P5.heil ? 'lesbar' : 'nicht lesbar'}` : 'keine'}`);
   // Gelesen wird ein helles Bild, aufgenommen wird Schwarz: Das sieht nur der Blick in die fertige Datei
   await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await r.evaluate(() => { const H = HTMLCanvasElement.prototype; window.__strom = H.captureStream; H.captureStream = function (fps) { const c = document.createElement('canvas'); c.width = this.width; c.height = this.height; const g = c.getContext('2d', { alpha: false }); window.__schwarz = setInterval(() => { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }, 40); return window.__strom.call(c, fps); }; window.__meldungen.length = 0; });
   const s6 = await los(), m6 = await r.evaluate(() => window.__meldungen.join(' · ')), P6 = await r.evaluate(() => window.SP.probeEchtzeit || null);
   await r.evaluate(() => { HTMLCanvasElement.prototype.captureStream = window.__strom; clearInterval(window.__schwarz); window.__meldungen.length = 0; });
-  check(s6 === 'stil' && /kann das Video nicht schreiben/.test(m6) && !!P6 && P6.heil && P6.leer === 0 && P6.datei.length >= 3 && P6.datei.every(m => m <= 6),
+  check(s6 === 'stil' && /kann das Video nicht schreiben/.test(m6) && !!P6 && P6.heil && P6.leer === 0 && P6.datei.length >= 3 && P6.datei.every(m => m <= 8),
     'D9 Ist nur die aufgenommene Datei schwarz, das fertige Bild aber hell, sagt die App das auch', `Bildschirm „${s6}“; Probe: ${P6 ? `${P6.leer} von ${P6.n} Blicken ohne Bild, Datei: ${P6.datei.join(', ')}` : 'keine'}`);
   // Gegenprobe: eine dunkle Strecke mitten im hellen Video (Handy liegt auf dem Tisch). Die Vorschaubilder dort sind auch dunkel
   await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await r.evaluate(() => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), von = 2, bis = 9, P = CanvasRenderingContext2D.prototype, Z = window.__zeichne = window.__zeichne || P.drawImage;
@@ -761,9 +808,44 @@ if (!SCHNELL) {
     P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement) || q.currentTime < von || q.currentTime > bis || q.duration < 12) return Z.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
   const s7 = await los(), m7 = await r.evaluate(() => window.__meldungen.join(' · ')), P7 = await r.evaluate(() => ((window.SP.exportState.res || {}).report || {}).probe || null); await schwarzAus();
   check(s7 === 'fertig' && !/kann das Video nicht schreiben/.test(m7) && !!P7 && P7.leer === 0, 'D9 Gegenprobe: Eine dunkle Strecke mitten in einem hellen Video kostet niemanden seinen Clip', `Bildschirm „${s7}“${m7 ? `, „${m7}“` : ', keine Meldung'}; Probe: ${P7 ? `${P7.leer} von ${P7.n} Blicken ohne Bild` : 'keine'}`);
+  // Ein schwarzer Anfang, bevor das erste Vorschaubild kommt (bei zwei Minuten Video liegt es bei 2,5 s): Die Bilder danach sind hell, schwarz ist es trotzdem zu Recht
+  await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await r.evaluate(() => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), P = CanvasRenderingContext2D.prototype, Z = window.__zeichne = window.__zeichne || P.drawImage; A.thumbs = A.thumbs.filter(x => x.t > 4);
+    P.drawImage = function (q, ...a) { if (!(q instanceof HTMLVideoElement) || q.currentTime > 3.2 || q.duration < 12) return Z.call(this, q, ...a); const [x, y, w, h] = a.length >= 8 ? a.slice(4, 8) : a.length >= 4 ? a : [a[0], a[1], q.videoWidth, q.videoHeight], f = this.fillStyle; this.fillStyle = 'rgb(3,3,3)'; this.fillRect(x, y, w, h); this.fillStyle = f; }; window.__meldungen.length = 0; });
+  const s8 = await los(), m8 = await r.evaluate(() => window.__meldungen.join(' · ')), P8 = await r.evaluate(() => window.SP.probeEchtzeit || null); await schwarzAus();
+  check(s8 === 'fertig' && !/kann das Video nicht schreiben/.test(m8) && !!P8 && P8.leer >= 2, 'D9 Gegenprobe: Ein schwarzer Anfang, zu dem es noch kein Vorschaubild gibt, kostet niemanden seinen Clip', `Bildschirm „${s8}“${m8 ? `, „${m8}“` : ', keine Meldung'}; Probe: ${P8 ? `${P8.leer} von ${P8.n} Blicken schwarz` : 'keine'}`);
+  // Die App ist fünf Sekunden nicht vorn (kein Bildtakt): Die Aufnahme hält an und läuft danach weiter. Früher liefen Ton und Aufnahme, und im Clip stand das Bild
+  await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await r.evaluate(() => { window.__takt = window.requestAnimationFrame.bind(window); window.__meldungen.length = 0; });
+  await taste('#ef-los'); await until(() => r.evaluate(() => { const E = window.SP.exportState.run; return !!E && E.live && E.p > 0.3; }), 120000, 'Aufnahme läuft'); const text9 = await r.evaluate(() => (document.getElementById('ef-rest') || {}).textContent);
+  const weg = await r.evaluate(async () => { const SP = window.SP, W = []; window.requestAnimationFrame = f => { W.push(f); return W.length; }; const ruhe = ms => new Promise(ok => setTimeout(ok, ms)); await ruhe(1500); const a = SP.exportState.run.p, text = SP.einfach.arbeit().text; await ruhe(3500); const b = SP.exportState.run.p; window.requestAnimationFrame = window.__takt; for (const f of W) window.__takt(f); return { a, b, text }; });
+  await until(async () => (await wo()) !== 'arbeit', 240000, 'Ersatzweg fertig'); const s9 = await wo(), P9 = await r.evaluate(() => window.SP.probeEchtzeit || null);
+  const L9 = s9 === 'fertig' ? await r.evaluate(async () => { const SP = window.SP, B = await new Response(SP.exportState.res.blob).arrayBuffer(), v = document.createElement('video'); v.muted = true; v.src = SP.exportState.url; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; }); const a = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(B); return { bild: v.duration, ton: a.duration, soll: SP.tl.dur }; }) : null;
+  check(s9 === 'fertig' && /Lass die App offen/.test(text9) && /Öffne die App/.test(weg.text) && weg.b === weg.a && !!L9 && Math.abs(L9.bild - L9.soll) < 1.2 && Math.abs(L9.ton - L9.bild) < 0.3, 'D9 Ist die App während der Aufnahme nicht vorn, hält die Aufnahme an und läuft danach weiter: Der Clip ist so lang wie geplant, und der Text auf dem Bildschirm und in der Benachrichtigung sagt es',
+    `Bildschirm „${s9}“; „${text9}“, „${weg.text}“; Stand ${weg.a.toFixed(2)} und nach 3,5 s ${weg.b.toFixed(2)}; ${L9 ? `Bild ${L9.bild.toFixed(1)} s, Ton ${L9.ton.toFixed(1)} s (soll ${L9.soll.toFixed(1)})` : 'kein Clip'}; Probe: ${JSON.stringify(P9)}`);
+  // Mitten in der Aufnahme nimmt das Handy der App den Videoschreiber weg: sofort eine klare Meldung, kein halber Clip
+  await r.evaluate(() => document.getElementById('ef-neues').click()); await neuesBeispiel(); await r.evaluate(() => { const M = window.__M = window.MediaRecorder; window.MediaRecorder = class extends M { constructor(...a) { super(...a); window.__rec = this; } }; window.__meldungen.length = 0; });
+  await taste('#ef-los'); await until(() => r.evaluate(() => { const E = window.SP.exportState.run; return !!E && E.live && E.p > 0.4; }), 120000, 'Aufnahme läuft'); await r.evaluate(() => window.__rec.stop()); const t10 = Date.now();
+  await until(async () => (await wo()) !== 'arbeit', 60000, 'Meldung'); const ms10 = Date.now() - t10, s10 = await wo(), m10 = await r.evaluate(() => { window.MediaRecorder = window.__M; return window.__meldungen.join(' · '); });
+  check(s10 === 'stil' && /Die Aufnahme ist abgebrochen/.test(m10) && ms10 < 5000, 'D9 Bricht die Aufnahme mittendrin ab, sagt die App das sofort, statt einen halben Clip als fertig zu zeigen', `Bildschirm „${s10}“, „${m10}“, nach ${ms10} ms`);
+  // Das Gerät schreibt nach vier Sekunden keine Bilder mehr, der Ton läuft weiter: Die Datei ist so lang wie geplant, aber im Clip steht das Bild
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel(); await r.evaluate(() => { const H = HTMLCanvasElement.prototype, S = window.__strom = H.captureStream; H.captureStream = function (fps) { const q = this, c = document.createElement('canvas'), T = performance.now(); c.width = q.width; c.height = q.height; const g = c.getContext('2d', { alpha: false }); window.__schwarz = setInterval(() => { if (performance.now() - T < 4000) g.drawImage(q, 0, 0); }, 60); return S.call(c, fps); }; window.__meldungen.length = 0; });
+  const s12 = await los(), m12 = await r.evaluate(() => window.__meldungen.join(' · ')), P12 = await r.evaluate(() => { HTMLCanvasElement.prototype.captureStream = window.__strom; clearInterval(window.__schwarz); window.__meldungen.length = 0; return window.SP.probeEchtzeit || null; });
+  check(s12 === 'stil' && /Die Aufnahme ist abgebrochen/.test(m12) && !!P12 && P12.letztes >= 0 && P12.letztes < 7, 'D9 Kommen nach ein paar Sekunden keine Bilder mehr in die Datei, während der Ton weiterläuft, gilt das nicht als fertiger Clip', `Bildschirm „${s12}“, „${m12}“; letztes Bild bei ${P12 ? P12.letztes : '?'} s von ${P12 ? P12.lang : '?'} s`);
+  // „Regie: Video zwei einblenden“: Zu sehen ist das zweite Video, nicht das Hauptvideo
+  const ROT = path.join(OUT, 'ersatz-rot.mp4'); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=0xd02020:s=360x640:r=30:d=4', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', ROT]);
+  await r.evaluate(() => window.__spApp.back()); await neuesBeispiel();
+  const E11 = await r.evaluate(async b64 => {
+    const SP = window.SP, b = atob(b64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    const vor = new Set(SP.A.keys()), k = SP.P.takes[0]; await SP.importFiles([new File([u], 'rot.mp4', { type: 'video/mp4' })]); const neu = [...SP.A.keys()].find(x => !vor.has(x)); SP.P.takes = SP.P.takes.filter(x => x.asset !== neu);
+    SP.P.regie = Object.assign(SP.P.regie || {}, { clips: [{ key: 'rot', take: k.id, asset: neu, s: k.kept[0][0] + 1.5, dur: 1.5 }] }); SP.emit('change'); const T = window.SP_REGIE.einblendungen(SP)[0]; if (!T) return { fehlt: 'Einblendung', takes: SP.P.takes.length };
+    const e = await SP.exportRealtime({}), v = document.createElement('video'), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), farbe = []; c.width = c.height = 8; v.muted = true; v.src = URL.createObjectURL(e.blob); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; });
+    for (const t of [T.t0 + 0.9, T.t1 - 0.2, T.t1 + 1.8]) { v.currentTime = t; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 4000); }); x.drawImage(v, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j] / 64; farbe.push(s.map(Math.round)); }
+    return { t0: T.t0, t1: T.t1, farbe };
+  }, fs.readFileSync(ROT).toString('base64'));
+  const rot = f => f[0] > 90 && f[0] > 2 * f[1] && f[0] > 2 * f[2];
+  check(!!E11.farbe && (rot(E11.farbe[0]) || rot(E11.farbe[1])) && !rot(E11.farbe[2]), 'D9 „Regie: Video zwei einblenden“ zeigt auch auf diesem Weg das zweite Video und danach wieder das erste', JSON.stringify(E11));
   // Kommt gar nichts heraus, steht da eine klare Meldung und kein leerer Clip
   await r.evaluate(() => { const M = window.MediaRecorder; window.MediaRecorder = class extends M { set ondataavailable(f) { super.ondataavailable = () => f({ data: new Blob([]) }); } }; window.MediaRecorder.isTypeSupported = t => M.isTypeSupported(t); window.__meldungen.length = 0; });
-  await r.evaluate(() => document.getElementById('ef-neues').click());
+  await r.evaluate(() => window.__spApp.back());
   await until(async () => (await wo()) === 'start', 5000, 'Start'); await taste('#ef-beispiel'); const s2 = await los(), m2 = await r.evaluate(() => window.__meldungen.join(' · '));
   check(s2 === 'stil' && /kann das Video nicht schreiben/.test(m2), 'D9 Kommt dabei keine lesbare Datei heraus, sagt die App das und bleibt in Schritt 2, statt einen leeren Clip zu zeigen', `Bildschirm „${s2}“, „${m2}“`);
   await ctx3.close();

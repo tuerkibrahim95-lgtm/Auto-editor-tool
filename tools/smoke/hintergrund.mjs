@@ -226,7 +226,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
   await page.locator('#ef-weiter').first().tap(); await kurz(300); L.stil2 = await lage();
   // noch einmal dasselbe Video wählen, während das erste gelesen wird: ein neues Projekt mit einem Video, nicht zwei in einem
   await zurueck(); await kurz(200); L.vorZweit = await lage();
-  await waehlen(page, LANG); await kurz(500); L.zweit = await lage();
+  await waehlen(page, LANG); await until(page, () => window.SP.einfach.bildschirm() === 'stil', 3000, 'zweites Video'); await kurz(200); L.zweit = await lage();
   const geladen = await until(page, () => !window.SP.importing() && window.SP.P.takes.length >= 1, 180000, 'geladen'); await kurz(500); L.ende = await lage();
   const gel = t => /wird geladen/.test(t);
   check(L.wieder.b === 'stil' && gel(L.wieder.titel) && L.wieder.laedt && L.profi.n > L.start.n && geladen && /^Dein Video, \d+:\d\d/.test(L.ende.titel) && L.ende.los && !errors.length, 'L5 Wechsel in die Profi-Werkzeuge und zurück, während das Video gelesen wird: Das Lesen läuft weiter, der einfache Modus zeigt wieder den Ladefortschritt', `zurück: „${L.wieder.titel}“, gelesen ${L.start.n} → ${L.profi.n} Stücke, am Ende „${L.ende.titel}“` + (errors.length ? ' · Fehler: ' + errors.slice(0, 2).join(' | ') : ''));
@@ -257,7 +257,7 @@ check(!l1.errors.length && !l2.errors.length, 'Laden ohne Fehler der Seite', [..
     await waehlen(page, datei);
     await until(page, () => !window.SP.importing() && window.SP.P.takes.length === 1, 60000, 'geladen');
     // die Vorschaubilder kommen nach dem Laden: warten, bis ihre Zahl steht
-    await page.evaluate(async () => { const A = window.SP.A.get(window.SP.P.takes[0].asset); let n = -1; for (let i = 0; i < 60; i++) { await window.SP.sleep(250); const m = (A.thumbs || []).length; if (m >= 4 && m === n) break; n = m; } });
+    await page.evaluate(async () => { const A = window.SP.A.get(window.SP.P.takes[0].asset); let n = -1, gleich = 0; for (let i = 0; i < 80 && gleich < 5; i++) { await window.SP.sleep(250); const m = (A.thumbs || []).length; gleich = m >= 4 && m === n ? gleich + 1 : 0; n = m; } });
   };
   const miss = () => page.evaluate(async () => { const SP = window.SP, A = SP.A.get(SP.P.takes[0].asset), sz = await window.SP_STUDIO.messen(A); return { sz, z: window.SP_STUDIO.messen.zuletzt, thumbs: A.thumbs.length, dur: A.dur }; });
   await lade(DREI);
@@ -713,7 +713,7 @@ check(!A.errors.length && !B.errors.length, 'Beide Läufe ohne Fehler der Seite'
 if (NUR !== 'speicher') {
   const { ctx, page } = await seite();
   // Das Lesen dauert so einige Sekunden. Ob danach die Automatik beginnt, zählt ihr Aufruf (ohne Sprache ist sie sofort wieder fertig)
-  await page.evaluate(() => { window.__lese.bremse = 60; window.__auto = 0; const st = window.SP.auto.start; window.SP.auto.start = function (...a) { window.__auto++; return st.apply(this, a); }; });
+  await page.evaluate(() => { window.__lese.bremse = 300; window.__auto = 0; const st = window.SP.auto.start; window.SP.auto.start = function (...a) { window.__auto++; return st.apply(this, a); }; });
   await waehlen(page, LANG);
   await until(page, () => window.SP.einfach.bildschirm() === 'stil', 10000, 'Stil');
   const vor = await page.evaluate(() => { const b = document.getElementById('ef-los'); return { an: !!b && !b.disabled, laedt: !!window.SP.importing(), fehler: /nicht öffnen/.test(document.getElementById('einfach').innerText), titel: (document.querySelector('.ef-mittel-t') || {}).textContent || '' }; });

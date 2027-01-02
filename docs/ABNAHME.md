@@ -73,7 +73,7 @@ Herkunft: **N** = Norm oder Vorgabe der Plattform, **E** = eigene Festlegung (st
 | D6 | Schlüsselbilder | höchstens alle 2 s | E |
 | D7 | Ton-Kodierung | AAC-LC, 48 kHz, Stereo, ab 128 kbit/s | N: AAC ist die gängige Vorgabe. Datenrate ist E |
 | D8 | Länge Bild und Ton | Unterschied höchstens 50 ms | E |
-| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz; lässt sich die Datei danach nicht öffnen, war in keinem Blick (ab zwei) oder in weniger als 80 % der Blicke (ab vier; gesehen wird zweimal je Sekunde des Clips) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei schwarz, wo das fertige Bild hell war, sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos kurz davor und danach hell sind (ohne Vorschaubilder: kein Punkt heller als 2); ein dunkles Video und eine dunkle Strecke darin zählen nicht; sind in allen Blicken (ab vier) auch die gelesenen Bilder schwarz, gilt der Clip als schwarz, selbst wenn die Vorschaubilder es sind | E |
+| D9 | Ein Gerät, dessen H.264-Kodierer die Web-Ansicht nicht nutzen kann | die App nimmt das Video dann in Echtzeit auf: vom ersten Moment an ein Bild, nie Schwarz, Bild und Ton höchstens 120 ms auseinander, auch nach jedem Schnitt; lässt sich die Datei danach nicht öffnen, war in keinem Blick (ab zwei) oder in weniger als 80 % der Blicke (ab vier; gesehen wird zweimal je Sekunde des Clips, gezählt werden hier nur Blicke mit einem Vorschaubild in höchstens 0,7 s Abstand) ein Bild der Aufnahme zu sehen, oder ist die aufgenommene Datei an fast allen Stellen schwarz, an denen der Clip etwas Helles zeigt (hellster Punkt, nicht der mittlere), sagt die App das und bleibt in Schritt 2, statt einen leeren oder schwarzen Clip zu zeigen. Schwarz heißt: kein Punkt heller als 8 von 255, obwohl die Vorschaubilder desselben Videos kurz davor und danach hell sind (ohne Vorschaubilder: kein Punkt heller als 2); ein dunkles Video und eine dunkle Strecke darin zählen nicht; sind in allen Blicken (ab vier) auch die gelesenen Bilder schwarz, gilt der Clip als schwarz, selbst wenn die Vorschaubilder es sind. Ist die App dabei nicht vorn, hält die Aufnahme an und läuft danach weiter; Bildschirm und Benachrichtigung sagen das. Bricht die Aufnahme ab, kommt sofort eine eigene Meldung. „Regie: Video zwei einblenden“ zeigt auch hier das zweite Video | E |
 | D10 | Die fertige Datei wird nachgesehen: Länge, Bilder und Ton. Fehlt davon etwas oder geht sie nicht auf, sagt es der Bildschirm | „Mit dieser Datei stimmt etwas nicht. Sieh sie dir ganz an oder rechne sie noch einmal.“ mit „Noch einmal rechnen“; der Clip bleibt da und lässt sich sichern. Kommt nur der Decoder beim Nachsehen nicht mit, ist das kein Mangel der Datei | E, gefunden beim Gegenlesen am 1. Januar 2027 |
 
 ### Ton
@@ -377,7 +377,11 @@ In Fassung 2.0.78 war die Regie per Ansage im einfachen Weg deshalb ausgeschalte
 | M6 | Mehrere Clips aus einem langen Video: Musik und Bilder aus Schritt 2 gelten für jeden Clip. Jeder Clip ist ein eigenes Projekt und bekommt sie wieder mit; ein wieder geöffneter Clip hat sie auch | im Projekt jedes Clips stehen die Musik und die Bilder; nach „Ändern“ fehlt keine Datei | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
 | M7 | Ein Lied mit Bildern aus Schritt 2: In einem Lied blendet die App keine Bilder ein (die Aufnahmen liegen als Spuren übereinander, die Regie hört nicht zu) und sagt es unter dem fertigen Clip | „Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ steht da, wenn Bilder geladen sind, sonst nicht | E, gefunden beim Gegenlesen am 31. Dezember 2026 |
 | M8 | Fotos im Format von iPhone und Galaxy (HEIC) und sehr große Fotos (über 60 Millionen Punkte): Die Web-Ansicht kann sie nicht lesen oder nicht auspacken | die App (Android) macht daraus ein JPG oder PNG mit höchstens 2400 Punkten; „Los geht’s“ wartet darauf; klappt es nicht, sagt sie es | N: Android liest HEIC ab Version 9. E |
-| M9 | Falsch gewähltes Bild, falsche Musik in Schritt 2 | ein Tipp auf das Kreuz nimmt es heraus, „Rückgängig“ holt es zurück; jede Fläche mindestens 48 × 48 | E, nach Ibos Wort vom 15. Dezember 2026 zu den Videos (M4); gefunden in der Handprobe am 1. Januar 2027 |
+| M9 | Falsch gewähltes Bild, falsche Musik in Schritt 2 | die Musik nimmt ein Tipp heraus, ein Bild das Kreuz in „Deine Bilder“ (M10), „Rückgängig“ holt es zurück; jede Fläche mindestens 48 × 48 | E, nach Ibos Wort vom 15. Dezember 2026 zu den Videos (M4); gefunden in der Handprobe am 1. Januar 2027 |
+| M10 | Zu jedem Bild ein Stichwort und die Quelle | in Schritt 2 öffnet ein Tipp auf ein Bild „Deine Bilder“: je Bild ein Feld „Stichwort“ und darunter ein Feld „Quelle“; was getippt ist, gilt ohne weiteren Knopf. Dasselbe unter „Ändern“ → Bild → „Deine Bilder“ und in den Profi-Werkzeugen unter Bilder. E2, E3 und E6 gelten | Ibos Wunsch vom 1. Januar 2027: nicht nur ein Stichwort, sondern darunter auch die Quelle, „dass das gleich mit unten ganz klein eingeblendet wird“ |
+| M11 | Die Quelle im Clip | ganz klein unten am Bild (1,2 bis 6 % der kürzeren Seite hoch), ganz im Rahmen, in allen vier Anordnungen und in Hochkant, Beitrag und Quer; nie unter den Untertiteln; im Hochformat über der Leiste von Instagram und TikTok (ab 80 %, K1); nur, solange das Bild zu sehen ist. „Quelle:“ steht von selbst davor, außer der Hinweis hat seine eigene Form („Foto: …“, „© …“). Ohne Eingabe steht nichts da | wie M10 |
+| M12 | Das Stichwort | das Bild kommt bei diesem Wort (0,12 s davor; fällt es in den letzten anderthalb Sekunden, etwas früher), auch bei kurzen Wörtern und bei mehreren Wörtern hintereinander, mehrere durch Komma; fällt das Wort nicht, bleibt das Bild trotzdem dabei. Nach dem Schneiden gesetzt, zieht das Bild gleich um; kommt das Wort nicht vor oder ist dort schon ein Bild, bleibt es stehen, und die App sagt es | wie M10 |
+| M13 | Stichwort und Quelle behalten | beim Speichern und Öffnen, bei „Rückgängig“, und für jeden Clip, wenn aus einem langen Video mehrere werden | wie M10 |
 
 ### Ton am Schnitt zum Aussuchen (2.0, vierte Runde)
 
@@ -945,7 +949,7 @@ bestanden, keine nicht):
 
 | Nr. | Ergebnis |
 | --- | --- |
-| D9 | in Echtzeit aufgenommen: an sieben Stellen Helligkeit 133 bis 158 von 255, nie Schwarz, 10,8 s (soll 10,8 s); ohne lesbare Datei eine klare Meldung, die App bleibt in Schritt 2. Seit dem 1. Januar 2027 richtet sich die Probe nach der Zeit des Clips: 14 Blicke in 10,8 s, keiner ohne Bild, die Datei an vier Stellen hell (118 bis 152 von 255). Fast schwarze Bilder (3 von 255) bei hellen Vorschaubildern: 14 von 14 Blicken ohne Bild, Meldung, die App bleibt in Schritt 2. Ein wirklich dunkles Video: keine Meldung, der Clip wird fertig. Vorher, derselbe Ablauf: 2 Blicke in 10,8 s, entschieden wurde nie |
+| D9 | in Echtzeit aufgenommen: an sieben Stellen Helligkeit 133 bis 158 von 255, nie Schwarz, 10,8 s (soll 10,8 s); ohne lesbare Datei eine klare Meldung, die App bleibt in Schritt 2. Seit dem 1. Januar 2027 richtet sich die Probe nach der Zeit des Clips: 14 Blicke in 10,8 s, keiner ohne Bild, die Datei an vier Stellen hell (118 bis 152 von 255). Fast schwarze Bilder (3 von 255) bei hellen Vorschaubildern: 14 von 14 Blicken ohne Bild, Meldung, die App bleibt in Schritt 2. Ein wirklich dunkles Video: keine Meldung, der Clip wird fertig. Vorher, derselbe Ablauf: 2 Blicke in 10,8 s, entschieden wurde nie. Nach dem Umbau am Abend: Bild 40 bis 105 ms nach dem Ton (vorher 60 bis 180), fünf Sekunden ohne Bildtakt: 10,8 s Bild und Ton wie geplant; Abbruch gemeldet nach 0,15 s; keine Bilder mehr ab 2,6 s: gemeldet |
 | E9 | die vier Bilder sind nach 1 ms da (sie lagen schon bereit), kleinster Unterschied zweier Stile 7,7 von 255, Hollywood gegen TikTok in der großen Vorschau 10,5; Wechsel nach 88 ms; „Los geht’s“ endet bei 889 von 915 |
 | E10 | läuft nach 0,6 s von selbst; nach „Video sichern“ derselbe Spieler, kein Rücksprung; verdeckt still, zurück: läuft |
 | E11, E12 | bestanden |
@@ -1089,6 +1093,11 @@ Gemessen am 15. Dezember 2026 am Rechner (drei Videos, falsch herum ausgewählt;
 | M6 | Reihe mit zwei Clips aus einem Video von 4 Minuten, in Schritt 2 Musik („m6-musik.wav“) und ein Bild dazu: Im Projekt beider Clips stehen die Musik und das Bild. Clip 2 wieder geöffnet („Ändern“): keine Datei fehlt, die Musik ist geladen, das Bild auch (`clips.mjs`, 1. Januar 2027). Dass sie vorher wegfielen, ist am Code nachvollzogen, nicht gemessen |
 | M7 | Ein echtes gesungenes Video (9 s) mit einem Bild aus Schritt 2: als Gesang erkannt; unter dem fertigen Clip steht „Als Gesang erkannt: gestimmt und abgemischt. Deine Bilder bleiben draußen: In einem Lied blendet die App keine ein.“ Ohne Bild endet der Satz nach „abgemischt.“ (`gesang-hoeren.mjs`, 1. Januar 2027). Am Bild: drei Zeilen, nichts rollt, bei 412 und bei 360 Punkten Breite |
 | M8 | am Emulator (Android 15, Läufe 24 und 25, 1. Januar 2027): ein HEIC-Foto über Androids Fotoauswahl, danach als JPG mit 1200 × 1600 Punkten im Projekt |
+| M9 | Musik mit einem Tipp heraus, ein Bild mit dem Kreuz in „Deine Bilder“, beides über „Rückgängig“ zurück; jede Fläche ab 48 × 48. Unter „Ändern“ das letzte Bild herausgenommen: zurück in „Ändern“, die Zeile „Deine Bilder“ ist weg |
+| M10 | drei Bilder, je zwei Felder, getippt wie am Handy: alles steht noch da, nachdem der Bildschirm zu und wieder auf war. 3 Bedienelemente (die Liste zählt als eins), kein Fachwort, Kontrast mindestens 5,5 : 1 |
+| M11 | zwölf Lagen ohne Untertitel (vier Anordnungen, drei Formate): 1,2 bis 6 % der kürzeren Seite hoch, ganz im Rahmen; kurz vor dem Bild kein Unterschied. 72 Lagen mit Untertiteln (vier Stile, drei Plätze, quer, quadratisch und hochkant): nie unter ihnen, nie tiefer als 81 % |
+| M12 | „Hut“ und „New York“ je 0,12 s vor dem Wort; „Zebra“ fällt nicht, das Bild ist trotzdem dabei. Nachträglich „Sofa“: zieht um. Am fertigen Clip „Garten“: zieht um, und die Vorschau zeigt das Bild mit seiner Quelle |
+| M13 | gespeichert und geöffnet gleich; im zweiten Clip einer Reihe „Fahrrad: Reuters“ |
 
 ### Härtung des Repos (`tools/ci/haertung.py`)
 
@@ -1969,6 +1978,38 @@ am Video oder an seiner Arbeit gemerkt hätte:
   in deiner Galerie“, obwohl das Sichern gescheitert war, ein Wächter, der nach dem Auftauen der App bei gesundem Kodierer anschlug,
   und ein Projekt, das ein gerade gewähltes Video überschrieb.
 
+
+### Ein heiler Clip mit dunklem Video wurde verworfen (1. Januar 2027, abends)
+
+Lauf 134 war an einer Stelle rot: die Gegenprobe „ein wirklich dunkles Video“ (D9). Es war kein Fehler des Tests. Die Kontrolle am Ende des
+Ersatzwegs verglich den mittleren Punkt des Bildes. Über dem dunklen Beispiel liegt ein helles Bild, das gut ein Drittel der Fläche deckt;
+dort springt der mittlere Punkt je nach Gerät von Hell auf Dunkel (gezeichnet 36, in der Datei 5, 5 und 7). Die App hielt die heile Datei
+für schwarz, und der Clip war weg. Jetzt zählt der hellste Punkt, und wo es dunkel ist, sieht sie eine halbe und eine ganze Sekunde später
+noch einmal nach (auf einem langsamen Gerät steht in der Datei noch das Bild davor).
+
+Fünf Prüfer haben den ganzen Ersatzweg danach gelesen und vermessen, auch mit echten dunklen Videos (Nacht, fast schwarz, schwarze Balken): keine
+falsche Meldung mehr. Behoben, das meiste mit eigener Prüfung in D9:
+
+- **App verlassen:** Ohne Bildtakt liefen Ton und Aufnahme weiter, im Clip stand das Bild. Jetzt hält die Aufnahme an und läuft danach weiter.
+  Auf dem Bildschirm steht „Lass die App offen, bis der Clip fertig ist.“, in der Benachrichtigung „Öffne die App, dann geht es weiter“.
+- **„Regie: Video zwei einblenden“** zeigte das Hauptvideo, und die App behauptete das Gegenteil.
+- **Lippen zu spät:** Das Bild kam nach einem Schnitt 130 bis 180 ms nach dem Ton. Jetzt 40 bis 105 ms; das Video läuft dafür kurz etwas schneller.
+- **Langsames Springen:** Dauerte ein Sprung länger als eine Viertelsekunde, sprang die App immer wieder, ohne je ein Bild zu lesen.
+- **Abgebrochene Aufnahme:** Nahm das Handy der App den Videoschreiber weg, lief der Balken weiter, und der halbe Clip galt als fertig.
+- **Bild bleibt stehen:** Auf einem überlasteten Rechner hörte die Datei nach drei Sekunden auf, Bilder zu bekommen, der Ton lief weiter, und der
+  Clip galt als fertig. Jetzt fragt die App, bis wann Bilder kommen, und sagt es.
+- **„Du kannst die App verlassen“** stand auch da, wo es auf diesem Weg nicht stimmt.
+- **Schwarzer Anfang:** Ein schwarzes Stück, zu dem es kein Vorschaubild gibt (die ersten Sekunden eines langen Videos), zählte als Fehler des Handys.
+
+Nicht am Gerät belegt: wie oft ein Handy diesen Weg braucht und ob sein Bildtakt beim Sperren wirklich ausbleibt. Ibos Handy nutzt ihn nicht.
+
+An der Messung selbst: Ein roter Schritt hält die übrigen nicht mehr auf (vorher zeigte ein Lauf von zwei Stunden nur die erste Schwachstelle;
+ein Release gibt es weiter nur, wenn alle grün sind), der Lauf darf fünf Stunden dauern, und die Zeit bis zur Vorschau (AE2, AE9) zählt nicht mehr
+das Zurücklesen des Tests mit. Die Grenzen für das, was man am Handy merkt, sind dieselben; nur L7 wartet jetzt auf den Bildschirm (bis 3 s)
+statt fest eine halbe Sekunde.
+
+An der Quelle zu den Bildern (M10 bis M13, am selben Abend gebaut) fand die Gegenprobe, bevor es jemand bekam: Sie lag bei Hochkant-Fotos hinter
+der Leiste von TikTok und bei manchen Querfotos unter den Untertiteln; ein Stichwort ganz am Ende des Clips landete an einem anderen Satz.
 
 ### Der Ersatzweg ohne H.264 ließ einen Clip ohne Bild durchgehen (1. Januar 2027)
 

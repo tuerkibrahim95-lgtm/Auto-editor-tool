@@ -47,7 +47,7 @@
     // ask: Jetzt darf die App nach der Erlaubnis für Benachrichtigungen fragen. Nur bei Vorgängen, die jemand selbst
     // gestartet hat und die dauern; nicht schon, wenn nach der Auswahl das Video gelesen wird.
     if (E) return { text: E.text, p: pc(E.p), ask: true };
-    const X = SP.exportState && SP.exportState.run; if (X) return { text: 'Video wird berechnet', p: pc(X.p), ask: true };
+    const X = SP.exportState && SP.exportState.run; if (X) return { text: X.wartet ? 'Öffne die App, dann geht es weiter' : 'Video wird berechnet', p: pc(X.p), ask: true };
     const A = SP.auto && SP.auto.run; if (A) return { text: A.text || 'Automatik', p: pc(A.p), ask: true };
     // Vorhören in Schritt 2 (app/einfach.js, E15) ist kein Vorgang, den jemand gestartet hat: keine Benachrichtigung, keine Frage
     const H = SP.asr && SP.asr.run; if (H && !H.vor) return { text: 'Zuhören und mitschreiben', p: pc(H.p), ask: true };
