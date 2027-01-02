@@ -3876,7 +3876,8 @@ void main(){
     const probeBericht = { heil, n: nP, leer, weg, datei, hell: nP ? Math.max(...Q.map(p => (p.a ? p.a.max : 0))) : 0, soll: nP ? Math.max(...Q.map(p => p.soll)) : -1, lang: isFinite(lang) ? +lang.toFixed(2) : null, letztes: +letztes.toFixed(2) }; SP.probeEchtzeit = probeBericht;
     if (!heil || (nP >= 2 && leer === nP) || (nP >= 4 && Q.every(p => !p.hat || (p.a && p.a.max <= 2))) || (nP >= 4 && leerNah >= 2 && nah.length - leerNah < nah.length * 0.8) || (datei.length >= 3 && datei.filter(m => m > 8).length <= 1)) throw Object.assign(new Error('Dieses Handy kann das Video nicht schreiben. Aktualisiere im Play Store „Android System WebView“ und versuch es noch einmal.'), { probe: probeBericht });
     // Endete die Aufnahme vor dem Clip (das Handy nahm der App den Videoschreiber weg), ist das kein fertiges Video
-    if ((isFinite(lang) && lang < D - 1.5) || (letztes >= 0 && letztes < D - 3.5)) throw Object.assign(new Error('Die Aufnahme ist abgebrochen. Schließ andere Apps und versuch es noch einmal.'), { probe: probeBericht });
+    if (isFinite(lang) && lang < D - 1.5) throw Object.assign(new Error('Die Aufnahme ist abgebrochen. Schließ andere Apps und versuch es noch einmal.'), { probe: probeBericht });
+    if (letztes >= 0 && letztes < D - 3.5) throw Object.assign(new Error('Dein Handy kam beim Aufnehmen nicht mit. Schließ andere Apps und versuch es noch einmal.'), { probe: probeBericht });
     return { blob, ext: mp4 ? 'mp4' : 'webm', report: { w: W, h: H, fps, frames: Math.round(D * fps), dur: D, size: blob.size, lufs: sound.after, peak: sound.peak, loud: SP.P.audio.loud, audio: mp4 ? 'AAC' : 'Opus', video: type, realtime: true, probe: probeBericht, seconds: (performance.now() - t0) / 1000 } };
   };
 

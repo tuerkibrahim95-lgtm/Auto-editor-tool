@@ -719,6 +719,7 @@ if (NUR !== 'speicher') {
   const vor = await page.evaluate(() => { const b = document.getElementById('ef-los'); return { an: !!b && !b.disabled, laedt: !!window.SP.importing(), fehler: /nicht öffnen/.test(document.getElementById('einfach').innerText), titel: (document.querySelector('.ef-mittel-t') || {}).textContent || '' }; });
   await page.locator('#ef-los').first().tap();
   const arbeit = await until(page, () => window.SP.einfach.bildschirm() === 'arbeit', 5000, 'Arbeit');
+  await until(page, () => !!window.SP.importing(), 5000, 'das Lesen beginnt');      // gebremst kommt erst der Kopf der Datei, dann das Video
   const beim = await page.evaluate(() => ({ laedt: !!window.SP.importing(), a: window.SP.einfach.arbeit(), text: (document.getElementById('ef-gehoert-t') || {}).textContent || '' }));
   const frueh = await page.evaluate(() => window.__auto);                    // solange gelesen wird, darf die Automatik nicht laufen
   const weiter = frueh === 0 && await until(page, () => !window.SP.importing() && window.__auto === 1, 120000, 'Automatik beginnt nach dem Lesen');
